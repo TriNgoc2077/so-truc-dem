@@ -14,7 +14,11 @@ class Part:
     high: tuple
     triangles: int
     surfaces: int                   # mỗi vật liệu một lệnh vẽ
-    glows: int                      # trong đó mấy vật liệu tự sáng
+    glowing: tuple                  # số thứ tự các mặt có vật liệu tự sáng
+
+    @property
+    def glows(self):
+        return len(self.glowing)
 
 
 @lru_cache(maxsize=None)
@@ -33,7 +37,8 @@ def parts(model):
             tuple(max(s["max"][k] for s in spots) + move[k] for k in range(3)),
             sum(doc["accessors"][p["indices"]]["count"] for p in primitives) // 3,
             len(primitives),
-            sum(any(doc["materials"][p["material"]].get("emissiveFactor", ())) for p in primitives))
+            tuple(i for i, p in enumerate(primitives)
+                  if any(doc["materials"][p["material"]].get("emissiveFactor", ()))))
     return found
 
 

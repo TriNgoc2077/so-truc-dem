@@ -10,6 +10,7 @@ from array import array
 from pathlib import Path
 
 from tools.assetgen import audio, build, textures
+from tools.check import project_check
 
 ROOT = Path(__file__).resolve().parents[1]
 MATERIALS = ROOT / "assets" / "materials"
@@ -156,12 +157,18 @@ class MaterialTest(unittest.TestCase):
         for name, metres in textures.METRES.items():
             with self.subTest(name):
                 text = (MATERIALS / f"{name}.tres").read_text(encoding="utf-8")
-                ids = dict(re.findall(r'path="res://assets/textures/(\w+)\.png" id="(\w+)"', text))
+                parts = project_check.sections(*project_check.mask(text, project_check.CFG_TOKEN))
+                ids = {Path(p.attrs["path"]).stem: p.attrs["id"]
+                       for p in parts if p.kind == "ext_resource"}
                 for prop, kind in (("albedo_texture", "mau"), ("normal_texture", "normal"),
                                    ("roughness_texture", "nham")):
                     self.assertIn(f'{prop} = ExtResource("{ids[f"{name}_{kind}"]}")', text)
-                for line in ("normal_enabled = true", "roughness = 1.0", "uv1_triplanar = true",
-                             "roughness_texture_channel = 0", "uv1_world_triplanar = true",
+                # bằng mặc định của Godot: lưu lại thì dòng này biến mất, vẫn đúng
+                for prop, value in (("roughness", "1.0"), ("roughness_texture_channel", "0")):
+                    found = re.search(rf"^{prop} = (.+)$", text, re.M)
+                    self.assertEqual(found.group(1) if found else value, value, prop)
+                for line in ("normal_enabled = true", "uv1_triplanar = true",
+                             "uv1_world_triplanar = true",
                              "texture_filter = 5"):
                     self.assertIn(line, text)
                 self.assertNotIn("albedo_color", text)

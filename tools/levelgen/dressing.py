@@ -467,7 +467,8 @@ def render(area):
             material = outside("Material", MATERIAL_PATH.format(block.material))
         unbaked = block.dynamic or glow or block.shape != "box"
         kind, lines = mesh_lines(block, material)
-        ident = "luoi_" + "_".join([block.material, block.shape, *map(number, block.size)])
+        size = [number(v).replace(".", "p") for v in block.size]    # id không được có "."
+        ident = "luoi_" + "_".join([block.material, block.shape, *size])
         mesh = inside(ident, "\n".join([f'[sub_resource type="{kind}" id="{ident}"]',
                                         *([] if unbaked else ["add_uv2 = true"]), *lines]))
         extra = [f"gi_mode = {NO_GI if glow else DYNAMIC if unbaked else STATIC}"]

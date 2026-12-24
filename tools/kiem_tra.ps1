@@ -84,7 +84,10 @@ function Chay-Buoc([string]$Ten, [string]$ThamSo, [string]$CanCo, [int]$PhutToiD
     $loi = @([regex]::Matches($tatCa, '(?m)^\s*(SCRIPT |USER |SHADER )?ERROR:.*'))
     $dat = (-not $quaGio) -and ($maThoat -eq 0) -and ((-not $CanCo) -or ($tatCa -match $CanCo))
 
-    $ketLuan = if ($dat) { 'ĐẠT' } else { 'CHƯA ĐẠT' }
+    # Lỗi in ra không làm hỏng bước (lần nhập đầu có thể in lỗi vô hại), nhưng phải thấy.
+    $ketLuan = if (-not $dat) { 'CHƯA ĐẠT' }
+        elseif ($loi.Count -gt 0) { "ĐẠT, nhưng có $($loi.Count) dòng lỗi" }
+        else { 'ĐẠT' }
     $dong = "${Ten}: $ketLuan (mã thoát $maThoat, $($loi.Count) dòng ERROR)"
     if ($quaGio) { $dong += ", bị tắt vì quá $PhutToiDa phút" }
     $tomTat = @($dong)
@@ -98,6 +101,12 @@ function Chay-Buoc([string]$Ten, [string]$ThamSo, [string]$CanCo, [int]$PhutToiD
 }
 
 if ($Choi) {
+    if (-not (Test-Path -LiteralPath (Join-Path $root '.godot\imported') -PathType Container)) {
+        Write-Host 'Dự án chưa được nhập tài nguyên (không có thư mục .godot\imported).'
+        Write-Host 'Chạy lệnh kiểm tra trước, xong mới chạy lại -Choi (thêm -Godot "..." nếu cần):'
+        Write-Host '  powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1'
+        exit 2
+    }
     if (-not (Test-Path -LiteralPath $log)) { [IO.File]::WriteAllText($log, '', $utf8) }
     Write-Host 'Mở game. Alt+F4 để thoát, Esc để nhả chuột.'
     $ketQua = @(Chay-Buoc 'Đi dạo' '--path .' '' 0)

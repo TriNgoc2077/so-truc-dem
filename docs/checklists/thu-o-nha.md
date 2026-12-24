@@ -17,12 +17,15 @@ Chọn một cách:
 - USB: chép cả thư mục `game`, kể cả thư mục ẩn `.git`. Bỏ `.venv` và `.godot` nếu có.
 - Repo **riêng tư** của bạn: đẩy nhánh `hoan-thien` lên, rồi ở nhà clone và chuyển sang nhánh đó.
 
+**Đã bake ở nhà rồi thì đừng chép đè** bản mới từ máy làm việc lên thư mục đó: `main.tscn` đã bake sẽ mất. Chép
+bản mới vào một thư mục khác.
+
 ## 3. Chạy
 
 Mở **PowerShell** (có sẵn trong Windows), đi vào thư mục dự án, chỗ có file `project.godot`:
 
 ```powershell
-cd C:\duong\dan\game
+cd "C:\duong\dan\game"
 ```
 
 ### Kiểm tra (một lệnh)
@@ -103,7 +106,8 @@ Bạn bắt đầu ở hành lang tầng 2, nhìn ra giếng trời. Cầu thang
 
 ## 6. Việc cần kiểm
 
-- [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**.
+- [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
+      gửi `ket-qua.txt` về và nói là có dòng lỗi.
 - [ ] **Nạp file:** có dòng `LOAD OK 36`, và không có dòng nào bắt đầu bằng `FAIL`.
 - [ ] **Test:** có dòng `PASS 31`. Không thấy dòng này, hoặc số khác 31, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
@@ -159,7 +163,8 @@ Bake là để Godot tính sẵn ánh sáng và bóng rồi ghi vào file. Ướ
 7. Đóng Godot. Chạy lại lệnh kiểm tra ở mục 3: bốn ảnh đối chiếu và số `BENCH` lần này mới là số dùng được.
    Rồi đi dạo lại bằng `-Choi` và chụp đúng những chỗ đã chụp ở trên để so.
 
-Bake tạo `main.lmbake` và ảnh `main*.exr` trong `src\main\`, và sửa `main.tscn`: giữ lại cả ba.
+Bake tạo `main.lmbake` và ảnh `main*.exr` trong `src\main\`, và sửa `main.tscn`: giữ lại cả ba, và mang cả
+thư mục dự án về máy làm việc (mục 8).
 Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 
 - [ ] Bake xong thật khi có **đủ ba điều**: có file `src\main\main.lmbake`; không có hộp thoại cảnh báo nào hiện ra; và
@@ -168,7 +173,7 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
       Có cảnh báo thì chụp lại, gửi kèm. Xong thì ghi lại thời gian của dòng cuối.
 - [ ] Trước và sau khi bake đều nhìn thấy đường đi; không chỗ nào đen kịt hay cháy trắng.
 - [ ] Sau khi bake: không có vệt sáng lọt ở chân tường, không có đốm loang lổ hay đường nối lộ trên tường và sàn.
-- [ ] Dép, ghế nhựa, di ảnh (những thứ không bake) không sáng hay tối lệch hẳn so với chỗ chúng đứng.
+- [ ] Dép, ghế nhựa, di ảnh, vỏ tivi, đồ thờ trên bàn thờ (những thứ không bake) không sáng hay tối lệch hẳn so với chỗ chúng đứng.
 
 ### Đi dạo tầng 2 (tắt đèn pin mà đi)
 
@@ -300,10 +305,54 @@ Nếu là Intel thì số đo vô nghĩa: làm bước chọn card ở đầu m�
 Đọc số `BENCH` của lần chạy **sau khi bake**. Đích là **60 FPS** ở 1080p và dưới 3 GB VRAM. Số trước bake nằm trong
 `ket-qua-truoc-bake.txt`.
 
+### Nếu dưới 60 FPS
+
+F3 khi đang chơi bị VSync chặn ở tần số màn hình (màn hình 60 Hz thì không bao giờ hơn 60): thấy 60 nghĩa là
+"ít nhất 60". Số `BENCH` thì tắt VSync nên không bị chặn.
+
+Thử ba cách dưới đây **theo đúng thứ tự**, sau khi đã bake. Đóng cửa sổ Godot trước khi sửa file. Để đo lại, dùng
+lệnh này (đừng dùng `kiem_tra.ps1`: nó ghi đè `ket-qua.txt` và chụp lại ảnh đối chiếu), rồi đọc dòng `BENCH` in
+ra trong PowerShell:
+
+```powershell
+& "C:\Godot\Godot_v4.8-stable_win64_console.exe" --path . '--' --bench
+```
+
+1. **Đèn pin.** Chơi bằng `-Choi`, đứng ở chỗ chậm, bấm F3, rồi bấm F để tắt đèn pin. FPS tăng vọt nghĩa là đèn pin
+   và bóng của nó nặng.
+2. **Số điểm ảnh.** Mở `project.godot` bằng Notepad, tìm dòng `[rendering]`, thêm ngay dưới nó một dòng
+   `scaling_3d/scale=0.5`, lưu lại, rồi đo. Hình sẽ mờ, đó là bình thường. So với số `BENCH` trong `ket-qua.txt`:
+   tăng mạnh nghĩa là máy nghẽn ở việc tô từng điểm ảnh. Đo xong **xóa dòng vừa thêm**.
+3. **Lớp loang trên bề mặt** (chỉ làm khi cách 2 tăng mạnh). Trong `assets\materials\`, mở bốn file
+   `gach_bong.tres`, `tuong_voi.tres`, `xi_mang.tres`, `xi_mang_uot.tres` bằng Notepad, đổi `detail_enabled = true`
+   thành `detail_enabled = false`, lưu, rồi đo (lúc này không còn dòng thêm ở cách 2). Đo xong **đổi lại `true`**.
+
+Ghi lại số của từng lần vào mẫu ở mục 8. Đừng giữ lại chỗ sửa nào.
+
 ## 8. Gửi lại
 
-Gửi **hai file**: `ket-qua-truoc-bake.txt` và `ket-qua.txt` (lần chạy sau khi bake, đã đi dạo), kèm ảnh màn hình trước
-và sau bake, và mẫu này. Ba câu đầu quan trọng nhất:
+### Mang cả dự án về
+
+Bake và Godot tạo, sửa nhiều file trong thư mục dự án, nên chỉ gửi hai file chữ là **mất bản bake**. Đóng Godot, chép
+**cả thư mục `game`** sang USB, rồi xóa thư mục `.godot` **trong bản trên USB** (Godot tự tạo lại được). Trên máy làm
+việc, chép vào một thư mục **mới** (ví dụ `game-tu-nha`), đừng đè lên thư mục đang có.
+
+Trong bản chép phải có:
+
+- thư mục ẩn `.git` (trong File Explorer: bật View > Hidden items để thấy);
+- `src\main\main.tscn` đã bake, `src\main\main.lmbake`, các ảnh `src\main\main*.exr` và file `main*.exr.import`;
+- các file `assets\models\*.unwrap_cache`;
+- bốn ảnh `assets\reference\*.jpg` và file `.jpg.import` đi kèm;
+- các file `*.gd.uid` Godot tạo cạnh mỗi script, các file `.import` và `project.godot` (Godot có thể đã ghi lại);
+- `ket-qua.txt` và `ket-qua-truoc-bake.txt`.
+
+Cứ chép cả thư mục là đủ hết, đừng nhặt từng file. Sau đó **đừng chép đè** thư mục ở nhà bằng bản từ máy làm việc:
+lần sau chép bản mới vào một thư mục khác.
+
+### Cảm nhận
+
+Gửi kèm (ngoài thư mục dự án ở trên) ảnh màn hình trước và sau bake, và mẫu này. Không mang được cả thư mục thì
+ít nhất gửi **hai file** `ket-qua-truoc-bake.txt` và `ket-qua.txt` (lần chạy sau khi bake, đã đi dạo). Ba câu đầu quan trọng nhất:
 
 ```text
 1. Chỉ đi dạo và nhìn ngó có thích không? Chỗ nào muốn đứng lại lâu, chỗ nào chán:
@@ -311,6 +360,7 @@ và sau bake, và mẫu này. Ba câu đầu quan trọng nhất:
 3. Có đạt 60 FPS không (số BENCH sau khi bake, và lúc bật F3 đi dạo):
 
 Bake: xong / lỗi, mất bao lâu:
+Nếu dưới 60 FPS, ba cách thử (tắt đèn pin / scale 0.5 / tắt lớp loang) cho ra:
 Trước và sau bake: đẹp hơn / xấu hơn ở chỗ nào:
 Đèn chớp: ổn / khó chịu
 Độ phân giải màn hình:

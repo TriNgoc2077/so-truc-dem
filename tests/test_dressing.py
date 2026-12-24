@@ -18,6 +18,29 @@ ON_FLOOR = ("cua_go", "chuong_cop", "ban_tho", "dep", "chau_cay", "ban_tron", "g
             "ghe_phu_khan", "tham_chan", "khung_cua", "canh_cua")
 
 
+def emits(material):
+    if material.path:
+        material = flatten.read(flatten.local(material.path))[2][""]
+    return material.props.get("emission_enabled") == "true"
+
+
+def glow_state(item):
+    """(số mặt tự sáng, số mặt) của một lưới, tính cả vật liệu ghi đè trên node."""
+    if item.kind == "glb":
+        part = glb_info.parts(item.source)[item.path.rpartition("/")[2]]
+        surfaces, own = part.surfaces, set(part.glowing)
+    else:
+        mesh = item.props["@mesh"]
+        material = flatten.link(mesh.props.get("material"), mesh.items)
+        surfaces, own = 1, {0} if material and emits(material) else set()
+    lit = 0
+    for k in range(surfaces):
+        over = item.props.get("@material_override") \
+            or item.props.get(f"@surface_material_override/{k}")
+        lit += emits(over) if over else k in own
+    return lit, surfaces
+
+
 def overlap(a, b):
     """Độ lún nhỏ nhất theo ba trục của hai khung bao; âm hoặc 0 là không chạm."""
     return min(min(a[1][k], b[1][k]) - max(a[0][k], b[0][k]) for k in range(3))
@@ -273,17 +296,10 @@ class DressingTest(unittest.TestCase):
     def test_glowing_parts_are_not_baked_twice(self):
         glowing = {}
         for path, item in self.items.items():
-            if item.kind == "glb":
-                part = glb_info.parts(item.source)[path.rpartition("/")[2]]
-                if part.glows:
-                    glowing[path] = part.glows == part.surfaces
-            elif item.kind == "MeshInstance3D":
-                mesh = item.props["@mesh"]
-                paint = flatten.link(mesh.props.get("material"), mesh.items)
-                if paint and paint.path:
-                    paint = flatten.read(flatten.local(paint.path))[2][""]
-                if paint and paint.props.get("emission_enabled") == "true":
-                    glowing[path] = True
+            if item.kind in ("glb", "MeshInstance3D"):
+                lit, surfaces = glow_state(item)
+                if lit:
+                    glowing[path] = lit == surfaces
         for name in ("den_nam/ong_sang", "ban_tho/den_do", "ban_tho/do_tho", "tivi/than", "Ban/bong_den"):
             self.assertTrue(any(path.endswith(name) for path in glowing), name)
         for path, whole in glowing.items():             # chỉ gi_mode 1 mới vào lightmap

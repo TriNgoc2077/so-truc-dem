@@ -94,7 +94,7 @@ size = Vector3(0.4005, 0.923, 0.4938)
 [sub_resource type="BoxShape3D" id="khoi_ghe_phu_khan"]
 size = Vector3(0.48, 0.92, 0.52)
 
-[sub_resource type="BoxMesh" id="luoi_go_cua_box_0.46_0.52_1"]
+[sub_resource type="BoxMesh" id="luoi_go_cua_box_0p46_0p52_1"]
 add_uv2 = true
 material = ExtResource("r17")
 size = Vector3(0.46, 0.52, 1)
@@ -102,7 +102,7 @@ size = Vector3(0.46, 0.52, 1)
 [sub_resource type="BoxShape3D" id="khoi_tu_tivi"]
 size = Vector3(0.46, 0.52, 1)
 
-[sub_resource type="BoxMesh" id="luoi_go_cua_box_1.7_0.08_1.94"]
+[sub_resource type="BoxMesh" id="luoi_go_cua_box_1p7_0p08_1p94"]
 add_uv2 = true
 material = ExtResource("r17")
 size = Vector3(1.7, 0.08, 1.94)
@@ -110,7 +110,7 @@ size = Vector3(1.7, 0.08, 1.94)
 [sub_resource type="BoxShape3D" id="khoi_phan_mat"]
 size = Vector3(1.7, 0.08, 1.94)
 
-[sub_resource type="BoxMesh" id="luoi_go_cua_box_0.1_0.36_0.1"]
+[sub_resource type="BoxMesh" id="luoi_go_cua_box_0p1_0p36_0p1"]
 add_uv2 = true
 material = ExtResource("r17")
 size = Vector3(0.1, 0.36, 0.1)
@@ -120,7 +120,7 @@ albedo_color = Color(0.611765, 0.541176, 0.333333, 1)
 metallic = 0
 roughness = 0.95
 
-[sub_resource type="BoxMesh" id="luoi_chieu_box_1.56_0.01_1.84"]
+[sub_resource type="BoxMesh" id="luoi_chieu_box_1p56_0p01_1p84"]
 add_uv2 = true
 material = SubResource("son_chieu")
 size = Vector3(1.56, 0.01, 1.84)
@@ -130,12 +130,12 @@ albedo_color = Color(0.541176, 0.560784, 0.576471, 1)
 metallic = 0
 roughness = 0.95
 
-[sub_resource type="BoxMesh" id="luoi_goi_box_0.52_0.09_0.3"]
+[sub_resource type="BoxMesh" id="luoi_goi_box_0p52_0p09_0p3"]
 add_uv2 = true
 material = SubResource("son_goi")
 size = Vector3(0.52, 0.09, 0.3)
 
-[sub_resource type="BoxMesh" id="luoi_go_cua_box_1.2_1.9_0.52"]
+[sub_resource type="BoxMesh" id="luoi_go_cua_box_1p2_1p9_0p52"]
 add_uv2 = true
 material = ExtResource("r17")
 size = Vector3(1.2, 1.9, 0.52)
@@ -143,7 +143,7 @@ size = Vector3(1.2, 1.9, 0.52)
 [sub_resource type="BoxShape3D" id="khoi_tu_ao_than"]
 size = Vector3(1.2, 1.9, 0.52)
 
-[sub_resource type="BoxMesh" id="luoi_go_cua_box_0.565_1.66_0.02"]
+[sub_resource type="BoxMesh" id="luoi_go_cua_box_0p565_1p66_0p02"]
 add_uv2 = true
 material = ExtResource("r17")
 size = Vector3(0.565, 1.66, 0.02)
@@ -153,7 +153,7 @@ albedo_color = Color(0.709804, 0.541176, 0.235294, 1)
 metallic = 0.9
 roughness = 0.35
 
-[sub_resource type="SphereMesh" id="luoi_num_cua_ball_0.026_0.026_0.026"]
+[sub_resource type="SphereMesh" id="luoi_num_cua_ball_0p026_0p026_0p026"]
 material = SubResource("son_num_cua")
 radius = 0.013
 height = 0.026
@@ -165,7 +165,7 @@ albedo_color = Color(0.129412, 0.117647, 0.109804, 1)
 metallic = 0
 roughness = 0.7
 
-[sub_resource type="CylinderMesh" id="luoi_day_dien_rod_0.01_1.07_0.01"]
+[sub_resource type="CylinderMesh" id="luoi_day_dien_rod_0p01_1p07_0p01"]
 material = SubResource("son_day_dien")
 top_radius = 0.005
 bottom_radius = 0.005
@@ -179,7 +179,7 @@ metallic = 0
 roughness = 0.45
 cull_mode = 2
 
-[sub_resource type="CylinderMesh" id="luoi_chao_den_shade_0.36_0.12_0.36"]
+[sub_resource type="CylinderMesh" id="luoi_chao_den_shade_0p36_0p12_0p36"]
 material = SubResource("son_chao_den")
 top_radius = 0.0432
 bottom_radius = 0.18
@@ -197,7 +197,7 @@ emission_enabled = true
 emission = Color(1, 0.811765, 0.52549, 1)
 emission_energy_multiplier = 5
 
-[sub_resource type="SphereMesh" id="luoi_bong_den_am_ball_0.062_0.075_0.062"]
+[sub_resource type="SphereMesh" id="luoi_bong_den_am_ball_0p062_0p075_0p062"]
 material = SubResource("son_bong_den_am")
 radius = 0.031
 height = 0.075
@@ -209,7 +209,7 @@ albedo_color = Color(0.72549, 0.737255, 0.737255, 1)
 metallic = 0.7
 roughness = 0.35
 
-[sub_resource type="BoxMesh" id="luoi_vi_nhom_box_0.052_0.003_0.105"]
+[sub_resource type="BoxMesh" id="luoi_vi_nhom_box_0p052_0p003_0p105"]
 material = SubResource("son_vi_nhom")
 size = Vector3(0.052, 0.003, 0.105)
 
@@ -218,7 +218,7 @@ albedo_color = Color(0.913725, 0.866667, 0.760784, 1)
 metallic = 0
 roughness = 0.45
 
-[sub_resource type="SphereMesh" id="luoi_vien_thuoc_ball_0.013_0.007_0.013"]
+[sub_resource type="SphereMesh" id="luoi_vien_thuoc_ball_0p013_0p007_0p013"]
 material = SubResource("son_vien_thuoc")
 radius = 0.0065
 height = 0.007
@@ -233,11 +233,11 @@ emission_enabled = true
 emission = Color(1, 0.705882, 0.360784, 1)
 emission_energy_multiplier = 2.2
 
-[sub_resource type="BoxMesh" id="luoi_khe_cua_box_0.72_0.006_0.018"]
+[sub_resource type="BoxMesh" id="luoi_khe_cua_box_0p72_0p006_0p018"]
 material = SubResource("son_khe_cua")
 size = Vector3(0.72, 0.006, 0.018)
 
-[sub_resource type="SphereMesh" id="luoi_bong_den_am_ball_0.06_0.08_0.06"]
+[sub_resource type="SphereMesh" id="luoi_bong_den_am_ball_0p06_0p08_0p06"]
 material = SubResource("son_bong_den_am")
 radius = 0.03
 height = 0.08
@@ -624,190 +624,190 @@ visibility_range_end_margin = 1.0
 [node name="tu_tivi" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.76, 3.66, -7.9)
 gi_mode = 1
-mesh = SubResource("luoi_go_cua_box_0.46_0.52_1")
+mesh = SubResource("luoi_go_cua_box_0p46_0p52_1")
 
 [node name="phan_mat" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.12, 3.8, -12)
 gi_mode = 1
-mesh = SubResource("luoi_go_cua_box_1.7_0.08_1.94")
+mesh = SubResource("luoi_go_cua_box_1p7_0p08_1p94")
 
 [node name="phan_chan_0" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.37, 3.58, -12.87)
 gi_mode = 1
-mesh = SubResource("luoi_go_cua_box_0.1_0.36_0.1")
+mesh = SubResource("luoi_go_cua_box_0p1_0p36_0p1")
 
 [node name="phan_chan_1" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.87, 3.58, -12.87)
 gi_mode = 1
-mesh = SubResource("luoi_go_cua_box_0.1_0.36_0.1")
+mesh = SubResource("luoi_go_cua_box_0p1_0p36_0p1")
 
 [node name="phan_chan_2" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.37, 3.58, -11.13)
 gi_mode = 1
-mesh = SubResource("luoi_go_cua_box_0.1_0.36_0.1")
+mesh = SubResource("luoi_go_cua_box_0p1_0p36_0p1")
 
 [node name="phan_chan_3" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.87, 3.58, -11.13)
 gi_mode = 1
-mesh = SubResource("luoi_go_cua_box_0.1_0.36_0.1")
+mesh = SubResource("luoi_go_cua_box_0p1_0p36_0p1")
 
 [node name="phan_chieu" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.12, 3.845, -12)
 gi_mode = 1
-mesh = SubResource("luoi_chieu_box_1.56_0.01_1.84")
+mesh = SubResource("luoi_chieu_box_1p56_0p01_1p84")
 
 [node name="phan_goi" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 3.895, -12.68)
 gi_mode = 1
-mesh = SubResource("luoi_goi_box_0.52_0.09_0.3")
+mesh = SubResource("luoi_goi_box_0p52_0p09_0p3")
 
 [node name="tu_ao_than" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 4.35, -12.73)
 gi_mode = 1
-mesh = SubResource("luoi_go_cua_box_1.2_1.9_0.52")
+mesh = SubResource("luoi_go_cua_box_1p2_1p9_0p52")
 
 [node name="tu_ao_canh_0" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.993, 4.4, -12.46)
 gi_mode = 1
-mesh = SubResource("luoi_go_cua_box_0.565_1.66_0.02")
+mesh = SubResource("luoi_go_cua_box_0p565_1p66_0p02")
 
 [node name="tu_ao_canh_1" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.407, 4.4, -12.46)
 gi_mode = 1
-mesh = SubResource("luoi_go_cua_box_0.565_1.66_0.02")
+mesh = SubResource("luoi_go_cua_box_0p565_1p66_0p02")
 
 [node name="tu_ao_num_0" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.76, 4.4, -12.438)
 gi_mode = 2
 visibility_range_end = 10
-mesh = SubResource("luoi_num_cua_ball_0.026_0.026_0.026")
+mesh = SubResource("luoi_num_cua_ball_0p026_0p026_0p026")
 
 [node name="tu_ao_num_1" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.64, 4.4, -12.438)
 gi_mode = 2
 visibility_range_end = 10
-mesh = SubResource("luoi_num_cua_ball_0.026_0.026_0.026")
+mesh = SubResource("luoi_num_cua_ball_0p026_0p026_0p026")
 
 [node name="den_an_day" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 6.065, -9.4)
 gi_mode = 2
-mesh = SubResource("luoi_day_dien_rod_0.01_1.07_0.01")
+mesh = SubResource("luoi_day_dien_rod_0p01_1p07_0p01")
 
 [node name="den_an_chao" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 5.47, -9.4)
 gi_mode = 2
 cast_shadow = 0
-mesh = SubResource("luoi_chao_den_shade_0.36_0.12_0.36")
+mesh = SubResource("luoi_chao_den_shade_0p36_0p12_0p36")
 
 [node name="den_an_bong" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 5.43, -9.4)
 gi_mode = 0
 cast_shadow = 0
-mesh = SubResource("luoi_bong_den_am_ball_0.062_0.075_0.062")
+mesh = SubResource("luoi_bong_den_am_ball_0p062_0p075_0p062")
 
 [node name="thuoc_day_vi" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.212, 4.1415, -9.53)
 gi_mode = 2
 visibility_range_end = 5
-mesh = SubResource("luoi_vi_nhom_box_0.052_0.003_0.105")
+mesh = SubResource("luoi_vi_nhom_box_0p052_0p003_0p105")
 
 [node name="thuoc_day_00" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.145, -9.57)
 gi_mode = 2
 visibility_range_end = 5
-mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+mesh = SubResource("luoi_vien_thuoc_ball_0p013_0p007_0p013")
 
 [node name="thuoc_day_01" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.145, -9.55)
 gi_mode = 2
 visibility_range_end = 5
-mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+mesh = SubResource("luoi_vien_thuoc_ball_0p013_0p007_0p013")
 
 [node name="thuoc_day_02" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.145, -9.53)
 gi_mode = 2
 visibility_range_end = 5
-mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+mesh = SubResource("luoi_vien_thuoc_ball_0p013_0p007_0p013")
 
 [node name="thuoc_day_03" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.145, -9.51)
 gi_mode = 2
 visibility_range_end = 5
-mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+mesh = SubResource("luoi_vien_thuoc_ball_0p013_0p007_0p013")
 
 [node name="thuoc_day_04" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.145, -9.49)
 gi_mode = 2
 visibility_range_end = 5
-mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+mesh = SubResource("luoi_vien_thuoc_ball_0p013_0p007_0p013")
 
 [node name="thuoc_day_10" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.224, 4.145, -9.57)
 gi_mode = 2
 visibility_range_end = 5
-mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+mesh = SubResource("luoi_vien_thuoc_ball_0p013_0p007_0p013")
 
 [node name="thuoc_day_11" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.224, 4.145, -9.55)
 gi_mode = 2
 visibility_range_end = 5
-mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+mesh = SubResource("luoi_vien_thuoc_ball_0p013_0p007_0p013")
 
 [node name="thuoc_day_12" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.224, 4.145, -9.53)
 gi_mode = 2
 visibility_range_end = 5
-mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+mesh = SubResource("luoi_vien_thuoc_ball_0p013_0p007_0p013")
 
 [node name="thuoc_day_13" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.224, 4.145, -9.51)
 gi_mode = 2
 visibility_range_end = 5
-mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+mesh = SubResource("luoi_vien_thuoc_ball_0p013_0p007_0p013")
 
 [node name="thuoc_day_14" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.224, 4.145, -9.49)
 gi_mode = 2
 visibility_range_end = 5
-mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+mesh = SubResource("luoi_vien_thuoc_ball_0p013_0p007_0p013")
 
 [node name="thuoc_het_vi" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.588, 4.1415, -9.27)
 gi_mode = 2
 visibility_range_end = 5
-mesh = SubResource("luoi_vi_nhom_box_0.052_0.003_0.105")
+mesh = SubResource("luoi_vi_nhom_box_0p052_0p003_0p105")
 
 [node name="khe_202" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.955, 3.4045, 2)
 gi_mode = 0
 cast_shadow = 0
 visibility_range_end = 16
-mesh = SubResource("luoi_khe_cua_box_0.72_0.006_0.018")
+mesh = SubResource("luoi_khe_cua_box_0p72_0p006_0p018")
 
 [node name="khe_205" type="MeshInstance3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 3.4045, 5.955)
 gi_mode = 0
 cast_shadow = 0
 visibility_range_end = 16
-mesh = SubResource("luoi_khe_cua_box_0.72_0.006_0.018")
+mesh = SubResource("luoi_khe_cua_box_0p72_0p006_0p018")
 
 [node name="bong_cau_thang" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.14, 4.55, 0)
 gi_mode = 0
 cast_shadow = 0
-mesh = SubResource("luoi_bong_den_am_ball_0.06_0.08_0.06")
+mesh = SubResource("luoi_bong_den_am_ball_0p06_0p08_0p06")
 
 [node name="bong_chuong_cop" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.42, 5.3, -0.95)
 gi_mode = 0
 cast_shadow = 0
-mesh = SubResource("luoi_bong_den_am_ball_0.06_0.08_0.06")
+mesh = SubResource("luoi_bong_den_am_ball_0p06_0p08_0p06")
 
 [node name="bong_tang5" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.94, 16.3, 1)
 gi_mode = 0
 cast_shadow = 0
-mesh = SubResource("luoi_bong_den_am_ball_0.06_0.08_0.06")
+mesh = SubResource("luoi_bong_den_am_ball_0p06_0p08_0p06")
 
 [node name="sang_bac_trai" type="SpotLight3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 0.500011, 0.866019, 0, 0.866019, -0.500011, -4.2, 5.96, -5.7)

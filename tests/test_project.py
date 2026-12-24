@@ -107,6 +107,16 @@ class CheckTest(unittest.TestCase):
                   '[sub_resource type="BoxShape3D" id="shape"]')
         self.assertError("main.tscn", "trùng", "shape")
 
+    def test_id_characters_godot_rejects(self):
+        self.edit("main.tscn", 'id="shape"', 'id="shape_0.5"')
+        self.edit("main.tscn", 'SubResource("shape")', 'SubResource("shape_0.5")')
+        self.assertError("main.tscn", "shape_0.5", "ký tự")
+
+    def test_id_characters_in_resource_file(self):
+        self.write("m.tres", '[gd_resource type="Material" format=3]\n\n'
+                   '[ext_resource type="Script" path="res://thing.gd" id="1-a"]\n')
+        self.assertError("m.tres", "1-a", "ký tự")
+
     def test_undeclared_sub_resource(self):
         self.edit("main.tscn", 'SubResource("shape")', 'SubResource("khac")')
         self.assertError("main.tscn", "khac")
@@ -192,20 +202,40 @@ class RepoTest(unittest.TestCase):
     def test_repo_is_clean(self):
         self.assertEqual(project_check.check(ROOT), [])
 
+    def assertOneLightmap(self, main_text, scenes):
+        """Đọc theo thuộc tính: Godot thêm uid, unique_id vào đầu mục mỗi khi lưu lại."""
+        def read(text):
+            return project_check.sections(*project_check.mask(text, project_check.CFG_TOKEN)), \
+                project_check.mask(text, project_check.CFG_TOKEN)[1]
+
+        parts, strings = read(main_text)
+        nodes = [p for p in parts if p.kind == "node"]
+        lightmaps = [(p.attrs["name"], p.attrs.get("parent")) for p in nodes
+                     if p.attrs.get("type") == "LightmapGI"]
+        self.assertEqual(lightmaps, [("LightmapGI", "KhuNha")])
+        paths = {p.attrs["id"]: p.attrs["path"] for p in parts if p.kind == "ext_resource"}
+        for name, area in (("San", "san"), ("Tang2", "tang2")):
+            child, = [p for p in nodes if p.attrs["name"] == name
+                      and p.attrs.get("parent") == "KhuNha"]
+            ident = project_check.reference(child.attrs.get("instance", ""), strings)
+            self.assertEqual(paths.get(ident), f"res://scenes/areas/{area}.tscn")
+            inner, _ = read(scenes[area])
+            self.assertIn(f"res://scenes/generated/{area}.tscn",
+                          [p.attrs["path"] for p in inner if p.kind == "ext_resource"])
+            root = next(p for p in inner if p.kind == "node")
+            self.assertEqual((root.attrs["name"], root.attrs.get("type")), (name, "Node3D"))
+            self.assertNotIn("LightmapGI", scenes[area])
+        self.assertNotIn("scenes/generated", main_text)
+
     def test_one_lightmap_beside_the_areas(self):
         main = self.text("src/main/main.tscn")
-        self.assertEqual(main.count('type="LightmapGI"'), 1)
-        self.assertIn('[node name="LightmapGI" type="LightmapGI" parent="KhuNha"]', main)
-        for name, area in (("San", "san"), ("Tang2", "tang2")):
-            ident, = re.findall(
-                rf'path="res://scenes/areas/{area}\.tscn" id="([^"]+)"', main)
-            self.assertIn(f'[node name="{name}" parent="KhuNha" '
-                          f'instance=ExtResource("{ident}")]', main)
-            scene = self.text(f"scenes/areas/{area}.tscn")
-            self.assertIn(f'path="res://scenes/generated/{area}.tscn"', scene)
-            self.assertIn(f'[node name="{name}" type="Node3D"]', scene)
-            self.assertNotIn("LightmapGI", scene)
-        self.assertNotIn("scenes/generated", main)
+        scenes = {a: self.text(f"scenes/areas/{a}.tscn") for a in ("san", "tang2")}
+        self.assertOneLightmap(main, scenes)
+        saved = lambda text: re.sub(r"^(\[node .*)\]$", r"\1 unique_id=123]", text, flags=re.M)
+        self.assertOneLightmap(saved(main), {a: saved(t) for a, t in scenes.items()})
+        with self.assertRaises(AssertionError):
+            self.assertOneLightmap(main + '\n[node name="Hai" type="LightmapGI" parent="."]\n',
+                                   scenes)
 
     def test_checklist_numbers_match_repo(self):
         checklist = self.text("docs/checklists/thu-o-nha.md")

@@ -162,6 +162,10 @@ class Project:
         parts = sections(masked, strings)
         for section_kind, call in (("ext_resource", "ExtResource"), ("sub_resource", "SubResource")):
             ids = [s.attrs.get("id") for s in parts if s.kind == section_kind]
+            # Godot chỉ nhận chữ, số, "_" trong id của sub_resource (resource.cpp, 4.8);
+            # id ext_resource không bị soát như vậy nhưng ta giữ chung một quy tắc.
+            for ident in sorted({i for i in ids if i and not re.fullmatch(r"[A-Za-z0-9_]+", i)}):
+                self.error(name, f'id {section_kind} "{ident}" có ký tự ngoài A-Z a-z 0-9 _')
             for ident in sorted({i for i in ids if ids.count(i) > 1}):
                 self.error(name, f'id {section_kind} trùng: "{ident}"')
             used = {strings[int(n)] for n in re.findall(rf'\b{call}\(\s*"(\d+)"\s*\)', masked)}

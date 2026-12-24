@@ -1,0 +1,14 @@
+# Chữ dùng LF ở mọi máy, kể cả Windows: file chép về còn so được với file script sinh.
+# tools/kiem_tra.ps1 vẫn giữ BOM, PowerShell 5.1 đọc được xuống dòng LF.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.glb binary
+*.lmbake binary
+*.exr binary
+*.unwrap_cache binary

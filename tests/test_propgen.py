@@ -348,9 +348,11 @@ class ModelTest(unittest.TestCase):
         self.assertLess(z_of("mam_com", "bat_2", material="com")[1], 0)
         for name, node, made in (("tivi", "man_hinh", "kinh_man_hinh"),
                                  ("di_anh_thang", "than", "anh"), ("di_anh_liec", "than", "anh")):
-            for _, material, (a, b, c) in triangles(model(name), node):
-                if material["name"] == made:
-                    self.assertGreater(cross(sub(b, a), sub(c, a))[2], 0)
+            found = [cross(sub(b, a), sub(c, a))[2]
+                     for _, material, (a, b, c) in triangles(model(name), node)
+                     if material["name"] == made]
+            self.assertTrue(found, f"{name}: không còn vật liệu {made}")
+            self.assertGreater(min(found), 0, name)
 
     def test_materials(self):
         for name in props.ALL:
@@ -490,12 +492,10 @@ class BuildTest(unittest.TestCase):
         ids = set()
         for name in props.ALL:
             text = (build.MODELS / f"{name}.glb.import").read_text(encoding="utf-8")
-            self.assertEqual(text, build.scene_import(name))
-            for line in ('importer="scene"', "importer_version=1", 'type="PackedScene"',
-                         "gltf/embedded_image_handling=2", "gltf/texture_map_mode=1",
-                         f"meshes/light_baking={build.light_baking(name)}",
-                         f'source_file="res://assets/models/{name}.glb"'):
-                self.assertIn(line, text.splitlines())
+            # Godot ghi lại file .import khi nhập: đủ mọi dòng script viết là được,
+            # thứ tự khác hay thêm dòng thì không sao.
+            self.assertLessEqual(set(build.scene_import(name).splitlines()),
+                                 set(text.splitlines()), name)
             ids.add(re.search(r'uid="(.+)"', text).group(1))
         self.assertEqual(len(ids), len(props.ALL))
         for name in ("dep", "di_anh_thang", "di_anh_liec", "quat_tran"):
