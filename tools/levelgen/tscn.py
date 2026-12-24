@@ -29,11 +29,17 @@ def node(name, kind, parent=None, *lines):
 
 
 def render(root_name, boxes):
+    """Mỗi cảnh: các mesh, rồi tối đa một thân `than` (lớp 1) và một `chan` (lớp 2).
+
+    Mỗi khối va chạm là một shape con mang tên khối; metadata `vat_lieu` để sau
+    này biết người chơi đang giẫm lên mặt gì.
+    """
     materials = sorted({b.material for b in boxes if b.visible})
     ext = [f'[ext_resource type="Material" path="{MATERIAL_PATH.format(m)}" id="mat_{m}"]'
            for m in materials]
     sub = []
     nodes = [node(root_name, "Node3D")]
+    bodies = {"than": [], "chan": []}
     for box in boxes:
         place = f"transform = {transform(box)}"
         if box.visible:
@@ -52,16 +58,15 @@ def render(root_name, boxes):
                 f'[sub_resource type="BoxShape3D" id="{shape}"]',
                 f"size = {vector(box.size)}",
             ]))
-            if box.visible:     # thân va chạm nằm dưới mesh, dùng chung vị trí
-                nodes.append(node("than", "StaticBody3D", box.name))
-                body = f"{box.name}/than"
-            else:
-                # chắn ẩn chan_* ở riêng lớp 2 "barrier" để tia chụp ảnh đi xuyên qua
-                layer = ["collision_layer = 2"] if box.name.startswith("chan_") else []
-                nodes.append(node(box.name, "StaticBody3D", ".", place, *layer))
-                body = box.name
-            nodes.append(node("hinh", "CollisionShape3D", body,
-                              f'shape = SubResource("{shape}")'))
+            # chắn ẩn chan_* ở riêng lớp 2 "barrier" để tia chụp ảnh đi xuyên qua
+            body = "chan" if box.name.startswith("chan_") else "than"
+            bodies[body].append(node(box.name, "CollisionShape3D", body, place,
+                                     f'shape = SubResource("{shape}")',
+                                     f'metadata/vat_lieu = "{box.material}"'))
+    for name, shapes in bodies.items():
+        if shapes:
+            layer = ["collision_layer = 2"] if name == "chan" else []
+            nodes += [node(name, "StaticBody3D", ".", *layer), *shapes]
     blocks = ["[gd_scene format=3]"]
     if ext:
         blocks.append("\n".join(ext))

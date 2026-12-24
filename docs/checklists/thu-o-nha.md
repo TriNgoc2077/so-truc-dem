@@ -1,6 +1,6 @@
-# Trạm A: đi thử khối xám (làm ở máy nhà)
+# Thử game ở máy nhà
 
-Code này **chưa chạy thử lần nào**. Gặp lỗi đỏ là chuyện có thể xảy ra, cứ chép lại rồi gửi.
+Code này **chưa chạy thử lần nào**. Gặp lỗi đỏ là chuyện có thể xảy ra, bạn chỉ cần gửi lại file kết quả.
 
 ## 1. Tải Godot (một lần)
 
@@ -15,34 +15,47 @@ Code này **chưa chạy thử lần nào**. Gặp lỗi đỏ là chuyện có 
 Chọn một cách:
 
 - USB: chép cả thư mục `game`, kể cả thư mục ẩn `.git`. Bỏ `.venv` và `.godot` nếu có.
-- Repo **riêng tư** của bạn: đẩy nhánh `moc-1-goc-tang-2` lên, rồi ở nhà clone và chuyển sang nhánh đó.
+- Repo **riêng tư** của bạn: đẩy nhánh `hoan-thien` lên, rồi ở nhà clone và chuyển sang nhánh đó.
 
 ## 3. Chạy
 
-Mở **PowerShell**, đi vào thư mục dự án (chỗ có `project.godot`). Sửa đường dẫn cho đúng máy bạn:
+Mở **PowerShell** (có sẵn trong Windows), đi vào thư mục dự án, chỗ có file `project.godot`:
 
 ```powershell
 cd C:\duong\dan\game
-$godot = (Get-ChildItem C:\Godot -Recurse -Filter *_console.exe).FullName
-$godot
 ```
 
-Dòng `$godot` phải in ra **đúng một** đường dẫn. Không in gì, hoặc in nhiều dòng, thì xem lại thư mục giải nén
-(đổi `C:\Godot` nếu bạn giải nén chỗ khác, và chỉ để một bản Godot trong đó).
-
-Lệnh trong các tài liệu khác viết là `godot`; ở đây là `& $godot`. Chạy **đúng thứ tự**, lần đầu phải import trước:
+### Kiểm tra (một lệnh)
 
 ```powershell
-& $godot --headless --path . --import
-& $godot --headless --path . --script tests/run_tests.gd
-& $godot --path .
-& $godot --path . -- --bench
+powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1
 ```
 
-Lệnh 3 để đi dạo. Chuột bị giữ trong cửa sổ và thanh tiêu đề có thể nằm ngoài màn hình:
-**Alt+F4 để thoát, Esc để nhả chuột**.
+`-ExecutionPolicy Bypass` chỉ cho phép chạy script trong đúng lần này, không đổi cài đặt của Windows.
 
-Lệnh 4 tự chạy khoảng 35 giây (lần đầu có thể lâu hơn vì phải dựng shader) rồi tự thoát.
+Lệnh tự làm bốn việc: nhập tài nguyên, nạp thử mọi file, chạy test, đo tốc độ. Mất vài phút, lần đầu lâu hơn.
+Đến bước đo, một cửa sổ game mở ra, tự chạy khoảng 35 giây rồi tự đóng.
+Nếu cửa sổ không tự đóng thì cứ để yên, tối đa 10 phút script sẽ tự tắt nó.
+**Đừng chạm chuột phím, đừng thu nhỏ cửa sổ khi đang đo.** Một bước hỏng thì các bước sau vẫn chạy.
+
+Xong, màn hình hiện mục **TÓM TẮT**, và có file **`ket-qua.txt`** trong thư mục dự án.
+
+Godot giải nén chỗ khác `C:\Godot` thì thêm đường dẫn tới file `_console.exe`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Godot "D:\cho-khac\Godot_v4.8-stable_win64_console.exe"
+```
+
+### Đi dạo
+
+Chạy sau bước kiểm tra:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
+```
+
+(Thêm `-Godot "..."` như trên nếu cần.) Chuột bị giữ trong cửa sổ và thanh tiêu đề có thể nằm ngoài màn hình:
+**Alt+F4 để thoát, Esc để nhả chuột**. Thoát game xong, chữ lỗi (nếu có) được ghi thêm vào cuối `ket-qua.txt`.
 
 ## 4. Điều khiển
 
@@ -67,13 +80,14 @@ Bạn bắt đầu ở hành lang tầng 2, nhìn ra giếng trời. Cầu thang
 
 ## 6. Việc cần kiểm
 
-- [ ] **Test:** lệnh 1 và 2 không có lỗi, và lệnh 2 in đúng dòng `PASS 11`.
-      Không thấy dòng này, hoặc số khác 11, là **không đạt**.
+- [ ] **Tóm tắt:** cả bốn bước ghi **ĐẠT**.
+- [ ] **Nạp file:** có dòng `LOAD OK 17`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 11`. Không thấy dòng này, hoặc số khác 11, là **không đạt**.
+- [ ] **Đo:** có dòng `BENCH`.
 - [ ] **Cầu thang:** bạn bắt đầu ở tầng 2, nên trước hết đi cầu thang phía đông **xuống sân**, rồi đi lên lại.
       Cả hai chiều không bị khựng.
 - [ ] **Lan can:** cố lọt qua lan can quanh giếng trời và chỗ đầu cầu thang tầng 2: không rơi xuống.
 - [ ] **Căn 203:** vào được (cửa đang mở nằm ngay sau lưng bạn lúc bắt đầu).
-- [ ] **Đo:** chạy lệnh 4, chép dòng `BENCH`. Đừng chạm chuột phím, đừng thu nhỏ cửa sổ khi đang đo.
 
 Để ý thêm ba chỗ, gặp thì ghi lại:
 
@@ -83,25 +97,26 @@ Bạn bắt đầu ở hành lang tầng 2, nhìn ra giếng trời. Cầu thang
 
 ## 7. Kiểm tra card đồ họa
 
-Đầu phần chữ in ra của lệnh 3 hoặc 4 có dòng `... Using Device #...`. Phải là **NVIDIA GeForce GTX 1650**.
+Trong mục TÓM TẮT, dưới bước đo, có dòng `... Using Device #...`. Phải là **NVIDIA GeForce GTX 1650**.
 Nếu là Intel thì số đo vô nghĩa: vào Settings > System > Display > Graphics, thêm cả hai file `.exe` của Godot,
 chọn **High performance**, rồi chạy lại.
 
 Số `BENCH` lần này chỉ là mốc so sánh cho khối xám, chưa phải kết quả đạt hay trượt của game.
 
-## 8. Gửi lại (chép mẫu này)
+## 8. Gửi lại
+
+Gửi file **`ket-qua.txt`** (sau khi đã đi dạo), kèm mẫu này:
 
 ```text
-Card đồ họa (dòng Using Device):
 Độ phân giải màn hình:
-PASS:
-BENCH:
 Cầu thang lên xuống: đạt / không, vì ...
 Lan can: đạt / không, vì ...
 Căn 203: đạt / không, vì ...
 Lún chân ở bậc:
 Đèn pin:
 Vướng ở chỗ nối thang:
-Chữ lỗi (chép nguyên văn):
+Lỗi khác bạn thấy:
 Ảnh chụp màn hình (Win+Shift+S): đính kèm
 ```
+
+Nếu lệnh không chạy được và không có `ket-qua.txt`, chép nguyên văn chữ trên màn hình PowerShell.

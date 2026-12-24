@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
-[ext_resource type="PackedScene" path="res://scenes/generated/tang2.tscn" id="2_tang2"]
-[ext_resource type="PackedScene" path="res://scenes/generated/san.tscn" id="3_san"]
+[ext_resource type="PackedScene" path="res://scenes/areas/tang2.tscn" id="2_tang2"]
+[ext_resource type="PackedScene" path="res://scenes/areas/san.tscn" id="3_san"]
 [ext_resource type="PackedScene" path="res://src/player/player.tscn" id="4_player"]
 [ext_resource type="Script" path="res://src/debug/bench.gd" id="5_bench"]
 
@@ -34,17 +34,13 @@ script = ExtResource("1_main")
 [node name="MoiTruong" type="WorldEnvironment" parent="."]
 environment = SubResource("environment")
 
-[node name="KhuTang2" type="Node3D" parent="."]
+[node name="KhuNha" type="Node3D" parent="."]
 
-[node name="Tang2" parent="KhuTang2" instance=ExtResource("2_tang2")]
+[node name="San" parent="KhuNha" instance=ExtResource("3_san")]
 
-[node name="LightmapGI" type="LightmapGI" parent="KhuTang2"]
+[node name="Tang2" parent="KhuNha" instance=ExtResource("2_tang2")]
 
-[node name="KhuSan" type="Node3D" parent="."]
-
-[node name="San" parent="KhuSan" instance=ExtResource("3_san")]
-
-[node name="LightmapGI" type="LightmapGI" parent="KhuSan"]
+[node name="LightmapGI" type="LightmapGI" parent="KhuNha"]
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.5, -5)

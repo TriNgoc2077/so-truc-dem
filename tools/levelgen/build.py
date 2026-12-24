@@ -7,11 +7,11 @@ OUTPUT = Path(__file__).resolve().parents[2] / "scenes" / "generated"
 SCENES = {"tang2": "Tang2", "san": "San"}       # khu (cũng là tên file) -> node gốc
 
 
-def main():
+def main(output=OUTPUT):
     boxes = layout.build()
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
     for area, root in SCENES.items():
-        path = OUTPUT / f"{area}.tscn"
+        path = output / f"{area}.tscn"
         text = tscn.render(root, [b for b in boxes if b.area == area])
         path.write_text(text, encoding="utf-8", newline="\n")
         print(path)

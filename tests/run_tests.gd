@@ -13,27 +13,7 @@ extends SceneTree
 # does not report there is only caught when it leaves zero checks.
 
 const TEST_DIR := "res://tests"
-
-
-class ErrorCounter extends Logger:
-	var _mutex := Mutex.new()
-	var _messages: Array[String] = []
-
-	func _log_error(_function: String, file: String, line: int, code: String,
-			rationale: String, _editor_notify: bool, error_type: int,
-			_script_backtraces: Array[ScriptBacktrace]) -> void:
-		if error_type == ERROR_TYPE_WARNING:
-			return
-		_mutex.lock()
-		_messages.append("%s:%d %s" % [file, line, code if rationale.is_empty() else rationale])
-		_mutex.unlock()
-
-	func take() -> Array[String]:
-		_mutex.lock()
-		var taken: Array[String] = _messages.duplicate()
-		_messages.clear()
-		_mutex.unlock()
-		return taken
+const ErrorCounter = preload("res://tests/error_counter.gd")
 
 
 func _initialize() -> void:

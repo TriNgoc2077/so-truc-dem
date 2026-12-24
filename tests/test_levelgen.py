@@ -1,9 +1,13 @@
+import contextlib
+import io
 import itertools
 import math
 import re
+import tempfile
 import unittest
+from pathlib import Path
 
-from tools.levelgen import layout, tscn
+from tools.levelgen import build, layout, tscn
 from tools.levelgen.layout import Box
 
 EPS = 1e-6
@@ -47,6 +51,17 @@ def walk(points, step=0.05):
 def frange(start, stop, step=0.25):
     count = max(1, math.ceil((stop - start) / step))
     return [start + (stop - start) * i / count for i in range(count + 1)]
+
+
+def nodes(text):
+    """(tên, {"type", "parent", "props"}) của từng node trong một cảnh sinh ra."""
+    for block in text.strip().split("\n\n"):
+        head, *lines = block.split("\n")
+        if not head.startswith("[node "):
+            continue
+        attrs = dict(re.findall(r'(\w+)="([^"]*)"', head))
+        yield attrs["name"], {"type": attrs["type"], "parent": attrs.get("parent"),
+                             "props": dict(line.split(" = ", 1) for line in lines)}
 
 
 class LayoutTest(unittest.TestCase):
@@ -241,21 +256,69 @@ class TscnTest(unittest.TestCase):
         used = set(re.findall(r'(?:Sub|Ext)Resource\("([^"]+)"\)', s))
         self.assertEqual(used, set(ids))
 
+    def test_one_body_per_layer(self):
+        # tối đa một thân cho mỗi lớp, nằm ngay dưới gốc; mỗi khối là một shape con
+        boxes = layout.build()
+        for area in ("tang2", "san"):
+            mine = [b for b in boxes if b.area == area]
+            s = tscn.render("T", mine)
+            bodies = {name: head for name, head in nodes(s)
+                      if head["type"] == "StaticBody3D"}
+            barriers = {b.name for b in mine if b.collide and b.name.startswith("chan_")}
+            self.assertEqual(set(bodies), {"than", "chan"} if barriers else {"than"}, area)
+            shapes = {"than": set(), "chan": set()}
+            for name, head in nodes(s):
+                if head["type"] == "CollisionShape3D":
+                    shapes[head["parent"]].add(name)
+            self.assertEqual(shapes["chan"], barriers, area)
+            self.assertEqual(shapes["than"],
+                             {b.name for b in mine if b.collide} - barriers, area)
+            for head in bodies.values():
+                self.assertEqual(head["parent"], ".")
+                self.assertNotIn("transform", head["props"])
+
     def test_barriers_on_their_own_layer(self):
         # chan_* chỉ ở lớp 2 (giá trị 2); mọi thân khác giữ lớp 1 mặc định
         boxes = layout.build()
         s = tscn.render("T", boxes)
-        layered = {}
-        for block in s.split("\n\n"):
-            if "collision_layer" not in block:
-                continue
-            name, kind = re.match(r'\[node name="([^"]+)" type="([^"]+)"', block).groups()
-            self.assertEqual(kind, "StaticBody3D", name)
-            layered[name] = re.findall(r"^collision_layer = (\d+)$", block, re.M)
+        layered = {name: head["props"]["collision_layer"]
+                   for name, head in nodes(s) if "collision_layer" in head["props"]}
+        self.assertEqual(layered, {"chan": "2"})
         barriers = {b.name for b in boxes if b.name.startswith("chan_")}
         self.assertEqual(len(barriers), 5)
-        self.assertEqual(layered, {name: ["2"] for name in barriers})
+        self.assertEqual({name for name, head in nodes(s) if head["parent"] == "chan"},
+                         barriers)
 
+    def test_shapes_carry_box_transform_size_and_material(self):
+        boxes = layout.build()
+        s = tscn.render("T", boxes)
+        shapes = {name: head["props"] for name, head in nodes(s)
+                  if head["type"] == "CollisionShape3D"}
+        sizes = dict(re.findall(
+            r'^\[sub_resource type="BoxShape3D" id="([^"]+)"\]\nsize = (.+)$', s, re.M))
+        self.assertEqual(len(shapes), sum(b.collide for b in boxes))
+        for b in boxes:
+            if not b.collide:
+                continue
+            props = shapes[b.name]
+            self.assertEqual(props["transform"], tscn.transform(b), b.name)
+            self.assertEqual(props["shape"], f'SubResource("shape_{b.name}")')
+            self.assertEqual(sizes[f"shape_{b.name}"], tscn.vector(b.size), b.name)
+            self.assertEqual(props["metadata/vat_lieu"], f'"{b.material}"', b.name)
+        self.assertNotEqual(shapes["doc_1"]["transform"].split(", ")[1], "0")   # dốc nghiêng
+
+
+class BuildTest(unittest.TestCase):
+    def test_committed_scenes_match_generator(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with contextlib.redirect_stdout(io.StringIO()):
+                build.main(Path(tmp))
+            made = {p.name: p.read_bytes() for p in Path(tmp).iterdir()}
+        committed = {p.name: p.read_bytes() for p in build.OUTPUT.glob("*.tscn")}
+        self.assertEqual(sorted(made), sorted(committed))
+        for name, data in made.items():
+            self.assertTrue(data == committed[name],
+                            f"{name} lệch với script sinh; chạy lại tools.levelgen.build")
 
 if __name__ == "__main__":
     unittest.main()
