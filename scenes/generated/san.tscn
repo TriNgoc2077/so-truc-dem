@@ -1,0 +1,246 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/gach_bong.tres" id="mat_gach_bong"]
+[ext_resource type="Material" path="res://assets/materials/sat_son.tres" id="mat_sat_son"]
+[ext_resource type="Material" path="res://assets/materials/tuong_voi.tres" id="mat_tuong_voi"]
+[ext_resource type="Material" path="res://assets/materials/xi_mang.tres" id="mat_xi_mang"]
+
+[sub_resource type="BoxMesh" id="mesh_san_tret_bac"]
+material = ExtResource("mat_gach_bong")
+add_uv2 = true
+size = Vector3(14, 0.2, 2)
+
+[sub_resource type="BoxShape3D" id="shape_san_tret_bac"]
+size = Vector3(14, 0.2, 2)
+
+[sub_resource type="BoxMesh" id="mesh_san_tret_nam"]
+material = ExtResource("mat_gach_bong")
+add_uv2 = true
+size = Vector3(14, 0.2, 2)
+
+[sub_resource type="BoxShape3D" id="shape_san_tret_nam"]
+size = Vector3(14, 0.2, 2)
+
+[sub_resource type="BoxMesh" id="mesh_san_tret_tay"]
+material = ExtResource("mat_gach_bong")
+add_uv2 = true
+size = Vector3(2, 0.2, 8)
+
+[sub_resource type="BoxShape3D" id="shape_san_tret_tay"]
+size = Vector3(2, 0.2, 8)
+
+[sub_resource type="BoxMesh" id="mesh_san_tret_dong"]
+material = ExtResource("mat_gach_bong")
+add_uv2 = true
+size = Vector3(2, 0.2, 8)
+
+[sub_resource type="BoxShape3D" id="shape_san_tret_dong"]
+size = Vector3(2, 0.2, 8)
+
+[sub_resource type="BoxMesh" id="mesh_san_trong"]
+material = ExtResource("mat_xi_mang")
+add_uv2 = true
+size = Vector3(10, 0.2, 8)
+
+[sub_resource type="BoxShape3D" id="shape_san_trong"]
+size = Vector3(10, 0.2, 8)
+
+[sub_resource type="BoxMesh" id="mesh_tuong_tret_nam"]
+material = ExtResource("mat_tuong_voi")
+add_uv2 = true
+size = Vector3(14.4, 3.4, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_tret_nam"]
+size = Vector3(14.4, 3.4, 0.2)
+
+[sub_resource type="BoxMesh" id="mesh_tuong_tret_tay"]
+material = ExtResource("mat_tuong_voi")
+add_uv2 = true
+size = Vector3(0.2, 3.4, 12)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_tret_tay"]
+size = Vector3(0.2, 3.4, 12)
+
+[sub_resource type="BoxMesh" id="mesh_tuong_tret_bac_trai"]
+material = ExtResource("mat_tuong_voi")
+add_uv2 = true
+size = Vector3(4.2, 3.4, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_tret_bac_trai"]
+size = Vector3(4.2, 3.4, 0.2)
+
+[sub_resource type="BoxMesh" id="mesh_tuong_tret_bac_giua"]
+material = ExtResource("mat_tuong_voi")
+add_uv2 = true
+size = Vector3(6, 3.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_tret_bac_giua"]
+size = Vector3(6, 3.2, 0.2)
+
+[sub_resource type="BoxMesh" id="mesh_tuong_tret_bac_phai"]
+material = ExtResource("mat_tuong_voi")
+add_uv2 = true
+size = Vector3(4.2, 3.4, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_tret_bac_phai"]
+size = Vector3(4.2, 3.4, 0.2)
+
+[sub_resource type="BoxMesh" id="mesh_tuong_tret_dong_bac"]
+material = ExtResource("mat_tuong_voi")
+add_uv2 = true
+size = Vector3(0.2, 3.4, 4.5)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_tret_dong_bac"]
+size = Vector3(0.2, 3.4, 4.5)
+
+[sub_resource type="BoxMesh" id="mesh_tuong_tret_dong_gam"]
+material = ExtResource("mat_tuong_voi")
+add_uv2 = true
+size = Vector3(0.2, 3.06, 1.4)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_tret_dong_gam"]
+size = Vector3(0.2, 3.06, 1.4)
+
+[sub_resource type="BoxMesh" id="mesh_tuong_tret_dong_nam"]
+material = ExtResource("mat_tuong_voi")
+add_uv2 = true
+size = Vector3(0.2, 3.4, 4.5)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_tret_dong_nam"]
+size = Vector3(0.2, 3.4, 4.5)
+
+[sub_resource type="BoxMesh" id="mesh_cong"]
+material = ExtResource("mat_sat_son")
+add_uv2 = true
+size = Vector3(2.4, 2.6, 0.08)
+
+[sub_resource type="BoxShape3D" id="shape_cong"]
+size = Vector3(2.4, 2.6, 0.08)
+
+[node name="San" type="Node3D"]
+
+[node name="san_tret_bac" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -5)
+mesh = SubResource("mesh_san_tret_bac")
+
+[node name="than" type="StaticBody3D" parent="san_tret_bac"]
+
+[node name="hinh" type="CollisionShape3D" parent="san_tret_bac/than"]
+shape = SubResource("shape_san_tret_bac")
+
+[node name="san_tret_nam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 5)
+mesh = SubResource("mesh_san_tret_nam")
+
+[node name="than" type="StaticBody3D" parent="san_tret_nam"]
+
+[node name="hinh" type="CollisionShape3D" parent="san_tret_nam/than"]
+shape = SubResource("shape_san_tret_nam")
+
+[node name="san_tret_tay" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.1, 0)
+mesh = SubResource("mesh_san_tret_tay")
+
+[node name="than" type="StaticBody3D" parent="san_tret_tay"]
+
+[node name="hinh" type="CollisionShape3D" parent="san_tret_tay/than"]
+shape = SubResource("shape_san_tret_tay")
+
+[node name="san_tret_dong" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -0.1, 0)
+mesh = SubResource("mesh_san_tret_dong")
+
+[node name="than" type="StaticBody3D" parent="san_tret_dong"]
+
+[node name="hinh" type="CollisionShape3D" parent="san_tret_dong/than"]
+shape = SubResource("shape_san_tret_dong")
+
+[node name="san_trong" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("mesh_san_trong")
+
+[node name="than" type="StaticBody3D" parent="san_trong"]
+
+[node name="hinh" type="CollisionShape3D" parent="san_trong/than"]
+shape = SubResource("shape_san_trong")
+
+[node name="tuong_tret_nam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 6.1)
+mesh = SubResource("mesh_tuong_tret_nam")
+
+[node name="than" type="StaticBody3D" parent="tuong_tret_nam"]
+
+[node name="hinh" type="CollisionShape3D" parent="tuong_tret_nam/than"]
+shape = SubResource("shape_tuong_tret_nam")
+
+[node name="tuong_tret_tay" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 1.7, 0)
+mesh = SubResource("mesh_tuong_tret_tay")
+
+[node name="than" type="StaticBody3D" parent="tuong_tret_tay"]
+
+[node name="hinh" type="CollisionShape3D" parent="tuong_tret_tay/than"]
+shape = SubResource("shape_tuong_tret_tay")
+
+[node name="tuong_tret_bac_trai" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 1.7, -6.1)
+mesh = SubResource("mesh_tuong_tret_bac_trai")
+
+[node name="than" type="StaticBody3D" parent="tuong_tret_bac_trai"]
+
+[node name="hinh" type="CollisionShape3D" parent="tuong_tret_bac_trai/than"]
+shape = SubResource("shape_tuong_tret_bac_trai")
+
+[node name="tuong_tret_bac_giua" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -6.1)
+mesh = SubResource("mesh_tuong_tret_bac_giua")
+
+[node name="than" type="StaticBody3D" parent="tuong_tret_bac_giua"]
+
+[node name="hinh" type="CollisionShape3D" parent="tuong_tret_bac_giua/than"]
+shape = SubResource("shape_tuong_tret_bac_giua")
+
+[node name="tuong_tret_bac_phai" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 1.7, -6.1)
+mesh = SubResource("mesh_tuong_tret_bac_phai")
+
+[node name="than" type="StaticBody3D" parent="tuong_tret_bac_phai"]
+
+[node name="hinh" type="CollisionShape3D" parent="tuong_tret_bac_phai/than"]
+shape = SubResource("shape_tuong_tret_bac_phai")
+
+[node name="tuong_tret_dong_bac" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 1.7, -3.75)
+mesh = SubResource("mesh_tuong_tret_dong_bac")
+
+[node name="than" type="StaticBody3D" parent="tuong_tret_dong_bac"]
+
+[node name="hinh" type="CollisionShape3D" parent="tuong_tret_dong_bac/than"]
+shape = SubResource("shape_tuong_tret_dong_bac")
+
+[node name="tuong_tret_dong_gam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 1.53, -0.8)
+mesh = SubResource("mesh_tuong_tret_dong_gam")
+
+[node name="than" type="StaticBody3D" parent="tuong_tret_dong_gam"]
+
+[node name="hinh" type="CollisionShape3D" parent="tuong_tret_dong_gam/than"]
+shape = SubResource("shape_tuong_tret_dong_gam")
+
+[node name="tuong_tret_dong_nam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 1.7, 3.75)
+mesh = SubResource("mesh_tuong_tret_dong_nam")
+
+[node name="than" type="StaticBody3D" parent="tuong_tret_dong_nam"]
+
+[node name="hinh" type="CollisionShape3D" parent="tuong_tret_dong_nam/than"]
+shape = SubResource("shape_tuong_tret_dong_nam")
+
+[node name="cong" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 5.96)
+mesh = SubResource("mesh_cong")
+
+[node name="than" type="StaticBody3D" parent="cong"]
+
+[node name="hinh" type="CollisionShape3D" parent="cong/than"]
+shape = SubResource("shape_cong")
