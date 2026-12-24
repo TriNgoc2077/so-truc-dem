@@ -41,12 +41,18 @@ SIZES = {
     "den_ong": ((1.2, 1.3), (0.05, 0.2), (0.05, 0.13)),
     "tham_chan": ((0.5, 0.75), (0.008, 0.03), (0.35, 0.5)),
     "ban_truc": ((1.18, 1.22), (1.0, 1.35), (0.58, 0.64)),
+    "ma_no_canh": ((0.5, 0.8), (1.45, 1.6), (0.5, 0.8)),
+    "may_khau": ((0.95, 1.05), (1.0, 1.15), (0.42, 0.52)),
+    "tuong_anh": ((1.6, 2.0), (1.2, 1.5), (0.003, 0.02)),
+    "van_cua": ((1.0, 1.06), (1.9, 2.0), (0.1, 0.12)),
+    "gach_vo": ((1.0, 1.15), (0.01, 0.035), (0.8, 0.95)),
 }
 WALL_MOUNTED = {"cua_go", "khung_cua", "chuong_cop", "ban_tho", "di_anh_thang",
-                "di_anh_liec", "den_ong"}
+                "di_anh_liec", "den_ong", "tuong_anh", "van_cua"}
 PARTS = {"quat_tran": {"canh"}, "tivi": {"man_hinh"}, "ban_tho": {"den_do"},
          "mam_com": {"bat_1", "bat_2"}, "den_ong": {"ong_sang"},
-         "ghe_phu_khan": {"khan"}, "ban_truc": {"so_truc", "den_ban", "bong_den"}}
+         "ghe_phu_khan": {"khan"}, "ban_truc": {"so_truc", "den_ban", "bong_den"},
+         "ma_no_canh": {"ao_cuoi"}, "may_khau": {"dau_may"}}
 
 
 class Model:
@@ -394,8 +400,9 @@ class ModelTest(unittest.TestCase):
                 if name in WALL_MOUNTED:
                     self.assertAlmostEqual(z[0], 0, 3)
                 elif name != "quat_tran":
-                    # lưng ghế và khăn phủ ngả ra sau; món khác cân quanh gốc
-                    back = {"ghe_go": -0.094, "ghe_phu_khan": -0.079, "tivi": 0.0145}.get(name, 0)
+                    # lưng ghế và khăn phủ ngả ra sau; vải rủ qua mép bàn máy khâu; món khác cân quanh gốc
+                    back = {"ghe_go": -0.094, "ghe_phu_khan": -0.079, "tivi": 0.0145,
+                            "ma_no_canh": 0.013, "may_khau": 0.0225}.get(name, 0)
                     self.assertLess(abs(z[0] + z[1] - back), 0.007)
 
     def test_named_parts(self):

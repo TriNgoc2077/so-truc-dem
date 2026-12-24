@@ -530,6 +530,53 @@ def bia_so():
     return aged(c, "so/ban", 0.09).png()
 
 
+def anh_toa_nha():
+    """Mười sáu tấm ảnh đen trắng ngả vàng trên một ảnh ghép 4 x 4: mặt nhà, giếng trời, hành lang,
+    cửa đóng. Mỗi ô là một góc chụp khác của cùng toà nhà."""
+    c = Canvas(512, 512, 4, 4, "cfc5ab")
+    rng = random.Random("anh_toa_nha")
+    tone = lambda v: "%02x%02x%02x" % (round(v), round(v * 0.95), round(v * 0.84))
+
+    def slab(x0, y0, x1, y1, grey):
+        c.fill(lambda x, y: 1.0 if x0 <= x <= x1 and y0 <= y <= y1 else 0.0, tone(grey), (x0, y0, x1, y1))
+    for cell in range(16):
+        cx, cy = cell % 4 - 1.5, cell // 4 - 1.5
+        x0, x1, y0, y1 = cx - 0.43, cx + 0.43, cy - 0.43, cy + 0.43
+        kind = cell % 4
+        slab(x0, y0, x1, y1, rng.uniform(34, 52))
+        if kind == 0:                                            # mặt nhà năm tầng, vài ô sáng
+            slab(cx - 0.30, y0, cx + 0.30, cy + 0.32, 92)
+            for j in range(5):
+                slab(cx - 0.32, y0 + 0.15 * j + 0.13, cx + 0.32, y0 + 0.15 * j + 0.15, 128)
+                for i in range(5):
+                    lit = rng.random() < 0.18
+                    slab(cx - 0.26 + 0.11 * i, y0 + 0.15 * j + 0.03, cx - 0.20 + 0.11 * i,
+                         y0 + 0.15 * j + 0.11, 225 if lit else 48)
+        elif kind == 1:                                          # giếng trời nhìn lên
+            for j in range(5):
+                k = 0.43 - 0.075 * j
+                slab(cx - k, cy - k, cx + k, cy + k, 58 + 16 * j)
+                slab(cx - k + 0.02, cy - k + 0.02, cx + k - 0.02, cy + k - 0.02, 40 + 9 * j)
+            slab(cx - 0.09, cy - 0.09, cx + 0.09, cy + 0.09, 190)
+        elif kind == 2:                                          # hành lang hút sâu, cuối có người
+            for j in range(6):
+                k = 0.43 - 0.06 * j
+                slab(cx - k, cy - k, cx + k, cy + k * 0.8, 105 - 13 * j)
+            slab(cx - 0.055, cy - 0.10, cx + 0.055, cy + 0.07, 150)
+            c.ellipse(cx, cy + 0.015, 0.016, 0.018, tone(12))
+            slab(cx - 0.018, cy - 0.095, cx + 0.018, cy, 12)
+        else:                                                    # một cánh cửa đóng và biển số
+            slab(x0, y0, x1, y1, 118)
+            slab(cx - 0.17, y0, cx + 0.17, cy + 0.27, 44)
+            for j in range(7):
+                slab(cx - 0.12, cy - 0.02 + 0.035 * j, cx + 0.12, cy + 0.035 * j, 74)
+            slab(cx + 0.23, cy + 0.06, cx + 0.36, cy + 0.12, 40)
+        if rng.random() < 0.35:                                  # khoanh bút đỏ
+            c.stroke(arc(cx + rng.uniform(-0.14, 0.14), cy + rng.uniform(-0.12, 0.12), 0.11, 0, 350, 16),
+                     0.010, "a32a20")
+    return aged(c, "anh/toa_nha", 0.12).png()
+
+
 _made = {}
 
 

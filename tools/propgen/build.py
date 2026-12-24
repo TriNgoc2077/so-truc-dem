@@ -47,8 +47,10 @@ def light_baking(name):
     return DYNAMIC if name in UNBAKED else STATIC_LIGHTMAPS
 
 
-def scene_import(name):
-    res = f"res://assets/models/{name}.glb"
+def scene_import(name, folder="assets/models", texel=0.05, whole=False):
+    """`whole`: khung nhà gộp (tools/levelgen/batch.py), khối thẳng nên không cần bớt chi tiết
+    theo khoảng cách, và không nén toạ độ để các khối kề nhau không hở."""
+    res = f"res://{folder}/{name}.glb"
     target = f"res://.godot/imported/{name}.glb-{hashlib.md5(res.encode()).hexdigest()}.scn"
     return f'''[remap]
 
@@ -77,11 +79,11 @@ nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
 meshes/ensure_tangents=true
-meshes/generate_lods=true
+meshes/generate_lods={str(not whole).lower()}
 meshes/create_shadow_meshes=true
 meshes/light_baking={light_baking(name)}
-meshes/lightmap_texel_size=0.05
-meshes/force_disable_compression=false
+meshes/lightmap_texel_size={texel}
+meshes/force_disable_compression={str(whole).lower()}
 skins/use_named_skins=true
 animation/import=false
 animation/fps=30

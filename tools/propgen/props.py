@@ -1371,7 +1371,207 @@ def ban_truc():
     return out
 
 
+# --- Đồ của các tầng trên ---------------------------------------------------------------
+
+def ma_no_canh():
+    """Ma nơ canh thợ may mặc áo cưới dở dang: thân áo đã ráp, một tay chưa có, gấu chưa lên."""
+    out = Mesh()
+    out.add("than", GO_SAM, lathe([(0, 0.030), (0.030, 0.030), (0.030, 0.055), (0.016, 0.080),
+                                   (0.014, 0.80), (0, 0.80)], 14))
+    for k in range(4):                                           # chân gỗ chữ thập
+        foot = wood(box((0.02, 0.235), (0.0, 0.030), (-0.017, 0.017), 0.004), f"chan{k}")
+        out.add("than", GO_SAM, foot.turn("y", 45 + 90 * k))
+    linen = Material("vai_lanh", "b79f78", 0.95)
+    out.add("than", linen, lathe([(0.052, 1.395), (0.050, 1.445), (0.046, 1.470), (0, 1.478)], 20)
+            .scale(1, 1, 0.9))
+    out.add("than", GO_SAM, lathe([(0.018, 1.475), (0.026, 1.490), (0.022, 1.515), (0, 1.522)], 14))
+
+    # (cao, nửa rộng, nửa sâu) của áo từ gấu lên cổ
+    rings = [(0.115, 0.330, 0.325), (0.35, 0.285, 0.275), (0.62, 0.225, 0.210), (0.84, 0.172, 0.150),
+             (0.96, 0.128, 0.100), (1.03, 0.118, 0.092), (1.10, 0.130, 0.105), (1.20, 0.158, 0.124),
+             (1.29, 0.163, 0.112), (1.355, 0.150, 0.088), (1.395, 0.080, 0.062), (1.418, 0.056, 0.052)]
+
+    def dress(u, v):
+        at = v * (len(rings) - 1)
+        i = min(int(at), len(rings) - 2)
+        t = at - i
+        y, wide, deep = (a + (b - a) * t for a, b in zip(rings[i], rings[i + 1]))
+        a = math.tau * u
+        loose = ramp(0.95, 0.15, y)                              # váy càng xuống càng nhiều nếp
+        fold = 1 + loose * (0.055 * math.sin(11 * a) + 0.030 * math.sin(7 * a + 1.3))
+        drop = 0.018 * loose * math.sin(3 * a + 0.6)
+        return (wide * fold * math.sin(a), y + drop, deep * fold * math.cos(a))
+    cloth = Material("vai_cuoi", "ece6d8", 0.9, two_sided=True)
+    shade = lambda p: 0.72 + 0.28 * ramp(0.05, 0.7, p[1])
+    out.add("ao_cuoi", cloth, grid(dress, 66, 33, wrap=True).soft(75).paint(shade))
+    # một tay áo phồng bên trái người xem; bên kia mới là lỗ ráp tay còn đường chỉ lược
+    puff = lathe([(0.030, -0.100), (0.052, -0.085), (0.066, -0.040), (0.062, 0.005), (0.036, 0.035),
+                  (0, 0.044)], 18)
+    out.add("ao_cuoi", cloth, puff.turn("z", -24).move(-0.176, 1.315, 0).paint(shade))
+    thread = Material("chi_luoc", "9c2f2a", 0.8)
+    for k in range(9):
+        a = math.tau * k / 9
+        at = (0.1585 + 0.004 * math.cos(a), 1.300 + 0.045 * math.sin(a), 0.045 * math.cos(a))
+        out.add("ao_cuoi", thread, box((-0.0015, 0.0015), (-0.006, 0.006), (-0.0015, 0.0015))
+                .turn("x", -math.degrees(a)).move(*at))
+    tape = Material("thuoc_day", "d9b83c", 0.7, two_sided=True)  # thước dây vắt qua cổ
+    for side in (-1, 1):
+        def strip(u, v, side=side):
+            t = 1 - v
+            drop = 1.425 - 0.40 * t ** 1.3
+            return (side * (0.052 + 0.030 * math.sin(math.pi * min(1, t * 1.2))) + 0.016 * (u - 0.5),
+                    drop, 0.062 + 0.080 * ramp(0.0, 0.45, t) - 0.012 * ramp(0.5, 1.0, t))
+        out.add("ao_cuoi", tape, grid(strip, 1, 12))
+    return out
+
+
+def may_khau():
+    """Máy khâu đạp chân: bàn gỗ, chân gang uốn, đầu máy đen kẻ vàng, tấm vải trắng dưới kim."""
+    out = Mesh()
+    piece = Joiner(out, "than", GO_SAM, lambda p: 0.62 + 0.38 * ramp(0.60, 0.75, p[1]))
+    top = 0.755
+    for k in range(3):
+        piece((-0.50, 0.50), (top - 0.028, top), (-0.225 + 0.15 * k, -0.075 + 0.15 * k), 0.004)
+    piece((-0.44, 0.44), (top - 0.12, top - 0.028), (-0.19, -0.172), 0.003)
+    piece((0.16, 0.42), (top - 0.12, top - 0.030), (0.172, 0.196), 0.005)        # ngăn kéo
+    out.add("than", DONG, lathe([(0.010, 0), (0.006, 0.006), (0.012, 0.014), (0, 0.022)], 12)
+            .turn("x", 90).move(0.29, top - 0.075, 0.1955))
+    iron, tint = Material("gang", "24282a", 0.55, 0.4), rust("may_khau")
+    for side in (-1, 1):
+        x = side * 0.40
+        bars = [tube(curve([(x, 0.012, -0.19), (x, 0.24, -0.10), (x, 0.48, -0.15), (x, top - 0.03, -0.17)],
+                           6), 0.012, 8),
+                tube(curve([(x, 0.012, 0.19), (x, 0.24, 0.10), (x, 0.48, 0.15), (x, top - 0.03, 0.17)],
+                           6), 0.012, 8),
+                rod((x, 0.012, -0.195), (x, 0.012, 0.195), 0.012, 8),
+                rod((x, 0.40, -0.125), (x, 0.40, 0.125), 0.009, 8),
+                tube([(x, 0.25 + 0.062 * math.sin(a), 0.062 * math.cos(a))
+                      for a in (math.tau * k / 20 for k in range(20))], 0.007, 6, loop=True)]
+        out.add("than", iron, *(b.paint(tint) for b in bars))
+    out.add("than", iron, rod((-0.40, 0.10, 0.02), (0.40, 0.10, 0.02), 0.010, 8).paint(tint),
+            box((-0.17, 0.17), (0.105, 0.118), (-0.10, 0.14), 0.003).turn("x", 6).paint(tint),
+            tube([(0.30, 0.42 + 0.145 * math.sin(a), 0.145 * math.cos(a))
+                  for a in (math.tau * k / 28 for k in range(28))], 0.011, 8, loop=True).paint(tint))
+    for k in range(3):                                           # nan bánh đà
+        a = math.pi * k / 3
+        out.add("than", iron, rod((0.30, 0.42 - 0.14 * math.sin(a), -0.14 * math.cos(a)),
+                                  (0.30, 0.42 + 0.14 * math.sin(a), 0.14 * math.cos(a)), 0.006, 6))
+    black = Material("son_den_bong", "121416", 0.18)
+    gold = Material("ke_vang", "c79a3e", 0.35, 0.6)
+    out.add("dau_may", black, box((-0.21, 0.19), (top + 0.001, top + 0.040), (-0.085, 0.085), 0.010),
+            box((0.075, 0.165), (top + 0.038, top + 0.255), (-0.040, 0.040), 0.018),
+            box((-0.190, 0.110), (top + 0.185, top + 0.262), (-0.034, 0.034), 0.018),
+            box((-0.198, -0.128), (top + 0.105, top + 0.250), (-0.030, 0.030), 0.012))
+    out.add("dau_may", gold, box((-0.105, 0.060), (top + 0.222, top + 0.226), (0.0342, 0.0352)),
+            box((-0.105, 0.060), (top + 0.208, top + 0.210), (0.0342, 0.0352)),
+            box((-0.195, 0.175), (top + 0.018, top + 0.021), (0.0852, 0.0862)))
+    out.add("dau_may", THEP, rod((-0.163, top + 0.042, 0), (-0.163, top + 0.112, 0), 0.004, 8),
+            lathe([(0.010, 0), (0.054, 0.004), (0.058, 0.012), (0.054, 0.020), (0, 0.022)], 24)
+            .turn("z", -90).move(0.166, top + 0.215, 0),
+            rod((0.02, top + 0.258, 0), (0.02, top + 0.320, 0), 0.003, 6))
+    out.add("dau_may", Material("chi_trang", "e8e2d2", 0.9),
+            lathe([(0, 0), (0.013, 0), (0.013, 0.036), (0, 0.036)], 14).move(0.02, top + 0.268, 0))
+
+    def cloth(u, v):
+        x, z = -0.42 + 0.36 * u, 0.30 - 0.42 * v
+        over = max(0.0, z - 0.238)
+        y = top + 0.049 + 0.004 * math.sin(17 * u + 4 * v) - 0.040 * ramp(0.10, 0.20, z) - 2.6 * over
+        return (x, y, min(z, 0.238 + 0.010 * math.sin(9 * u) ** 2))
+    out.add("dau_may", Material("vai_cuoi", "ece6d8", 0.9, two_sided=True), grid(cloth, 16, 20))
+    return out
+
+
+def tuong_anh():
+    """Mảng ảnh dán kín tường: chụp đi chụp lại cùng toà nhà này. Mỗi tấm một ô của ảnh ghép."""
+    out = Mesh()
+    rng = random.Random("tuong_anh")
+    photos, tapes = Shape(), Shape()
+    paper = Material("anh_chup", "ffffff", 0.45, image="anh_toa_nha")
+    across, down, wide, tall = 9, 5, 0.200, 0.262
+
+    def sheet(shape, x, y, w, h, z, tilt, uv=None):
+        c, s = math.cos(tilt), math.sin(tilt)
+        spots = [(x + a * w / 2 * c - b * h / 2 * s, y + a * w / 2 * s + b * h / 2 * c, z)
+                 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        shape.quad(*spots, *(uv or [(0, 0)] * 4))
+    for j in range(down):
+        for i in range(across):
+            corner = (i in (0, across - 1)) and (j in (0, down - 1))
+            if rng.random() < 0.10 and not corner:
+                continue                                         # vài tấm đã rơi mất
+            x, y = -0.80 + 0.20 * i, 0.131 + 0.27 * j
+            tilt = 0.0 if corner else rng.uniform(-0.07, 0.07)
+            z = 0.0010 + 0.0012 * ((i + 2 * j) % 4)
+            a, b = rng.randrange(4) / 4, rng.randrange(4) / 4
+            e = 0.004
+            sheet(photos, x, y, wide * 0.93, tall * (1 if corner else 0.96), z, tilt,
+                  [(a + e, b + 0.25 - e), (a + 0.25 - e, b + 0.25 - e), (a + 0.25 - e, b + e), (a + e, b + e)])
+            sheet(tapes, x + rng.uniform(-0.02, 0.02), y + tall * 0.44, 0.05, 0.018, z + 0.0008,
+                  rng.uniform(-0.3, 0.3))
+    back = Shape()                                               # lớp giấy báo lót phía sau
+    back.quad((-0.893, 0, 0), (0.893, 0, 0), (0.893, 1.342, 0), (-0.893, 1.342, 0))
+    out.add("than", Material("giay_lot", "8d8262", 0.95), back)
+    out.add("than", paper, photos)
+    out.add("than", Material("bang_keo", "c9b678", 0.4), tapes)
+    return out
+
+
+def van_cua():
+    """Hai nẹp đứng và bốn tấm ván đóng chéo ngang cửa. Gốc như cửa, úp ra ngoài cua_go."""
+    out = Mesh()
+    grey = Material("van_cu", "8b7a66", 0.85, image="van_go")
+    piece = Joiner(out, "than", grey, lambda p: 0.45 + 0.55 * ramp(-0.2, 0.9, p[1]))
+    for side in (-1, 1):
+        x = sorted((side * 0.462, side * 0.512))
+        piece(x, (0, 1.96), (0, 0.084), 0.004)
+    nail = Shape()
+    for y, tilt, tall, reach in ((0.36, 5, 0.17, 0.522), (0.83, -8, 0.15, 0.516), (1.25, 3, 0.19, 0.524),
+                                 (1.70, -4, 0.14, 0.518)):
+        piece((-reach, reach), (-tall / 2, tall / 2), (0.085, 0.107), 0.004,
+              lambda s: s.turn("z", tilt).move(0, y, 0))
+        for x in (-0.487, 0.487):
+            for dy in (-0.035, 0.035):
+                head = lathe([(0.006, 0), (0.005, 0.0022), (0, 0.003)], 8).turn("x", 90)
+                nail += head.move(x, y + x * math.tan(math.radians(tilt)) + dy, 0.1069)
+    out.add("than", Material("dinh_gi", "4a2f22", 0.8, 0.3), nail)
+    return out
+
+
+def gach_vo():
+    """Đám gạch bông vỡ trên nền vữa lộ ra, 1,1 x 0,9 m, cao chưa tới 3 cm: đi qua được."""
+    out = Mesh()
+    rng = random.Random("gach_vo")
+    count = 28
+    rim = []
+    for k in range(count):
+        a = math.tau * k / count
+        r = 1 + (0 if k % (count // 4) == 0 else rng.uniform(-0.22, 0.0))
+        rim.append((0.55 * r * math.cos(a), 0.45 * r * math.sin(a)))
+    patch = Shape()
+    for (x0, z0), (x1, z1) in zip(rim, rim[1:] + rim[:1]):
+        patch.tri((0, 0.003, 0), (x1, 0.003, z1), (x0, 0.003, z0))
+    patch.map_uv(lambda p: (p[0], p[2]))
+    noise = lambda p: 0.70 + 0.30 * math.sin(13 * p[0] + 2) * math.sin(17 * p[2])
+    # nền ở đúng 0: một viên vữa thấp giữ mép dưới của khung bao
+    out.add("than", Material("vua", "6f675c", 1.0), patch.paint(noise),
+            box((-0.03, 0.03), (0, 0.016), (-0.02, 0.03), 0.003).turn("y", 25))
+    tints = ("a9a08a", "7d5140", "5f7478", "9a927e")
+    for n in range(34):
+        a, r = rng.uniform(0, math.tau), math.sqrt(rng.random()) * 0.80
+        x, z = 0.50 * r * math.cos(a), 0.40 * r * math.sin(a)
+        size, corners = rng.uniform(0.025, 0.075), rng.choice((3, 4, 4, 5))
+        turn = rng.uniform(0, math.tau)
+        outline = [(size * rng.uniform(0.7, 1.0) * math.cos(turn + math.tau * k / corners),
+                    size * rng.uniform(0.7, 1.0) * math.sin(turn + math.tau * k / corners))
+                   for k in range(corners)]
+        shard = extrude(outline, 0, 0.009).turn("x", -90).turn("x", rng.uniform(-7, 7))
+        low = min(c[0][1] for c in shard.corners)
+        out.add("than", Material(f"manh_gach_{n % 4}", tints[n % 4], 0.5),
+                shard.move(x, 0.0035 - low + 0.004 * (n % 3 == 0), z).soft(20))
+    return out
+
+
 ALL = {f.__name__: f for f in (
     cua_go, khung_cua, canh_cua, chuong_cop, ban_tho, di_anh_thang, di_anh_liec, dep, chau_cay,
     ban_tron, ghe_nhua, ghe_go, ghe_phu_khan, mam_com, tivi, quat_tran, den_ong, tham_chan,
-    ban_truc)}
+    ban_truc, ma_no_canh, may_khau, tuong_anh, van_cua, gach_vo)}
