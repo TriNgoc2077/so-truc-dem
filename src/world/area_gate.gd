@@ -41,5 +41,7 @@ func _apply() -> void:
 	# Đổi shape ngay giữa một bước vật lý thì Godot báo lỗi.
 	_shape.set_deferred("disabled", is_open)
 	var leaf := get_node_or_null(^"Cong/la") as Node3D
-	if leaf != null:
-		leaf.scale.x = FOLDED if is_open else 1.0
+	if leaf == null:
+		push_error("%s: thiếu Cong/la, cổng %s không xếp lại được" % [name, area])
+		return
+	leaf.scale.x = FOLDED if is_open else 1.0

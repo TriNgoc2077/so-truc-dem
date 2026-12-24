@@ -155,7 +155,7 @@ Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ả
 - [ ] Ở góc tường và chỗ hai khối giáp nhau, bề mặt chạy liền, không có đường cắt ngang hoa văn.
 - [ ] Ván cửa chạy dọc, không nằm ngang.
 
-### Bake ánh sáng (một lần, làm sau khi chạy xong lệnh kiểm tra lần đầu)
+### Bake ánh sáng (hai cảnh, làm sau khi chạy xong lệnh kiểm tra lần đầu)
 
 **Bản bake của mốc 1 không dùng được nữa**: khung nhà, đồ và đèn đã đổi. Nếu chép `main.lmbake` hay `main*.exr` cũ sang
 thì xóa đi. Mốc 2 còn thêm khu mới, nên bản bake để giữ lại là bản làm **sau khi xong cả mốc 2**, bake lại từ đầu;
@@ -193,8 +193,8 @@ một node LightmapGI, và nó chỉ bake phần của mình. Thiếu lần hai 
 
 **Lần hai, nhà xe:**
 
-7. Khung **FileSystem**: mở `scenes`, `areas`, bấm đúp **`nha_xe.tscn`**. Khung **Scene**: bấm vào **LightmapGI** (nằm ngay dưới
-   `NhaXe`), rồi **Bake Lightmaps**. Để nguyên tên `nha_xe.lmbake` trong `scenes/areas`, bấm **Save**, chờ xong, **Ctrl+S**.
+7. Khung **FileSystem**: mở `scenes`, `areas`, bấm đúp **`nha_xe.tscn`**. Khung **Scene**: kéo xuống cuối, bấm vào **LightmapGI**
+   (mục cuối cùng trong `NhaXe`, dưới `PhanChieu`), rồi **Bake Lightmaps**. Để nguyên tên `nha_xe.lmbake` trong `scenes/areas`, bấm **Save**, chờ xong, **Ctrl+S**.
    Cảnh này mở riêng thì trời xám sáng quanh nó, đó là trời của trình soạn thảo, không phải lỗi.
 8. Đóng Godot. Chạy lại lệnh kiểm tra ở mục 3: bốn ảnh đối chiếu và số `BENCH` lần này mới là số dùng được.
    Rồi đi dạo lại bằng `-Choi` và chụp đúng những chỗ đã chụp ở trên để so.
@@ -240,9 +240,13 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 - [ ] Biển số 101 đến 106 đúng cửa, chữ xuôi.
 - [ ] Nhà xe (đêm 1, hoặc F5): số ô đọc xuôi khi đứng ở lối đi giữa, số 7 trước xe phủ bạt xanh. Xe đứng trên nền, có bóng
       dưới bánh, không lún. Trần thấp nhưng không cụng. Đèn chớp dễ chịu; lúc nó tắt vẫn thấy lối đi.
+- [ ] **F3 trong nhà xe:** lệnh đo không vào nhà xe, nên phải đọc tay. Đứng ở lối vào nhìn dọc nhà xe, bấm F3, xoay chậm một vòng,
+      ghi lại FPS thấp nhất và VRAM (trước và sau khi bake).
 - [ ] Vào phòng bảo vệ và nhà xe: tiếng mưa nhỏ và đục lại; bước ra thì rõ lại.
 
 ### Cổng khu
+
+Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi tắt game. **Thoát game rồi mở lại, chưa bấm F5**, sau đó mới làm phần này.
 
 - [ ] **Ca làm quen:** sáu cổng đều đóng: ra hẻm (nam), nhà xe (tây), và ở chân mỗi vế thang đi lên từ tầng 2, 3, 4, 5. Nhìn xuyên
       qua song được, đẩy, chạy, đi xiên vào đều không lọt. Khi chưa bấm F5 bạn chỉ thấy ba cổng đầu.
@@ -251,7 +255,6 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 - [ ] Đang đứng **trong nhà xe** mở sổ thì không chốt được, nên không ai bị nhốt sau cổng. Chốt ở bàn trực xong bạn luôn
       về phòng bảo vệ.
 - [ ] Bấm F5: mọi cổng mở. Phần sắt xếp lại nhìn có ra một xấp song sắt không, hay bẹp dúm khó coi.
-- [ ] Chụp ảnh **xuyên qua song** cổng vẫn được tính (cố ý, vì song mảnh).
 - [ ] Alt+F4 không làm sai lệch đổi trạng thái trước khi cửa sổ đóng.
 
 ### Đi dạo tầng 3, 4, 5 (bấm F5 trước, tắt đèn pin mà đi)

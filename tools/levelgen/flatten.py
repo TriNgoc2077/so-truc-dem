@@ -34,6 +34,7 @@ class Item:
     props: dict                     # giá trị viết nguyên văn, chuỗi đã trả lại chỗ cũ
     source: str = ""                # tên món nếu là .glb
     shown: bool = True
+    groups: tuple = ()
 
     def number(self, key, default=0.0):
         return float(self.props.get(key, default))
@@ -99,6 +100,7 @@ def scene(path, base="", frame=IDENTITY, shown=True):
             if target:
                 props["@" + key] = target
         own = Item(at, part.attrs.get("type", ""), IDENTITY, props)
+        own.groups = tuple(strings[int(k)] for k in re.findall(r"\d+", part.attrs.get("groups", "")))
         mine = own.numbers("transform", IDENTITY)
         if at in items:                                 # sửa đè một node trong cảnh con
             items[at].props |= props
