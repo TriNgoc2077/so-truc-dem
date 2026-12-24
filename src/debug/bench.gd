@@ -62,6 +62,10 @@ func _process(delta: float) -> void:
 func start(flashlight: SpotLight3D) -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
+	# Luôn dựng hình đúng 1920x1080, dù Windows có thu hay phóng cửa sổ.
+	var window := get_window()
+	window.content_scale_size = Vector2i(1920, 1080)
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 	_camera = Camera3D.new()
 	add_child(_camera)
 	var light: SpotLight3D = flashlight.duplicate()

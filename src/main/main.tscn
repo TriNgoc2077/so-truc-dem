@@ -20,6 +20,7 @@ background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 2
 ambient_light_color = Color(0.28, 0.34, 0.52, 1)
+ambient_light_sky_contribution = 0.0
 ambient_light_energy = 0.45
 tonemap_mode = 2
 fog_enabled = true

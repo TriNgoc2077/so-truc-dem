@@ -23,8 +23,12 @@ Mở **PowerShell**, đi vào thư mục dự án (chỗ có `project.godot`). S
 
 ```powershell
 cd C:\duong\dan\game
-$godot = "C:\Godot\Godot_v4.8-stable_win64_console.exe"
+$godot = (Get-ChildItem C:\Godot -Recurse -Filter *_console.exe).FullName
+$godot
 ```
+
+Dòng `$godot` phải in ra **đúng một** đường dẫn. Không in gì, hoặc in nhiều dòng, thì xem lại thư mục giải nén
+(đổi `C:\Godot` nếu bạn giải nén chỗ khác, và chỉ để một bản Godot trong đó).
 
 Lệnh trong các tài liệu khác viết là `godot`; ở đây là `& $godot`. Chạy **đúng thứ tự**, lần đầu phải import trước:
 
