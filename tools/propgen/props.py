@@ -8,7 +8,7 @@ import math
 import random
 
 from . import mesh as m
-from . import street
+from . import alley, roof, street
 from .common import (SON_CUA, SON_CUA_SAM, GO_SAM, TOI, SAT_XANH, SAT_DEN, THEP, INOX, DONG, TON,
                      SU, SON_DO, SON_MAI, HOI_VAN, NHU_VANG, MEN_LAM, VAI_TRANG, NHUA_DO, NHUA_DEN,
                      LA, HOA_VANG, GIAY, DAT, rust, wood, Joiner)
@@ -1513,4 +1513,4 @@ def gach_vo():
 ALL = {f.__name__: f for f in (
     cua_go, khung_cua, canh_cua, chuong_cop, ban_tho, di_anh_thang, di_anh_liec, dep, chau_cay,
     ban_tron, ghe_nhua, ghe_go, ghe_phu_khan, mam_com, tivi, quat_tran, den_ong, tham_chan,
-    ban_truc, ma_no_canh, may_khau, tuong_anh, van_cua, gach_vo)} | street.ALL
+    ban_truc, ma_no_canh, may_khau, tuong_anh, van_cua, gach_vo)} | street.ALL | alley.ALL | roof.ALL

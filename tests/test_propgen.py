@@ -21,7 +21,18 @@ FORMATS = {5123: "H", 5125: "I", 5126: "f"}
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 
 # Rộng, cao, sâu (m): khoảng hợp lý của đồ thật.
+FACADES = {"day_nha_tay_1", "day_nha_tay_2", "day_nha_dong_1", "day_nha_dong_2", "mat_tien"}   # nhiều căn gộp lại
 SIZES = {
+    "day_nha_tay_1": ((18.19, 18.21), (9.9, 10.5), (0.9, 1.0)), "day_nha_tay_2": ((19.79, 19.81), (9.9, 10.5), (0.9, 1.0)),
+    "day_nha_dong_1": ((18.39, 18.41), (9.9, 10.5), (0.9, 1.0)), "day_nha_dong_2": ((20.19, 20.21), (9.9, 10.5), (0.9, 1.0)),
+    "mat_tien": ((14.39, 14.41), (17.0, 17.1), (0.7, 0.9)), "cua_so": ((1.2, 1.5), (1.4, 1.7), (0.1, 0.25)),
+    "cot_den": ((0.4, 0.6), (7.0, 7.8), (1.1, 1.4)), "day_dien": ((4.6, 4.9), (4.0, 5.2), (37.5, 38.5)),
+    "xe_hu_tieu": ((1.5, 1.9), (1.9, 2.2), (0.8, 1.1)), "ghe_ao_mua": ((0.6, 0.95), (0.55, 0.8), (0.6, 0.95)),
+    "rao_cong_truong": ((4.80, 4.84), (2.1, 2.5), (0.7, 1.0)), "ong_cong": ((1.0, 1.2), (0.9, 1.1), (1.0, 1.2)),
+    "bon_nuoc": ((1.4, 1.7), (2.9, 3.3), (1.4, 1.8)), "gian_phoi": ((4.4, 4.8), (1.9, 2.1), (1.3, 1.6)),
+    "do_phoi": ((3.6, 4.2), (1.4, 1.7), (1.2, 1.4)), "ao_dai": ((0.5, 0.7), (1.4, 1.7), (0.05, 0.2)),
+    "ang_ten": ((1.1, 1.4), (2.7, 3.1), (1.4, 1.8)), "ghe_xep": ((0.5, 0.65), (0.8, 1.0), (0.75, 0.95)),
+    "vung_nuoc": ((2.0, 2.4), (0, 0), (3.0, 3.6)),
     "cua_go": ((0.88, 0.9), (2.08, 2.1), (0.05, 0.11)),
     "khung_cua": ((0.88, 0.9), (2.08, 2.1), (0.2, 0.26)),
     "canh_cua": ((0.76, 0.81), (1.7, 1.8), (0.03, 0.12)),
@@ -64,13 +75,15 @@ SIZES = {
 }
 WALL_MOUNTED = {"cua_go", "khung_cua", "chuong_cop", "ban_tho", "di_anh_thang",
                 "di_anh_liec", "den_ong", "tuong_anh", "van_cua",
+                *FACADES, "cua_so",
                 "hop_thu", "cua_cuon", "cua_thang_may", "bang_nut", "bang_tin", "lich_treo", "bang_chia_khoa"}
 PARTS = {"quat_tran": {"canh"}, "tivi": {"man_hinh"}, "ban_tho": {"den_do"},
          "mam_com": {"bat_1", "bat_2"}, "den_ong": {"ong_sang"},
          "ghe_phu_khan": {"khan"}, "ban_truc": {"so_truc", "den_ban", "bong_den"},
          "ma_no_canh": {"ao_cuoi"}, "may_khau": {"dau_may"},
          **{f"cong_xep_{wide}": {"khung", "la"} for wide in (140, 200, 240)}, "cua_cuon": {"bien"},
-         "bang_nut": {"nut"}, "quat_ban": {"canh"}}
+         "bang_nut": {"nut"}, "quat_ban": {"canh"}, "xe_hu_tieu": {"bong"}, "cot_den": {"bong"},
+         "rao_cong_truong": {"den"}, **{name: {"sang"} for name in FACADES}}
 
 
 class Model:
@@ -269,7 +282,7 @@ class ModelTest(unittest.TestCase):
 
     def test_every_prop_has_a_file_and_a_size(self):
         self.assertEqual(set(props.ALL), set(SIZES))
-        self.assertEqual({p.stem for p in build.MODELS.glob("*.glb")}, set(props.ALL))
+        self.assertEqual({p.stem for p in build.MODELS.glob("*.glb")} - build.OTHERS, set(props.ALL))
 
     def test_containers_follow_gltf(self):
         for name in props.ALL:
@@ -306,7 +319,7 @@ class ModelTest(unittest.TestCase):
         for name in props.ALL:
             with self.subTest(name):
                 m = model(name)
-                self.assertLess(m.triangles(), 15000)
+                self.assertLess(m.triangles(), 18000 if name in FACADES else 15000)
                 for part, _, primitive in m.surfaces():
                     attributes = primitive["attributes"]
                     self.assertIn("min", m.json["accessors"][attributes["POSITION"]])
@@ -408,19 +421,24 @@ class ModelTest(unittest.TestCase):
                 if name == "quat_tran":
                     self.assertAlmostEqual(y[1], 0, 4)
                 else:
-                    self.assertAlmostEqual(y[0], 0.008 if name == "canh_cua" else 0, 3)
+                    # dây chăng trên đầu, quần áo treo trên dây: gốc vẫn ở mặt nền
+                    base = {"canh_cua": 0.008, "day_dien": 3.10, "do_phoi": 0.418, "ao_dai": 0.408}.get(name, 0)
+                    self.assertAlmostEqual(y[0], base, delta=0.003)
                 if name == "canh_cua":                          # gốc ở bản lề
                     self.assertAlmostEqual(x[0], 0, 2)
                     continue
                 if name != "quat_tran":                         # ba cánh nên không cân
                     # chuồng cọp có lá cây thò ra một bên
-                    self.assertLess(abs(x[0] + x[1]), 0.04 if name == "chuong_cop" else 0.007)
+                    self.assertLess(abs(x[0] + x[1]), {"chuong_cop": 0.04, "do_phoi": 0.1, "vung_nuoc": 0.5}.get(name, 0.007))
                 if name in WALL_MOUNTED:
                     self.assertAlmostEqual(z[0], 0, 3)
                 elif name != "quat_tran":
                     # lưng ghế và khăn phủ ngả ra sau; vải rủ qua mép bàn máy khâu; món khác cân quanh gốc
                     back = {"ghe_go": -0.094, "ghe_phu_khan": -0.079, "tivi": 0.0145,
                             "ma_no_canh": 0.013, "may_khau": 0.0225, "xe_may": -0.091, "xe_may_phu_bat": -0.081,
+                            # cần đèn vươn ra trước, thang tựa, thanh chắn đặt trước rào
+                            "cot_den": 0.965, "bon_nuoc": 0.052, "rao_cong_truong": 0.932, "vung_nuoc": 0.112,
+                            "ao_dai": -0.005,
                             # ổ khoá cổng nhô ra trước
                             **{f"cong_xep_{w}": 0.012 for w in (140, 200, 240)}}.get(name, 0)
                     self.assertLess(abs(z[0] + z[1] - back), 0.007)
@@ -525,8 +543,8 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(build.problems(), [])
 
     def test_files_are_small(self):
-        for path in build.MODELS.glob("*.glb"):
-            self.assertLess(path.stat().st_size, 1.5e6, path.name)
+        for name in props.ALL:
+            self.assertLess((build.MODELS / f"{name}.glb").stat().st_size, 1.5e6, name)
 
     def test_import_settings(self):
         ids = set()

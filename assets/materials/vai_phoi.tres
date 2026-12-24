@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/vai_phoi.gdshader" id="1_vai"]
+
+[resource]
+shader = ExtResource("1_vai")
+shader_parameter/cao_day = 1.95
+shader_parameter/dai = 1.4
+shader_parameter/huong_gio = Vector3(0.35, 0, 1)

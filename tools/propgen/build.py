@@ -21,13 +21,16 @@ MANIFEST = HERE / "manifest.json"
 # và cách ghi PNG của các ảnh nhúng. assetgen/build.py chỉ góp uid của file .import, và
 # bộ test so thẳng chữ trong file .import.
 SOURCES = ("build.py", "common.py", "glb.py", "mesh.py", "pictures.py", "props.py", "street.py",
-           "../assetgen/textures.py")
+           "alley.py", "houses.py", "roof.py", "../assetgen/textures.py")
 
 STATIC_LIGHTMAPS, DYNAMIC = 2, 3
 # Không bake: món đổi trạng thái (tầng 2, bảng nút, xe máy, cổng) và quạt đang quay. Các món khác đều có UV2;
 # chỗ nào là sai lệch (cửa 304, tivi, mâm, ghế...) thì cảnh đặt gi_mode = 2 cho riêng nó.
 UNBAKED = {"dep", "di_anh_thang", "di_anh_liec", "quat_tran", "quat_ban", "bang_nut", "xe_may", "xe_may_phu_bat",
-           "cong_xep_140", "cong_xep_200", "cong_xep_240"}
+           "cong_xep_140", "cong_xep_200", "cong_xep_240",
+           "xe_hu_tieu", "ghe_ao_mua", "day_dien", "do_phoi", "ao_dai", "vung_nuoc"}
+# Lưới do bộ sinh khác giữ (tools/citygen).
+OTHERS = {"thanh_pho"}
 
 
 def make(name):
@@ -118,7 +121,7 @@ def problems():
     saved = json.loads(MANIFEST.read_text(encoding="utf-8"))
     found = [f"{name} đã đổi, cần chạy lại tools.propgen.build"
              for name, code in sources().items() if saved["sources"].get(name) != code]
-    present = {path.stem: path for path in MODELS.glob("*.glb")}
+    present = {path.stem: path for path in MODELS.glob("*.glb") if path.stem not in OTHERS}
     for name in sorted(present.keys() | saved["files"].keys()):
         if name not in present:
             found.append(f"thiếu {name}.glb")
