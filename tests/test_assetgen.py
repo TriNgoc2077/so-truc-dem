@@ -186,7 +186,7 @@ class AudioTest(unittest.TestCase):
     def test_all_sounds_present_in_the_right_format(self):
         files = self.files()
         steps = {f"buoc_{k}_{i}" for k in ("gach", "xi_mang") for i in range(1, 5)}
-        self.assertEqual(set(files), {"mua_lap", "den_u_lap", "quat_lap", "chup_anh"} | steps)
+        self.assertEqual(set(files), {"mua_lap", "den_u_lap", "quat_lap", "chup_anh", "cong_keo"} | steps)
         for name, data in files.items():
             self.assertEqual(struct.unpack("<I", data[4:8])[0], len(data) - 8, name)
             self.assertEqual(struct.unpack("<HHIIHH", wav_parts(data)[b"fmt "]),

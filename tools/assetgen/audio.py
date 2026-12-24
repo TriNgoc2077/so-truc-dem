@@ -251,8 +251,34 @@ def chup_anh():
     return finish(room(out, 0.15), -4)
 
 
+def cong_keo():
+    """Cổng sắt kéo xếp lại: loạt nẹp chéo va nhau dồn dập dần, rồi một tiếng dập ở cuối ray."""
+    rng = random.Random("cong")
+    count = int(2.1 * RATE)
+    out = [0.0] * count
+    rub = biquad(white(count, rng), "band", 2300, 0.7)
+    scrape = biquad(white(count, rng), "band", 900, 0.8)
+    level_a, level_b = rms(rub), rms(scrape)
+    for i in range(int(1.35 * RATE)):                       # bánh xe nghiến trên ray
+        t = i / RATE
+        swell = math.sin(math.pi * t / 1.35) ** 0.6 * (0.7 + 0.3 * math.sin(TAU * 11 * t + 3 * t * t))
+        out[i] += swell * (0.035 * rub[i] / level_a + 0.075 * scrape[i] / level_b)
+    at, gap = 0.05, 0.105
+    while at < 1.33:                                        # từng nhịp nẹp gập vào nhau
+        gain = rng.uniform(0.5, 1.0)
+        for freq, decay, part in ((760, 0.020, 0.30), (1830, 0.014, 0.24), (3370, 0.009, 0.16)):
+            ping(out, int(at * RATE), freq * rng.uniform(0.92, 1.09), decay, part * gain)
+        at, gap = at + gap * rng.uniform(0.85, 1.15), gap * 0.955
+    slam = int(1.40 * RATE)
+    burst(out, slam, scrape, 0.018, 0.55)
+    for freq, decay, part in ((118, 0.060, 0.9), (287, 0.070, 0.55), (640, 0.085, 0.36), (1490, 0.060, 0.22),
+                              (2710, 0.035, 0.14)):
+        ping(out, slam, freq, decay, part)
+    return finish(room(out, 0.50, 0.16), -5)
+
+
 LOOPS = {"mua_lap": mua_lap, "den_u_lap": den_u_lap, "quat_lap": quat_lap}
-SHOTS = {"chup_anh": chup_anh}
+SHOTS = {"chup_anh": chup_anh, "cong_keo": cong_keo}
 SHOTS |= {f"buoc_gach_{i}": lambda i=i: buoc_gach(i) for i in range(1, 5)}
 SHOTS |= {f"buoc_xi_mang_{i}": lambda i=i: buoc_xi_mang(i) for i in range(1, 5)}
 

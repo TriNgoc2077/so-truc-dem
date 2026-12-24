@@ -46,13 +46,31 @@ SIZES = {
     "tuong_anh": ((1.6, 2.0), (1.2, 1.5), (0.003, 0.02)),
     "van_cua": ((1.0, 1.06), (1.9, 2.0), (0.1, 0.12)),
     "gach_vo": ((1.0, 1.15), (0.01, 0.035), (0.8, 0.95)),
+    "cong_xep_140": ((1.39, 1.41), (3.1, 3.19), (0.05, 0.1)),
+    "cong_xep_200": ((1.99, 2.01), (2.19, 2.21), (0.05, 0.1)),
+    "cong_xep_240": ((2.39, 2.41), (2.59, 2.61), (0.05, 0.1)),
+    "xe_may": ((0.62, 0.75), (1.0, 1.2), (1.8, 1.95)),
+    "xe_may_phu_bat": ((0.8, 0.95), (0.95, 1.15), (1.9, 2.15)),
+    "lop_xe": ((0.55, 0.62), (0.24, 0.28), (0.55, 0.62)),
+    "vach_xe": ((8.9, 9.2), (0.0, 0.01), (11.0, 12.0)),
+    "hop_thu": ((1.8, 1.9), (0.8, 0.95), (0.15, 0.3)),
+    "cua_cuon": ((2.55, 2.65), (2.7, 3.0), (0.2, 0.3)),
+    "cua_thang_may": ((1.3, 1.4), (2.3, 2.6), (0.08, 0.15)),
+    "bang_nut": ((0.12, 0.14), (0.45, 0.47), (0.01, 0.03)),
+    "bang_tin": ((1.25, 1.35), (0.8, 0.9), (0.02, 0.05)),
+    "lich_treo": ((0.28, 0.32), (0.44, 0.48), (0.02, 0.04)),
+    "bang_chia_khoa": ((0.58, 0.62), (0.43, 0.47), (0.03, 0.05)),
+    "quat_ban": ((0.28, 0.34), (0.38, 0.46), (0.14, 0.2)),
 }
 WALL_MOUNTED = {"cua_go", "khung_cua", "chuong_cop", "ban_tho", "di_anh_thang",
-                "di_anh_liec", "den_ong", "tuong_anh", "van_cua"}
+                "di_anh_liec", "den_ong", "tuong_anh", "van_cua",
+                "hop_thu", "cua_cuon", "cua_thang_may", "bang_nut", "bang_tin", "lich_treo", "bang_chia_khoa"}
 PARTS = {"quat_tran": {"canh"}, "tivi": {"man_hinh"}, "ban_tho": {"den_do"},
          "mam_com": {"bat_1", "bat_2"}, "den_ong": {"ong_sang"},
          "ghe_phu_khan": {"khan"}, "ban_truc": {"so_truc", "den_ban", "bong_den"},
-         "ma_no_canh": {"ao_cuoi"}, "may_khau": {"dau_may"}}
+         "ma_no_canh": {"ao_cuoi"}, "may_khau": {"dau_may"},
+         **{f"cong_xep_{wide}": {"khung", "la"} for wide in (140, 200, 240)}, "cua_cuon": {"bien"},
+         "bang_nut": {"nut"}, "quat_ban": {"canh"}}
 
 
 class Model:
@@ -402,13 +420,15 @@ class ModelTest(unittest.TestCase):
                 elif name != "quat_tran":
                     # lưng ghế và khăn phủ ngả ra sau; vải rủ qua mép bàn máy khâu; món khác cân quanh gốc
                     back = {"ghe_go": -0.094, "ghe_phu_khan": -0.079, "tivi": 0.0145,
-                            "ma_no_canh": 0.013, "may_khau": 0.0225}.get(name, 0)
+                            "ma_no_canh": 0.013, "may_khau": 0.0225, "xe_may": -0.091, "xe_may_phu_bat": -0.081,
+                            # ổ khoá cổng nhô ra trước
+                            **{f"cong_xep_{w}": 0.012 for w in (140, 200, 240)}}.get(name, 0)
                     self.assertLess(abs(z[0] + z[1] - back), 0.007)
 
     def test_named_parts(self):
         for name, wanted in PARTS.items():
             nodes = {node["name"] for node in model(name).json["nodes"]}
-            self.assertLessEqual(wanted | {"than"}, nodes, name)
+            self.assertLessEqual(wanted | (set() if name.startswith("cong_xep") else {"than"}), nodes, name)
         for name, part in (("ban_tho", "den_do"), ("den_ong", "ong_sang"),
                            ("ban_truc", "bong_den")):
             m = model(name)
@@ -417,6 +437,19 @@ class ModelTest(unittest.TestCase):
             self.assertTrue(any(any(material.get("emissiveFactor", (0,))) for material in lit))
         candles = model("ban_tho").points("den_do")            # chỉ có hai cây đèn, không lẫn nhang
         self.assertTrue(all(0.12 < abs(x) < 0.15 for x, _, _ in candles))
+
+    def test_motorbikes_stay_cheap(self):
+        for name in ("xe_may", "xe_may_phu_bat"):
+            self.assertLess(model(name).triangles(), 12000, name)
+
+    def test_folding_gate_shrinks_towards_its_hinge(self):
+        # area_gate.gd thu node "la" theo X: gốc của nó phải ở mép -X, ngay trong khung
+        for width in (140, 200, 240):
+            m = model(f"cong_xep_{width}")
+            node = next(n for n in m.json["nodes"] if n["name"] == "la")
+            low, high = bounds(m.points("la"))[0]
+            self.assertAlmostEqual(node["translation"][0], low, delta=0.012)
+            self.assertGreater(high - low, width / 100 * 0.9)
 
     def test_doors_fit_the_opening(self):
         for name in ("cua_go", "khung_cua"):
