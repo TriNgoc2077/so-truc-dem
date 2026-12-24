@@ -82,10 +82,12 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 
 ## 5. Bạn sẽ thấy gì
 
-Đây là **khối xám**, chưa phải đồ họa cuối: các khối hộp màu trơn, không ảnh bề mặt, đèn tạm không đổ bóng
-(chỉ đèn pin có bóng), ánh sáng phẳng, hơi giống mô hình chưa tô. Trời đêm, sương nhẹ. Bậc thang, lan can, cửa
-chỉ là khối đơn giản. Chưa có âm thanh, chưa có đồ vật ngoài bàn trực và vài khối tạm của phần
-chụp ảnh (biển số cửa, đôi dép, di ảnh). Cửa đóng không mở được.
+Khối nhà vẫn là **hình hộp đơn giản** nhưng đã có bề mặt: sàn gạch bông hoa văn xanh xám và nâu đỏ, tường vôi
+vàng bong lộ lớp xanh cũ, cầu thang và sân xi măng nứt, lan can sắt sơn xanh tróc gỉ, cửa ván sơn nâu mòn.
+Đèn còn là đèn tạm, không đổ bóng (chỉ đèn pin có bóng), nên ánh sáng còn phẳng. Trời đêm, sương nhẹ. Chưa có
+đồ vật ngoài bàn trực và vài khối tạm của phần chụp ảnh (biển số cửa, đôi dép, di ảnh). Cửa đóng không mở được.
+
+Tiếng mới chỉ có bước chân và tiếng chụp ảnh. Tiếng mưa, đèn và quạt đã có file nhưng **chưa đặt vào cảnh**.
 
 Game mở đầu bằng **ca làm quen** (không có gì sai). Chốt sổ xong thì sang **đêm 1** (ba sai lệch ở
 tầng 2). Chốt đêm 1 xong thì quay lại ca làm quen.
@@ -95,8 +97,8 @@ Bạn bắt đầu ở hành lang tầng 2, nhìn ra giếng trời. Cầu thang
 ## 6. Việc cần kiểm
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**.
-- [ ] **Nạp file:** có dòng `LOAD OK 26`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 24`. Không thấy dòng này, hoặc số khác 24, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 27`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 29`. Không thấy dòng này, hoặc số khác 29, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, và giếng trời.
 - [ ] **Đo:** có dòng `BENCH`.
@@ -104,6 +106,32 @@ Bạn bắt đầu ở hành lang tầng 2, nhìn ra giếng trời. Cầu thang
       Cả hai chiều không bị khựng.
 - [ ] **Lan can:** cố lọt qua lan can quanh giếng trời và chỗ đầu cầu thang tầng 2: không rơi xuống.
 - [ ] **Căn 203:** vào được (cửa đang mở nằm ngay sau lưng bạn lúc bắt đầu).
+
+### Bề mặt
+
+Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ảnh bề mặt.
+
+- [ ] Không chỗ nào màu trơn, hồng tím hay đen kịt. Hoa văn sàn gồm bông hoa trong vòng tròn, ghép kín từ bốn viên;
+      mỗi viên rộng cỡ 20 cm (gần bằng chiều dài bàn chân), mạch gạch chạy thẳng sát chân tường.
+- [ ] Đi dọc hành lang bắc, nhìn ra xa: sàn và tường **không lấp lánh, không nhiễu hạt** khi di chuyển. Nếu có,
+      ghi lại: ảnh chưa có mipmap, tức là cài đặt nhập (`*.png.import`) không được dùng.
+- [ ] Bật đèn pin, rọi xiên theo sàn và tường: chỗ gạch mòn bóng hơn, vệt sáng gãy ở từng viên; mép vôi bong và
+      mạch gạch **lõm xuống**, không lồi lên.
+- [ ] Đứng giữa sân nhìn lên mặt tường các tầng: có thấy cùng một vết lặp đi lặp lại đến khó chịu không.
+- [ ] Ở góc tường và chỗ hai khối giáp nhau, bề mặt chạy liền, không có đường cắt ngang hoa văn.
+- [ ] Ván cửa chạy dọc, không nằm ngang.
+
+### Âm thanh
+
+- [ ] Đi trên gạch (hành lang) nghe gọn, hơi vang; xuống cầu thang và ra giữa sân (xi măng) nghe đục, có tiếng cát.
+- [ ] Đi thường khoảng ba bước một giây, chạy gần bốn bước một giây. Nhịp có khớp tốc độ không, có dày quá không.
+- [ ] Đứng yên, hoặc đi thẳng vào tường và giữ phím: **không** có tiếng bước. Đi xiên dọc theo tường thì vẫn có.
+- [ ] Các bước liền nhau không giống hệt nhau. Tiếng không bị rè hay "bụp".
+- [ ] Mở sổ, Esc, hoặc sang đêm mới: tiếng bước dừng, không vang thêm bước nào.
+- [ ] Mỗi lần chụp được một tấm có một tiếng "tách" kép, to hơn hẳn tiếng bước chân nhưng không chói.
+- [ ] Nghe trước ba tiếng lặp: mở `assets\audio\mua_lap.wav`, `den_u_lap.wav`, `quat_lap.wav` bằng trình phát nhạc,
+      bật lặp lại. Có giống mưa, đèn huỳnh quang, quạt trần không? (Trình phát có thể hụt một chút ở chỗ lặp,
+      trong game mới là chỗ kiểm chính xác.)
 
 ### Một lượt chơi trọn (đừng bấm F4)
 
@@ -197,7 +225,7 @@ Trong mục TÓM TẮT, dưới bước đo, có dòng `... Using Device #...`. 
 Nếu là Intel thì số đo vô nghĩa: vào Settings > System > Display > Graphics, thêm cả hai file `.exe` của Godot,
 chọn **High performance**, rồi chạy lại.
 
-Số `BENCH` lần này chỉ là mốc so sánh cho khối xám, chưa phải kết quả đạt hay trượt của game.
+Số `BENCH` lần này chỉ là mốc so sánh khi mới có bề mặt, chưa phải kết quả đạt hay trượt của game.
 
 ## 8. Gửi lại
 
@@ -215,6 +243,10 @@ Chụp ảnh: đạt / không, vì ...
 Di ảnh: thấy / không thấy mắt đổi
 Lún chân ở bậc:
 Đèn pin:
+Bề mặt (gạch, tường, xi măng, sắt, cửa): đẹp / chưa, vì ...
+Lấp lánh khi nhìn xa: có / không
+Tiếng bước chân, tiếng chụp: ổn / chưa, vì ...
+Ba tiếng lặp (mưa, đèn, quạt): giống / chưa, vì ...
 Vướng ở chỗ nối thang:
 Lỗi khác bạn thấy:
 Ảnh chụp màn hình (Win+Shift+S): đính kèm

@@ -1,0 +1,9 @@
+# Nguồn gốc tài nguyên
+
+Mọi ảnh bề mặt trong `assets/textures/` và mọi âm thanh trong `assets/audio/` đều do script của chính dự án này
+sinh ra (`tools/assetgen/`), chỉ dùng thư viện chuẩn của Python. Khung nhà trong `scenes/generated/` do
+`tools/levelgen/` sinh ra. Không có ảnh, âm thanh, mô hình hay phông chữ nào tải về từ bên ngoài.
+
+Sinh lại: `python3 -m tools.assetgen.build`. So với file đang có: thêm `--check`.
+
+Game chạy trên Godot Engine, giấy phép MIT: <https://godotengine.org/license>.

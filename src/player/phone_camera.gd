@@ -17,6 +17,7 @@ const ZOOM_SECONDS := 0.15
 const FLASH_SECONDS := 0.25
 ## Chỉ lớp "world" che được ảnh.
 const BLOCK_MASK := 1
+const SHUTTER := preload("res://assets/audio/chup_anh.wav")
 
 var is_raised := false
 
@@ -31,6 +32,7 @@ var _frame: Control
 var _flash: ColorRect
 var _zoom: Tween
 var _flash_tween: Tween
+var _shutter: AudioStreamPlayer
 
 @onready var _player: Player = get_parent()
 @onready var _camera: Camera3D = $"../Head/Camera3D"
@@ -40,6 +42,9 @@ func _ready() -> void:
 	_db = AnomalyDB.load_file()
 	_base_fov = _camera.fov
 	_build_ui()
+	_shutter = AudioStreamPlayer.new()
+	_shutter.stream = SHUTTER
+	add_child(_shutter)
 	_player.respawned.connect(set_raised.bind(false))
 	if is_raised:
 		_camera.fov = PHONE_FOV
@@ -152,6 +157,7 @@ func _capture() -> void:
 	if OS.is_debug_build():
 		print("PHOTO ids=%s" % [ids])
 	_play_flash()
+	_shutter.play()
 	photo_taken.emit(image, ids)
 
 
