@@ -34,9 +34,10 @@ func test_no_step_in_loudness_across_the_yard() -> void:
 	eq(RainFollow.loudness(Vector3(-6.4, 18.6, 0)), RainFollow.LOUD_DB, "full on the roof")
 
 
-func test_rain_reaches_the_ground() -> void:
-	for place: Dictionary in RainFollow.PLACES:
-		eq(is_equal_approx(place.ground + RainFollow.HEIGHT, place.fall), true, "falls to y 0")
+func test_roof_over_503_is_its_own_place() -> void:
+	eq(RainFollow.place_at(Vector3(0, 18.6, -10)), 2, "over 503")
+	eq(RainFollow.place_at(Vector3(0, 18.6, -5)), 0, "main roof")
+	eq(RainFollow.loudness(Vector3(0, 18.6, -10)), RainFollow.LOUD_DB, "as loud there")
 
 
 func test_rain_stays_in_the_open() -> void:

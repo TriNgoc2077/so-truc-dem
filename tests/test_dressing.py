@@ -1,5 +1,6 @@
 """Đồ bày trong khu nhà: đứng đúng chỗ, không chồng nhau, không chắn lối, không chắn ảnh."""
 import itertools
+import json
 import math
 import re
 import unittest
@@ -7,7 +8,8 @@ import unittest
 from tests.test_anomaly_scene import STANDS
 from tests.test_levelgen import walk
 from tests.test_walk import spawn
-from tools.levelgen import build, dressing, flatten, glb_info, layout, light, lower, upper
+from tools.levelgen import build, dressing, flatten, glb_info, layout, light, lower, roof, upper
+from tools.levelgen.pieces import SEE, SEE_MARGIN, SIGN_SEE
 from tools.propgen import preview as models, street
 
 F = layout.FLOOR_2
@@ -161,8 +163,8 @@ class DressingTest(unittest.TestCase):
     def test_rain_falls_only_in_the_open_and_rings_lie_on_a_floor(self):
         script = (flatten.ROOT / "src/fx/rain_follow.gd").read_text(encoding="utf-8")
         block = script[script.index("const PLACES"):script.index("const HEIGHT")]
-        places = re.findall(r"sky = Rect2\(([^)]*)\),\s*ground = ([\d.]+),\s*fall = [^\n]*,\s*floors = \[(.*?)\]", block, re.S)
-        self.assertEqual(len(places), 2)
+        places = re.findall(r"sky = Rect2\(([^)]*)\),\s*ground = ([\d.]+),\s*floors = \[(.*?)\]", block, re.S)
+        self.assertEqual(len(places), 3)
         rect = lambda text: (lambda x, z, w, d: (x, z, x + w, z + d))(*(float(v) for v in text.split(",")))
         shell = [box for _, box in self.shell]
         covers = [*shell, *(b for name, boxes in self.wide.items() if name != "day_dien" for b in boxes)]
@@ -180,6 +182,24 @@ class DressingTest(unittest.TestCase):
                     tops = [h[1] for l, h in shell if l[0] <= x <= h[0] and l[2] <= z <= h[2]
                             and abs(h[1] - ground) < 0.03]
                     self.assertTrue(tops, f"vòng nước lơ lửng ở {x:.2f}, {z:.2f}")
+
+    def test_no_streak_is_seen_to_end_in_mid_air(self):
+        scene = (flatten.ROOT / "src/fx/rain_follow.tscn").read_text(encoding="utf-8")
+        script = (flatten.ROOT / "src/fx/rain_follow.gd").read_text(encoding="utf-8")
+        number = lambda text, key: float(re.search(rf"^{key}([\d.]+)", text, re.M).group(1))
+        streaks = scene[scene.index('[node name="Vet"'):]
+        fall = number(streaks, "lifetime = ") * number(scene, "initial_velocity_max = ")
+        # rơi quá mặt mái là mưa trong hành lang tầng 5
+        self.assertLess(abs(fall - number(script, "const HEIGHT := ")), 0.2)
+        # mắt sát tường chắn nhất nhìn qua mép ngoài nắp tường: tia đó tới cao độ mặt mái ở cách mặt trong bao xa
+        cap = layout.WALL + roof.OVER
+        hidden = (BODY + cap) * 1.6 / (1.6 - layout.RAIL_HEIGHT) - BODY
+        skies = [tuple(map(float, t.split(","))) for t in re.findall(r"sky = Rect2\(([^)]*)\)", script)]
+        hall, room = (layout.HALL_X, -layout.HALL_Z), (layout.APARTMENT_X, layout.APARTMENT_Z)
+        for (x, z, wide, deep), (side, back), east in ((skies[0], hall, False), (skies[2], room, True)):
+            edges = [-side - x, back - z, z + deep - layout.HALL_Z] + [x + wide - side] * east
+            for past in edges:                          # phía đông mái chính dừng trước buồng thang
+                self.assertTrue(1.0 < past < hidden, (past, hidden))
 
     def test_facades_stay_clear_of_walls_and_props(self):
         # Mặt tiền, dây điện: từng mảnh rời không lún vào tường, vào đồ, hay vào mặt tiền khác.
@@ -511,27 +531,95 @@ class DressingTest(unittest.TestCase):
             self.assertEqual(self.items[path].props.get("gi_mode"), "0" if whole else "2", path)
 
     def test_range_does_not_give_an_anomaly_away(self):
-        # Món thường trông giống món lạ phải ẩn hiện cùng tầm; bóng giả cũng vậy.
-        def reach(item):
-            return item.number("visibility_range_end")
-        ranges = {}
+        # Món thường trông giống món lạ phải ẩn hiện cùng tầm, cả lề, cả bóng giả. Sai lệch sau này có thể dùng
+        # món bất kỳ, nên mọi chỗ đặt cùng một món, kể cả trong cảnh viết tay, chỉ có một tầm.
+        reach = lambda item: (item.number("visibility_range_end"), item.number("visibility_range_end_margin"))
+        want = lambda see: (see, SEE_MARGIN if see else 0)
+        count, shadows, signs = {}, 0, 0
         for path, item in self.items.items():
-            name = next((n for n in STANDS if f"/{n}/" in path), None)
-            if name and item.kind == "glb":
-                ranges.setdefault(item.source, set()).add(reach(item))
-                shadow = self.items.get(f"tang2/{name}/BongGia")
-                if shadow:
-                    ranges[item.source].add(reach(shadow))
-        self.assertIn("dep", ranges)
-        for model, found in ranges.items():
-            self.assertEqual(len(found), 1, model)
-        twins = [p for p in self.props if p.model in ranges]
-        self.assertGreaterEqual(len(twins), 3)
-        for prop in twins:
-            area = self.area_of(prop)
-            for path, item in self.items.items():
-                if path.startswith(f"{area}/Do/{prop.name}/") or path == f"{area}/Do/bong_{prop.name}":
-                    self.assertEqual({reach(item)}, ranges[prop.model], path)
+            if item.kind == "glb" and not glb_info.is_shell(item.source):
+                self.assertEqual(reach(item), want(SEE.get(item.source, 0)), path)
+                count[item.source] = count.get(item.source, 0) + 1
+            elif path.rpartition("/")[2] in ("Tam", "So") and item.kind in ("MeshInstance3D", "Label3D"):
+                self.assertEqual(reach(item), want(SIGN_SEE), path)
+                signs += 1
+            elif path.rpartition("/")[2] == "BongGia":
+                model = next(i.source for p, i in self.items.items()
+                             if i.kind == "glb" and p.startswith(path.removesuffix("BongGia") + "Thuong/"))
+                self.assertEqual(reach(item), want(SEE.get(model, 0)), path)
+                shadows += 1
+        for prop in self.props:
+            shadow = [i for p, i in self.items.items() if p.endswith(f"/bong_{prop.name}")
+                      and i.kind == "MeshInstance3D" and p.startswith(f"{self.area_of(prop)}/")]
+            for item in shadow if prop.dynamic and prop.shadow else ():
+                self.assertEqual(reach(item), want(SEE.get(prop.model, 0)), prop.name)
+                shadows += 1
+        self.assertGreater(count["dep"], 10)
+        self.assertGreater(min(shadows, signs), 40)
+        self.assertEqual(set(SEE) - set(count), set())          # bảng không có tên gõ sai
+
+    def test_ranges_are_beyond_every_photo_and_across_the_well(self):
+        data = json.loads((flatten.ROOT / "data/anomalies.json").read_text(encoding="utf-8"))["anomalies"]
+        farthest = max(a["max_distance"] for a in data)
+        self.assertGreater(min([*SEE.values(), SIGN_SEE]), farthest + 2 * SEE_MARGIN)
+        # chéo xa nhất trong nhà: từ góc sân tới góc hành lang tầng 5 bên kia
+        across = math.dist((-layout.HALL_X, 1.6, -layout.HALL_Z), (layout.HALL_X, layout.ROOF, layout.HALL_Z))
+        lit = 0
+        for path, item in self.items.items():
+            if item.kind not in ("glb", "MeshInstance3D") or item.props.get("layers") == "0" or not glow_state(item)[0]:
+                continue
+            x, _, z = item.frame[9:]
+            see = item.number("visibility_range_end")
+            if abs(x) <= layout.HALL_X and abs(z) <= layout.HALL_Z:
+                self.assertTrue(not see or see > across, path)
+                lit += 1
+        self.assertGreater(lit, 20)
+        for path, item in self.items.items():                   # biển hiệu ngoài hẻm, từ đầu tới cuối hẻm
+            if item.kind == "Label3D" and path.startswith("hem/"):
+                see = item.number("visibility_range_end")
+                self.assertTrue(not see or see > layout.ALLEY_END - layout.HALL_Z, path)
+        self.assertFalse(any(i.props.get("visibility_range_end") for i in flatten.backdrop().values()))
+
+    # --- Đường đo (src/debug/bench.gd) ---
+
+    def test_bench_stands_in_every_area(self):
+        data = json.loads((flatten.ROOT / "data/anomalies.json").read_text(encoding="utf-8"))["anomalies"]
+        eyes = light.bench_eyes()
+        self.assertEqual(set(eyes), set(layout.AREAS))
+        self.assertEqual(set(eyes), {a["area"] for a in data})
+        storey = {"tret": 1, "tang2": 2, "tang3": 3, "tang4": 4, "tang5": 5, "san_thuong": 6}
+        seen = [flatten.bounds(i) for i in self.items.values()
+                if i.shown and i.kind in ("glb", "MeshInstance3D") and i.source not in WIDE
+                and not glb_info.is_shell(i.source)] + [box for _, box in self.shell]
+        for area, (x, y, z) in eyes.items():
+            self.assertAlmostEqual(y, layout.base_of(storey.get(area, 1)) + 1.6, msg=area)
+            well = abs(x) < layout.WELL_X and abs(z) < layout.WELL_Z
+            hall = abs(x) < layout.HALL_X and abs(z) < layout.HALL_Z and not well
+            where = {"san": well, "nha_xe": layout.GARAGE_X < x < -layout.HALL_X - layout.WALL and abs(z) < layout.HALL_Z,
+                     "hem": abs(x) < layout.ALLEY_X and layout.HALL_Z + layout.WALL < z < layout.ALLEY_END}
+            self.assertTrue(where.get(area, hall), area)
+            for low, high in seen:                              # không đứng trong tường hay trong đồ
+                near = max(max(lo - v, v - hi) for lo, v, hi in zip(low, (x, y, z), high))
+                self.assertGreater(near, 0.15, (area, low, high))
+
+    def test_ranges_and_hiding_only_take_draws_away(self):
+        whole = sum(map(light.surfaces_of, self.items.values()))
+        for area, eye in light.bench_eyes().items():
+            shown, near = light.seen_from(self.items, eye)
+            self.assertTrue(0 < near <= shown <= whole, area)
+            self.assertLess(near, 1450, area)
+        self.assertLess(light.seen_from(self.items, light.bench_eyes()["san_thuong"])[0], whole)
+
+    def test_lightmaps_fit_in_video_memory(self):
+        total = 0
+        for block in layout.BLOCKS:
+            sizes = light.lightmap_texels(light.block_items(self.items, block))
+            wide, tall, slices, memory = light.lightmap_memory(sizes)
+            self.assertLessEqual(max(wide, tall), 4096, block)      # max_texture_size của LightmapGI
+            self.assertGreater(wide * tall * slices, sum(a * b for a, b in sizes.values()), block)
+            total += memory
+        self.assertLess(total, 600e6)
+        self.assertGreater(total, 50e6)                             # phép tính có tính cả ba bản
 
     def test_every_baked_mesh_gets_texels(self):
         sizes = light.lightmap_texels(self.items)

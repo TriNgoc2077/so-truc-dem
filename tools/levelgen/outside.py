@@ -29,7 +29,7 @@ def roof():
              feel="sat_son"),
         # ghế bố quay ra đèn thành phố, lệch khỏi chỗ đứng ngắm
         Prop("ghe_xep_mai", "ghe_xep", (-6.50, f, 2.05), EAST - 6, True, solid=whole("ghe_xep")),
-        *(Prop(f"chau_mai_{k + 1}", "chau_cay", (x, f, 5.70), turn, k % 2 == 1, 20, solid=CHAU, detail=0.5)
+        *(Prop(f"chau_mai_{k + 1}", "chau_cay", (x, f, 5.70), turn, k % 2 == 1, solid=CHAU, detail=0.5)
           for k, (x, turn) in enumerate(((-4.3, 20), (-3.7, 130), (2.4, 75), (3.05, 210)))),
         *(Prop(name, "vung_nuoc", at, turn, True, shadow=False)
           for name, at, turn in (("vung_nuoc_tay", (-5.85, f + 0.003, -3.0), 0), ("vung_nuoc_nam", (0.6, f + 0.003, 5.0), 90),
@@ -59,7 +59,7 @@ def alley():
             mine = row(side, half)
             name = f"day_nha_{word}_{half + 1}"
             rows.append(Prop(name, name, (side * ALLEY_X, 0, (mine[0][1] + mine[-1][2]) / 2), turn, detail=0.35))
-    stools = [Prop(f"ghe_mi_{k + 1}", "ghe_nhua", at, turn, True, 24, solid=whole("ghe_nhua"))
+    stools = [Prop(f"ghe_mi_{k + 1}", "ghe_nhua", at, turn, True, solid=whole("ghe_nhua"))
               for k, (at, turn) in enumerate((((-0.62, 0, 29.75), 10), ((-0.55, 0, 30.55), 48), ((-0.95, 0, 31.30), -20)))]
     props = [
         *rows,
@@ -71,14 +71,14 @@ def alley():
         Prop("xe_hu_tieu", "xe_hu_tieu", (-1.78, 0, 30.4), WEST, True, solid=whole("xe_hu_tieu"), apart=True),
         *stools,
         Prop("ghe_ao_mua", "ghe_ao_mua", (1.86, 0, 14.0), 24, True, solid=whole("ghe_ao_mua"), feel="tuong_voi", apart=True),
-        Prop("xe_may_hem", "xe_may_phu_bat", (-1.88, 0, 20.6), 4, True, 30, solid=whole("xe_may_phu_bat"), feel="sat_son"),
-        *(Prop(f"chau_hem_{k + 1}", "chau_cay", at, turn, k % 2 == 0, 22, solid=CHAU, detail=0.5)
+        Prop("xe_may_hem", "xe_may_phu_bat", (-1.88, 0, 20.6), 4, True, solid=whole("xe_may_phu_bat"), feel="sat_son"),
+        *(Prop(f"chau_hem_{k + 1}", "chau_cay", at, turn, k % 2 == 0, solid=CHAU, detail=0.5)
           for k, (at, turn) in enumerate((((-2.10, 0, 14.75), 0), ((2.11, 0, 27.9), 140), ((-2.18, 0, 37.6), 80),
                                           ((-6.6, 0, 6.75), 200)))),
         Prop("rao_cong_truong", "rao_cong_truong", (0, 0, ALLEY_END + 0.10), SOUTH, feel="sat_son",
              solid=(((-2.2, 2.2), (0, 1.05), (0.33, 0.90)),), detail=0.6),
         Prop("ong_cong", "ong_cong", (1.62, 0, 44.25), 6, solid=whole("ong_cong"), feel="xi_mang", detail=0.6),
-        *(Prop(name, "vung_nuoc", at, turn, True, 30, shadow=False)
+        *(Prop(name, "vung_nuoc", at, turn, True, shadow=False)
           for name, at, turn in (("vung_hem_1", (0.45, 0.003, 12.0), 0), ("vung_hem_2", (0.55, 0.003, 25.6), 180),
                                  ("vung_hem_3", (-0.2, 0.003, 38.6), 20))),
     ]
@@ -88,7 +88,7 @@ def alley():
     for k, text in SHOPS:
         side, z0, z1, _, _ = HOUSES[k]
         notes.append(Note(f"chu_tiem_{k + 1}", text, (side * (ALLEY_X - 0.049), 3.19, (z0 + z1) / 2),
-                          WEST if side < 0 else EAST, 0.13, "e9dfc4", 24))
+                          WEST if side < 0 else EAST, 0.13, "e9dfc4", 45))
     return Dressing("DoHem", props, [gate[0]], [
         gate[1],
         Lamp("den_duong", (1.28, 5.00, POLE_Z), DEN_DUONG, 7.0, 13.0, 1.1, aim=(-0.10, -1, 0), angle=68.0, size=0.2),

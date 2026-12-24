@@ -320,11 +320,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 1.65, 0)
 
 [node name="Tam" type="MeshInstance3D" parent="cua_304/bien_304"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 mesh = SubResource("mat_bien")
 
 [node name="So" type="Label3D" parent="cua_304/bien_304"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 pixel_size = 0.0012
 shaded = true
@@ -379,6 +383,8 @@ transform = Transform3D(0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, 0.997564, 
 
 [node name="than" parent="dep_305a"]
 gi_mode = 2
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 surface_material_override/0 = SubResource("son_5a3d28")
 surface_material_override/1 = SubResource("son_6b4630")
 
@@ -387,12 +393,16 @@ transform = Transform3D(0.331395, 0, 0.029381, 0, 1, 0, -0.023173, 0, 0.420173, 
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 
 [node name="dep_305b" parent="." instance=ExtResource("r4")]
 transform = Transform3D(0.961262, 0, -0.275637, 0, 1, 0, 0.275637, 0, 0.961262, -3.78, 6.8, 5.6)
 
 [node name="than" parent="dep_305b"]
 gi_mode = 2
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 surface_material_override/0 = SubResource("son_9a5560")
 surface_material_override/1 = SubResource("son_b0707a")
 
@@ -401,6 +411,8 @@ transform = Transform3D(0.319335, 0, -0.116098, 0, 1, 0, 0.091568, 0, 0.404883, 
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 
 [node name="tham_306" parent="." instance=ExtResource("r5")]
 transform = Transform3D(-0.999391, 0, -0.034899, 0, 1, 0, 0.034899, 0, -0.999391, 0, 6.8, 5.7)
@@ -415,6 +427,8 @@ transform = Transform3D(-0.987688, 0, 0.156434, 0, 1, 0, -0.156434, 0, -0.987688
 
 [node name="than" parent="dep_307a"]
 gi_mode = 2
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 surface_material_override/0 = SubResource("son_2f5562")
 surface_material_override/1 = SubResource("son_3c6a78")
 
@@ -423,25 +437,31 @@ transform = Transform3D(-0.328114, 0, 0.06589, 0, 1, 0, -0.051968, 0, -0.416014,
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 
 [node name="dep_307b" parent="." instance=ExtResource("r4")]
 transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, 4.24, 6.8, 5.68)
 
 [node name="than" parent="dep_307b"]
 gi_mode = 2
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 
 [node name="bong_dep_307b" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.324945, 0, 0.087572, 0, 1, 0, -0.069069, 0, 0.411995, 4.239871, 6.804, 5.680706)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 
 [node name="ghe_307" parent="." instance=ExtResource("r6")]
 transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 5.05, 6.8, 5.7)
 
 [node name="than" parent="ghe_307"]
 gi_mode = 2
-visibility_range_end = 20
+visibility_range_end = 24
 visibility_range_end_margin = 1.0
 surface_material_override/0 = SubResource("son_2c5f8a")
 surface_material_override/1 = SubResource("son_14304a")
@@ -451,14 +471,15 @@ transform = Transform3D(0.479881, 0, 0.174662, 0, 1, 0, -0.174662, 0, 0.479881, 
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
-visibility_range_end = 20
+visibility_range_end = 24
+visibility_range_end_margin = 1.0
 
 [node name="chau_dong_nam" parent="." instance=ExtResource("r7")]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 6.62, 6.8, 5.62)
 
 [node name="than" parent="chau_dong_nam"]
 gi_mode = 2
-visibility_range_end = 22
+visibility_range_end = 25
 visibility_range_end_margin = 1.0
 
 [node name="bong_chau_dong_nam" type="MeshInstance3D" parent="."]
@@ -466,7 +487,8 @@ transform = Transform3D(0.466567, 0, 0.26975, 0, 1, 0, -0.269373, 0, 0.467221, 6
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
-visibility_range_end = 22
+visibility_range_end = 25
+visibility_range_end_margin = 1.0
 
 [node name="ban_co" parent="." instance=ExtResource("r8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.58, 6.8, 0)
@@ -482,7 +504,7 @@ transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, 
 
 [node name="than" parent="ghe_co_1"]
 gi_mode = 2
-visibility_range_end = 20
+visibility_range_end = 24
 visibility_range_end_margin = 1.0
 
 [node name="bong_ghe_co_1" type="MeshInstance3D" parent="."]
@@ -490,14 +512,15 @@ transform = Transform3D(0.505709, 0, 0.071073, 0, 1, 0, -0.071073, 0, 0.505709, 
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
-visibility_range_end = 20
+visibility_range_end = 24
+visibility_range_end_margin = 1.0
 
 [node name="ghe_co_2" parent="." instance=ExtResource("r6")]
 transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, -6.58, 6.8, 0.76)
 
 [node name="than" parent="ghe_co_2"]
 gi_mode = 2
-visibility_range_end = 20
+visibility_range_end = 24
 visibility_range_end_margin = 1.0
 surface_material_override/0 = SubResource("son_2c5f8a")
 surface_material_override/1 = SubResource("son_14304a")
@@ -507,13 +530,16 @@ transform = Transform3D(0.495509, 0, -0.123544, 0, 1, 0, 0.123544, 0, 0.495509, 
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
-visibility_range_end = 20
+visibility_range_end = 24
+visibility_range_end_margin = 1.0
 
 [node name="dep_301a" parent="." instance=ExtResource("r4")]
 transform = Transform3D(0.034899, 0, -0.999391, 0, 1, 0, 0.999391, 0, 0.034899, -6.64, 6.8, -2.2)
 
 [node name="than" parent="dep_301a"]
 gi_mode = 2
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 surface_material_override/0 = SubResource("son_2f5562")
 surface_material_override/1 = SubResource("son_3c6a78")
 
@@ -522,12 +548,16 @@ transform = Transform3D(0.011594, 0, -0.420943, 0, 1, 0, 0.332002, 0, 0.0147, -6
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 
 [node name="dep_301b" parent="." instance=ExtResource("r4")]
 transform = Transform3D(0.104528, 0, 0.994522, 0, 1, 0, -0.994522, 0, 0.104528, -6.6, 6.8, -1.84)
 
 [node name="than" parent="dep_301b"]
 gi_mode = 2
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 surface_material_override/0 = SubResource("son_9a5560")
 surface_material_override/1 = SubResource("son_b0707a")
 
@@ -536,6 +566,8 @@ transform = Transform3D(0.034725, 0, 0.418892, 0, 1, 0, -0.330384, 0, 0.044027, 
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 
 [node name="tham_302" parent="." instance=ExtResource("r5")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.7, 6.8, 2)
@@ -551,7 +583,7 @@ transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -6
 [node name="than" parent="chau_tay_bac"]
 gi_mode = 1
 gi_lightmap_texel_scale = 0.5
-visibility_range_end = 22
+visibility_range_end = 25
 visibility_range_end_margin = 1.0
 
 [node name="chau_tay_bac_2" parent="." instance=ExtResource("r7")]
@@ -559,7 +591,7 @@ transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, 
 
 [node name="than" parent="chau_tay_bac_2"]
 gi_mode = 2
-visibility_range_end = 22
+visibility_range_end = 25
 visibility_range_end_margin = 1.0
 
 [node name="bong_chau_tay_bac_2" type="MeshInstance3D" parent="."]
@@ -567,7 +599,8 @@ transform = Transform3D(-0.506255, 0, -0.18452, 0, 1, 0, 0.184262, 0, -0.506965,
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
-visibility_range_end = 22
+visibility_range_end = 25
+visibility_range_end_margin = 1.0
 
 [node name="tham_304" parent="." instance=ExtResource("r5")]
 transform = Transform3D(0.999391, 0, 0.034899, 0, 1, 0, -0.034899, 0, 0.999391, 5, 6.8, -5.71)
@@ -590,6 +623,8 @@ transform = Transform3D(-0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, -0.997564
 
 [node name="than" parent="dep_303"]
 gi_mode = 2
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 surface_material_override/0 = SubResource("son_9a5560")
 surface_material_override/1 = SubResource("son_b0707a")
 
@@ -598,6 +633,8 @@ transform = Transform3D(-0.331395, 0, 0.029381, 0, 1, 0, -0.023173, 0, -0.420173
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
+visibility_range_end = 18
+visibility_range_end_margin = 1.0
 
 [node name="chau_bac_3" parent="." instance=ExtResource("r7")]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -1.55, 6.8, -5.74)
@@ -605,7 +642,7 @@ transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 
 [node name="than" parent="chau_bac_3"]
 gi_mode = 1
 gi_lightmap_texel_scale = 0.5
-visibility_range_end = 22
+visibility_range_end = 25
 visibility_range_end_margin = 1.0
 
 [node name="ghe_bac_3" parent="." instance=ExtResource("r6")]
@@ -613,7 +650,7 @@ transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, 
 
 [node name="than" parent="ghe_bac_3"]
 gi_mode = 2
-visibility_range_end = 20
+visibility_range_end = 24
 visibility_range_end_margin = 1.0
 
 [node name="bong_ghe_bac_3" type="MeshInstance3D" parent="."]
@@ -621,7 +658,8 @@ transform = Transform3D(0.391202, 0, 0.328258, 0, 1, 0, -0.328258, 0, 0.391202, 
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
-visibility_range_end = 20
+visibility_range_end = 24
+visibility_range_end_margin = 1.0
 
 [node name="ong_bac_trai_3" parent="." instance=ExtResource("r9")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 9.42, -6)
@@ -714,7 +752,7 @@ transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 
 
 [node name="than" parent="ghe_may"]
 gi_mode = 2
-visibility_range_end = 20
+visibility_range_end = 24
 visibility_range_end_margin = 1.0
 
 [node name="bong_ghe_may" type="MeshInstance3D" parent="."]
@@ -722,7 +760,8 @@ transform = Transform3D(0.50292, 0, 0.088678, 0, 1, 0, -0.088678, 0, 0.50292, -2
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
-visibility_range_end = 20
+visibility_range_end = 24
+visibility_range_end_margin = 1.0
 
 [node name="BienSo" type="Node3D" parent="."]
 
@@ -731,11 +770,15 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 8.45, -2.68)
 
 [node name="Tam" type="MeshInstance3D" parent="BienSo/bien_301"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 mesh = SubResource("mat_bien")
 
 [node name="So" type="Label3D" parent="BienSo/bien_301"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 pixel_size = 0.0012
 shaded = true
@@ -749,11 +792,15 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 8.45, 1.32)
 
 [node name="Tam" type="MeshInstance3D" parent="BienSo/bien_302"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 mesh = SubResource("mat_bien")
 
 [node name="So" type="Label3D" parent="BienSo/bien_302"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 pixel_size = 0.0012
 shaded = true
@@ -767,11 +814,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 8.45, -6)
 
 [node name="Tam" type="MeshInstance3D" parent="BienSo/bien_303"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 mesh = SubResource("mat_bien")
 
 [node name="So" type="Label3D" parent="BienSo/bien_303"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 pixel_size = 0.0012
 shaded = true
@@ -785,11 +836,15 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.68, 8.45, 6)
 
 [node name="Tam" type="MeshInstance3D" parent="BienSo/bien_305"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 mesh = SubResource("mat_bien")
 
 [node name="So" type="Label3D" parent="BienSo/bien_305"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 pixel_size = 0.0012
 shaded = true
@@ -803,11 +858,15 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.68, 8.45, 6)
 
 [node name="Tam" type="MeshInstance3D" parent="BienSo/bien_306"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 mesh = SubResource("mat_bien")
 
 [node name="So" type="Label3D" parent="BienSo/bien_306"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 pixel_size = 0.0012
 shaded = true
@@ -821,11 +880,15 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.32, 8.45, 6)
 
 [node name="Tam" type="MeshInstance3D" parent="BienSo/bien_307"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 mesh = SubResource("mat_bien")
 
 [node name="So" type="Label3D" parent="BienSo/bien_307"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
 gi_mode = 2
 pixel_size = 0.0012
 shaded = true
@@ -931,21 +994,24 @@ mesh = SubResource("luoi_bong_den_am_ball_0p06_0p08_0p06")
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.955, 6.8045, -2)
 gi_mode = 0
 cast_shadow = 0
-visibility_range_end = 16
+visibility_range_end = 30
+visibility_range_end_margin = 1.0
 mesh = SubResource("luoi_khe_cua_box_0p72_0p006_0p018")
 
 [node name="khe_305" type="MeshInstance3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 6.8045, 5.955)
 gi_mode = 0
 cast_shadow = 0
-visibility_range_end = 16
+visibility_range_end = 30
+visibility_range_end_margin = 1.0
 mesh = SubResource("luoi_khe_cua_box_0p72_0p006_0p018")
 
 [node name="khe_307" type="MeshInstance3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 6.8045, 5.955)
 gi_mode = 0
 cast_shadow = 0
-visibility_range_end = 16
+visibility_range_end = 30
+visibility_range_end_margin = 1.0
 mesh = SubResource("luoi_khe_cua_box_0p72_0p006_0p018")
 
 [node name="sang_bac_trai_3" type="SpotLight3D" parent="."]

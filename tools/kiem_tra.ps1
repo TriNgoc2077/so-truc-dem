@@ -91,7 +91,7 @@ function Chay-Buoc([string]$Ten, [string]$ThamSo, [string]$CanCo, [int]$PhutToiD
     $dong = "${Ten}: $ketLuan (mã thoát $maThoat, $($loi.Count) dòng ERROR)"
     if ($quaGio) { $dong += ", bị tắt vì quá $PhutToiDa phút" }
     $tomTat = @($dong)
-    $mau = '(?m)^(PASS \d+|LOAD OK \d+|REFERENCE OK \d+|BENCH |.*Using Device).*'
+    $mau = '(?m)^(PASS \d+|LOAD OK \d+|REFERENCE OK \d+|BENCH |BENCH_KHU |.*Using Device).*'
     $tomTat += @([regex]::Matches($tatCa, $mau) | ForEach-Object { '    ' + $_.Value.TrimEnd() })
     $tomTat += @([regex]::Matches($tatCa, '(?m)^(FAIL|WARN) .*') |
         Select-Object -First 10 | ForEach-Object { '    ' + $_.Value.TrimEnd() })

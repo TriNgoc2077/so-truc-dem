@@ -260,6 +260,19 @@ class RepoTest(unittest.TestCase):
         self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), "PowerShell 5.1 cần BOM")
         self.assertIn("ket-qua.txt", self.text(".gitignore").split())
 
+    def test_summary_keeps_every_bench_line(self):
+        script = self.text("tools/kiem_tra.ps1")
+        wanted = re.search(r"\$mau = '(.+)'", script).group(1)
+        bench = self.text("src/debug/bench.gd")
+        made = re.findall(r'"(BENCH\S* [^"]*)"', bench)
+        self.assertEqual(made, ["BENCH avg_fps=%.1f low1_fps=%.1f vram_mb=%.0f",
+                                "BENCH_KHU ten=%s avg_fps=%.1f low1_fps=%.1f"])
+        for line in made:
+            self.assertRegex(line, wanted)
+        done = re.search(r"'--path \. -- --bench' '(.+?)'", script).group(1)
+        self.assertRegex(made[0], done)                     # dòng in sau cùng mới tính là xong
+        self.assertNotRegex(made[1], done)
+
 
 if __name__ == "__main__":
     unittest.main()

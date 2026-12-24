@@ -53,8 +53,8 @@ def guard_props():
         Prop("lich_treo", "lich_treo", (GUARD_X[1], 1.32, 6.98), EAST, detail=0.5),
         Prop("bang_chia_khoa", "bang_chia_khoa", (4.75, 1.30, GUARD_Z[1]), SOUTH, detail=0.5),
         Prop("dep_truc", "dep", (3.10, 0, 7.42), 78, True, paint=NAU),
-        Prop("tham_truc", "tham_chan", (middle, 0, 5.66), 181, True, 14),
-        Prop("ghe_khach", "ghe_nhua", (3.02, 0, 8.92), 40, True, 20, solid=whole("ghe_nhua")),
+        Prop("tham_truc", "tham_chan", (middle, 0, 5.66), 181, True),
+        Prop("ghe_khach", "ghe_nhua", (3.02, 0, 8.92), 40, True, solid=whole("ghe_nhua")),
     ]
 
 
@@ -96,8 +96,8 @@ def yard():
         "DoSan",
         [*guard_props(),
          Prop("bang_tin", "bang_tin", on_wall(SOUTH, -2.35, 1.10), SOUTH, detail=0.5),
-         Prop("chau_cong", "chau_cay", (1.66, 0, HALL_Z - 0.26), 0, see=25, detail=0.5, solid=POT),
-         Prop("ghe_san", "ghe_nhua", (-1.56, 0, HALL_Z - 0.28), 20, True, 20, solid=whole("ghe_nhua"))],
+         Prop("chau_cong", "chau_cay", (1.66, 0, HALL_Z - 0.26), 0, detail=0.5, solid=POT),
+         Prop("ghe_san", "ghe_nhua", (-1.56, 0, HALL_Z - 0.28), 20, True, solid=whole("ghe_nhua"))],
         [*guard_blocks(), GUARD_BULB[0], GATE_BULB[0]],
         # chụp đèn úp xuống mặt bàn: đèn thật nằm dưới bóng, ngoài chụp
         [GUARD_BULB[1], GATE_BULB[1], Lamp("den_ban", (x - 0.27, 0.96, z + 0.10), VANG_AM, 0.42, 4.5, 1.0,
@@ -146,15 +146,15 @@ def hall():
               solid=whole("cua_thang_may")),
          Prop("bang_nut", "bang_nut", on_wall(NORTH, 2.56, 1.05), NORTH, True, shadow=False),
          # đồ sinh hoạt
-         Prop("tham_103", "tham_chan", (-1.70, 0, -5.72), 2, True, 14),
+         Prop("tham_103", "tham_chan", (-1.70, 0, -5.72), 2, True),
          Prop("dep_104", "dep", (5.02, 0, -5.64), 205, True, paint=HONG),
          Prop("dep_101", "dep", (-6.62, 0, 3.52), -86, True, paint=NAU),
-         Prop("chau_101", "chau_cay", (-6.70, 0, 2.62), 60, True, 22, solid=POT),
-         Prop("chau_102", "chau_cay", (-6.70, 0, -2.62), 10, solid=POT, see=22, detail=0.5),
-         Prop("chau_104", "chau_cay", (6.70, 0, -5.70), 200, True, 22, solid=POT),
-         Prop("ghe_106", "ghe_nhua", (6.62, 0, 2.90), 80, True, 20, solid=whole("ghe_nhua")),
-         Prop("ghe_tap_hoa", "ghe_nhua", (-6.62, 0, 5.62), 30, True, 20, solid=whole("ghe_nhua")),
-         Prop("ghe_thang_may", "ghe_nhua", (3.25, 0, -5.74), 12, True, 20, solid=whole("ghe_nhua")),
+         Prop("chau_101", "chau_cay", (-6.70, 0, 2.62), 60, True, solid=POT),
+         Prop("chau_102", "chau_cay", (-6.70, 0, -2.62), 10, solid=POT, detail=0.5),
+         Prop("chau_104", "chau_cay", (6.70, 0, -5.70), 200, True, solid=POT),
+         Prop("ghe_106", "ghe_nhua", (6.62, 0, 2.90), 80, True, solid=whole("ghe_nhua")),
+         Prop("ghe_tap_hoa", "ghe_nhua", (-6.62, 0, 5.62), 30, True, solid=whole("ghe_nhua")),
+         Prop("ghe_thang_may", "ghe_nhua", (3.25, 0, -5.74), 12, True, solid=whole("ghe_nhua")),
          Prop("ong_tret_bac", "den_ong", on_wall(NORTH, -2.9, TUBE_HIGH), NORTH, detail=0.5),
          Prop("ong_tret_dong", "den_ong", on_wall(NORTH, 4.1, TUBE_HIGH), NORTH, detail=0.5, paint=CHET),
          Prop("ong_tret_tay", "den_ong", on_wall(WEST, 2.2, TUBE_HIGH), WEST, detail=0.5)],
@@ -198,9 +198,9 @@ def vents():
     for k, z in enumerate((-3.6, 0.0, 3.6)):
         x, y = GARAGE_X, GARAGE_HIGH - 0.42
         blocks.append(Block(f"thong_gio_{k}", (x + 0.004, y, z), (0.008, 0.26, 0.90), "den_duong",
-                            dynamic=True, group=f"o_thong_gio_{k}"))
+                            dynamic=True, see=20, group=f"o_thong_gio_{k}"))
         blocks += [Block(f"thong_gio_{k}_song_{n}", (x + 0.028, y, z - 0.36 + 0.12 * n), (0.03, 0.30, 0.03),
-                         "sat_son", group=f"o_thong_gio_{k}") for n in range(7)]
+                         "sat_son", see=20, group=f"o_thong_gio_{k}") for n in range(7)]
         lamps.append(Lamp(f"pho_{k}", (x + 0.30, y, z), PHO, 0.55, 6.5, 1.0, aim=(0.86, -0.5, 0), angle=70.0,
                           size=0.25))
     return blocks, lamps
@@ -215,7 +215,7 @@ def garage():
         [*(bike(n) for n in BIKES),
          Prop("vach_xe", "vach_xe", (street.SLOTS_MIDDLE, 0.002, 0)),
          Prop("lop_xe", "lop_xe", (-14.95, 0, 5.42), 20, solid=whole("lop_xe"), feel="sat_son"),
-         Prop("ghe_nha_xe", "ghe_nhua", (-7.62, 0, 2.55), 70, True, 20, solid=whole("ghe_nhua"))],
+         Prop("ghe_nha_xe", "ghe_nhua", (-7.62, 0, 2.55), 70, True, solid=whole("ghe_nhua"))],
         [box("do_cu_tu", (-16.55, 0, 5.55), (0.80, 1.35, 0.60), kind="go_cua"),
          box("do_cu_thung_1", (-15.70, 0, 5.62), (0.62, 0.46, 0.52)),
          box("do_cu_thung_2", (-15.72, 0.46, 5.64), (0.48, 0.34, 0.42), solid=False),

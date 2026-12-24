@@ -3,7 +3,7 @@ import math
 from dataclasses import replace
 
 from . import glb_info
-from .pieces import (DYNAMIC, NO_GI, PAINTS, SIGN_ASIDE, SIGN_HIGH, STATIC, block_bounds, gi_mode,
+from .pieces import (DYNAMIC, NO_GI, PAINTS, SEE_MARGIN, SIGN_ASIDE, SIGN_HIGH, SIGN_SEE, STATIC, block_bounds, gi_mode,
                      prop_bounds, solids)
 from .tscn import MATERIAL_PATH, node, number, vector
 
@@ -33,6 +33,10 @@ def rgb(text):
 def shadow_size(model):
     low, high = glb_info.bounds(model)
     return tuple(1.3 * (high[k] - low[k]) + 0.05 for k in (0, 2))
+
+
+def see_lines(see):
+    return [f"visibility_range_end = {number(see)}", f"visibility_range_end_margin = {SEE_MARGIN}"] if see else []
 
 
 SHADOW_LIFT = 0.004                 # cao hơn sàn chừng này để không nhấp nháy
@@ -72,9 +76,9 @@ def sign_nodes(sign, parent, at, turn, plate):
     name = f"bien_{sign.text}"
     own = f"{parent}/{name}"
     return [node(name, "Node3D", parent, place_line(at, turn)),
-            node("Tam", "MeshInstance3D", own, place_line((0, 0, 0.01)), "gi_mode = 2",
+            node("Tam", "MeshInstance3D", own, place_line((0, 0, 0.01)), *see_lines(SIGN_SEE), "gi_mode = 2",
                  f"mesh = {plate}"),
-            node("So", "Label3D", own, place_line((0, 0, 0.025)), "gi_mode = 2",
+            node("So", "Label3D", own, place_line((0, 0, 0.025)), *see_lines(SIGN_SEE), "gi_mode = 2",
                  "pixel_size = 0.0012", "shaded = true", "double_sided = false",
                  f'text = "{sign.text}"', "font_size = 96", "outline_size = 0")]
 
@@ -121,9 +125,7 @@ def render(area):
                 lines.append("cast_shadow = 0")
             elif prop.detail != 1 and mode == STATIC:
                 lines.append(f"gi_lightmap_texel_scale = {number(prop.detail)}")
-            if prop.see:
-                lines += [f"visibility_range_end = {number(prop.see)}",
-                          "visibility_range_end_margin = 1.0"]
+            lines += see_lines(prop.see)
             for surface, colour in prop.paint.get(child, {}).items():
                 ident = f"son_{colour}"
                 lines.append(f"surface_material_override/{surface} = " + inside(
@@ -145,7 +147,7 @@ def render(area):
             nodes.append(node(f"bong_{prop.name}", "MeshInstance3D", prop.name if prop.apart else ".",
                               place_line(middle, turn, (wide, 1, deep)),
                               "cast_shadow = 0", "gi_mode = 0", f"mesh = {quad}",
-                              *([f"visibility_range_end = {number(prop.see)}"] if prop.see else [])))
+                              *see_lines(prop.see)))
         if prop.apart:
             nodes.append(node("Than", "StaticBody3D", prop.name, "collision_mask = 0"))
             (box,) = prop.solid
@@ -169,7 +171,7 @@ def render(area):
                           f"pixel_size = {number(note.high / 0.72 / 64)}", "shaded = true",
                           "double_sided = false", f"modulate = Color({rgb(note.colour)}, 1)",
                           f'text = "{note.text}"', "font_size = 64", "outline_size = 0",
-                          *([f"visibility_range_end = {number(note.see)}"] if note.see else [])))
+                          *see_lines(note.see)))
 
     for block in area.blocks:
         glow = block.material in PAINTS and PAINTS[block.material][3]
@@ -187,8 +189,7 @@ def render(area):
         extra = [f"gi_mode = {NO_GI if glow else DYNAMIC if unbaked else STATIC}"]
         if glow or block.shape == "shade":
             extra.append("cast_shadow = 0")
-        if block.see:
-            extra.append(f"visibility_range_end = {number(block.see)}")
+        extra += see_lines(block.see)
         nodes.append(node(block.name, "MeshInstance3D", ".", place_line(block.at, block.turn),
                           *extra, f"mesh = {mesh}"))
         if block.solid:

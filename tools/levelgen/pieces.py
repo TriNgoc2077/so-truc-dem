@@ -36,6 +36,17 @@ VANG_AM = (1.0, 0.68, 0.36)
 DO_BAN_THO = (1.0, 0.16, 0.08)
 
 
+# Xa hơn mức này (m, tính tới tâm món) thì không vẽ. Khai theo món chứ không theo từng chỗ đặt: món thường
+# và món lạ cùng kiểu phải ẩn hiện cùng tầm, không thì nhìn từ xa đã biết cái nào lạ. Cảnh viết tay trong
+# scenes/areas dùng đúng các số này (tests/test_dressing.py soát). Nhìn chéo qua giếng trời xa nhất chừng 26 m,
+# nên ống đèn, cửa, chuồng cọp không có ở đây: luôn vẽ.
+SEE = {"dep": 18, "tham_chan": 14, "mam_com": 14, "tivi": 16, "bang_nut": 16, "lich_treo": 18, "bang_chia_khoa": 18,
+       "ghe_nhua": 24, "chau_cay": 25, "ban_tron": 25, "ban_tho": 30, "gach_vo": 30, "vung_nuoc": 30,
+       "xe_may": 30, "xe_may_phu_bat": 30}
+SIGN_SEE = 22                       # biển số cửa
+SEE_MARGIN = 1.0                    # đi quanh đúng mức đó thì không nhấp nháy
+
+
 @dataclass
 class Prop:
     name: str
@@ -43,7 +54,6 @@ class Prop:
     at: tuple
     turn: float = 0.0               # độ, quanh Y
     dynamic: bool = False           # không bake, có bóng giả
-    see: float = 0.0                # xa hơn mức này (m) thì ẩn; 0 là luôn vẽ
     solid: tuple = ()               # các hộp chắn ((x0, x1), (y0, y1), (z0, z1)) theo gốc món
     feel: str = "go_cua"            # vat_lieu của hộp chắn
     paint: dict = field(default_factory=dict)   # {node con: {số vật liệu: "rrggbb"}}
@@ -53,6 +63,10 @@ class Prop:
     apart: bool = False
     shadow: bool = True             # đồ động treo tường hay treo dây thì không có bóng giả trên sàn
     skin: str = ""                  # vật liệu trong assets/materials thay cho mọi mặt của món
+
+    @property
+    def see(self):
+        return SEE.get(self.model, 0)
 
 
 @dataclass
@@ -178,7 +192,7 @@ def door_glow(name, side, along, floor):
     out = turned((0, 0, 1), side)
     x, y, z = on_wall(side, along, floor)
     return (Block(f"khe_{name}", (x + out[0] * 0.045, y + 0.0045, z + out[2] * 0.045),
-                  (0.72, 0.006, 0.018), "khe_cua", dynamic=True, see=16, turn=side),
+                  (0.72, 0.006, 0.018), "khe_cua", dynamic=True, see=30, turn=side),
             Lamp(f"hat_{name}", (x + out[0] * 0.20, y + 0.10, z + out[2] * 0.20), VANG_AM,
                  0.11, 1.3, 1.0, size=0.02))
 

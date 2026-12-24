@@ -40,7 +40,8 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1
 Lệnh tự làm sáu việc: nhập tài nguyên, nạp thử mọi file, chạy test, chụp ảnh đối chiếu, nhập ảnh vừa chụp,
 đo tốc độ.
 Mất vài phút, lần đầu lâu hơn. Bước chụp mở một cửa sổ game vài giây rồi tự đóng; bốn ảnh nằm trong
-`assets\reference\`. Đến bước đo, cửa sổ game mở lại, tự chạy khoảng 35 giây rồi tự đóng.
+`assets\reference\`. Đến bước đo, cửa sổ game mở lại, tự chạy khoảng hai phút (30 giây đi qua
+tầng 2 và sân, rồi quay một vòng ở từng khu trong chín khu) rồi tự đóng.
 Nếu cửa sổ không tự đóng thì cứ để yên, tối đa 10 phút script sẽ tự tắt nó.
 **Đừng chạm chuột phím, đừng thu nhỏ cửa sổ khi đang chụp và đo.** Một bước hỏng thì các bước sau vẫn chạy.
 
@@ -137,7 +138,9 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 - [ ] **Test:** có dòng `PASS 48`. Không thấy dòng này, hoặc số khác 48, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, và giếng trời.
-- [ ] **Đo:** có dòng `BENCH`. Lần đầu là số trước bake.
+- [ ] **Đo:** có chín dòng `BENCH_KHU ten=... avg_fps=... low1_fps=...` (`san`, `tret`, `tang2`, `tang3`, `tang4`, `tang5`, `nha_xe`,
+      `san_thuong`, `hem`), rồi một dòng `BENCH`. Thiếu dòng nào là đo dở chừng. Lần đầu là số trước bake.
+      Dòng `BENCH` vẫn đo đúng đoạn đường cũ nên so được với lần trước. Khu nào `low1_fps` thấp nhất là khu nặng nhất.
 - [ ] **Cầu thang:** từ phòng bảo vệ đi cầu thang phía đông **lên tầng 2**, rồi xuống lại.
       Cả hai chiều không bị khựng.
 - [ ] **Lên hết toà nhà:** bấm F5 mở cổng, đi cầu thang từ sân lên tới sân thượng rồi xuống lại, thử cả chạy: không khựng ở
@@ -241,7 +244,11 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
       xuống đều thấy vệt mưa hợp lý, không to như que.
 - [ ] Nền sân bóng ướt, có soi đèn. Mưa không lọt vào phòng bảo vệ.
 - [ ] Bóng dưới dép và ghế nhựa mềm, không nhấp nháy, không lộ viền vuông.
-- [ ] Đi lại gần rồi lùi xa các món nhỏ: có thấy chúng hiện ra, biến mất đột ngột không.
+- [ ] Đi lại gần rồi lùi xa các món nhỏ (dép từ 18 m, thảm 14 m, biển số cửa 22 m): có thấy chúng hiện ra, biến mất đột ngột không.
+      Đèn, cửa và bàn thờ nhìn chéo qua giếng trời thì không bao giờ được mất.
+- [ ] **Vật che khuất** (thứ sau tường đặc không được vẽ): đi sát mép cửa, mép tường, đầu cầu thang, và cúi nhìn qua lan can, quay
+      chuột nhanh. Không món nào, mảng tường nào biến mất khi đáng ra phải thấy. Có thì chụp lại, ghi chỗ đứng; để chắc là do nó,
+      mở `project.godot` bằng Notepad, đổi `use_occlusion_culling=true` thành `false`, xem lại chỗ đó, rồi đổi về như cũ.
 
 ### Đi dạo mặt trệt và nhà xe (tắt đèn pin mà đi)
 
@@ -253,8 +260,8 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 - [ ] Biển số 101 đến 106 đúng cửa, chữ xuôi.
 - [ ] Nhà xe (đêm 1, hoặc F5): số ô đọc xuôi khi đứng ở lối đi giữa, số 7 trước xe phủ bạt xanh. Xe đứng trên nền, có bóng
       dưới bánh, không lún. Trần thấp nhưng không cụng. Đèn chớp dễ chịu; lúc nó tắt vẫn thấy lối đi.
-- [ ] **F3 trong nhà xe:** lệnh đo không vào nhà xe, nên phải đọc tay. Đứng ở lối vào nhìn dọc nhà xe, bấm F3, xoay chậm một vòng,
-      ghi lại FPS thấp nhất và VRAM (trước và sau khi bake).
+- [ ] **F3 trong nhà xe:** lệnh đo đã quay một vòng ở lối vào (`BENCH_KHU ten=nha_xe`). Bấm F3, đi vào tận cuối rồi quay lại nhìn ra:
+      ghi lại nếu FPS thấp hơn hẳn số đó, và VRAM (trước và sau khi bake).
 - [ ] Vào phòng bảo vệ và nhà xe: tiếng mưa nhỏ và đục lại; bước ra thì rõ lại.
 
 ### Cổng khu
@@ -292,7 +299,8 @@ Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi sang đêm
 - [ ] Cố leo qua tường chắn, lan can quanh giếng trời, cả ở mái căn 503: không rơi được.
 - [ ] Quần áo trên dây đung đưa nhẹ, cùng chiều, không giật, không rách ở vai áo. Đi xuyên qua được (cố ý).
 - [ ] Mưa rơi quanh bạn, không rơi trong buồng thang; vòng nước chỉ có trên nền, không lơ lửng trên miệng giếng. Đi nhanh có thấy
-      đám mưa chạy theo không. Cúi nhìn qua tường chắn: vệt mưa rơi tiếp xuống dưới, không đứt ngang mặt mái.
+      đám mưa chạy theo không. Cúi nhìn qua tường chắn: không thấy vệt mưa đứt giữa trời.
+- [ ] Từ mái đi xuống vế thang cuối, nhìn vào hành lang tầng 5: không có mưa rơi trong nhà.
 - [ ] Đi lên vế thang cuối: tiếng mưa trong buồng thang nhỏ và đục, bước ra mái thì rõ hẳn.
 - [ ] Vũng nước và nền ướt có soi trời. Vũng nào trông như lỗ đen thì ghi lại.
 - [ ] Từ hành lang tầng 4 và 5 nhìn lên qua miệng giếng: thấy vài ngọn nhà cao và cột phát sóng.
@@ -427,7 +435,8 @@ Nếu là Intel thì số đo vô nghĩa: làm bước chọn card ở đầu m�
 **trước khi bake**, vì bake cũng chạy trên card đó.
 
 Đọc số `BENCH` của lần chạy **sau khi bake**. Đích là **60 FPS** ở 1080p và dưới 3 GB VRAM. Số trước bake nằm trong
-`ket-qua-truoc-bake.txt`.
+`ket-qua-truoc-bake.txt`. Đích cho từng dòng `BENCH_KHU` cũng là `avg_fps` từ 60 trở lên; `low1_fps` thấp hơn nhiều nghĩa là có khựng.
+Ba bản bake ước lượng chiếm thêm dưới 300 MB VRAM: tăng quá 600 MB so với trước bake thì ghi lại.
 
 ### Nếu dưới 60 FPS
 
@@ -484,11 +493,13 @@ Gửi kèm (ngoài thư mục dự án ở trên) ảnh màn hình trước và 
 1. Chỉ đi dạo và nhìn ngó có thích không? Chỗ nào muốn đứng lại lâu, chỗ nào chán:
 2. Tìm điểm lạ có vui không? Quá dễ, vừa, hay quá khó:
 3. Có đạt 60 FPS không (số BENCH sau khi bake, và lúc bật F3 đi dạo):
+   Khu có low1_fps thấp nhất trong chín dòng BENCH_KHU, trước và sau bake:
 
 Bake: xong / lỗi, mất bao lâu:
 Nếu dưới 60 FPS, ba cách thử (tắt đèn pin / scale 0.5 / tắt lớp loang) cho ra:
 Trước và sau bake: đẹp hơn / xấu hơn ở chỗ nào:
 Đèn chớp: ổn / khó chịu
+Có món hay mảng tường nào tự biến mất không, đứng ở đâu:
 Độ phân giải màn hình:
 Cầu thang lên xuống: đạt / không, vì ...
 Lan can: đạt / không, vì ...

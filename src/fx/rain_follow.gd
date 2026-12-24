@@ -11,14 +11,13 @@ extends Node3D
 
 ## Mỗi nơi: `eye` là chỗ camera đứng thì có mưa, `sky` là phần lộ thiên, `ground` là cao độ mặt nền,
 ## `floors` là những mảng nền để vẽ vòng nước (mái không có nền ở miệng giếng). Rect2 theo (x, z).
-## `fall` là quãng rơi: ở mái, vệt mưa rơi tới tận mặt đất, nên nhìn qua tường chắn hay xuống giếng trời
-## không thấy nó đứt giữa trời; phần rơi trên mái thì bị chính mặt mái che.
+## Vệt mưa tắt đúng ở `ground`, không rơi tiếp vào hành lang bên dưới. Nên ở mái, `sky` chỉ nhô quá tường chắn
+## 1,5 m: xa hơn thì cúi nhìn qua tường chắn sẽ thấy vệt mưa đứt giữa trời.
 const PLACES: Array[Dictionary] = [
 	{
-		eye = AABB(Vector3(-7.2, 15.6, -13.2), Vector3(18.6, 5.0, 19.4)),
-		sky = Rect2(-13.0, -19.0, 19.9, 32.0),
+		eye = AABB(Vector3(-7.2, 15.6, -6.2), Vector3(18.6, 5.0, 12.4)),
+		sky = Rect2(-8.5, -7.5, 15.4, 15.0),
 		ground = 17.0,
-		fall = 17.0 + HEIGHT,
 		floors = [
 			Rect2(-6.95, -5.95, 1.9, 11.9), Rect2(5.05, -5.95, 1.9, 11.9),
 			Rect2(-5.05, 4.05, 10.1, 1.9), Rect2(-5.05, -5.95, 10.1, 1.9), Rect2(-2.95, -12.95, 5.9, 7.0),
@@ -29,14 +28,19 @@ const PLACES: Array[Dictionary] = [
 		eye = AABB(Vector3(-7.2, -1.0, -6.2), Vector3(18.6, 4.2, 53.2)),
 		sky = Rect2(-1.5, 7.2, 3.0, 40.0),
 		ground = 0.0,
-		fall = HEIGHT,
 		floors = [Rect2(-1.5, 7.2, 3.0, 38.0)],
+	},
+	{
+		# mái căn 503
+		eye = AABB(Vector3(-3.2, 15.6, -13.2), Vector3(6.4, 5.0, 7.0)),
+		sky = Rect2(-4.5, -14.5, 9.0, 22.0),
+		ground = 17.0,
+		floors = [Rect2(-2.95, -12.95, 5.9, 7.0)],
 	},
 ]
 const HEIGHT := 6.2                     ## chỗ sinh hạt, tính từ mặt nền
 const HALF := 6.0                       ## nửa cạnh hộp phát hạt, lúc chưa bị kẹp
 const RING_HALF := 4.0
-const SPEED := 10.7                     ## m/s, giữa hai vận tốc của vật liệu hạt trong rain_follow.tscn
 const LOUD_DB := -11.0
 const DB_PER_METRE := 4.0               ## nhỏ dần khi đứng xa phần lộ thiên
 const SILENT_DB := -60.0
@@ -66,16 +70,13 @@ func _process(delta: float) -> void:
 		visible = place >= 0
 		_streaks.emitting = place >= 0
 		_rings.emitting = place >= 0
-		if place >= 0:
-			_streaks.lifetime = PLACES[place].fall / SPEED
-			_streaks.restart()
 	if place < 0:
 		return
 	var ground: float = PLACES[place].ground
 	var fall := clip(PLACES[place].sky, eye, HALF)
-	_apply(_streaks, fall, ground + HEIGHT, HALF, PLACES[place].fall / PLACES[0].fall)
+	_apply(_streaks, fall, ground + HEIGHT, HALF)
 	var on := nearest(PLACES[place].floors, eye)
-	_apply(_rings, clip(PLACES[place].floors[on], eye, RING_HALF), ground + 0.012, RING_HALF, 1.0)
+	_apply(_rings, clip(PLACES[place].floors[on], eye, RING_HALF), ground + 0.012, RING_HALF)
 
 
 ## Nơi có mưa ứng với chỗ camera đứng, -1 là không có.
@@ -119,10 +120,10 @@ static func nearest(floors: Array, eye: Vector3) -> int:
 	return best
 
 
-func _apply(rain: GPUParticles3D, area: Rect2, height: float, half: float, share: float) -> void:
+func _apply(rain: GPUParticles3D, area: Rect2, height: float, half: float) -> void:
 	var middle := area.get_center()
 	rain.global_position = Vector3(middle.x, height, middle.y)
 	var process: ParticleProcessMaterial = rain.process_material
 	process.emission_box_extents = Vector3(area.size.x / 2.0, 0.0, area.size.y / 2.0)
-	# hộp nhỏ hay rơi quãng ngắn thì ít hạt đi, để độ dày mưa như nhau
-	rain.amount_ratio = share * area.get_area() / (4.0 * half * half)
+	# hộp nhỏ thì ít hạt đi, để độ dày mưa như nhau
+	rain.amount_ratio = area.get_area() / (4.0 * half * half)

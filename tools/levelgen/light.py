@@ -361,17 +361,86 @@ SPOTS = [
 ]
 
 
+def surfaces_of(item):
+    """Số lượt vẽ của một node đang hiện: mỗi mặt một lượt, bỏ thứ chỉ bộ bake thấy."""
+    if not item.shown or item.props.get("layers") == "0":
+        return 0
+    if item.kind == "glb":
+        return glb_info.parts(item.source)[item.path.rpartition("/")[2]].surfaces
+    return int(item.kind in ("MeshInstance3D", "Label3D"))
+
+
+def cull_levels():
+    """{tên: số} của các ngưỡng trong src/world/area_cull.gd."""
+    script = (flatten.ROOT / "src/world/area_cull.gd").read_text(encoding="utf-8")
+    return {name: float(value) for name, value in re.findall(r"^const (\w+) := ([\d.]+)$", script, re.M)}
+
+
+def area_shown(area, eye, level):
+    """AreaCull.can_see()."""
+    if area == "nha_xe":
+        return eye[1] < level["ROOF_EYE"]
+    if area == "hem":
+        return eye[1] < level["ABOVE_GATE"] or eye[1] > level["ROOF_EYE"]
+    if area in ("tang3", "tang4"):
+        return eye[2] < level["ALLEY_FAR"] or eye[1] > level["ALLEY_HIGH"]
+    return True
+
+
+def seen_from(items, eye):
+    """(lượt vẽ sau khi AreaCull ẩn khu, sau khi tính thêm tầm nhìn) lúc mắt ở `eye`, nhìn đủ mọi hướng.
+
+    Chưa bỏ thứ ngoài khung nhìn và thứ bị vật che khuất che. Tầm nhìn tính tới tâm khung bao, như Godot.
+    """
+    level, shown, near = cull_levels(), 0, 0
+    for path, item in items.items():
+        count = surfaces_of(item)
+        area, _, rest = path.partition("/")
+        if not count or not area_shown(area, eye, level) and rest.startswith(("Khung/", "Do/")):
+            continue
+        shown += count
+        end = item.number("visibility_range_end")
+        box = flatten.bounds(item) if end and item.kind != "Label3D" else (item.frame[9:],) * 2
+        if not end or math.dist(eye, [(a + b) / 2 for a, b in zip(*box)]) <= end:
+            near += count
+    return shown, near
+
+
+def bench_eyes():
+    """{khu: chỗ đứng đo} trong src/debug/bench.gd."""
+    script = (flatten.ROOT / "src/debug/bench.gd").read_text(encoding="utf-8")
+    return {area: tuple(float(v) for v in at.split(",")) for area, at in
+            re.findall(r'area = &"(\w+)", at = Vector3\(([^)]*)\)', script)}
+
+
+# Godot 4.8 (lightmap_gi.cpp, đọc theo trí nhớ, chưa đo): mỗi bản bake một Texture2DArray, các lát cùng cỡ luỹ thừa
+# của 2; có hướng thì mỗi lát thành 4 lớp SH. Lấy mức xấu nhất: RGBA nửa chính xác không nén (8 byte), và
+# mỗi lưới chừa 2 điểm lề mỗi phía. Bộ nhập nén BC6H (1 byte) thì chỉ còn chừng một phần tám.
+LAYERS, BYTES, PAD = 4, 8, 2
+
+
+def lightmap_memory(sizes, largest=4096):
+    """(cạnh x, cạnh y, số lát, byte trên card) của một bản bake; `sizes` từ lightmap_texels()."""
+    need = sum((a + 2 * PAD) * (b + 2 * PAD) for a, b in sizes.values()) * 1.35     # xếp không khít
+    wide = max(64, 2 ** math.ceil(math.log2(max(a for a, _ in sizes.values()) + 2 * PAD)))
+    tall = max(64, 2 ** math.ceil(math.log2(max(b for _, b in sizes.values()) + 2 * PAD)))
+    while wide * tall < need and min(wide, tall) < largest:
+        if wide <= tall:
+            wide *= 2
+        else:
+            tall *= 2
+    slices = math.ceil(need / (wide * tall))
+    return wide, tall, slices, wide * tall * slices * LAYERS * BYTES
+
+
 def budget(items):
     """{khu: (tam giác, mặt phải vẽ, đèn)} nếu nhìn thấy hết; Godot còn bỏ thứ ngoài khung nhìn."""
     from . import preview
     made = {}
     for area in flatten.AREAS:
         own = {p: i for p, i in items.items() if p.startswith(area + "/")}
-        drawn = [i for i in own.values() if i.shown and i.kind in ("glb", "MeshInstance3D")
-                 and i.props.get("layers") != "0"]
-        surfaces = sum(glb_info.parts(i.source)[i.path.rpartition("/")[2]].surfaces
-                       if i.kind == "glb" else 1 for i in drawn)
-        surfaces += sum(i.shown and i.kind == "Label3D" for i in own.values())
+        drawn = [i for i in own.values() if i.kind in ("glb", "MeshInstance3D") and surfaces_of(i)]
+        surfaces = sum(map(surfaces_of, own.values()))
         made[area] = (sum(preview.face_count(i) for i in drawn), surfaces, len(lights(own)))
     return made
 
@@ -395,13 +464,18 @@ def main():
     for block in layout.BLOCKS:
         sizes = lightmap_texels(block_items(items, block))
         total = sum(a * b for a, b in sizes.values())
+        x, y, slices, memory = lightmap_memory(sizes)
         print(f"lightmap {block}: {len(sizes)} lưới, {total / 1e6:.2f} triệu điểm, "
-              f"cạnh lớn nhất {max(max(s) for s in sizes.values())}")
+              f"cạnh lớn nhất {max(max(s) for s in sizes.values())}, {slices} lát {x} x {y}, "
+              f"tối đa {memory / 2 ** 20:.0f} MB")
     sizes = lightmap_texels(items)
     for name, size in sorted(sizes.items(), key=lambda s: -s[1][0] * s[1][1])[:8]:
         print(f"  {size[0]:5} x {size[1]:<5} {name}")
     for area, (faces, surfaces, lamps) in budget(items).items():
         print(f"{area}: {faces} tam giác, {surfaces} lượt vẽ, {lamps} đèn (mức trần, chưa bỏ gì)")
+    whole = sum(map(surfaces_of, items.values()))
+    for area, eye in bench_eyes().items():
+        print("đứng ở {}: {} lượt vẽ, ẩn khu còn {}, thêm tầm nhìn còn {}".format(area, whole, *seen_from(items, eye)))
 
 
 if __name__ == "__main__":

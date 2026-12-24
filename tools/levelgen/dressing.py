@@ -32,21 +32,21 @@ def corridor():
         Prop("chuong_cop", "chuong_cop", (-HALL_X, F, -0.14), WEST, solid=whole("chuong_cop"),
              feel="sat_son", detail=0.6),
         Prop("dep_201", "dep", (-6.62, F, -2.06), -82, True, paint=NAU),
-        Prop("chau_tay", "chau_cay", (-6.70, F, 3.36), 40, solid=pot, see=22, detail=0.5),
+        Prop("chau_tay", "chau_cay", (-6.70, F, 3.36), 40, solid=pot, detail=0.5),
         # góc tây nam: ghế trống dưới ống đèn chập chờn
-        Prop("ghe_goc", "ghe_nhua", (-6.55, F, 5.52), 12, True, 20, solid=stool),
+        Prop("ghe_goc", "ghe_nhua", (-6.55, F, 5.52), 12, True, solid=stool),
         # bắc
-        Prop("chau_goc", "chau_cay", (-6.68, F, -5.68), 0, True, 22, solid=pot),
-        Prop("ghe_bac", "ghe_nhua", (-2.35, F, -5.74), 5, True, 20, solid=stool),
-        Prop("tham_203", "tham_chan", (0.02, F, -5.74), 3, True, 14),
-        Prop("chau_bac", "chau_cay", (2.35, F, -5.74), 110, solid=pot, see=22, detail=0.5),
+        Prop("chau_goc", "chau_cay", (-6.68, F, -5.68), 0, True, solid=pot),
+        Prop("ghe_bac", "ghe_nhua", (-2.35, F, -5.74), 5, True, solid=stool),
+        Prop("tham_203", "tham_chan", (0.02, F, -5.74), 3, True),
+        Prop("chau_bac", "chau_cay", (2.35, F, -5.74), 110, solid=pot, detail=0.5),
         Prop("dep_204", "dep", (5.12, F, -5.64), 212, True, paint=XANH),
         # nam
-        Prop("tham_205", "tham_chan", (-4.0, F, 5.70), 178, see=14),
-        Prop("ghe_nam", "ghe_nhua", (-3.05, F, 5.72), 30, True, 20, solid=stool),
-        Prop("chau_nam", "chau_cay", (1.72, F, 5.72), 75, True, 22, solid=pot),
+        Prop("tham_205", "tham_chan", (-4.0, F, 5.70), 178),
+        Prop("ghe_nam", "ghe_nhua", (-3.05, F, 5.72), 30, True, solid=stool),
+        Prop("chau_nam", "chau_cay", (1.72, F, 5.72), 75, True, solid=pot),
         Prop("dep_207", "dep", (3.86, F, 5.66), 9, True),
-        Prop("ban_tho_goc", "ban_tho", on_wall(SOUTH, 6.36, F), SOUTH, see=25, detail=0.6,
+        Prop("ban_tho_goc", "ban_tho", on_wall(SOUTH, 6.36, F), SOUTH, detail=0.6,
              solid=whole("ban_tho")),
         # đèn: hai ống bắc, một ống nam, chừa khoảng tối giữa chúng
         Prop("den_bac_trai", "den_ong", on_wall(NORTH, -4.2, F + 2.62), NORTH, detail=0.5),
@@ -67,13 +67,13 @@ def home_203():
         Prop("canh_203", "canh_cua", (0.385, F, -6.262), 80, solid=whole("canh_cua")),
         Prop("ban_tho", "ban_tho", (-APARTMENT_X, F, -10.0), WEST, solid=whole("ban_tho")),
         Prop("ban_an", "ban_tron", TABLE, 0, solid=(((-0.38, 0.38), (0, 0.74), (-0.38, 0.38)),)),
-        Prop("mam_com", "mam_com", (x, y + 0.735, z), 0, True, 14, under=("ban_an",)),
+        Prop("mam_com", "mam_com", (x, y + 0.735, z), 0, True, under=("ban_an",)),
         Prop("ghe_cu_tu", "ghe_go", (x, y, z + 0.645), 180, True, solid=whole("ghe_go"),
              under=("ban_an",)),        # mép ghế đẩy vào dưới mặt bàn
         Prop("ghe_phu_khan", "ghe_phu_khan", (x, y, z - 0.73), 0,
              solid=(((-0.24, 0.24), (0, 0.92), (-0.28, 0.24)),), feel="tuong_voi"),
         Prop("dep_nguoi_kia", "dep", (x, y, z - 0.245), 0, True, paint=NAU, under=("ban_an",)),
-        Prop("tivi", "tivi", (2.76, F + 0.52, -7.9), EAST, see=16, under=("tu_tivi",)),
+        Prop("tivi", "tivi", (2.76, F + 0.52, -7.9), EAST, under=("tu_tivi",)),
     ]
 
 

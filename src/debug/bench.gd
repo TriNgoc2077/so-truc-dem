@@ -1,13 +1,18 @@
 class_name Bench
 extends Node
 ## F3: hiện FPS và VRAM. start(): tắt VSync, đưa camera riêng đi qua 6 điểm
-## trong 30 giây, in một dòng BENCH rồi thoát.
+## trong 30 giây; rồi đứng ở từng khu, quay đủ một vòng, in mỗi khu một dòng BENCH_KHU.
+## Dòng BENCH (chỉ tính 30 giây đầu) in sau cùng rồi thoát: có dòng đó nghĩa là đã đo đủ mọi khu.
+##
+## main.gd đã mở hết cổng; AreaCull và mưa theo camera đang dùng nên các khu ẩn hiện như lúc chơi.
 
 const DURATION := 30.0
 ## Trước khi đo, đứng ở từng điểm ít nhất chừng này giây VÀ chừng này khung đã vẽ,
 ## để dựng sẵn shader. Một khung khựng lâu cũng không làm nhảy mất điểm nào.
 const WARMUP_SECONDS := 0.5
 const WARMUP_FRAMES := 30
+## Số hướng nhìn dựng sẵn ở mỗi khu, chia đều một vòng.
+const AREA_WARMUPS := 4
 const OVERLAY_INTERVAL := 0.25
 const MIB := 1048576.0
 
@@ -26,6 +31,21 @@ const YAWS: Array[float] = [-90.0, 180.0, 90.0, 0.0, 0.0, 90.0]
 ## Độ. Âm là cúi xuống.
 const PITCHES: Array[float] = [-8.0, -10.0, -8.0, -12.0, -70.0, 55.0]
 
+const AREA_SECONDS := 6.0
+## Mỗi khu trong data/anomalies.json một chỗ đứng, mắt cao 1,6 m; `pitch` (độ) hướng về phía có nhiều thứ để vẽ.
+## tools/levelgen/light.py cũng đọc các chỗ này để ước lượng số lượt vẽ.
+const AREAS: Array[Dictionary] = [
+	{area = &"san", at = Vector3(0.0, 1.6, 0.0), pitch = 20.0},
+	{area = &"tret", at = Vector3(5.8, 1.6, -4.8), pitch = 5.0},
+	{area = &"tang2", at = Vector3(-5.8, 5.0, -4.8), pitch = 0.0},
+	{area = &"tang3", at = Vector3(5.8, 8.4, -4.8), pitch = 0.0},
+	{area = &"tang4", at = Vector3(-5.8, 11.8, 4.8), pitch = -5.0},
+	{area = &"tang5", at = Vector3(5.8, 15.2, 4.8), pitch = -15.0},
+	{area = &"nha_xe", at = Vector3(-8.2, 1.6, 0.0), pitch = 0.0},
+	{area = &"san_thuong", at = Vector3(5.3, 18.6, -4.5), pitch = -15.0},
+	{area = &"hem", at = Vector3(0.0, 1.6, 8.0), pitch = 5.0},
+]
+
 var _running := false
 var _measuring := false
 var _warmup_point := 0
@@ -34,6 +54,9 @@ var _warmup_start_usec := 0
 var _start_usec := 0
 var _last_usec := 0
 var _frame_times := PackedFloat64Array()
+## Khu đang đo trong AREAS; -1 là đang ở đoạn đường 30 giây.
+var _area := -1
+var _summary := ""
 var _peak_vram := 0.0
 var _camera: Camera3D
 var _overlay: Label
@@ -112,14 +135,28 @@ func _step() -> void:
 	_last_usec = now
 	_peak_vram = maxf(_peak_vram,
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
-	if elapsed < DURATION:
-		_place(elapsed / DURATION)
+	var length := DURATION if _area < 0 else AREA_SECONDS
+	if elapsed < length:
+		_place(elapsed / length)
 		return
 
-	_running = false
 	var stats := frame_stats(_frame_times)
-	print("BENCH avg_fps=%.1f low1_fps=%.1f vram_mb=%.0f"
-			% [stats["avg_fps"], stats["low1_fps"], _peak_vram / MIB])
+	if _area < 0:
+		_summary = "BENCH avg_fps=%.1f low1_fps=%.1f vram_mb=%.0f" \
+				% [stats["avg_fps"], stats["low1_fps"], _peak_vram / MIB]
+	else:
+		print("BENCH_KHU ten=%s avg_fps=%.1f low1_fps=%.1f"
+				% [AREAS[_area].area, stats["avg_fps"], stats["low1_fps"]])
+	_area += 1
+	if _area < AREAS.size():
+		_frame_times.clear()
+		_measuring = false
+		_warmup_point = 0
+		_warmup_frames = 0
+		_place(0.0)
+		return
+	_running = false
+	print(_summary)
 	get_tree().quit()
 
 
@@ -134,8 +171,11 @@ func _warm_up(now: int) -> void:
 		return
 	_warmup_frames = 0
 	_warmup_point += 1
-	if _warmup_point < POINTS.size():
+	if _area < 0 and _warmup_point < POINTS.size():
 		_look_from(POINTS[_warmup_point], YAWS[_warmup_point], PITCHES[_warmup_point])
+		return
+	if _area >= 0 and _warmup_point < AREA_WARMUPS:
+		_place(float(_warmup_point) / AREA_WARMUPS)
 		return
 	_measuring = true
 	_start_usec = now
@@ -143,8 +183,11 @@ func _warm_up(now: int) -> void:
 	_place(0.0)
 
 
-## progress từ 0 đến 1 trên cả đường đi; mỗi đoạn dài bằng nhau về thời gian.
+## progress từ 0 đến 1 trên cả đường đi, mỗi đoạn dài bằng nhau về thời gian; hoặc trên một vòng quay tại chỗ.
 func _place(progress: float) -> void:
+	if _area >= 0:
+		_look_from(AREAS[_area].at, 360.0 * progress, AREAS[_area].pitch)
+		return
 	var along := clampf(progress, 0.0, 1.0) * (POINTS.size() - 1)
 	var i := mini(floori(along), POINTS.size() - 2)
 	var t := along - i

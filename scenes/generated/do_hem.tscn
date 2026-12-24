@@ -189,6 +189,7 @@ cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
 visibility_range_end = 24
+visibility_range_end_margin = 1.0
 
 [node name="ghe_mi_2" parent="." instance=ExtResource("r10")]
 transform = Transform3D(0.669131, 0, 0.743145, 0, 1, 0, -0.743145, 0, 0.669131, -0.55, 0, 30.55)
@@ -204,6 +205,7 @@ cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
 visibility_range_end = 24
+visibility_range_end_margin = 1.0
 
 [node name="ghe_mi_3" parent="." instance=ExtResource("r10")]
 transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, -0.95, 0, 31.3)
@@ -219,6 +221,7 @@ cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
 visibility_range_end = 24
+visibility_range_end_margin = 1.0
 
 [node name="ghe_ao_mua" type="Node3D" parent="."]
 transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, 1.86, 0, 14)
@@ -256,13 +259,14 @@ cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
 visibility_range_end = 30
+visibility_range_end_margin = 1.0
 
 [node name="chau_hem_1" parent="." instance=ExtResource("r13")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0, 14.75)
 
 [node name="than" parent="chau_hem_1"]
 gi_mode = 2
-visibility_range_end = 22
+visibility_range_end = 25
 visibility_range_end_margin = 1.0
 
 [node name="bong_chau_hem_1" type="MeshInstance3D" parent="."]
@@ -270,7 +274,8 @@ transform = Transform3D(0.538745, 0, 0, 0, 1, 0, 0, 0, 0.539501, -2.102979, 0.00
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
-visibility_range_end = 22
+visibility_range_end = 25
+visibility_range_end_margin = 1.0
 
 [node name="chau_hem_2" parent="." instance=ExtResource("r13")]
 transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044, 2.11, 0, 27.9)
@@ -278,7 +283,7 @@ transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044
 [node name="than" parent="chau_hem_2"]
 gi_mode = 1
 gi_lightmap_texel_scale = 0.5
-visibility_range_end = 22
+visibility_range_end = 25
 visibility_range_end_margin = 1.0
 
 [node name="chau_hem_3" parent="." instance=ExtResource("r13")]
@@ -286,7 +291,7 @@ transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, 
 
 [node name="than" parent="chau_hem_3"]
 gi_mode = 2
-visibility_range_end = 22
+visibility_range_end = 25
 visibility_range_end_margin = 1.0
 
 [node name="bong_chau_hem_3" type="MeshInstance3D" parent="."]
@@ -294,7 +299,8 @@ transform = Transform3D(0.093552, 0, 0.531304, 0, 1, 0, -0.530561, 0, 0.093683, 
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
-visibility_range_end = 22
+visibility_range_end = 25
+visibility_range_end_margin = 1.0
 
 [node name="chau_hem_4" parent="." instance=ExtResource("r13")]
 transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, -6.6, 0, 6.75)
@@ -302,7 +308,7 @@ transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, 
 [node name="than" parent="chau_hem_4"]
 gi_mode = 1
 gi_lightmap_texel_scale = 0.5
-visibility_range_end = 22
+visibility_range_end = 25
 visibility_range_end_margin = 1.0
 
 [node name="rao_cong_truong" parent="." instance=ExtResource("r14")]
@@ -390,7 +396,8 @@ modulate = Color(0.913725, 0.87451, 0.768627, 1)
 text = "TIỆM MAY"
 font_size = 64
 outline_size = 0
-visibility_range_end = 24
+visibility_range_end = 45
+visibility_range_end_margin = 1.0
 
 [node name="chu_tiem_3" type="Label3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.451, 3.19, 21.35)
@@ -402,7 +409,8 @@ modulate = Color(0.913725, 0.87451, 0.768627, 1)
 text = "HỚT TÓC"
 font_size = 64
 outline_size = 0
-visibility_range_end = 24
+visibility_range_end = 45
+visibility_range_end_margin = 1.0
 
 [node name="chu_tiem_5" type="Label3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.451, 3.19, 30.6)
@@ -414,7 +422,8 @@ modulate = Color(0.913725, 0.87451, 0.768627, 1)
 text = "SỬA RADIO"
 font_size = 64
 outline_size = 0
-visibility_range_end = 24
+visibility_range_end = 45
+visibility_range_end_margin = 1.0
 
 [node name="chu_tiem_7" type="Label3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.451, 3.19, 39.8)
@@ -426,7 +435,8 @@ modulate = Color(0.913725, 0.87451, 0.768627, 1)
 text = "TẠP HÓA"
 font_size = 64
 outline_size = 0
-visibility_range_end = 24
+visibility_range_end = 45
+visibility_range_end_margin = 1.0
 
 [node name="chu_tiem_10" type="Label3D" parent="."]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.451, 3.19, 16.3)
@@ -438,7 +448,8 @@ modulate = Color(0.913725, 0.87451, 0.768627, 1)
 text = "SỬA ĐỒNG HỒ"
 font_size = 64
 outline_size = 0
-visibility_range_end = 24
+visibility_range_end = 45
+visibility_range_end_margin = 1.0
 
 [node name="chu_tiem_12" type="Label3D" parent="."]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.451, 3.19, 25.5)
@@ -450,7 +461,8 @@ modulate = Color(0.913725, 0.87451, 0.768627, 1)
 text = "THUỐC BẮC"
 font_size = 64
 outline_size = 0
-visibility_range_end = 24
+visibility_range_end = 45
+visibility_range_end_margin = 1.0
 
 [node name="chu_tiem_14" type="Label3D" parent="."]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.451, 3.19, 34.9)
@@ -462,7 +474,8 @@ modulate = Color(0.913725, 0.87451, 0.768627, 1)
 text = "GIẶT ỦI"
 font_size = 64
 outline_size = 0
-visibility_range_end = 24
+visibility_range_end = 45
+visibility_range_end_margin = 1.0
 
 [node name="chu_tiem_16" type="Label3D" parent="."]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.451, 3.19, 44.9)
@@ -474,7 +487,8 @@ modulate = Color(0.913725, 0.87451, 0.768627, 1)
 text = "CHỤP HÌNH"
 font_size = 64
 outline_size = 0
-visibility_range_end = 24
+visibility_range_end = 45
+visibility_range_end_margin = 1.0
 
 [node name="bong_cong_hem" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, 6.36)

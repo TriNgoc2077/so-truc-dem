@@ -87,14 +87,14 @@ color_ramp = SubResource("anh_tat_dan")
 [node name="MuaTheoNguoi" type="Node3D"]
 script = ExtResource("1_mua")
 
-; Script đặt lifetime theo quãng rơi của từng nơi; số hạt đủ cho nơi rơi xa nhất (mái, 23,2 m).
+; Rơi 6,2 m trong 0,58 giây rồi tắt đúng ở mặt nền.
 [node name="Vet" type="GPUParticles3D" parent="."]
 cast_shadow = 0
 gi_mode = 0
-amount = 3000
-lifetime = 2.17
-preprocess = 2.2
-visibility_aabb = AABB(-8, -24, -8, 16, 25, 16)
+amount = 800
+lifetime = 0.58
+preprocess = 0.6
+visibility_aabb = AABB(-8, -7, -8, 16, 8, 16)
 transform_align = 3
 process_material = SubResource("roi")
 draw_pass_1 = SubResource("vet")
