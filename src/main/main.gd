@@ -1,29 +1,176 @@
 extends Node3D
-## Cảnh chính: giữ chuột khi chơi, hoặc chạy bài đo khi có `-- --bench`.
+## Cảnh chính: ghép người chơi, sổ trực và chuyển đêm; hoặc chạy công cụ khi có
+## `-- --bench` hay `-- --capture-reference`.
+##
+## `_sync_input()` là chỗ duy nhất quyết định chế độ chuột, `input_enabled` và
+## điện thoại. Đang chơi nghĩa là: không phải công cụ, sổ đóng, chuột chưa bị nhả
+## (bằng Esc hoặc do cửa sổ mất tiêu điểm).
 
-var _bench_mode := false
+const LAST_NIGHT := 1
+const MESSAGE_SECONDS := 3.0
+
+var _tool_mode := false
+var _released := false
+var _at_desk := false
+var _result_shown := false
+var _db: AnomalyDB
+var _placed: Array[StringName] = []
+var _flow: NightFlow
+var _log: NightLog
+var _message_left := 0.0
 
 @onready var _player: Player = $Player
+@onready var _phone: PhoneCamera = $Player/PhoneCamera
 @onready var _bench: Bench = $Bench
+@onready var _reference: CaptureReference = $ChupDoiChieu
+@onready var _desk: Area3D = $KhuNha/San/BanTruc/Vung
+@onready var _ui: CanvasLayer = $GiaoDien
+@onready var _count: Label = $GiaoDien/DemAnh
+@onready var _prompt: Label = $GiaoDien/GoiY
+@onready var _resume_hint: Label = $GiaoDien/ChoiTiep
+@onready var _message: Label = $GiaoDien/ThongBao
+@onready var _book: LogBook = $GiaoDien/LogBook
 
 
 func _ready() -> void:
-	_bench_mode = OS.get_cmdline_user_args().has("--bench")
-	if _bench_mode:
-		_player.input_enabled = false
+	var args := OS.get_cmdline_user_args()
+	_tool_mode = args.has("--bench") or args.has("--capture-reference")
+	if _tool_mode:
+		_ui.visible = false
+		_sync_input()
 		var flashlight: SpotLight3D = $Player/Head/Flashlight
-		_bench.start(flashlight)
-	else:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-
-## Esc nhả chuột, bấm chuột trái thì giữ lại.
-func _unhandled_input(event: InputEvent) -> void:
-	if _bench_mode:
+		if args.has("--bench"):
+			_bench.start(flashlight)
+		else:
+			_reference.start(flashlight)
 		return
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed \
-			and event.button_index == MOUSE_BUTTON_LEFT \
-			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_phone.photo_taken.connect(_on_photo_taken)
+	_book.submitted.connect(_on_submitted)
+	_book.closed.connect(_on_book_closed)
+	_desk.body_entered.connect(_on_desk.bind(true))
+	_desk.body_exited.connect(_on_desk.bind(false))
+	_db = AnomalyDB.load_file()
+	for anomaly: Anomaly in get_tree().get_nodes_in_group("anomaly"):
+		_placed.append(anomaly.id)
+	_flow = NightFlow.new(_db, _placed, LAST_NIGHT)
+	_start_night()
+	_sync_input()
+
+
+func _process(delta: float) -> void:
+	# Chỉ bật tắt từng nhãn: lúc chụp, điện thoại ẩn cả lớp GiaoDien.
+	var playing := _is_playing()
+	_count.visible = playing and _phone.is_raised
+	if _count.visible:
+		_count.text = "Ảnh: %d/%d" % [_log.photos.size(), NightLog.MAX_PHOTOS]
+	_prompt.visible = playing and _at_desk
+	_resume_hint.visible = _released and not _book.visible
+	if _message_left > 0.0:
+		_message_left -= delta
+		if _message_left <= 0.0:
+			_message.visible = false
+
+
+# Tab và Esc xử lý ở đây, trước giao diện: Tab không bị dùng để chuyển tiêu điểm,
+# và một lần bấm Esc chỉ làm một việc.
+func _input(event: InputEvent) -> void:
+	if _tool_mode:
+		return
+	if event.is_action("log_book"):
+		if event is InputEventKey and event.alt_pressed:
+			return
+		get_viewport().set_input_as_handled()
+		if event.is_action_pressed("log_book") and not _phone.is_capturing():
+			if _book.visible:
+				_book.close()
+			else:
+				_open_book(false)
+	elif event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if _book.visible:
+			_book.close()
+		else:
+			_released = true
+			_sync_input()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _tool_mode or _book.visible:
+		return
+	if _released and event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
+		_released = false
+		_sync_input()
+	elif event.is_action_pressed("interact") and _is_playing() and _at_desk \
+			and not _phone.is_capturing():
+		_open_book(true)
+
+
+# Mất tiêu điểm thì nhả chuột như bấm Esc: quay lại phải bấm chuột trái.
+func _notification(what: int) -> void:
+	if not is_node_ready():
+		return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_released = true
+		_sync_input()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_sync_input()
+
+
+func _sync_input() -> void:
+	var playing := _is_playing()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if playing else Input.MOUSE_MODE_VISIBLE
+	_player.input_enabled = playing
+	if not playing:
+		_phone.set_raised(false)
+
+
+func _is_playing() -> bool:
+	return not (_tool_mode or _released or _book.visible)
+
+
+func _start_night() -> void:
+	var ids := _flow.active_ids()
+	_log = NightLog.new(ids)
+	for anomaly: Anomaly in get_tree().get_nodes_in_group("anomaly"):
+		anomaly.set_odd(anomaly.id in ids)
+	_player.respawn()
+	_show_message("Ca làm quen" if _flow.night == 0 else "Đêm %d" % _flow.night)
+
+
+func _open_book(can_submit: bool) -> void:
+	_book.open(_log, can_submit)
+	_sync_input()
+
+
+func _on_submitted() -> void:
+	_result_shown = true
+	_book.show_result(_log.submit(), _db)
+
+
+# Đóng trang kết quả bằng cách nào cũng sang đêm kế: sổ đã chốt không mở lại.
+func _on_book_closed() -> void:
+	if _result_shown:
+		_result_shown = false
+		if not _flow.advance():
+			_flow = NightFlow.new(_db, _placed, LAST_NIGHT)
+		_start_night()
+	_released = false
+	_sync_input()
+
+
+func _on_photo_taken(image: Image, ids: Array[StringName]) -> void:
+	if _log.add_photo(image, ids) == null:
+		_show_message("Sổ đã đầy, bỏ bớt ảnh cũ")
+
+
+func _on_desk(body: Node3D, inside: bool) -> void:
+	if body == _player:
+		_at_desk = inside
+
+
+func _show_message(text: String) -> void:
+	_message.text = text
+	_message.visible = true
+	_message_left = MESSAGE_SECONDS

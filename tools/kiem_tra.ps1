@@ -88,7 +88,7 @@ function Chay-Buoc([string]$Ten, [string]$ThamSo, [string]$CanCo, [int]$PhutToiD
     $dong = "${Ten}: $ketLuan (mã thoát $maThoat, $($loi.Count) dòng ERROR)"
     if ($quaGio) { $dong += ", bị tắt vì quá $PhutToiDa phút" }
     $tomTat = @($dong)
-    $mau = '(?m)^(PASS \d+|LOAD OK \d+|BENCH |.*Using Device).*'
+    $mau = '(?m)^(PASS \d+|LOAD OK \d+|REFERENCE OK \d+|BENCH |.*Using Device).*'
     $tomTat += @([regex]::Matches($tatCa, $mau) | ForEach-Object { '    ' + $_.Value.TrimEnd() })
     $tomTat += @([regex]::Matches($tatCa, '(?m)^(FAIL|WARN) .*') |
         Select-Object -First 10 | ForEach-Object { '    ' + $_.Value.TrimEnd() })
@@ -108,6 +108,7 @@ if ($Choi) {
         Chay-Buoc 'Nhập tài nguyên' '--headless --path . --import' '' 15
         Chay-Buoc 'Nạp thử mọi file' '--headless --path . --script tests/load_all.gd' '(?m)^LOAD OK \d+' 5
         Chay-Buoc 'Test' '--headless --path . --script tests/run_tests.gd' '(?m)^PASS \d+' 5
+        Chay-Buoc 'Chụp ảnh đối chiếu' '--path . -- --capture-reference' '(?m)^REFERENCE OK \d+' 5
         Chay-Buoc 'Đo tốc độ' '--path . -- --bench' '(?m)^BENCH ' 10
     )
 }

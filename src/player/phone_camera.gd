@@ -97,6 +97,11 @@ func set_raised(on: bool) -> void:
 		_camera.fov = fov
 
 
+## true từ lúc bấm chụp đến khi có ảnh.
+func is_capturing() -> bool:
+	return _capturing
+
+
 ## Ảnh có được tính cho một sai lệch đang lạ hay không.
 static func counts(in_frame: bool, distance: float, max_distance: float, blocked: bool) -> bool:
 	return in_frame and not blocked and distance <= max_distance

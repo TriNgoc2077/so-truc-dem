@@ -33,10 +33,11 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1
 
 `-ExecutionPolicy Bypass` chỉ cho phép chạy script trong đúng lần này, không đổi cài đặt của Windows.
 
-Lệnh tự làm bốn việc: nhập tài nguyên, nạp thử mọi file, chạy test, đo tốc độ. Mất vài phút, lần đầu lâu hơn.
-Đến bước đo, một cửa sổ game mở ra, tự chạy khoảng 35 giây rồi tự đóng.
+Lệnh tự làm năm việc: nhập tài nguyên, nạp thử mọi file, chạy test, chụp ảnh đối chiếu, đo tốc độ.
+Mất vài phút, lần đầu lâu hơn. Bước chụp mở một cửa sổ game vài giây rồi tự đóng; bốn ảnh nằm trong
+`assets\reference\`. Đến bước đo, cửa sổ game mở lại, tự chạy khoảng 35 giây rồi tự đóng.
 Nếu cửa sổ không tự đóng thì cứ để yên, tối đa 10 phút script sẽ tự tắt nó.
-**Đừng chạm chuột phím, đừng thu nhỏ cửa sổ khi đang đo.** Một bước hỏng thì các bước sau vẫn chạy.
+**Đừng chạm chuột phím, đừng thu nhỏ cửa sổ khi đang chụp và đo.** Một bước hỏng thì các bước sau vẫn chạy.
 
 Xong, màn hình hiện mục **TÓM TẮT**, và có file **`ket-qua.txt`** trong thư mục dự án.
 
@@ -67,35 +68,80 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | F | bật, tắt đèn pin |
 | Giữ chuột phải | giơ điện thoại, thả ra thì hạ |
 | Chuột trái khi đang giơ | chụp |
+| Tab | mở, đóng sổ trực (ở đâu cũng được; không chốt được) |
+| E | đứng cạnh bàn trực dưới sân: mở sổ để chốt |
 | F4 | (chỉ để thử) đổi mọi sai lệch giữa bình thường và lạ |
 | F3 | hiện FPS và VRAM |
-| Esc | nhả chuột |
-| Chuột trái sau khi Esc | giữ chuột lại |
+| Esc | đang mở sổ: đóng sổ; đang chơi: nhả chuột |
+| Chuột trái sau khi Esc hay Alt+Tab | giữ chuột lại |
+| Mũi tên, Enter | trong sổ: chọn nút và bấm |
 | Alt+F4 | thoát |
 
 ## 5. Bạn sẽ thấy gì
 
 Đây là **khối xám**, chưa phải đồ họa cuối: các khối hộp màu trơn, không ảnh bề mặt, đèn tạm không đổ bóng
 (chỉ đèn pin có bóng), ánh sáng phẳng, hơi giống mô hình chưa tô. Trời đêm, sương nhẹ. Bậc thang, lan can, cửa
-chỉ là khối đơn giản. Chưa có âm thanh hay sổ trực, chưa có đồ vật ngoài vài khối tạm của phần
+chỉ là khối đơn giản. Chưa có âm thanh, chưa có đồ vật ngoài bàn trực và vài khối tạm của phần
 chụp ảnh (biển số cửa, đôi dép, di ảnh). Cửa đóng không mở được.
+
+Game mở đầu bằng **ca làm quen** (không có gì sai). Chốt sổ xong thì sang **đêm 1** (ba sai lệch ở
+tầng 2). Chốt đêm 1 xong thì quay lại ca làm quen.
 
 Bạn bắt đầu ở hành lang tầng 2, nhìn ra giếng trời. Cầu thang ở phía đông, bên trái bạn lúc mới vào.
 
 ## 6. Việc cần kiểm
 
-- [ ] **Tóm tắt:** cả bốn bước ghi **ĐẠT**.
-- [ ] **Nạp file:** có dòng `LOAD OK 21`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 16`. Không thấy dòng này, hoặc số khác 16, là **không đạt**.
+- [ ] **Tóm tắt:** cả năm bước ghi **ĐẠT**.
+- [ ] **Nạp file:** có dòng `LOAD OK 26`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 24`. Không thấy dòng này, hoặc số khác 24, là **không đạt**.
+- [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
+      bắc (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, và giếng trời.
 - [ ] **Đo:** có dòng `BENCH`.
 - [ ] **Cầu thang:** bạn bắt đầu ở tầng 2, nên trước hết đi cầu thang phía đông **xuống sân**, rồi đi lên lại.
       Cả hai chiều không bị khựng.
 - [ ] **Lan can:** cố lọt qua lan can quanh giếng trời và chỗ đầu cầu thang tầng 2: không rơi xuống.
 - [ ] **Căn 203:** vào được (cửa đang mở nằm ngay sau lưng bạn lúc bắt đầu).
 
+### Một lượt chơi trọn (đừng bấm F4)
+
+F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới. Làm phần này trước phần "Chụp ảnh".
+
+**Ca làm quen**
+
+- [ ] Vào game thấy chữ "Ca làm quen". Đi một vòng, chụp vài tấm; lúc giơ máy có số "Ảnh: n/40".
+- [ ] Bấm Tab: sổ mở ra như trang giấy cũ, chữ tiếng Việt đủ dấu, đọc rõ. Chọn ảnh thì hiện lớn bên phải.
+      Ảnh mới ghi "Chưa phân loại". Không có nút "Chốt sổ", có dòng "Về bàn trực để chốt sổ".
+- [ ] Trang "Lúc bình thường" có bốn ảnh kèm chú thích.
+- [ ] Xuống sân, lại bàn trực (góc sân phía tây nam, bên phải cổng khi nhìn ra cổng): hiện "E: mở sổ trực".
+      Bấm E, đánh dấu một tấm "Sai lệch", bấm "Chốt sổ": câu hỏi ghi đúng số ảnh. "Xem lại" quay về sổ.
+- [ ] Bấm "Chốt": kết quả ghi "Đêm nay không có gì sai lệch", "Ảnh báo nhầm: 1" kèm ảnh nhỏ.
+- [ ] Bấm "Đêm tiếp theo": bạn về chỗ xuất phát ở tầng 2, hiện "Đêm 1", sổ trống.
+
+**Đêm 1**
+
+- [ ] Ba chỗ trong bảng ở phần "Chụp ảnh" đều đang lạ. Chụp ít nhất hai chỗ, thêm một tấm chỗ bình thường.
+- [ ] Trong sổ: chỗ lạ đánh dấu "Sai lệch", tấm thường đánh dấu "Album"; thử "Bỏ" một tấm thừa.
+      Đổi trang qua lại, không lỗi.
+- [ ] Trong lúc chơi không chỗ nào cho biết tổng số sai lệch.
+- [ ] Chốt ở bàn trực: kết quả ghi số và tên tìm thấy, tên bỏ sót, không tính tấm "Album".
+- [ ] Bấm "Đêm tiếp theo": quay lại "Ca làm quen", ba chỗ trở lại bình thường, sổ trống.
+
+**Các trường hợp khó**
+
+- [ ] Giữ chuột phải rồi bấm Tab: máy hạ, sổ mở, con trỏ hiện. Bấm Tab lần nữa: chơi tiếp, máy không tự giơ.
+- [ ] Mở sổ rồi bấm Esc: sổ đóng, chuột vẫn bị giữ (một lần Esc không làm hai việc).
+- [ ] Alt+Tab lúc đang chơi rồi quay lại: hiện "Bấm chuột trái để chơi tiếp", bấm thì chơi tiếp, không chụp ảnh.
+- [ ] Alt+Tab lúc đang mở sổ rồi quay lại: sổ còn đó; đóng sổ thì chơi được ngay.
+- [ ] Chốt sổ khi chưa chụp tấm nào: hỏi "Báo 0 ảnh sai lệch...", chốt được, không lỗi.
+- [ ] Chụp đủ 40 tấm rồi chụp tấm thứ 41: hiện "Sổ đã đầy, bỏ bớt ảnh cũ", sổ vẫn 40 tấm. Bỏ một tấm thì chụp được.
+- [ ] Trong sổ chỉ dùng bàn phím (mũi tên, Enter) vẫn chọn được ảnh và bấm được nút.
+- [ ] Đổi tên thư mục `assets\reference` rồi mở game: trang "Lúc bình thường" ghi "Chưa có ảnh khu này",
+      không lỗi. Đổi tên lại sau khi thử.
+
 ### Chụp ảnh
 
-Ba chỗ có sai lệch ở tầng 2. Lúc mới vào, tất cả ở trạng thái **bình thường**; bấm **F4** để đổi.
+Ba chỗ có sai lệch ở tầng 2. Làm phần này ở ca làm quen (mở lại game): tất cả ở trạng thái **bình thường**;
+bấm **F4** để đổi.
 
 | Chỗ | Bình thường | Lạ | Tên in ra | Xa tối đa |
 |---|---|---|---|---|
@@ -117,7 +163,12 @@ Tấm ảnh mới nhất được lưu ở đường dẫn in sau dòng `DEBUG �
 - [ ] Đang giơ máy bấm Esc, hoặc Alt+Tab rồi quay lại: máy đã hạ, không kẹt; bấm chuột trái thì chơi tiếp được.
 - [ ] Sau khi bấm F4, chụp từng chỗ ở gần: dòng `PHOTO` có đúng tên.
 - [ ] Chụp lúc đang bình thường (bấm F4 lần nữa): `PHOTO ids=[]`.
-- [ ] Chụp di ảnh từ ngoài hành lang, qua tường bên cạnh cửa: không được tính, dòng in ra ghi `bị che=true`.
+- [ ] Chụp xuyên tường (bấm F4 cho sai lệch thành lạ trước): từ hành lang bước vào căn 203, rẽ phải, đi tới góc
+      phòng giữa tường có cửa và tường bên phải (chỗ x=2.6, z=-6.6, cách mỗi tường chừng nửa mét). Quay mặt ra
+      phía hành lang, rồi xoay sang trái gần một góc vuông, tức là nhìn gần dọc theo tường có cửa, hơi chếch ra
+      hành lang. Biển cửa bên phải căn 203 nằm ở mặt ngoài, sau góc tường đó, cách khoảng 3 m, cao ngang tầm
+      mắt. Chụp: dòng của `so_phong_trung` phải ghi `trong khung=true` và `bị che=true`, và `PHOTO ids=[]`.
+      Ghi `trong khung=false` nghĩa là ngắm chưa trúng, chưa thử được gì: ngắm lại.
 - [ ] Đứng xa hơn mức trong bảng, hoặc để sai lệch lọt dưới viền đen của khung: không được tính.
 - [ ] Bấm chuột trái thật nhanh: không lỗi; máy nháy trắng mỗi tấm chụp được.
 - [ ] Mở file ảnh: không có khung điện thoại, dấu ngắm, chớp trắng hay chữ FPS (thử cả khi đang bật F3).
@@ -147,6 +198,9 @@ Gửi file **`ket-qua.txt`** (sau khi đã đi dạo), kèm mẫu này:
 Cầu thang lên xuống: đạt / không, vì ...
 Lan can: đạt / không, vì ...
 Căn 203: đạt / không, vì ...
+Một lượt chơi trọn (ca làm quen, đêm 1): đạt / không, vì ...
+Các trường hợp khó của sổ: đạt / không, vì ...
+Ảnh đối chiếu (gửi kèm 4 file): rõ / không rõ, vì ...
 Chụp ảnh: đạt / không, vì ...
 Di ảnh: thấy / không thấy mắt đổi
 Lún chân ở bậc:

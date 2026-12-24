@@ -1,0 +1,262 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/log_book.gd" id="1_so"]
+
+[sub_resource type="StyleBoxFlat" id="giay"]
+bg_color = Color(0.86, 0.79, 0.62, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.36, 0.23, 0.12, 1)
+content_margin_left = 24.0
+content_margin_top = 24.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxFlat" id="nut"]
+bg_color = Color(0.78, 0.68, 0.48, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.23, 0.12, 1)
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="nut_re"]
+bg_color = Color(0.93, 0.87, 0.7, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.23, 0.12, 1)
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="nut_bam"]
+bg_color = Color(0.66, 0.55, 0.36, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.23, 0.12, 1)
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="nut_chon"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.55, 0.1, 0.05, 1)
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="Theme" id="chu"]
+default_font_size = 26
+Label/colors/font_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_hover_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_focus_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_pressed_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_hover_pressed_color = Color(0.17, 0.1, 0.06, 1)
+Button/styles/normal = SubResource("nut")
+Button/styles/hover = SubResource("nut_re")
+Button/styles/pressed = SubResource("nut_bam")
+Button/styles/hover_pressed = SubResource("nut_bam")
+Button/styles/focus = SubResource("nut_chon")
+
+[node name="LogBook" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("chu")
+script = ExtResource("1_so")
+
+[node name="Nen" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Trang" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.04
+anchor_top = 0.04
+anchor_right = 0.96
+anchor_bottom = 0.96
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("giay")
+
+[node name="Cot" type="VBoxContainer" parent="Trang"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="DauTrang" type="HBoxContainer" parent="Trang/Cot"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TieuDe" type="Label" parent="Trang/Cot/DauTrang"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Sổ trực"
+
+[node name="CacTrang" type="HBoxContainer" parent="Trang/Cot/DauTrang"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="TabAnh" type="Button" parent="Trang/Cot/DauTrang/CacTrang"]
+layout_mode = 2
+text = "Ảnh đã chụp"
+
+[node name="TabThuong" type="Button" parent="Trang/Cot/DauTrang/CacTrang"]
+layout_mode = 2
+text = "Lúc bình thường"
+
+[node name="Dong" type="Button" parent="Trang/Cot/DauTrang"]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Đóng (Tab)"
+
+[node name="TrangAnh" type="HBoxContainer" parent="Trang/Cot"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="Trai" type="VBoxContainer" parent="Trang/Cot/TrangAnh"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+
+[node name="Trong" type="Label" parent="Trang/Cot/TrangAnh/Trai"]
+layout_mode = 2
+text = "Chưa có ảnh nào."
+horizontal_alignment = 1
+
+[node name="Cuon" type="ScrollContainer" parent="Trang/Cot/TrangAnh/Trai"]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Luoi" type="GridContainer" parent="Trang/Cot/TrangAnh/Trai/Cuon"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 20
+columns = 2
+
+[node name="Phai" type="VBoxContainer" parent="Trang/Cot/TrangAnh"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AnhLon" type="TextureRect" parent="Trang/Cot/TrangAnh/Phai"]
+custom_minimum_size = Vector2(720, 405)
+layout_mode = 2
+size_flags_vertical = 3
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TrangThai" type="Label" parent="Trang/Cot/TrangAnh/Phai"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="TrangThuong" type="ScrollContainer" parent="Trang/Cot"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Luoi" type="GridContainer" parent="Trang/Cot/TrangThuong"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 16
+columns = 2
+
+[node name="ChanTrang" type="HBoxContainer" parent="Trang/Cot"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 24
+
+[node name="GhiChu" type="Label" parent="Trang/Cot/ChanTrang"]
+layout_mode = 2
+
+[node name="ChotSo" type="Button" parent="Trang/Cot/ChanTrang"]
+layout_mode = 2
+text = "Chốt sổ"
+
+[node name="XacNhan" type="VBoxContainer" parent="Trang/Cot"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="CauHoi" type="Label" parent="Trang/Cot/XacNhan"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Nut" type="HBoxContainer" parent="Trang/Cot/XacNhan"]
+layout_mode = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="Chot" type="Button" parent="Trang/Cot/XacNhan/Nut"]
+layout_mode = 2
+text = "Chốt"
+
+[node name="XemLai" type="Button" parent="Trang/Cot/XacNhan/Nut"]
+layout_mode = 2
+text = "Xem lại"
+
+[node name="TrangKetQua" type="VBoxContainer" parent="Trang/Cot"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="TomTat" type="Label" parent="Trang/Cot/TrangKetQua"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+autowrap_mode = 3
+
+[node name="CuonSai" type="ScrollContainer" parent="Trang/Cot/TrangKetQua"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="AnhSai" type="HFlowContainer" parent="Trang/Cot/TrangKetQua/CuonSai"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+
+[node name="DemTiep" type="Button" parent="Trang/Cot/TrangKetQua"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+text = "Đêm tiếp theo"

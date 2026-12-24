@@ -1,0 +1,308 @@
+class_name LogBook
+extends Control
+## Sổ trực: ảnh đã chụp, ảnh lúc bình thường, xác nhận chốt sổ và trang kết quả.
+## Chỉ lo giao diện; chuột, điều khiển và chuyển đêm do cảnh chính lo, kể cả
+## phím Tab và Esc.
+
+## Người chơi đã xác nhận chốt sổ.
+signal submitted
+signal closed
+
+const VERDICT_TEXT := {
+	PhotoRecord.Verdict.PENDING: "Chưa phân loại",
+	PhotoRecord.Verdict.REPORT: "Sai lệch",
+	PhotoRecord.Verdict.ALBUM: "Album",
+}
+const THUMB_SIZE := Vector2(320.0, 180.0)
+
+var _log: NightLog
+var _can_submit := false
+## id ảnh -> ImageTexture, chỉ giữ trong lúc sổ đang mở.
+var _textures := {}
+## id ảnh -> {"card": Control, "thumb": Button, "status": Label}
+var _cards := {}
+var _selected := 0
+
+@onready var _tabs: Control = $Trang/Cot/DauTrang/CacTrang
+@onready var _photos_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabAnh
+@onready var _normal_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabThuong
+@onready var _close_button: Button = $Trang/Cot/DauTrang/Dong
+@onready var _photos_page: Control = $Trang/Cot/TrangAnh
+@onready var _empty: Label = $Trang/Cot/TrangAnh/Trai/Trong
+@onready var _scroll: Control = $Trang/Cot/TrangAnh/Trai/Cuon
+@onready var _grid: GridContainer = $Trang/Cot/TrangAnh/Trai/Cuon/Luoi
+@onready var _big: TextureRect = $Trang/Cot/TrangAnh/Phai/AnhLon
+@onready var _big_status: Label = $Trang/Cot/TrangAnh/Phai/TrangThai
+@onready var _normal_page: Control = $Trang/Cot/TrangThuong
+@onready var _normal_grid: GridContainer = $Trang/Cot/TrangThuong/Luoi
+@onready var _footer: Control = $Trang/Cot/ChanTrang
+@onready var _note: Label = $Trang/Cot/ChanTrang/GhiChu
+@onready var _submit_button: Button = $Trang/Cot/ChanTrang/ChotSo
+@onready var _confirm_panel: Control = $Trang/Cot/XacNhan
+@onready var _confirm_label: Label = $Trang/Cot/XacNhan/CauHoi
+@onready var _confirm_button: Button = $Trang/Cot/XacNhan/Nut/Chot
+@onready var _back_button: Button = $Trang/Cot/XacNhan/Nut/XemLai
+@onready var _result_page: Control = $Trang/Cot/TrangKetQua
+@onready var _result_label: Label = $Trang/Cot/TrangKetQua/TomTat
+@onready var _wrong_scroll: Control = $Trang/Cot/TrangKetQua/CuonSai
+@onready var _wrong_grid: Control = $Trang/Cot/TrangKetQua/CuonSai/AnhSai
+@onready var _next_button: Button = $Trang/Cot/TrangKetQua/DemTiep
+
+
+func _ready() -> void:
+	visible = false
+	_photos_tab.pressed.connect(_show_page.bind(false))
+	_normal_tab.pressed.connect(_show_page.bind(true))
+	_close_button.pressed.connect(close)
+	_submit_button.pressed.connect(_ask_confirm)
+	_confirm_button.pressed.connect(submitted.emit)
+	_back_button.pressed.connect(_show_page.bind(false))
+	_next_button.pressed.connect(close)
+	_build_reference_page()
+
+
+## `can_submit` chỉ true khi mở tại bàn trực.
+func open(night_log: NightLog, can_submit: bool) -> void:
+	_log = night_log
+	_can_submit = can_submit
+	visible = true
+	_tabs.visible = true
+	_close_button.visible = true
+	_result_page.visible = false
+	_build_cards()
+	_show_page(false)
+
+
+## Gọi lúc sổ đã đóng thì không làm gì.
+func close() -> void:
+	if not visible:
+		return
+	visible = false
+	_clear_cards()
+	_clear_children(_wrong_grid)
+	closed.emit()
+
+
+## Gọi sau `open`: ảnh báo nhầm lấy từ sổ đã mở.
+func show_result(result: NightResult, db: AnomalyDB) -> void:
+	_clear_cards()
+	_clear_children(_wrong_grid)
+	_tabs.visible = false
+	_close_button.visible = false
+	_photos_page.visible = false
+	_normal_page.visible = false
+	_footer.visible = false
+	_confirm_panel.visible = false
+	_result_page.visible = true
+	_result_label.text = result_text(result, db)
+	for photo in _log.photos:
+		if photo.id in result.wrong_photo_ids:
+			_wrong_grid.add_child(_picture(_texture_of(photo)))
+	_wrong_scroll.visible = _wrong_grid.get_child_count() > 0
+	_next_button.grab_focus()
+
+
+static func confirm_text(photos: Array[PhotoRecord]) -> String:
+	var report := 0
+	var pending := 0
+	for photo in photos:
+		if photo.verdict == PhotoRecord.Verdict.REPORT:
+			report += 1
+		elif photo.verdict == PhotoRecord.Verdict.PENDING:
+			pending += 1
+	return "Báo %d ảnh sai lệch. %d ảnh chưa phân loại sẽ bị bỏ. Chốt sổ?" % [report, pending]
+
+
+## Đêm không có sai lệch nào (ca làm quen) thì `found` và `missed` đều rỗng.
+static func result_text(result: NightResult, db: AnomalyDB) -> String:
+	var lines: Array[String] = []
+	if result.found.is_empty() and result.missed.is_empty():
+		lines.append("Đêm nay không có gì sai lệch.")
+	else:
+		lines.append("Tìm thấy %d sai lệch%s" % [result.found.size(), _names(result.found, db)])
+		if result.missed.is_empty():
+			lines.append("Không bỏ sót gì.")
+		else:
+			lines.append("Bỏ sót%s" % _names(result.missed, db))
+	if result.wrong_photo_ids.is_empty():
+		lines.append("Không có ảnh báo nhầm.")
+	else:
+		lines.append("Ảnh báo nhầm: %d" % result.wrong_photo_ids.size())
+	return "\n\n".join(lines)
+
+
+static func _names(ids: Array[StringName], db: AnomalyDB) -> String:
+	if ids.is_empty():
+		return "."
+	var text := ":"
+	for id in ids:
+		text += "\n  - " + db.name_of(id)
+	return text
+
+
+func _show_page(normal: bool) -> void:
+	_photos_page.visible = not normal
+	_normal_page.visible = normal
+	_footer.visible = true
+	_confirm_panel.visible = false
+	_tabs.visible = true
+	_submit_button.visible = _can_submit
+	_note.text = "" if _can_submit else "Về bàn trực để chốt sổ"
+	if normal:
+		_normal_tab.grab_focus()
+	elif _cards.has(_selected):
+		_cards[_selected]["thumb"].grab_focus()
+	else:
+		_photos_tab.grab_focus()
+
+
+func _ask_confirm() -> void:
+	_photos_page.visible = false
+	_normal_page.visible = false
+	_footer.visible = false
+	_tabs.visible = false
+	_confirm_panel.visible = true
+	_confirm_label.text = confirm_text(_log.photos)
+	_back_button.grab_focus()
+
+
+func _build_cards() -> void:
+	_clear_cards()
+	for photo in _log.photos:
+		_add_card(photo)
+	_refresh_empty()
+	if not _log.photos.is_empty():
+		_select(_log.photos.back().id)
+
+
+func _add_card(photo: PhotoRecord) -> void:
+	var card := VBoxContainer.new()
+
+	var thumb := Button.new()
+	thumb.custom_minimum_size = THUMB_SIZE
+	thumb.icon = _texture_of(photo)
+	thumb.expand_icon = true
+	thumb.pressed.connect(_select.bind(photo.id))
+	thumb.focus_entered.connect(_select.bind(photo.id))
+	card.add_child(thumb)
+
+	var status := Label.new()
+	status.text = VERDICT_TEXT[photo.verdict]
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.add_child(status)
+
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_add_button(row, "Sai lệch", _set_verdict.bind(photo.id, PhotoRecord.Verdict.REPORT))
+	_add_button(row, "Album", _set_verdict.bind(photo.id, PhotoRecord.Verdict.ALBUM))
+	_add_button(row, "Bỏ", _remove.bind(photo.id))
+	card.add_child(row)
+
+	_grid.add_child(card)
+	_cards[photo.id] = {"card": card, "thumb": thumb, "status": status}
+
+
+func _add_button(row: Control, text: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = text
+	button.pressed.connect(action)
+	row.add_child(button)
+
+
+func _select(photo_id: int) -> void:
+	_selected = photo_id
+	for photo in _log.photos:
+		if photo.id == photo_id:
+			_big.texture = _texture_of(photo)
+			_big_status.text = VERDICT_TEXT[photo.verdict]
+			return
+
+
+func _set_verdict(photo_id: int, verdict: PhotoRecord.Verdict) -> void:
+	_log.set_verdict(photo_id, verdict)
+	_cards[photo_id]["status"].text = VERDICT_TEXT[verdict]
+	_select(photo_id)
+
+
+func _remove(photo_id: int) -> void:
+	var index := _cards.keys().find(photo_id)
+	_log.remove_photo(photo_id)
+	var card: Control = _cards[photo_id]["card"]
+	_grid.remove_child(card)
+	card.queue_free()
+	_cards.erase(photo_id)
+	_textures.erase(photo_id)
+	_refresh_empty()
+	# Nút vừa bấm mất theo thẻ: chuyển tiêu điểm sang ảnh bên cạnh.
+	if _cards.is_empty():
+		_selected = 0
+		_big.texture = null
+		_big_status.text = ""
+		_photos_tab.grab_focus()
+	else:
+		var neighbor: int = _cards.keys()[mini(index, _cards.size() - 1)]
+		_cards[neighbor]["thumb"].grab_focus()
+		_select(neighbor)
+
+
+func _refresh_empty() -> void:
+	_empty.visible = _log.photos.is_empty()
+	_scroll.visible = not _log.photos.is_empty()
+
+
+func _clear_cards() -> void:
+	_clear_children(_grid)
+	_cards.clear()
+	_textures.clear()
+	_selected = 0
+	_big.texture = null
+	_big_status.text = ""
+
+
+func _clear_children(parent: Node) -> void:
+	for child in parent.get_children():
+		parent.remove_child(child)
+		child.queue_free()
+
+
+# null nếu ảnh không có hình.
+func _texture_of(photo: PhotoRecord) -> ImageTexture:
+	if photo.image == null:
+		return null
+	if not _textures.has(photo.id):
+		_textures[photo.id] = ImageTexture.create_from_image(photo.image)
+	return _textures[photo.id]
+
+
+func _picture(texture: Texture2D) -> TextureRect:
+	var picture := TextureRect.new()
+	picture.custom_minimum_size = THUMB_SIZE
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.texture = texture
+	return picture
+
+
+func _build_reference_page() -> void:
+	for entry in ReferencePhotos.LIST:
+		var box := VBoxContainer.new()
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var texture := ReferencePhotos.load_texture(entry["slug"])
+		if texture == null:
+			var missing := Label.new()
+			missing.text = "Chưa có ảnh khu này"
+			missing.custom_minimum_size = THUMB_SIZE
+			missing.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			missing.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			missing.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			box.add_child(missing)
+		else:
+			var picture := _picture(texture)
+			picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			box.add_child(picture)
+		var caption := Label.new()
+		caption.text = entry["caption"]
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(caption)
+		_normal_grid.add_child(box)
