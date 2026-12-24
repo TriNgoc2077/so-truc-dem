@@ -33,7 +33,8 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1
 
 `-ExecutionPolicy Bypass` chỉ cho phép chạy script trong đúng lần này, không đổi cài đặt của Windows.
 
-Lệnh tự làm năm việc: nhập tài nguyên, nạp thử mọi file, chạy test, chụp ảnh đối chiếu, đo tốc độ.
+Lệnh tự làm sáu việc: nhập tài nguyên, nạp thử mọi file, chạy test, chụp ảnh đối chiếu, nhập ảnh vừa chụp,
+đo tốc độ.
 Mất vài phút, lần đầu lâu hơn. Bước chụp mở một cửa sổ game vài giây rồi tự đóng; bốn ảnh nằm trong
 `assets\reference\`. Đến bước đo, cửa sổ game mở lại, tự chạy khoảng 35 giây rồi tự đóng.
 Nếu cửa sổ không tự đóng thì cứ để yên, tối đa 10 phút script sẽ tự tắt nó.
@@ -93,7 +94,7 @@ Bạn bắt đầu ở hành lang tầng 2, nhìn ra giếng trời. Cầu thang
 
 ## 6. Việc cần kiểm
 
-- [ ] **Tóm tắt:** cả năm bước ghi **ĐẠT**.
+- [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**.
 - [ ] **Nạp file:** có dòng `LOAD OK 26`, và không có dòng nào bắt đầu bằng `FAIL`.
 - [ ] **Test:** có dòng `PASS 24`. Không thấy dòng này, hoặc số khác 24, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
@@ -113,7 +114,9 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
 - [ ] Vào game thấy chữ "Ca làm quen". Đi một vòng, chụp vài tấm; lúc giơ máy có số "Ảnh: n/40".
 - [ ] Bấm Tab: sổ mở ra như trang giấy cũ, chữ tiếng Việt đủ dấu, đọc rõ. Chọn ảnh thì hiện lớn bên phải.
       Ảnh mới ghi "Chưa phân loại". Không có nút "Chốt sổ", có dòng "Về bàn trực để chốt sổ".
-- [ ] Trang "Lúc bình thường" có bốn ảnh kèm chú thích.
+- [ ] Trang "Lúc bình thường" có bốn ảnh kèm chú thích. Bấm một ảnh: nó phóng to cả trang; bấm lần nữa: hiện
+      lại cả bốn. Đang phóng to mà đổi trang rồi quay lại cũng hiện đủ bốn.
+- [ ] Chụp từ 10 tấm trở lên rồi bấm Tab: thấy ngay tấm mới nhất cùng ba nút của nó, không phải cuộn tay.
 - [ ] Xuống sân, lại bàn trực (góc sân phía tây nam, bên phải cổng khi nhìn ra cổng): hiện "E: mở sổ trực".
       Bấm E, đánh dấu một tấm "Sai lệch", bấm "Chốt sổ": câu hỏi ghi đúng số ảnh. "Xem lại" quay về sổ.
 - [ ] Bấm "Chốt": kết quả ghi "Đêm nay không có gì sai lệch", "Ảnh báo nhầm: 1" kèm ảnh nhỏ.

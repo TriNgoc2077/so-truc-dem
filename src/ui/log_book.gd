@@ -29,7 +29,7 @@ var _selected := 0
 @onready var _close_button: Button = $Trang/Cot/DauTrang/Dong
 @onready var _photos_page: Control = $Trang/Cot/TrangAnh
 @onready var _empty: Label = $Trang/Cot/TrangAnh/Trai/Trong
-@onready var _scroll: Control = $Trang/Cot/TrangAnh/Trai/Cuon
+@onready var _scroll: ScrollContainer = $Trang/Cot/TrangAnh/Trai/Cuon
 @onready var _grid: GridContainer = $Trang/Cot/TrangAnh/Trai/Cuon/Luoi
 @onready var _big: TextureRect = $Trang/Cot/TrangAnh/Phai/AnhLon
 @onready var _big_status: Label = $Trang/Cot/TrangAnh/Phai/TrangThai
@@ -71,6 +71,10 @@ func open(night_log: NightLog, can_submit: bool) -> void:
 	_result_page.visible = false
 	_build_cards()
 	_show_page(false)
+	# Thẻ vừa thêm chưa được xếp chỗ: chờ một khung rồi mới cuộn tới ảnh đang chọn.
+	await get_tree().process_frame
+	if visible and _cards.has(_selected):
+		_scroll.ensure_control_visible(_cards[_selected]["card"])
 
 
 ## Gọi lúc sổ đã đóng thì không làm gì.
@@ -147,6 +151,7 @@ func _show_page(normal: bool) -> void:
 	_confirm_panel.visible = false
 	_tabs.visible = true
 	_submit_button.visible = _can_submit
+	_zoom_reference(null)
 	_note.text = "" if _can_submit else "Về bàn trực để chốt sổ"
 	if normal:
 		_normal_tab.grab_focus()
@@ -182,6 +187,7 @@ func _add_card(photo: PhotoRecord) -> void:
 	thumb.custom_minimum_size = THUMB_SIZE
 	thumb.icon = _texture_of(photo)
 	thumb.expand_icon = true
+	thumb.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	thumb.pressed.connect(_select.bind(photo.id))
 	thumb.focus_entered.connect(_select.bind(photo.id))
 	card.add_child(thumb)
@@ -298,11 +304,30 @@ func _build_reference_page() -> void:
 			missing.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			box.add_child(missing)
 		else:
-			var picture := _picture(texture)
+			var picture := Button.new()
+			picture.custom_minimum_size = THUMB_SIZE
+			picture.icon = texture
+			picture.expand_icon = true
+			picture.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			picture.pressed.connect(_toggle_reference.bind(box))
 			box.add_child(picture)
 		var caption := Label.new()
 		caption.text = entry["caption"]
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(caption)
 		_normal_grid.add_child(box)
+
+
+# Bấm ảnh đối chiếu để xem to cả trang, bấm lần nữa để trở lại.
+func _toggle_reference(box: Control) -> void:
+	var zoomed := _normal_grid.columns == 1
+	_zoom_reference(null if zoomed else box)
+
+
+## null: hiện lại cả bốn.
+func _zoom_reference(only: Control) -> void:
+	# GridContainer vẫn chia chỗ cho cột trống, nên phải đổi cả số cột.
+	_normal_grid.columns = 2 if only == null else 1
+	for box: Control in _normal_grid.get_children():
+		box.visible = only == null or box == only

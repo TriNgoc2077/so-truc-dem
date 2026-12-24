@@ -20,16 +20,15 @@ const LIST: Array[Dictionary] = [
 ]
 
 
-## null nếu chưa chụp. Chạy từ mã nguồn thì đọc thẳng file .jpg, nên ảnh vừa chụp
-## hiện ngay, chưa cần import. Bản xuất không có file .jpg: ảnh phải được import
-## trước khi xuất.
+## null nếu chưa chụp. Ảnh chưa được import (vừa chụp xong) thì đọc thẳng file
+## .jpg. Bản xuất không có file .jpg: ảnh phải được import trước khi xuất;
+## kiem_tra.ps1 import lại ngay sau khi chụp.
 static func load_texture(slug: String) -> Texture2D:
 	var path := PATH % slug
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
 	if FileAccess.file_exists(path):
 		var image := Image.load_from_file(path)
 		if image != null and not image.is_empty():
 			return ImageTexture.create_from_image(image)
-		return null
-	if ResourceLoader.exists(path):
-		return load(path) as Texture2D
 	return null
