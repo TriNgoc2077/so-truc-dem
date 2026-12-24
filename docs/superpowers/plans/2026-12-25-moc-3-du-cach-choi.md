@@ -27,6 +27,15 @@
 
 - Mỗi đêm có 4 sai lệch. Sổ không cho biết còn thiếu bao nhiêu trước khi chốt.
 
+## Quyết định sau review mốc 2
+
+- **Miếu nhỏ và cây bàng ở sân:** mốc 2 còn thiếu cả hai. Task 2 dựng chúng trước khi làm các sai lệch ở khu `san`.
+- **Số lệnh vẽ:** ước tính đã gần trần 1.500 của test. Đồ của sai lệch đang ẩn không được tính vào; nếu vẫn vượt thì gộp thêm mesh, không nâng trần.
+- **Vùng của từng khu:** chưa có `Area3D` nào báo người chơi vào khu. Task 1 tạo đủ chín vùng, tên trùng id khu, và nối vào `ShiftClock.on_area`.
+- **Ảnh mẫu:** mới có tầng 2 và giếng trời. Task 2 thêm ảnh mẫu cho mọi khu có sai lệch.
+- **Chơi tiếp từ đêm 4 hoặc 5:** các cổng đã mở từ đêm trước phải mở im lặng; chỉ cổng mới của đêm đó phát tiếng. Có test cho đêm 5.
+- **ReflectionProbe:** ảnh phản chiếu chụp lúc một khu đang ẩn sẽ thiếu khu đó. Task 1 cho mọi khu hiện trong khung hình đầu của đêm rồi mới ẩn.
+
 ## Review Focus
 
 1. File lưu hỏng, cụt hoặc của bản cũ: game vẫn mở được và nói rõ bằng tiếng Việt (Task 3).
