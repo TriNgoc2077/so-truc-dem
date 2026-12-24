@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bong_gia.png" id="1_bong"]
+
+[resource]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 0.62)
+albedo_texture = ExtResource("1_bong")
+disable_receive_shadows = true
+texture_repeat = false

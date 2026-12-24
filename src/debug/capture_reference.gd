@@ -22,6 +22,7 @@ func start(flashlight: SpotLight3D) -> void:
 	window.content_scale_size = RENDER_SIZE
 	window.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 	get_tree().call_group("anomaly", "set_odd", false)
+	get_tree().call_group("flicker", "hold")
 	var camera := Camera3D.new()
 	add_child(camera)
 	var light: SpotLight3D = flashlight.duplicate()

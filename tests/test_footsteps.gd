@@ -58,6 +58,7 @@ func test_reset_forgets_distance() -> void:
 
 func test_surface() -> void:
 	eq(Footsteps.surface_of("xi_mang"), &"xi_mang", "concrete")
+	eq(Footsteps.surface_of("xi_mang_uot"), &"xi_mang", "wet concrete")
 	eq(Footsteps.surface_of("gach_bong"), &"gach", "tile")
 	eq(Footsteps.surface_of("go_cua"), &"gach", "no sound of its own")
 	eq(Footsteps.surface_of(""), &"gach", "no metadata")

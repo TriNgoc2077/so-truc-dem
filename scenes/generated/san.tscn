@@ -3,7 +3,7 @@
 [ext_resource type="Material" path="res://assets/materials/gach_bong.tres" id="mat_gach_bong"]
 [ext_resource type="Material" path="res://assets/materials/sat_son.tres" id="mat_sat_son"]
 [ext_resource type="Material" path="res://assets/materials/tuong_voi.tres" id="mat_tuong_voi"]
-[ext_resource type="Material" path="res://assets/materials/xi_mang.tres" id="mat_xi_mang"]
+[ext_resource type="Material" path="res://assets/materials/xi_mang_uot.tres" id="mat_xi_mang_uot"]
 
 [sub_resource type="BoxMesh" id="mesh_san_tret_bac"]
 material = ExtResource("mat_gach_bong")
@@ -38,7 +38,7 @@ size = Vector3(2, 0.2, 8)
 size = Vector3(2, 0.2, 8)
 
 [sub_resource type="BoxMesh" id="mesh_san_trong"]
-material = ExtResource("mat_xi_mang")
+material = ExtResource("mat_xi_mang_uot")
 add_uv2 = true
 size = Vector3(10, 0.2, 8)
 
@@ -200,7 +200,7 @@ metadata/vat_lieu = "gach_bong"
 [node name="san_trong" type="CollisionShape3D" parent="than"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 shape = SubResource("shape_san_trong")
-metadata/vat_lieu = "xi_mang"
+metadata/vat_lieu = "xi_mang_uot"
 
 [node name="tuong_tret_nam" type="CollisionShape3D" parent="than"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 6.1)

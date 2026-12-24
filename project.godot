@@ -96,3 +96,4 @@ debug_odd={
 
 rendering_device/driver.windows="vulkan"
 occlusion_culling/use_occlusion_culling=true
+lightmapping/primitive_meshes/texel_size=0.1

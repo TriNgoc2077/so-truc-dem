@@ -279,6 +279,7 @@ SPOTS = [
     ("sàn 203 góc sau", (0.3, 3.4, -12.4), UP), ("chiếu nghỉ", (10.5, 1.7, 0.5), UP),
     ("chân cầu thang", (6.4, 0, 0.8), UP), ("giữa sân", (0, 0, 0), UP),
     ("sân cạnh bàn trực", (-3.4, 0, 3.9), UP), ("trệt bắc", (0, 0, -5), UP),
+    ("sàn dưới ống chập chờn", (-5.75, 3.4, 5.5), UP), ("tường tầng 5 bắc", (0, 15.2, -6), NORTH_FACE),
     ("tường tầng 4 bắc", (0, 11.5, -6), NORTH_FACE),
 ]
 

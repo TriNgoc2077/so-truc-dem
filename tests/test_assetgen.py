@@ -95,7 +95,7 @@ class TextureTest(unittest.TestCase):
                 data = path.read_bytes()
                 size = struct.unpack(">I", data[16:20])[0]
                 self.assertEqual(struct.unpack(">I", data[20:24])[0], size)
-                self.assertEqual(size, 512 if path.stem == "loang" else 1024)
+                self.assertEqual(size, build.SOFT.get(path.stem, 1024))
                 joint = joint_across(path.name)
                 near = {0, size - 1} | {x for pair in places(size, 0, joint) for x in pair}
                 lines = png_columns(data, sorted(near))[3]
@@ -142,6 +142,13 @@ class TextureTest(unittest.TestCase):
     def test_stain_layer_stays_faint(self):
         # Lớp chi tiết của Godot kéo phẳng normal theo độ đục này.
         self.assertLessEqual(max(textures.loang(64)[3]), 0.5)
+
+    def test_fake_shadow_is_dark_inside_and_gone_at_the_edge(self):
+        n = 64
+        alpha = textures.bong_gia(n)[3]
+        self.assertGreater(alpha[n // 2 * n + n // 2], 0.95)
+        edge = [alpha[i] for k in range(n) for i in (k, k * n, k * n + n - 1, (n - 1) * n + k)]
+        self.assertEqual(max(edge), 0)
 
 
 class MaterialTest(unittest.TestCase):

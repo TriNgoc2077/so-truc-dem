@@ -77,7 +77,9 @@ def outer_walls(name, y, area, sides=("bac", "nam", "tay", "dong"), **flags):
 
 
 def doors(storey):
-    """Cửa đóng: tấm gỗ nhô ra khỏi mặt tường."""
+    """Cửa đóng: tấm gỗ nhô ra khỏi mặt tường.
+
+    Tầng 2 chỉ lấy vị trí từ đây: cửa thật ở đó là món cua_go do dressing.py đặt."""
     base = storey * STOREY - STOREY
     y = (base, base + DOOR_HEIGHT)
     half = DOOR_WIDTH / 2
@@ -154,7 +156,8 @@ def well_barriers():
 def ground():
     y = (-SLAB, 0)
     boxes = ring("san_tret", y, "gach_bong", "san")
-    boxes.append(span("san_trong", (-WELL_X, WELL_X), y, (-WELL_Z, WELL_Z), "xi_mang", "san"))
+    boxes.append(span("san_trong", (-WELL_X, WELL_X), y, (-WELL_Z, WELL_Z),
+                      "xi_mang_uot", "san"))
     boxes += outer_walls("tuong_tret", (0, FLOOR_2), "san", sides=("nam", "tay"))
     # Tường bắc: đoạn dưới căn 203 thấp hơn để sàn căn đó gác lên, không trùng mặt.
     z = (-HALL_Z - WALL, -HALL_Z)
@@ -194,7 +197,7 @@ def floor_2():
     x = (HALL_X, HALL_X + WALL)
     boxes.append(span("tuong_tang2_dong_bac", x, y, (-HALL_Z, -STAIR_Z), "tuong_voi", "tang2"))
     boxes.append(span("tuong_tang2_dong_nam", x, y, (STAIR_Z, HALL_Z), "tuong_voi", "tang2"))
-    return boxes + doors(2) + well_barriers() + well_railing(2)
+    return boxes + well_barriers() + well_railing(2)
 
 
 def apartment_203():

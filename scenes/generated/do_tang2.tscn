@@ -1,0 +1,1121 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/cua_go.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://assets/models/chuong_cop.glb" id="r2"]
+[ext_resource type="PackedScene" path="res://assets/models/dep.glb" id="r3"]
+[ext_resource type="Material" path="res://assets/materials/bong_gia.tres" id="r4"]
+[ext_resource type="PackedScene" path="res://assets/models/chau_cay.glb" id="r5"]
+[ext_resource type="PackedScene" path="res://assets/models/ghe_nhua.glb" id="r6"]
+[ext_resource type="PackedScene" path="res://assets/models/tham_chan.glb" id="r7"]
+[ext_resource type="PackedScene" path="res://assets/models/ban_tho.glb" id="r8"]
+[ext_resource type="PackedScene" path="res://assets/models/den_ong.glb" id="r9"]
+[ext_resource type="PackedScene" path="res://assets/models/khung_cua.glb" id="r10"]
+[ext_resource type="PackedScene" path="res://assets/models/canh_cua.glb" id="r11"]
+[ext_resource type="PackedScene" path="res://assets/models/ban_tron.glb" id="r12"]
+[ext_resource type="PackedScene" path="res://assets/models/mam_com.glb" id="r13"]
+[ext_resource type="PackedScene" path="res://assets/models/ghe_go.glb" id="r14"]
+[ext_resource type="PackedScene" path="res://assets/models/ghe_phu_khan.glb" id="r15"]
+[ext_resource type="PackedScene" path="res://assets/models/tivi.glb" id="r16"]
+[ext_resource type="Material" path="res://assets/materials/go_cua.tres" id="r17"]
+[ext_resource type="AudioStream" path="res://assets/audio/den_u_lap.wav" id="r18"]
+
+[sub_resource type="BoxShape3D" id="khoi_chuong_cop"]
+size = Vector3(0.88, 2.081, 2.559179)
+
+[sub_resource type="StandardMaterial3D" id="son_5a3d28"]
+albedo_color = Color(0.352941, 0.239216, 0.156863, 1)
+metallic = 0
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="son_6b4630"]
+albedo_color = Color(0.419608, 0.27451, 0.188235, 1)
+metallic = 0
+roughness = 0.65
+
+[sub_resource type="PlaneMesh" id="mat_phang"]
+material = ExtResource("r4")
+size = Vector2(1, 1)
+
+[sub_resource type="BoxShape3D" id="khoi_chau_tay"]
+size = Vector3(0.479003, 0.6, 0.479003)
+
+[sub_resource type="BoxShape3D" id="khoi_ghe_goc"]
+size = Vector3(0.420301, 0.45, 0.420301)
+
+[sub_resource type="BoxShape3D" id="khoi_chau_goc"]
+size = Vector3(0.34, 0.6, 0.34)
+
+[sub_resource type="BoxShape3D" id="khoi_ghe_bac"]
+size = Vector3(0.383905, 0.45, 0.383905)
+
+[sub_resource type="BoxShape3D" id="khoi_chau_bac"]
+size = Vector3(0.435782, 0.6, 0.435782)
+
+[sub_resource type="StandardMaterial3D" id="son_2f5562"]
+albedo_color = Color(0.184314, 0.333333, 0.384314, 1)
+metallic = 0
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="son_3c6a78"]
+albedo_color = Color(0.235294, 0.415686, 0.470588, 1)
+metallic = 0
+roughness = 0.65
+
+[sub_resource type="BoxShape3D" id="khoi_ghe_nam"]
+size = Vector3(0.484076, 0.45, 0.484076)
+
+[sub_resource type="BoxShape3D" id="khoi_chau_nam"]
+size = Vector3(0.416413, 0.6, 0.416413)
+
+[sub_resource type="BoxShape3D" id="khoi_ban_tho_goc"]
+size = Vector3(1, 1.075, 0.42)
+
+[sub_resource type="BoxShape3D" id="khoi_khung_203"]
+size = Vector3(0.045, 2.1, 0.23)
+
+[sub_resource type="BoxShape3D" id="khoi_khung_203_2"]
+size = Vector3(0.045, 2.1, 0.23)
+
+[sub_resource type="BoxShape3D" id="khoi_khung_203_3"]
+size = Vector3(0.81, 0.315, 0.23)
+
+[sub_resource type="BoxShape3D" id="khoi_canh_203"]
+size = Vector3(0.215734, 1.77, 0.801391)
+
+[sub_resource type="BoxShape3D" id="khoi_ban_tho"]
+size = Vector3(0.42, 1.075, 1)
+
+[sub_resource type="BoxShape3D" id="khoi_ban_an"]
+size = Vector3(0.76, 0.74, 0.76)
+
+[sub_resource type="BoxShape3D" id="khoi_ghe_cu_tu"]
+size = Vector3(0.4005, 0.923, 0.4938)
+
+[sub_resource type="BoxShape3D" id="khoi_ghe_phu_khan"]
+size = Vector3(0.48, 0.92, 0.52)
+
+[sub_resource type="BoxMesh" id="luoi_go_cua_box_0.46_0.52_1"]
+add_uv2 = true
+material = ExtResource("r17")
+size = Vector3(0.46, 0.52, 1)
+
+[sub_resource type="BoxShape3D" id="khoi_tu_tivi"]
+size = Vector3(0.46, 0.52, 1)
+
+[sub_resource type="BoxMesh" id="luoi_go_cua_box_1.7_0.08_1.94"]
+add_uv2 = true
+material = ExtResource("r17")
+size = Vector3(1.7, 0.08, 1.94)
+
+[sub_resource type="BoxShape3D" id="khoi_phan_mat"]
+size = Vector3(1.7, 0.08, 1.94)
+
+[sub_resource type="BoxMesh" id="luoi_go_cua_box_0.1_0.36_0.1"]
+add_uv2 = true
+material = ExtResource("r17")
+size = Vector3(0.1, 0.36, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="son_chieu"]
+albedo_color = Color(0.611765, 0.541176, 0.333333, 1)
+metallic = 0
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="luoi_chieu_box_1.56_0.01_1.84"]
+add_uv2 = true
+material = SubResource("son_chieu")
+size = Vector3(1.56, 0.01, 1.84)
+
+[sub_resource type="StandardMaterial3D" id="son_goi"]
+albedo_color = Color(0.541176, 0.560784, 0.576471, 1)
+metallic = 0
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="luoi_goi_box_0.52_0.09_0.3"]
+add_uv2 = true
+material = SubResource("son_goi")
+size = Vector3(0.52, 0.09, 0.3)
+
+[sub_resource type="BoxMesh" id="luoi_go_cua_box_1.2_1.9_0.52"]
+add_uv2 = true
+material = ExtResource("r17")
+size = Vector3(1.2, 1.9, 0.52)
+
+[sub_resource type="BoxShape3D" id="khoi_tu_ao_than"]
+size = Vector3(1.2, 1.9, 0.52)
+
+[sub_resource type="BoxMesh" id="luoi_go_cua_box_0.565_1.66_0.02"]
+add_uv2 = true
+material = ExtResource("r17")
+size = Vector3(0.565, 1.66, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="son_num_cua"]
+albedo_color = Color(0.709804, 0.541176, 0.235294, 1)
+metallic = 0.9
+roughness = 0.35
+
+[sub_resource type="SphereMesh" id="luoi_num_cua_ball_0.026_0.026_0.026"]
+material = SubResource("son_num_cua")
+radius = 0.013
+height = 0.026
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="son_day_dien"]
+albedo_color = Color(0.129412, 0.117647, 0.109804, 1)
+metallic = 0
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="luoi_day_dien_rod_0.01_1.07_0.01"]
+material = SubResource("son_day_dien")
+top_radius = 0.005
+bottom_radius = 0.005
+height = 1.07
+radial_segments = 6
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="son_chao_den"]
+albedo_color = Color(0.184314, 0.356863, 0.298039, 1)
+metallic = 0
+roughness = 0.45
+cull_mode = 2
+
+[sub_resource type="CylinderMesh" id="luoi_chao_den_shade_0.36_0.12_0.36"]
+material = SubResource("son_chao_den")
+top_radius = 0.0432
+bottom_radius = 0.18
+height = 0.12
+radial_segments = 32
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="son_bong_den_am"]
+albedo_color = Color(1, 0.941176, 0.784314, 1)
+metallic = 0
+roughness = 0.4
+emission_enabled = true
+emission = Color(1, 0.811765, 0.52549, 1)
+emission_energy_multiplier = 5
+
+[sub_resource type="SphereMesh" id="luoi_bong_den_am_ball_0.062_0.075_0.062"]
+material = SubResource("son_bong_den_am")
+radius = 0.031
+height = 0.075
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="son_vi_nhom"]
+albedo_color = Color(0.72549, 0.737255, 0.737255, 1)
+metallic = 0.7
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="luoi_vi_nhom_box_0.052_0.003_0.105"]
+material = SubResource("son_vi_nhom")
+size = Vector3(0.052, 0.003, 0.105)
+
+[sub_resource type="StandardMaterial3D" id="son_vien_thuoc"]
+albedo_color = Color(0.913725, 0.866667, 0.760784, 1)
+metallic = 0
+roughness = 0.45
+
+[sub_resource type="SphereMesh" id="luoi_vien_thuoc_ball_0.013_0.007_0.013"]
+material = SubResource("son_vien_thuoc")
+radius = 0.0065
+height = 0.007
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="son_khe_cua"]
+albedo_color = Color(1, 0.85098, 0.627451, 1)
+metallic = 0
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.705882, 0.360784, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="BoxMesh" id="luoi_khe_cua_box_0.72_0.006_0.018"]
+material = SubResource("son_khe_cua")
+size = Vector3(0.72, 0.006, 0.018)
+
+[sub_resource type="SphereMesh" id="luoi_bong_den_am_ball_0.06_0.08_0.06"]
+material = SubResource("son_bong_den_am")
+radius = 0.03
+height = 0.08
+radial_segments = 12
+rings = 6
+
+[node name="DoTang2" type="Node3D"]
+
+[node name="cua_201" parent="." instance=ExtResource("r1")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 3.4, -2)
+
+[node name="than" parent="cua_201"]
+gi_mode = 1
+
+[node name="cua_202" parent="." instance=ExtResource("r1")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 3.4, 2)
+
+[node name="than" parent="cua_202"]
+gi_mode = 1
+
+[node name="cua_204" parent="." instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.4, -6)
+
+[node name="than" parent="cua_204"]
+gi_mode = 1
+
+[node name="cua_205" parent="." instance=ExtResource("r1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 3.4, 6)
+
+[node name="than" parent="cua_205"]
+gi_mode = 1
+
+[node name="cua_206" parent="." instance=ExtResource("r1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.4, 6)
+
+[node name="than" parent="cua_206"]
+gi_mode = 1
+
+[node name="cua_207" parent="." instance=ExtResource("r1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 3.4, 6)
+
+[node name="than" parent="cua_207"]
+gi_mode = 1
+
+[node name="chuong_cop" parent="." instance=ExtResource("r2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 3.4, -0.14)
+
+[node name="than" parent="chuong_cop"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.6
+
+[node name="cua_so" parent="chuong_cop"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.6
+
+[node name="do_phoi" parent="chuong_cop"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.6
+
+[node name="dep_201" parent="." instance=ExtResource("r3")]
+transform = Transform3D(0.139173, 0, -0.990268, 0, 1, 0, 0.990268, 0, 0.139173, -6.62, 3.4, -2.06)
+
+[node name="than" parent="dep_201"]
+gi_mode = 2
+visibility_range_end = 12
+visibility_range_end_margin = 1.0
+surface_material_override/0 = SubResource("son_5a3d28")
+surface_material_override/1 = SubResource("son_6b4630")
+
+[node name="bong_dep_201" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.046234, 0, -0.4171, 0, 1, 0, 0.328971, 0, 0.05862, -6.620696, 3.404, -2.060178)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+visibility_range_end = 12
+
+[node name="chau_tay" parent="." instance=ExtResource("r5")]
+transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, -6.7, 3.4, 3.36)
+
+[node name="than" parent="chau_tay"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
+
+[node name="ghe_goc" parent="." instance=ExtResource("r6")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -6.55, 3.4, 5.52)
+
+[node name="than" parent="ghe_goc"]
+gi_mode = 2
+visibility_range_end = 20
+visibility_range_end_margin = 1.0
+
+[node name="bong_ghe_goc" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.499519, 0, 0.106176, 0, 1, 0, -0.106176, 0, 0.499519, -6.55, 3.404, 5.52)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+visibility_range_end = 20
+
+[node name="chau_goc" parent="." instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.68, 3.4, -5.68)
+
+[node name="than" parent="chau_goc"]
+gi_mode = 2
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
+
+[node name="bong_chau_goc" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.538745, 0, 0, 0, 1, 0, 0, 0, 0.539501, -6.682979, 3.404, -5.67673)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+visibility_range_end = 22
+
+[node name="ghe_bac" parent="." instance=ExtResource("r6")]
+transform = Transform3D(0.996195, 0, 0.087156, 0, 1, 0, -0.087156, 0, 0.996195, -2.35, 3.4, -5.74)
+
+[node name="than" parent="ghe_bac"]
+gi_mode = 2
+visibility_range_end = 20
+visibility_range_end_margin = 1.0
+
+[node name="bong_ghe_bac" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.508735, 0, 0.044509, 0, 1, 0, -0.044509, 0, 0.508735, -2.35, 3.404, -5.74)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+visibility_range_end = 20
+
+[node name="tham_203" parent="." instance=ExtResource("r7")]
+transform = Transform3D(0.99863, 0, 0.052336, 0, 1, 0, -0.052336, 0, 0.99863, 0.02, 3.4, -5.74)
+
+[node name="than" parent="tham_203"]
+gi_mode = 2
+visibility_range_end = 14
+visibility_range_end_margin = 1.0
+
+[node name="bong_tham_203" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.827305, 0, 0.029069, 0, 1, 0, -0.043357, 0, 0.554679, 0.02, 3.404, -5.74)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+visibility_range_end = 14
+
+[node name="chau_bac" parent="." instance=ExtResource("r5")]
+transform = Transform3D(-0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, -0.34202, 2.35, 3.4, -5.74)
+
+[node name="than" parent="chau_bac"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
+
+[node name="dep_204" parent="." instance=ExtResource("r3")]
+transform = Transform3D(-0.848048, 0, -0.529919, 0, 1, 0, 0.529919, 0, -0.848048, 5.12, 3.4, -5.64)
+
+[node name="than" parent="dep_204"]
+gi_mode = 2
+visibility_range_end = 12
+visibility_range_end_margin = 1.0
+surface_material_override/0 = SubResource("son_2f5562")
+surface_material_override/1 = SubResource("son_3c6a78")
+
+[node name="bong_dep_204" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.281725, 0, -0.223202, 0, 1, 0, 0.176041, 0, -0.357197, 5.11988, 3.404, -5.640708)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+visibility_range_end = 12
+
+[node name="tham_205" parent="." instance=ExtResource("r7")]
+transform = Transform3D(-0.999391, 0, 0.034899, 0, 1, 0, -0.034899, 0, -0.999391, -4, 3.4, 5.7)
+
+[node name="than" parent="tham_205"]
+gi_mode = 1
+visibility_range_end = 14
+visibility_range_end_margin = 1.0
+
+[node name="ghe_nam" parent="." instance=ExtResource("r6")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -3.05, 3.4, 5.72)
+
+[node name="than" parent="ghe_nam"]
+gi_mode = 2
+visibility_range_end = 20
+visibility_range_end_margin = 1.0
+
+[node name="bong_ghe_nam" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.44226, 0, 0.255339, 0, 1, 0, -0.255339, 0, 0.44226, -3.05, 3.404, 5.72)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+visibility_range_end = 20
+
+[node name="chau_nam" parent="." instance=ExtResource("r5")]
+transform = Transform3D(0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, 0.258819, 1.72, 3.4, 5.72)
+
+[node name="than" parent="chau_nam"]
+gi_mode = 2
+visibility_range_end = 22
+visibility_range_end_margin = 1.0
+
+[node name="bong_chau_nam" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.139438, 0, 0.521118, 0, 1, 0, -0.520388, 0, 0.139633, 1.722387, 3.404, 5.723724)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+visibility_range_end = 22
+
+[node name="dep_207" parent="." instance=ExtResource("r3")]
+transform = Transform3D(0.987688, 0, 0.156434, 0, 1, 0, -0.156434, 0, 0.987688, 3.86, 3.4, 5.66)
+
+[node name="than" parent="dep_207"]
+gi_mode = 2
+visibility_range_end = 12
+visibility_range_end_margin = 1.0
+
+[node name="bong_dep_207" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.328114, 0, 0.06589, 0, 1, 0, -0.051968, 0, 0.416014, 3.859834, 3.404, 5.660699)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+visibility_range_end = 12
+
+[node name="ban_tho_goc" parent="." instance=ExtResource("r8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.36, 3.4, 6)
+
+[node name="than" parent="ban_tho_goc"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.6
+visibility_range_end = 25
+visibility_range_end_margin = 1.0
+
+[node name="do_tho" parent="ban_tho_goc"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.6
+visibility_range_end = 25
+visibility_range_end_margin = 1.0
+
+[node name="den_do" parent="ban_tho_goc"]
+gi_mode = 0
+cast_shadow = 0
+visibility_range_end = 25
+visibility_range_end_margin = 1.0
+
+[node name="den_bac_trai" parent="." instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 6.02, -6)
+
+[node name="than" parent="den_bac_trai"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
+
+[node name="ong_sang" parent="den_bac_trai"]
+gi_mode = 0
+cast_shadow = 0
+
+[node name="den_bac_phai" parent="." instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 6.02, -6)
+
+[node name="than" parent="den_bac_phai"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
+
+[node name="ong_sang" parent="den_bac_phai"]
+gi_mode = 0
+cast_shadow = 0
+
+[node name="den_nam" parent="." instance=ExtResource("r9")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.3, 6.02, 6)
+
+[node name="than" parent="den_nam"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
+
+[node name="ong_sang" parent="den_nam"]
+gi_mode = 0
+cast_shadow = 0
+
+[node name="den_tang3" parent="." instance=ExtResource("r9")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.6, 9.42, 6)
+
+[node name="than" parent="den_tang3"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
+
+[node name="ong_sang" parent="den_tang3"]
+gi_mode = 0
+cast_shadow = 0
+
+[node name="khung_203" parent="." instance=ExtResource("r10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -6.215)
+
+[node name="than" parent="khung_203"]
+gi_mode = 1
+
+[node name="canh_203" parent="." instance=ExtResource("r11")]
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, 0.385, 3.4, -6.262)
+
+[node name="than" parent="canh_203"]
+gi_mode = 1
+
+[node name="ban_tho" parent="." instance=ExtResource("r8")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3, 3.4, -10)
+
+[node name="than" parent="ban_tho"]
+gi_mode = 1
+
+[node name="do_tho" parent="ban_tho"]
+gi_mode = 1
+
+[node name="den_do" parent="ban_tho"]
+gi_mode = 0
+cast_shadow = 0
+
+[node name="ban_an" parent="." instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 3.4, -9.4)
+
+[node name="than" parent="ban_an"]
+gi_mode = 1
+
+[node name="mam_com" parent="." instance=ExtResource("r13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 4.135, -9.4)
+
+[node name="than" parent="mam_com"]
+gi_mode = 2
+visibility_range_end = 14
+visibility_range_end_margin = 1.0
+
+[node name="bat_1" parent="mam_com"]
+gi_mode = 2
+visibility_range_end = 14
+visibility_range_end_margin = 1.0
+
+[node name="bat_2" parent="mam_com"]
+gi_mode = 2
+visibility_range_end = 14
+visibility_range_end_margin = 1.0
+
+[node name="bong_mam_com" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.708102, 0.9, 4.139, -9.4)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+visibility_range_end = 14
+
+[node name="ghe_cu_tu" parent="." instance=ExtResource("r14")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.9, 3.4, -8.755)
+
+[node name="than" parent="ghe_cu_tu"]
+gi_mode = 2
+
+[node name="bong_ghe_cu_tu" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.57065, 0, 0, 0, 1, 0, 0, 0, -0.69194, 0.89975, 3.404, -8.7081)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+
+[node name="ghe_phu_khan" parent="." instance=ExtResource("r15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 3.4, -10.13)
+
+[node name="than" parent="ghe_phu_khan"]
+gi_mode = 1
+
+[node name="khan" parent="ghe_phu_khan"]
+gi_mode = 1
+
+[node name="dep_nguoi_kia" parent="." instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 3.4, -9.645)
+
+[node name="than" parent="dep_nguoi_kia"]
+gi_mode = 2
+visibility_range_end = 9
+visibility_range_end_margin = 1.0
+surface_material_override/0 = SubResource("son_5a3d28")
+surface_material_override/1 = SubResource("son_6b4630")
+
+[node name="bong_dep_nguoi_kia" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.332204, 0, 0, 0, 1, 0, 0, 0, 0.421199, 0.899727, 3.404, -9.644336)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+visibility_range_end = 9
+
+[node name="tivi" parent="." instance=ExtResource("r16")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.76, 3.92, -7.9)
+
+[node name="than" parent="tivi"]
+gi_mode = 1
+visibility_range_end = 16
+visibility_range_end_margin = 1.0
+
+[node name="man_hinh" parent="tivi"]
+gi_mode = 1
+visibility_range_end = 16
+visibility_range_end_margin = 1.0
+
+[node name="tu_tivi" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.76, 3.66, -7.9)
+gi_mode = 1
+mesh = SubResource("luoi_go_cua_box_0.46_0.52_1")
+
+[node name="phan_mat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.12, 3.8, -12)
+gi_mode = 1
+mesh = SubResource("luoi_go_cua_box_1.7_0.08_1.94")
+
+[node name="phan_chan_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.37, 3.58, -12.87)
+gi_mode = 1
+mesh = SubResource("luoi_go_cua_box_0.1_0.36_0.1")
+
+[node name="phan_chan_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.87, 3.58, -12.87)
+gi_mode = 1
+mesh = SubResource("luoi_go_cua_box_0.1_0.36_0.1")
+
+[node name="phan_chan_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.37, 3.58, -11.13)
+gi_mode = 1
+mesh = SubResource("luoi_go_cua_box_0.1_0.36_0.1")
+
+[node name="phan_chan_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.87, 3.58, -11.13)
+gi_mode = 1
+mesh = SubResource("luoi_go_cua_box_0.1_0.36_0.1")
+
+[node name="phan_chieu" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.12, 3.845, -12)
+gi_mode = 1
+mesh = SubResource("luoi_chieu_box_1.56_0.01_1.84")
+
+[node name="phan_goi" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 3.895, -12.68)
+gi_mode = 1
+mesh = SubResource("luoi_goi_box_0.52_0.09_0.3")
+
+[node name="tu_ao_than" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 4.35, -12.73)
+gi_mode = 1
+mesh = SubResource("luoi_go_cua_box_1.2_1.9_0.52")
+
+[node name="tu_ao_canh_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.993, 4.4, -12.46)
+gi_mode = 1
+mesh = SubResource("luoi_go_cua_box_0.565_1.66_0.02")
+
+[node name="tu_ao_canh_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.407, 4.4, -12.46)
+gi_mode = 1
+mesh = SubResource("luoi_go_cua_box_0.565_1.66_0.02")
+
+[node name="tu_ao_num_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.76, 4.4, -12.438)
+gi_mode = 2
+visibility_range_end = 10
+mesh = SubResource("luoi_num_cua_ball_0.026_0.026_0.026")
+
+[node name="tu_ao_num_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.64, 4.4, -12.438)
+gi_mode = 2
+visibility_range_end = 10
+mesh = SubResource("luoi_num_cua_ball_0.026_0.026_0.026")
+
+[node name="den_an_day" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 6.065, -9.4)
+gi_mode = 2
+mesh = SubResource("luoi_day_dien_rod_0.01_1.07_0.01")
+
+[node name="den_an_chao" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 5.47, -9.4)
+gi_mode = 2
+cast_shadow = 0
+mesh = SubResource("luoi_chao_den_shade_0.36_0.12_0.36")
+
+[node name="den_an_bong" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 5.43, -9.4)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("luoi_bong_den_am_ball_0.062_0.075_0.062")
+
+[node name="thuoc_day_vi" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.212, 4.1415, -9.53)
+gi_mode = 2
+visibility_range_end = 5
+mesh = SubResource("luoi_vi_nhom_box_0.052_0.003_0.105")
+
+[node name="thuoc_day_00" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.145, -9.57)
+gi_mode = 2
+visibility_range_end = 5
+mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+
+[node name="thuoc_day_01" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.145, -9.55)
+gi_mode = 2
+visibility_range_end = 5
+mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+
+[node name="thuoc_day_02" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.145, -9.53)
+gi_mode = 2
+visibility_range_end = 5
+mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+
+[node name="thuoc_day_03" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.145, -9.51)
+gi_mode = 2
+visibility_range_end = 5
+mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+
+[node name="thuoc_day_04" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.145, -9.49)
+gi_mode = 2
+visibility_range_end = 5
+mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+
+[node name="thuoc_day_10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.224, 4.145, -9.57)
+gi_mode = 2
+visibility_range_end = 5
+mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+
+[node name="thuoc_day_11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.224, 4.145, -9.55)
+gi_mode = 2
+visibility_range_end = 5
+mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+
+[node name="thuoc_day_12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.224, 4.145, -9.53)
+gi_mode = 2
+visibility_range_end = 5
+mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+
+[node name="thuoc_day_13" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.224, 4.145, -9.51)
+gi_mode = 2
+visibility_range_end = 5
+mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+
+[node name="thuoc_day_14" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.224, 4.145, -9.49)
+gi_mode = 2
+visibility_range_end = 5
+mesh = SubResource("luoi_vien_thuoc_ball_0.013_0.007_0.013")
+
+[node name="thuoc_het_vi" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.588, 4.1415, -9.27)
+gi_mode = 2
+visibility_range_end = 5
+mesh = SubResource("luoi_vi_nhom_box_0.052_0.003_0.105")
+
+[node name="khe_202" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.955, 3.4045, 2)
+gi_mode = 0
+cast_shadow = 0
+visibility_range_end = 16
+mesh = SubResource("luoi_khe_cua_box_0.72_0.006_0.018")
+
+[node name="khe_205" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 3.4045, 5.955)
+gi_mode = 0
+cast_shadow = 0
+visibility_range_end = 16
+mesh = SubResource("luoi_khe_cua_box_0.72_0.006_0.018")
+
+[node name="bong_cau_thang" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.14, 4.55, 0)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("luoi_bong_den_am_ball_0.06_0.08_0.06")
+
+[node name="bong_chuong_cop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.42, 5.3, -0.95)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("luoi_bong_den_am_ball_0.06_0.08_0.06")
+
+[node name="bong_tang5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.94, 16.3, 1)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("luoi_bong_den_am_ball_0.06_0.08_0.06")
+
+[node name="sang_bac_trai" type="SpotLight3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.500011, 0.866019, 0, 0.866019, -0.500011, -4.2, 5.96, -5.7)
+light_color = Color(0.8, 1, 0.87, 1)
+light_energy = 2.6
+light_size = 0.35
+light_bake_mode = 1
+spot_range = 6.5
+spot_attenuation = 1.2
+spot_angle = 84
+
+[node name="U" type="AudioStreamPlayer3D" parent="sang_bac_trai"]
+stream = ExtResource("r18")
+volume_db = -19
+unit_size = 2.0
+autoplay = true
+max_distance = 9.0
+
+[node name="sang_bac_phai" type="SpotLight3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.500011, 0.866019, 0, 0.866019, -0.500011, 2.9, 5.96, -5.7)
+light_color = Color(0.8, 1, 0.87, 1)
+light_energy = 2.6
+light_size = 0.35
+light_bake_mode = 1
+spot_range = 6.5
+spot_attenuation = 1.2
+spot_angle = 84
+
+[node name="U" type="AudioStreamPlayer3D" parent="sang_bac_phai"]
+stream = ExtResource("r18")
+volume_db = -20
+unit_size = 2.0
+autoplay = true
+max_distance = 9.0
+
+[node name="sang_nam" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.500011, 0.866019, 0, -0.866019, 0.500011, 2.3, 5.96, 5.7)
+light_color = Color(0.8, 1, 0.87, 1)
+light_energy = 2.2
+light_size = 0.35
+light_bake_mode = 1
+spot_range = 6.5
+spot_attenuation = 1.2
+spot_angle = 84
+
+[node name="U" type="AudioStreamPlayer3D" parent="sang_nam"]
+stream = ExtResource("r18")
+volume_db = -19
+unit_size = 2.0
+autoplay = true
+max_distance = 9.0
+
+[node name="sang_tang3" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.500011, 0.866019, 0, -0.866019, 0.500011, -2.6, 9.36, 5.7)
+light_color = Color(0.8, 1, 0.87, 1)
+light_energy = 1.8
+light_size = 0.35
+light_bake_mode = 1
+spot_range = 6.5
+spot_attenuation = 1.2
+spot_angle = 84
+
+[node name="hat_202" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 3.5, 2)
+light_color = Color(1, 0.68, 0.36, 1)
+light_energy = 0.11
+light_size = 0.02
+light_bake_mode = 1
+omni_range = 1.3
+omni_attenuation = 1
+
+[node name="hat_205" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, 5.8)
+light_color = Color(1, 0.68, 0.36, 1)
+light_energy = 0.11
+light_size = 0.02
+light_bake_mode = 1
+omni_range = 1.3
+omni_attenuation = 1
+
+[node name="den_cau_thang" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.98, 4.5, 0)
+light_color = Color(1, 0.68, 0.36, 1)
+light_energy = 1
+light_size = 0.05
+light_bake_mode = 1
+omni_range = 7
+omni_attenuation = 1.1
+
+[node name="den_chuong_cop" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.42, 5.16, -0.95)
+light_color = Color(1, 0.68, 0.36, 1)
+light_energy = 0.7
+light_size = 0.05
+light_bake_mode = 1
+omni_range = 3.5
+omni_attenuation = 1
+
+[node name="den_tang5" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.78, 16.25, 1)
+light_color = Color(1, 0.68, 0.36, 1)
+light_energy = 0.9
+light_size = 0.05
+light_bake_mode = 1
+omni_range = 6
+omni_attenuation = 1.2
+
+[node name="den_an" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.9, 5.3, -9.4)
+light_color = Color(1, 0.68, 0.36, 1)
+light_energy = 2.4
+light_size = 0.08
+light_bake_mode = 1
+spot_range = 5
+spot_attenuation = 1
+spot_angle = 62
+
+[node name="den_an_hat" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 5.2, -9.4)
+light_color = Color(1, 0.68, 0.36, 1)
+light_energy = 0.3
+light_size = 0.2
+light_bake_mode = 1
+omni_range = 6
+omni_attenuation = 1
+
+[node name="nen_di_anh" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 5.15, -9.7)
+light_color = Color(1, 0.68, 0.36, 1)
+light_energy = 0.3
+light_size = 0.05
+light_bake_mode = 1
+omni_range = 2.2
+omni_attenuation = 1
+
+[node name="do_203" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.38, 4.02, -10)
+light_color = Color(1, 0.16, 0.08, 1)
+light_energy = 0.55
+light_size = 0.05
+light_bake_mode = 1
+omni_range = 3.2
+omni_attenuation = 1
+
+[node name="do_goc" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.36, 4.02, 5.38)
+light_color = Color(1, 0.16, 0.08, 1)
+light_energy = 0.6
+light_size = 0.05
+light_bake_mode = 1
+omni_range = 3.6
+omni_attenuation = 1
+
+[node name="do_tang4" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 11.1, -5.4)
+light_color = Color(1, 0.16, 0.08, 1)
+light_energy = 0.6
+light_size = 0.05
+light_bake_mode = 1
+omni_range = 4.5
+omni_attenuation = 1
+
+[node name="than" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="chuong_cop" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.56, 4.4405, -0.159589)
+shape = SubResource("khoi_chuong_cop")
+metadata/vat_lieu = "sat_son"
+
+[node name="chau_tay" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 3.7, 3.36)
+shape = SubResource("khoi_chau_tay")
+metadata/vat_lieu = "go_cua"
+
+[node name="ghe_goc" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.55, 3.625, 5.52)
+shape = SubResource("khoi_ghe_goc")
+metadata/vat_lieu = "go_cua"
+
+[node name="chau_goc" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.68, 3.7, -5.68)
+shape = SubResource("khoi_chau_goc")
+metadata/vat_lieu = "go_cua"
+
+[node name="ghe_bac" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.35, 3.625, -5.74)
+shape = SubResource("khoi_ghe_bac")
+metadata/vat_lieu = "go_cua"
+
+[node name="chau_bac" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 3.7, -5.74)
+shape = SubResource("khoi_chau_bac")
+metadata/vat_lieu = "go_cua"
+
+[node name="ghe_nam" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.05, 3.625, 5.72)
+shape = SubResource("khoi_ghe_nam")
+metadata/vat_lieu = "go_cua"
+
+[node name="chau_nam" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.72, 3.7, 5.72)
+shape = SubResource("khoi_chau_nam")
+metadata/vat_lieu = "go_cua"
+
+[node name="ban_tho_goc" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.36, 3.9375, 5.79)
+shape = SubResource("khoi_ban_tho_goc")
+metadata/vat_lieu = "go_cua"
+
+[node name="khung_203" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4275, 4.45, -6.1)
+shape = SubResource("khoi_khung_203")
+metadata/vat_lieu = "go_cua"
+
+[node name="khung_203_2" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4275, 4.45, -6.1)
+shape = SubResource("khoi_khung_203_2")
+metadata/vat_lieu = "go_cua"
+
+[node name="khung_203_3" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3425, -6.1)
+shape = SubResource("khoi_khung_203_3")
+metadata/vat_lieu = "go_cua"
+
+[node name="canh_203" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.457414, 4.293, -6.655402)
+shape = SubResource("khoi_canh_203")
+metadata/vat_lieu = "go_cua"
+
+[node name="ban_tho" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.79, 3.9375, -10)
+shape = SubResource("khoi_ban_tho")
+metadata/vat_lieu = "go_cua"
+
+[node name="ban_an" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 3.77, -9.4)
+shape = SubResource("khoi_ban_an")
+metadata/vat_lieu = "go_cua"
+
+[node name="ghe_cu_tu" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.89975, 3.8615, -8.7081)
+shape = SubResource("khoi_ghe_cu_tu")
+metadata/vat_lieu = "go_cua"
+
+[node name="ghe_phu_khan" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 3.86, -10.15)
+shape = SubResource("khoi_ghe_phu_khan")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="tu_tivi" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.76, 3.66, -7.9)
+shape = SubResource("khoi_tu_tivi")
+metadata/vat_lieu = "go_cua"
+
+[node name="phan_mat" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.12, 3.8, -12)
+shape = SubResource("khoi_phan_mat")
+metadata/vat_lieu = "go_cua"
+
+[node name="tu_ao_than" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 4.35, -12.73)
+shape = SubResource("khoi_tu_ao_than")
+metadata/vat_lieu = "go_cua"
+
+[editable path="cua_201"]
+[editable path="cua_202"]
+[editable path="cua_204"]
+[editable path="cua_205"]
+[editable path="cua_206"]
+[editable path="cua_207"]
+[editable path="chuong_cop"]
+[editable path="dep_201"]
+[editable path="chau_tay"]
+[editable path="ghe_goc"]
+[editable path="chau_goc"]
+[editable path="ghe_bac"]
+[editable path="tham_203"]
+[editable path="chau_bac"]
+[editable path="dep_204"]
+[editable path="tham_205"]
+[editable path="ghe_nam"]
+[editable path="chau_nam"]
+[editable path="dep_207"]
+[editable path="ban_tho_goc"]
+[editable path="den_bac_trai"]
+[editable path="den_bac_phai"]
+[editable path="den_nam"]
+[editable path="den_tang3"]
+[editable path="khung_203"]
+[editable path="canh_203"]
+[editable path="ban_tho"]
+[editable path="ban_an"]
+[editable path="mam_com"]
+[editable path="ghe_cu_tu"]
+[editable path="ghe_phu_khan"]
+[editable path="dep_nguoi_kia"]
+[editable path="tivi"]

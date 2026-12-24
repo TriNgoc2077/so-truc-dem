@@ -26,6 +26,9 @@ ambient_light_color = Color(0.28, 0.34, 0.52, 1)
 ambient_light_sky_contribution = 0.0
 ambient_light_energy = 0.45
 tonemap_mode = 2
+tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.5
 fog_enabled = true
 fog_light_color = Color(0.06, 0.08, 0.13, 1)
 fog_density = 0.012
@@ -44,6 +47,15 @@ environment = SubResource("environment")
 [node name="Tang2" parent="KhuNha" instance=ExtResource("2_tang2")]
 
 [node name="LightmapGI" type="LightmapGI" parent="KhuNha"]
+quality = 1
+bounces = 3
+directional = true
+specular_intensity = 0.6
+max_texture_size = 4096
+environment_mode = 3
+environment_custom_color = Color(0.2, 0.33, 0.62, 1)
+environment_custom_energy = 3.5
+generate_probes_subdiv = 3
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.5, -5)
@@ -127,75 +139,3 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="LogBook" parent="GiaoDien" instance=ExtResource("8_so")]
-
-[node name="AnhSangTam" type="Node3D" parent="."]
-
-[node name="HanhLangBac" type="OmniLight3D" parent="AnhSangTam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, -5)
-light_color = Color(0.55, 0.68, 0.95, 1)
-light_energy = 0.8
-light_bake_mode = 0
-omni_range = 9.0
-
-[node name="HanhLangNam" type="OmniLight3D" parent="AnhSangTam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, 5)
-light_color = Color(0.55, 0.68, 0.95, 1)
-light_energy = 0.5
-light_bake_mode = 0
-omni_range = 9.0
-
-[node name="HanhLangTay" type="OmniLight3D" parent="AnhSangTam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 6.1, 0)
-light_color = Color(0.55, 0.68, 0.95, 1)
-light_energy = 0.5
-light_bake_mode = 0
-omni_range = 7.0
-
-[node name="HanhLangDong" type="OmniLight3D" parent="AnhSangTam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 6.1, 0)
-light_color = Color(0.55, 0.68, 0.95, 1)
-light_energy = 0.6
-light_bake_mode = 0
-omni_range = 7.0
-
-[node name="Can203" type="OmniLight3D" parent="AnhSangTam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -9.5)
-light_color = Color(1, 0.72, 0.45, 1)
-light_energy = 0.7
-light_bake_mode = 0
-omni_range = 7.0
-
-[node name="CauThang" type="OmniLight3D" parent="AnhSangTam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 4.8, 0)
-light_color = Color(1, 0.72, 0.45, 1)
-light_energy = 0.6
-light_bake_mode = 0
-omni_range = 7.0
-
-[node name="San" type="OmniLight3D" parent="AnhSangTam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-light_color = Color(0.85, 0.75, 0.55, 1)
-light_energy = 0.8
-light_bake_mode = 0
-omni_range = 10.0
-
-[node name="TretBac" type="OmniLight3D" parent="AnhSangTam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -5)
-light_color = Color(0.55, 0.68, 0.95, 1)
-light_energy = 0.35
-light_bake_mode = 0
-omni_range = 8.0
-
-[node name="TretNam" type="OmniLight3D" parent="AnhSangTam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 5)
-light_color = Color(0.55, 0.68, 0.95, 1)
-light_energy = 0.35
-light_bake_mode = 0
-omni_range = 8.0
-
-[node name="GiengTren" type="OmniLight3D" parent="AnhSangTam"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, 0)
-light_color = Color(0.55, 0.68, 0.95, 1)
-light_energy = 0.6
-light_bake_mode = 0
-omni_range = 12.0

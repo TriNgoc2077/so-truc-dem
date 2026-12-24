@@ -1,6 +1,8 @@
 """Ghi danh sách Box thành nội dung file cảnh .tscn của Godot 4."""
 import math
 
+# Từ tầng 3 lên chỉ là mặt ngoài nhìn từ xa: bake thưa bằng nửa các chỗ khác.
+FAR_FROM, FAR_TEXELS = 6.8 - 1e-6, 0.5
 MATERIAL_PATH = "res://assets/materials/{}.tres"
 
 
@@ -50,7 +52,9 @@ def render(root_name, boxes):
                 "add_uv2 = true",
                 f"size = {vector(box.size)}",
             ]))
+            far = box.center[1] - box.size[1] / 2 >= FAR_FROM
             nodes.append(node(box.name, "MeshInstance3D", ".", place,
+                              *([f"gi_lightmap_texel_scale = {FAR_TEXELS}"] if far else []),
                               f'mesh = SubResource("{mesh}")'))
         if box.collide:
             shape = f"shape_{box.name}"

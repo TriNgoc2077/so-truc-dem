@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.levelgen import build, layout, tscn
+from tools.levelgen import build, dressing, layout, tscn
 from tools.levelgen.layout import Box
 
 EPS = 1e-6
@@ -195,8 +195,14 @@ class LayoutTest(unittest.TestCase):
         self.assertGreater(gate.center[2], 0)
 
     def test_closed_doors(self):
-        for number in (201, 202, 204, 205, 206, 207):
-            self.assertEqual(len(self.named(f"cua_{number}")), 1, number)
+        # Tầng 2 dùng cửa thật (cua_go) đặt đúng chỗ cánh cửa phẳng cũ, không vẽ cả hai.
+        real = {p.name: p for p in dressing.build()["tang2"].props if p.model == "cua_go"}
+        plain = {b.name: b for b in layout.doors(2)}
+        self.assertEqual(sorted(plain), [f"cua_{n}" for n in (201, 202, 204, 205, 206, 207)])
+        self.assertEqual(sorted(real), sorted(plain))
+        for name, box in plain.items():
+            self.assertEqual(self.named(name), [], name)
+            self.assertLess(math.dist(box.center[::2], real[name].at[::2]), 0.1, name)
 
     def test_stair_guard_rails_reach_both_walls(self):
         rails = [b for b in self.named("lc_thang_") if "tru" not in b.name]

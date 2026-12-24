@@ -18,7 +18,8 @@ AUDIO = ROOT / "assets" / "audio"
 HERE = Path(__file__).resolve().parent
 MANIFEST = HERE / "manifest.json"
 SOURCES = ("audio.py", "build.py", "textures.py")
-STAIN_SIZE = 512                        # vết loang rất mờ nhòe, không cần nét hơn
+# Hai ảnh có độ trong, đều mờ nhòe nên không cần nét
+SOFT = {"loang": 512, "bong_gia": 128}
 
 
 def texture_files(name, size=textures.SIZE):
@@ -37,15 +38,15 @@ def make(job):
     kind, name = job
     if kind == "sound":
         return {f"assets/audio/{name}.wav": audio.render(name)}
-    if name == "loang":
-        image = textures.png(STAIN_SIZE, STAIN_SIZE, 4,
-                             textures.to_bytes(*textures.loang(STAIN_SIZE)))
-        return {"assets/textures/loang.png": image}
+    if name in SOFT:
+        size = SOFT[name]
+        image = textures.png(size, size, 4, textures.to_bytes(*getattr(textures, name)(size)))
+        return {f"assets/textures/{name}.png": image}
     return {f"assets/textures/{file}": data for file, data in texture_files(name).items()}
 
 
 def generate():
-    jobs = [("texture", name) for name in (*textures.METRES, "loang")]
+    jobs = [("texture", name) for name in (*textures.METRES, *SOFT)]
     jobs += [("sound", name) for name in (*audio.LOOPS, *audio.SHOTS)]
     files = {}
     with ProcessPoolExecutor() as pool:
@@ -89,7 +90,7 @@ def import_file(path, importer, kind, extension, params, variant="", meta=()):
 
 def texture_import(path):
     stem = path.rsplit("/", 1)[-1].removesuffix(".png")
-    colour = stem == "loang" or stem.endswith("_mau")
+    colour = stem in SOFT or stem.endswith("_mau")
     rough = stem.endswith("_nham")
     source = f"res://{path.replace('_nham', '_normal')}" if rough else ""
     params = {

@@ -75,7 +75,7 @@ func reset() -> void:
 
 ## Metadata `vat_lieu` của mặt sàn -> bộ tiếng. Mặt chưa có tiếng riêng thì dùng gạch.
 static func surface_of(material: String) -> StringName:
-	return &"xi_mang" if material == "xi_mang" else &"gach"
+	return &"xi_mang" if material.begins_with("xi_mang") else &"gach"
 
 
 ## Chọn một trong `count` tiếng, khác tiếng `last` (-1 là chưa có). `roll` là số

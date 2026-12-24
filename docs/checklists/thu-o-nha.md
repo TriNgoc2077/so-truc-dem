@@ -82,12 +82,19 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 
 ## 5. Bạn sẽ thấy gì
 
-Khối nhà vẫn là **hình hộp đơn giản** nhưng đã có bề mặt: sàn gạch bông hoa văn xanh xám và nâu đỏ, tường vôi
+Khối nhà là hình hộp đã có bề mặt, và tầng 2 đã **bày đồ, đặt đèn, có mưa**: sàn gạch bông hoa văn xanh xám và nâu đỏ, tường vôi
 vàng bong lộ lớp xanh cũ, cầu thang và sân xi măng nứt, lan can sắt sơn xanh tróc gỉ, cửa ván sơn nâu mòn.
-Đèn còn là đèn tạm, không đổ bóng (chỉ đèn pin có bóng), nên ánh sáng còn phẳng. Trời đêm, sương nhẹ. Chưa có
-đồ vật ngoài bàn trực và vài khối tạm của phần chụp ảnh (biển số cửa, đôi dép, di ảnh). Cửa đóng không mở được.
+Hành lang có đèn huỳnh quang ám xanh, giữa các đèn là quãng tối; góc đông nam có bàn thờ hắt đỏ; góc tây nam có
+một ống đèn sắp hỏng, chớp vài cái rồi yên. Dưới sân bóng tròn vàng, nền sân ướt. Căn 203 là nhà cụ Tư: đèn treo
+trên mâm cơm hai người. Cửa đóng không mở được. Các tầng trên và mặt trệt còn sơ sài, chưa tới lượt.
 
-Tiếng mới chỉ có bước chân và tiếng chụp ảnh. Tiếng mưa, đèn và quạt đã có file nhưng **chưa đặt vào cảnh**.
+Hình phác ở `docs\xem-truoc\tang2_*.png` do một script vẽ gần đúng, **không phải hình của Godot**, chỉ để biết bố cục.
+
+**Trước khi bake** (mục 6, "Bake ánh sáng"): thấy đủ mọi thứ nhưng đèn đi xuyên tường, không có bóng, góc nào cũng
+hơi xanh đều; đồ vật có vẻ nổi. **Sau khi bake:** góc tối hẳn lại, đèn có bóng mềm, tường gần đèn đỏ và vàng hắt
+màu sang nhau.
+
+Có tiếng mưa quanh giếng trời, đèn ù khi lại gần, quạt trần trong căn 203, cùng bước chân và tiếng chụp ảnh.
 
 Game mở đầu bằng **ca làm quen** (không có gì sai). Chốt sổ xong thì sang **đêm 1** (ba sai lệch ở
 tầng 2). Chốt đêm 1 xong thì quay lại ca làm quen.
@@ -97,8 +104,8 @@ Bạn bắt đầu ở hành lang tầng 2, nhìn ra giếng trời. Cầu thang
 ## 6. Việc cần kiểm
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**.
-- [ ] **Nạp file:** có dòng `LOAD OK 27`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 29`. Không thấy dòng này, hoặc số khác 29, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 36`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 31`. Không thấy dòng này, hoặc số khác 31, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, và giếng trời.
 - [ ] **Đo:** có dòng `BENCH`.
@@ -121,10 +128,47 @@ Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ả
 - [ ] Ở góc tường và chỗ hai khối giáp nhau, bề mặt chạy liền, không có đường cắt ngang hoa văn.
 - [ ] Ván cửa chạy dọc, không nằm ngang.
 
-### Đồ vật (chưa đặt vào cảnh)
+### Bake ánh sáng (một lần, làm sau khi chạy xong lệnh kiểm tra lần đầu)
 
-19 món nằm trong `assets\models\`, xem trước ở `docs\xem-truoc\do-vat.png`. Trong game **chưa thấy** chúng, và dòng
-`LOAD OK` chưa đếm chúng. Muốn xem trước: mở dự án bằng Godot, bấm đúp một file `.glb` trong khung FileSystem.
+Bake là để Godot tính sẵn ánh sáng và bóng rồi ghi vào file. Ước chừng vài phút tới nửa giờ trên GTX 1650 (chưa đo).
+
+1. Bấm đúp file `Godot_v4.8-stable_win64.exe` (bản không có `_console`). Cửa sổ Project Manager hiện ra: bấm
+   **Import**, chọn file `project.godot` của dự án, bấm **Import** hoặc **Open** lần nữa. Lần sau dự án có sẵn trong danh sách.
+2. Khung **FileSystem** (góc dưới bên trái): mở `src`, `main`, bấm đúp **`main.tscn`**.
+3. Khung **Scene** (góc trên bên trái) hiện cây node. Bấm mũi tên cạnh **KhuNha**, rồi bấm một lần vào **LightmapGI**.
+4. Nhìn thanh công cụ ngay trên khung hình 3D ở giữa (không thấy khung 3D thì bấm chữ **3D** trên cùng): có nút
+   **Bake Lightmaps**. Bấm.
+5. Lần đầu nó hỏi chỗ lưu: để nguyên tên `main.lmbake` trong `src/main`, bấm **Save**. Máy sẽ chậm; chờ thanh
+   tiến độ chạy hết.
+6. Bấm **Ctrl+S** để lưu cảnh. **Quên bước này thì game vẫn như chưa bake.**
+7. Đóng Godot. Chạy lại lệnh kiểm tra ở mục 3: bốn ảnh đối chiếu và số `BENCH` lần này mới là số dùng được.
+
+Bake tạo `main.lmbake` và ảnh `main*.exr` trong `src\main\`, và sửa `main.tscn`: giữ lại cả ba.
+Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
+
+- [ ] Khung Output ở đáy có dòng `Done baking lightmaps in ...`, không có dòng đỏ. Ghi lại thời gian đó.
+- [ ] Trước và sau khi bake đều nhìn thấy đường đi; không chỗ nào đen kịt hay cháy trắng.
+- [ ] Sau khi bake: không có vệt sáng lọt ở chân tường, không có đốm loang lổ hay đường nối lộ trên tường và sàn.
+- [ ] Dép, ghế nhựa, di ảnh (những thứ không bake) không sáng hay tối lệch hẳn so với chỗ chúng đứng.
+
+### Đi dạo tầng 2 (tắt đèn pin mà đi)
+
+- [ ] Hành lang bắc: vũng sáng xanh dưới từng đèn, quãng giữa tối hơn. Cửa lá sách, dép, chậu cây, chuồng cọp có
+      đồ phơi đều đứng trên sàn hoặc sát tường, không lơ lửng, không cắm vào nhau.
+- [ ] Góc tây nam: ống đèn chớp vài cái rồi yên ít nhất 5 giây. Tường, ống đèn và tiếng ù tắt sáng **cùng lúc**, các ống
+      khác không chớp theo. Nhìn có khó chịu, nhức mắt không.
+- [ ] Căn 203: bàn hai chỗ, một ghế phủ khăn trắng, hai vỉ thuốc, bàn thờ, tivi, quạt trần quay chậm, đúng chiều.
+      Đi quanh bàn không bị kẹt.
+- [ ] Mưa chỉ rơi trong giếng trời, không lọt vào hành lang, có gợn nước trên nền sân. Nhìn lên, nhìn ngang, nhìn
+      xuống đều thấy vệt mưa hợp lý, không to như que.
+- [ ] Nền sân bóng ướt, có soi đèn. Mưa không rơi lên bàn trực.
+- [ ] Bóng dưới dép và ghế nhựa mềm, không nhấp nháy, không lộ viền vuông.
+- [ ] Đi lại gần rồi lùi xa các món nhỏ: có thấy chúng hiện ra, biến mất đột ngột không.
+
+### Đồ vật
+
+19 món nằm trong `assets\models\`, xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
+Muốn xem riêng: mở dự án bằng Godot, bấm đúp một file `.glb` trong khung FileSystem.
 
 - [ ] Bước nhập tài nguyên không có dòng lỗi nào nhắc tới `assets/models`.
 - [ ] Mở `dep`, `ban_tho`, `di_anh_liec`: có màu và hình vẽ như ảnh xem trước, không chỗ nào thủng hay lộn mặt.
@@ -138,9 +182,9 @@ Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ả
 - [ ] Các bước liền nhau không giống hệt nhau. Tiếng không bị rè hay "bụp".
 - [ ] Mở sổ, Esc, hoặc sang đêm mới: tiếng bước dừng, không vang thêm bước nào.
 - [ ] Mỗi lần chụp được một tấm có một tiếng "tách" kép, to hơn hẳn tiếng bước chân nhưng không chói.
-- [ ] Nghe trước ba tiếng lặp: mở `assets\audio\mua_lap.wav`, `den_u_lap.wav`, `quat_lap.wav` bằng trình phát nhạc,
-      bật lặp lại. Có giống mưa, đèn huỳnh quang, quạt trần không? (Trình phát có thể hụt một chút ở chỗ lặp,
-      trong game mới là chỗ kiểm chính xác.)
+- [ ] Mưa nghe được khắp hành lang và sân; bước vào căn 203 thì nhỏ và đục dần trong khoảng một giây, bước ra thì
+      rõ lại. Đứng nghe một phút: có nhận ra chỗ lặp không, có tiếng vang kim loại không.
+- [ ] Đứng dưới ống đèn nghe ù, đi xa vài mét thì hết. Trong căn 203 nghe quạt trần. Có giống thật không?
 
 ### Một lượt chơi trọn (đừng bấm F4)
 
@@ -154,7 +198,7 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
 - [ ] Trang "Lúc bình thường" có bốn ảnh kèm chú thích. Bấm một ảnh: nó phóng to cả trang; bấm lần nữa: hiện
       lại cả bốn. Đang phóng to mà đổi trang rồi quay lại cũng hiện đủ bốn.
 - [ ] Chụp từ 10 tấm trở lên rồi bấm Tab: thấy ngay tấm mới nhất cùng ba nút của nó, không phải cuộn tay.
-- [ ] Xuống sân, lại bàn trực (góc sân phía tây nam, bên phải cổng khi nhìn ra cổng): hiện "E: mở sổ trực".
+- [ ] Xuống sân, lại bàn trực (dưới mái hiên phía nam sân, bên phải cổng khi nhìn ra cổng): hiện "E: mở sổ trực".
       Bấm Tab ở đó: sổ có nút "Chốt sổ" và không có dòng "Về bàn trực"; bấm Tab đóng lại.
       Bấm E, đánh dấu một tấm "Sai lệch", bấm "Chốt sổ": câu hỏi ghi đúng số ảnh. "Xem lại" quay về sổ.
 - [ ] Bấm "Chốt": kết quả ghi "Đêm nay không có gì sai lệch", "Ảnh báo nhầm: 1" kèm ảnh nhỏ. Bấm Tab, rồi
@@ -234,13 +278,20 @@ Trong mục TÓM TẮT, dưới bước đo, có dòng `... Using Device #...`. 
 Nếu là Intel thì số đo vô nghĩa: vào Settings > System > Display > Graphics, thêm cả hai file `.exe` của Godot,
 chọn **High performance**, rồi chạy lại.
 
-Số `BENCH` lần này chỉ là mốc so sánh khi mới có bề mặt, chưa phải kết quả đạt hay trượt của game.
+Đọc số `BENCH` của lần chạy **sau khi bake**. Đích là **60 FPS** ở 1080p và dưới 3 GB VRAM. Gửi cả số trước bake để so.
 
 ## 8. Gửi lại
 
-Gửi file **`ket-qua.txt`** (sau khi đã đi dạo), kèm mẫu này:
+Gửi file **`ket-qua.txt`** (sau khi đã bake và đi dạo), kèm mẫu này. Ba câu đầu quan trọng nhất:
 
 ```text
+1. Chỉ đi dạo và nhìn ngó có thích không? Chỗ nào muốn đứng lại lâu, chỗ nào chán:
+2. Tìm điểm lạ có vui không? Quá dễ, vừa, hay quá khó:
+3. Có đạt 60 FPS không (số BENCH sau khi bake, và lúc bật F3 đi dạo):
+
+Bake: xong / lỗi, mất bao lâu:
+Trước và sau bake: đẹp hơn / xấu hơn ở chỗ nào:
+Đèn chớp: ổn / khó chịu
 Độ phân giải màn hình:
 Cầu thang lên xuống: đạt / không, vì ...
 Lan can: đạt / không, vì ...
@@ -255,7 +306,7 @@ Lún chân ở bậc:
 Bề mặt (gạch, tường, xi măng, sắt, cửa): đẹp / chưa, vì ...
 Lấp lánh khi nhìn xa: có / không
 Tiếng bước chân, tiếng chụp: ổn / chưa, vì ...
-Ba tiếng lặp (mưa, đèn, quạt): giống / chưa, vì ...
+Mưa, đèn ù, quạt trong cảnh: giống / chưa, vì ...
 Vướng ở chỗ nối thang:
 Lỗi khác bạn thấy:
 Ảnh chụp màn hình (Win+Shift+S): đính kèm

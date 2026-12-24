@@ -1,8 +1,8 @@
 {
  "sources": {
   "audio.py": "015cd6e7d39b820b8b933b68e5cfc5b423c1272902304be2c1730dd2860f7341",
-  "build.py": "42cfb2e543c2e23d723b189c1a79bfdaf87695da49e2c13605c7b62d05089eb7",
-  "textures.py": "db925f4a4e97c130fa42acd6b33d8e89d51ee2f1f466ce0f4450f76cf0533562"
+  "build.py": "36dd89d4133ced730495025b39d4bafb2d7cadff9182f8df32f5cc116e7918a4",
+  "textures.py": "2b5cbc8abae8d3d554dd673f8a458e443ef771f88906fb8450f64c791733bcc1"
  },
  "files": {
   "assets/audio/buoc_gach_1.wav": "376dfc2309919c95cb8aeaf1062231dddcb4d0204f0072c11762567fbda12366",
@@ -17,6 +17,7 @@
   "assets/audio/den_u_lap.wav": "36f3b0b773e9d7c4464c177241297a6c69e305327873e6c87e82e7651551dad3",
   "assets/audio/mua_lap.wav": "6d1bfe8dd999ab012050d829fdae4100dba5e27e6ea048419215b25e1af6170a",
   "assets/audio/quat_lap.wav": "a7f2f7d9d2c7d96c23c700234f8b4e8ca549278fe38483f4c2fb58a5ab483fc0",
+  "assets/textures/bong_gia.png": "1fed2d71355dbc6ca3389af1a30126f23886c16a9b48464993240bb0ed94b6e5",
   "assets/textures/gach_bong_mau.png": "53af544b9a76fd5d3d19d75730d3357b995bfbd1a86886a74b8bb183d30f7ef3",
   "assets/textures/gach_bong_nham.png": "2638c3d49fcb40fab250c88e54624c15ae9fa05687097bc6f84e1694943cb7cb",
   "assets/textures/gach_bong_normal.png": "aafeceecc7b81d0912690c9d8edb4bf378d4b52e5f66c02243c05f88d2039ab7",

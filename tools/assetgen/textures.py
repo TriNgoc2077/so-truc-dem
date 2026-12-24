@@ -529,3 +529,18 @@ def loang(n):
         v = min(1.0, max(0.0, v))
         alpha.append(MAX_STAIN * v * v * (3 - 2 * v))
     return red, green, blue, alpha
+
+
+# --- Bóng giả dưới đồ không bake ----------------------------------------------------
+
+def bong_gia(n):
+    """Vệt tối mềm: đậm đều ở giữa, tan hết trước khi chạm mép ảnh. Trả về (r, g, b, a)."""
+    alpha = []
+    for y in range(n):
+        for x in range(n):
+            u, v = abs(2 * (x + 0.5) / n - 1), abs(2 * (y + 0.5) / n - 1)
+            far = (u ** 2.6 + v ** 2.6) ** (1 / 2.6)        # hơi vuông, hợp cả ghế lẫn dép
+            t = min(1.0, max(0.0, (0.97 - far) / 0.62))
+            alpha.append(t * t * (3 - 2 * t))
+    black = [0.0] * (n * n)
+    return black, black, black, alpha
