@@ -4,8 +4,10 @@ extends Node
 ## trong 30 giây, in một dòng BENCH rồi thoát.
 
 const DURATION := 30.0
-## Trước khi đo, đứng ở từng điểm chừng này giây để dựng sẵn shader.
-const WARMUP_PER_POINT := 0.5
+## Trước khi đo, đứng ở từng điểm ít nhất chừng này giây VÀ chừng này khung đã vẽ,
+## để dựng sẵn shader. Một khung khựng lâu cũng không làm nhảy mất điểm nào.
+const WARMUP_SECONDS := 0.5
+const WARMUP_FRAMES := 30
 const OVERLAY_INTERVAL := 0.25
 const MIB := 1048576.0
 
@@ -26,6 +28,9 @@ const PITCHES: Array[float] = [-8.0, -10.0, -8.0, -12.0, -70.0, 55.0]
 
 var _running := false
 var _measuring := false
+var _warmup_point := 0
+var _warmup_frames := 0
+var _warmup_start_usec := 0
 var _start_usec := 0
 var _last_usec := 0
 var _frame_times := PackedFloat64Array()
@@ -74,7 +79,6 @@ func start(flashlight: SpotLight3D) -> void:
 	flashlight.visible = false
 	_camera.current = true
 	_place(0.0)
-	_start_usec = Time.get_ticks_usec()
 	_running = true
 
 
@@ -98,18 +102,11 @@ static func frame_stats(times: PackedFloat64Array) -> Dictionary:
 func _step() -> void:
 	# Đồng hồ thật: delta của _process bị chặn trên nên che mất khung hình khựng.
 	var now := Time.get_ticks_usec()
-	var elapsed := (now - _start_usec) / 1000000.0
 	if not _measuring:
-		var point := floori(elapsed / WARMUP_PER_POINT)
-		if point < POINTS.size():
-			_look_from(POINTS[point], YAWS[point], PITCHES[point])
-			return
-		_measuring = true
-		_start_usec = now
-		_last_usec = now
-		_place(0.0)
+		_warm_up(now)
 		return
 
+	var elapsed := (now - _start_usec) / 1000000.0
 	_frame_times.append((now - _last_usec) / 1000000.0)
 	_last_usec = now
 	_peak_vram = maxf(_peak_vram,
@@ -123,6 +120,26 @@ func _step() -> void:
 	print("BENCH avg_fps=%.1f low1_fps=%.1f vram_mb=%.0f"
 			% [stats["avg_fps"], stats["low1_fps"], _peak_vram / MIB])
 	get_tree().quit()
+
+
+## Gọi một lần mỗi khung, trước khi khung đó được vẽ: ở lần gọi thứ n tại một
+## điểm thì mới chắc có n - 1 khung đã vẽ xong ở đó.
+func _warm_up(now: int) -> void:
+	if _warmup_frames == 0:
+		_warmup_start_usec = now
+	_warmup_frames += 1
+	if _warmup_frames <= WARMUP_FRAMES \
+			or now - _warmup_start_usec < WARMUP_SECONDS * 1000000.0:
+		return
+	_warmup_frames = 0
+	_warmup_point += 1
+	if _warmup_point < POINTS.size():
+		_look_from(POINTS[_warmup_point], YAWS[_warmup_point], PITCHES[_warmup_point])
+		return
+	_measuring = true
+	_start_usec = now
+	_last_usec = now
+	_place(0.0)
 
 
 ## progress từ 0 đến 1 trên cả đường đi; mỗi đoạn dài bằng nhau về thời gian.

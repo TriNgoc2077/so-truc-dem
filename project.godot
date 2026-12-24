@@ -83,6 +83,11 @@ debug_fps={
 3d_physics/layer_2="barrier"
 3d_physics/layer_3="player"
 
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
 [rendering]
 
+rendering_device/driver.windows="vulkan"
 occlusion_culling/use_occlusion_culling=true

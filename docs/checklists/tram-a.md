@@ -39,7 +39,10 @@ Lệnh trong các tài liệu khác viết là `godot`; ở đây là `& $godot`
 & $godot --path . -- --bench
 ```
 
-Lệnh 3 để đi dạo, đóng cửa sổ khi xong. Lệnh 4 tự chạy khoảng 35 giây rồi tự thoát.
+Lệnh 3 để đi dạo. Chuột bị giữ trong cửa sổ và thanh tiêu đề có thể nằm ngoài màn hình:
+**Alt+F4 để thoát, Esc để nhả chuột**.
+
+Lệnh 4 tự chạy khoảng 35 giây (lần đầu có thể lâu hơn vì phải dựng shader) rồi tự thoát.
 
 ## 4. Điều khiển
 
@@ -66,9 +69,10 @@ Bạn bắt đầu ở hành lang tầng 2, nhìn ra giếng trời. Cầu thang
 
 - [ ] **Test:** lệnh 1 và 2 không có lỗi, và lệnh 2 in đúng dòng `PASS 11`.
       Không thấy dòng này, hoặc số khác 11, là **không đạt**.
-- [ ] **Cầu thang:** đi từ sân lên tầng 2 rồi xuống lại, không bị khựng.
+- [ ] **Cầu thang:** bạn bắt đầu ở tầng 2, nên trước hết đi cầu thang phía đông **xuống sân**, rồi đi lên lại.
+      Cả hai chiều không bị khựng.
 - [ ] **Lan can:** cố lọt qua lan can quanh giếng trời và chỗ đầu cầu thang tầng 2: không rơi xuống.
-- [ ] **Căn 203:** vào được (cửa mở ở hành lang bắc).
+- [ ] **Căn 203:** vào được (cửa đang mở nằm ngay sau lưng bạn lúc bắt đầu).
 - [ ] **Đo:** chạy lệnh 4, chép dòng `BENCH`. Đừng chạm chuột phím, đừng thu nhỏ cửa sổ khi đang đo.
 
 Để ý thêm ba chỗ, gặp thì ghi lại:
