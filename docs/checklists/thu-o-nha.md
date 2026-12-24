@@ -121,6 +121,15 @@ Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ả
 - [ ] Ở góc tường và chỗ hai khối giáp nhau, bề mặt chạy liền, không có đường cắt ngang hoa văn.
 - [ ] Ván cửa chạy dọc, không nằm ngang.
 
+### Đồ vật (chưa đặt vào cảnh)
+
+19 món nằm trong `assets\models\`, xem trước ở `docs\xem-truoc\do-vat.png`. Trong game **chưa thấy** chúng, và dòng
+`LOAD OK` chưa đếm chúng. Muốn xem trước: mở dự án bằng Godot, bấm đúp một file `.glb` trong khung FileSystem.
+
+- [ ] Bước nhập tài nguyên không có dòng lỗi nào nhắc tới `assets/models`.
+- [ ] Mở `dep`, `ban_tho`, `di_anh_liec`: có màu và hình vẽ như ảnh xem trước, không chỗ nào thủng hay lộn mặt.
+- [ ] Trong `assets\models\` không có thêm file `.png` nào sau khi nhập (có thì cài đặt `.glb.import` không được dùng).
+
 ### Âm thanh
 
 - [ ] Đi trên gạch (hành lang) nghe gọn, hơi vang; xuống cầu thang và ra giữa sân (xi măng) nghe đục, có tiếng cát.

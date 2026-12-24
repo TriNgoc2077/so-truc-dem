@@ -1,0 +1,369 @@
+"""Kiểm tra đồ vật tự sinh. So toàn bộ file với script sinh (khoảng một phút):
+python3 -m tools.propgen.build --check
+"""
+import json
+import math
+import re
+import struct
+import unittest
+import zlib
+from collections import Counter
+from functools import lru_cache
+from pathlib import Path
+
+from tools.levelgen import layout
+from tools.propgen import build, glb, mesh, props
+
+ROOT = Path(__file__).resolve().parents[1]
+FORMATS = {5123: "H", 5125: "I", 5126: "f"}
+WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
+
+# Rộng, cao, sâu (m): khoảng hợp lý của đồ thật.
+SIZES = {
+    "cua_go": ((0.88, 0.9), (2.08, 2.1), (0.05, 0.11)),
+    "khung_cua": ((0.88, 0.9), (2.08, 2.1), (0.2, 0.26)),
+    "canh_cua": ((0.76, 0.81), (1.7, 1.8), (0.03, 0.12)),
+    "chuong_cop": ((2.0, 2.8), (1.7, 2.6), (0.6, 1.1)),
+    "ban_tho": ((0.8, 1.2), (0.8, 1.3), (0.35, 0.55)),
+    "di_anh_thang": ((0.45, 0.65), (0.6, 0.8), (0.02, 0.06)),
+    "di_anh_liec": ((0.45, 0.65), (0.6, 0.8), (0.02, 0.06)),
+    "dep": ((0.2, 0.3), (0.04, 0.1), (0.25, 0.31)),
+    "chau_cay": ((0.3, 0.6), (0.6, 1.1), (0.3, 0.6)),
+    "ban_tron": ((0.7, 0.95), (0.7, 0.78), (0.7, 0.95)),
+    "ghe_nhua": ((0.28, 0.42), (0.42, 0.48), (0.28, 0.42)),
+    "ghe_go": ((0.36, 0.48), (0.8, 1.0), (0.38, 0.55)),
+    "ghe_phu_khan": ((0.4, 0.9), (0.8, 1.05), (0.4, 0.95)),
+    "mam_com": ((0.4, 0.56), (0.08, 0.2), (0.4, 0.56)),
+    "tivi": ((0.45, 0.65), (0.4, 0.95), (0.38, 0.55)),
+    "quat_tran": ((1.0, 1.5), (0.3, 0.55), (1.0, 1.5)),
+    "den_ong": ((1.2, 1.3), (0.05, 0.2), (0.05, 0.13)),
+    "tham_chan": ((0.5, 0.75), (0.008, 0.03), (0.35, 0.5)),
+    "ban_truc": ((1.18, 1.22), (1.0, 1.35), (0.58, 0.64)),
+}
+WALL_MOUNTED = {"cua_go", "khung_cua", "chuong_cop", "ban_tho", "di_anh_thang",
+                "di_anh_liec", "den_ong"}
+PARTS = {"quat_tran": {"canh"}, "tivi": {"man_hinh"}, "ban_tho": {"den_do"},
+         "mam_com": {"bat_1", "bat_2"}, "den_ong": {"ong_sang"},
+         "ghe_phu_khan": {"khan"}, "ban_truc": {"so_truc", "den_ban", "bong_den"}}
+
+
+class Model:
+    """Đọc .glb theo đặc tả glTF 2.0, không dùng lại dòng nào của bộ ghi."""
+
+    def __init__(self, data):
+        magic, version, length = struct.unpack_from("<4sII", data)
+        assert (magic, version, length) == (b"glTF", 2, len(data)), "đầu file"
+        size, kind = struct.unpack_from("<I4s", data, 12)
+        assert kind == b"JSON" and size % 4 == 0
+        self.json = json.loads(data[20:20 + size])
+        at = 20 + size
+        assert at % 4 == 0
+        binary, kind = struct.unpack_from("<I4s", data, at)
+        assert kind == b"BIN\0" and binary % 4 == 0 and at + 8 + binary == len(data)
+        self.bin = data[at + 8:]
+        assert 0 <= len(self.bin) - self.json["buffers"][0]["byteLength"] < 4
+
+    def view(self, index):
+        view = self.json["bufferViews"][index]
+        start = view.get("byteOffset", 0)
+        return self.bin[start:start + view["byteLength"]]
+
+    def read(self, index):
+        accessor = self.json["accessors"][index]
+        letter, width = FORMATS[accessor["componentType"]], WIDTHS[accessor["type"]]
+        flat = struct.unpack_from(f"<{accessor['count'] * width}{letter}",
+                                  self.view(accessor["bufferView"]), accessor.get("byteOffset", 0))
+        return [flat[i:i + width] for i in range(0, len(flat), width)]
+
+    def surfaces(self):
+        """(tên node, dời chỗ, primitive) của mọi mảnh."""
+        for index in self.json["scenes"][self.json["scene"]]["nodes"]:
+            node = self.json["nodes"][index]
+            for primitive in self.json["meshes"][node["mesh"]]["primitives"]:
+                yield node["name"], node.get("translation", (0, 0, 0)), primitive
+
+    def points(self, *only):
+        return [tuple(a + b for a, b in zip(p, move))
+                for name, move, primitive in self.surfaces() if not only or name in only
+                for p in self.read(primitive["attributes"]["POSITION"])]
+
+    def triangles(self):
+        return sum(self.json["accessors"][p["indices"]]["count"] // 3
+                   for _, _, p in self.surfaces())
+
+
+@lru_cache(maxsize=None)
+def model(name):
+    return Model((build.MODELS / f"{name}.glb").read_bytes())
+
+
+def bounds(points):
+    return [(min(axis), max(axis)) for axis in zip(*points)]
+
+
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def sub(a, b):
+    return tuple(x - y for x, y in zip(a, b))
+
+
+class MeshTest(unittest.TestCase):
+    """Các khối cơ bản: kín, hướng ra ngoài, normal đúng."""
+
+    def solids(self):
+        circle = [(0.3 * math.cos(a * math.pi / 8), 0.3 * math.sin(a * math.pi / 8))
+                  for a in range(16)]
+        return {
+            "hop": mesh.box((0, 1), (0, 2), (0, 3)),
+            "hop_vat": mesh.box((0, 1), (0, 2), (0, 3), 0.1),
+            "tron_xoay": mesh.lathe([(0, 0), (1, 0), (1, 1), (0, 2)], 16),
+            "ong": mesh.tube([(0, 0, 0), (0, 1, 0), (1, 2, 0), (1, 2, 1)], 0.1, 8),
+            "ong_kin": mesh.tube([(math.cos(a), 0, math.sin(a)) for a in
+                                  (i * math.pi / 8 for i in range(16))], 0.1, 8, loop=True),
+            "dun": mesh.extrude(circle, 0, 0.5, 0.05),
+        }
+
+    def test_solids_are_closed_and_face_outward(self):
+        for name, shape in self.solids().items():
+            with self.subTest(name):
+                key = lambda p: tuple(round(c, 6) for c in p)
+                edges, volume = Counter(), 0
+                for a, b, c in shape.triangles():
+                    volume += dot(a, cross(b, c)) / 6
+                    for p, q in ((a, b), (b, c), (c, a)):
+                        edges[key(p), key(q)] += 1
+                self.assertGreater(volume, 0)
+                self.assertTrue(all(edges[q, p] == n == 1 for (p, q), n in edges.items()))
+
+    def test_box_volume(self):
+        volume = sum(dot(a, cross(b, c)) / 6
+                     for a, b, c in mesh.box((0, 1), (0, 2), (0, 3)).triangles())
+        self.assertAlmostEqual(volume, 6)
+
+    def test_hard_edges_stay_hard_and_round_sides_are_smooth(self):
+        out = mesh.Mesh()
+        out.add("hop", props.THEP, mesh.box((0, 1), (0, 1), (0, 1)))
+        out.add("tru", props.THEP, mesh.lathe([(1, 0), (1, 1)], 24))
+        for normal in out.parts["hop"].surfaces[props.THEP].normals:
+            self.assertAlmostEqual(max(map(abs, normal)), 1)
+        tru = out.parts["tru"].surfaces[props.THEP]
+        for point, normal in zip(tru.points, tru.normals):
+            self.assertGreater(dot((point[0], 0, point[2]), normal), 0.999)
+
+    def test_ear_clipping_handles_a_hollow_outline(self):
+        shape = [(0, 0), (4, 0), (4, 3), (2, 1), (0, 3)]
+        area = 0
+        for a, b, c in mesh.triangulate(shape):
+            (ax, ay), (bx, by), (cx, cy) = shape[a], shape[b], shape[c]
+            piece = ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) / 2
+            self.assertGreater(piece, 0)
+            area += piece
+        self.assertAlmostEqual(area, 8)
+
+    def test_glb_writer_is_repeatable(self):
+        self.assertEqual(glb.write("ghe_go", props.ghe_go()), glb.write("ghe_go", props.ghe_go()))
+        self.assertEqual(glb.write("ghe_go", props.ghe_go()),
+                         (build.MODELS / "ghe_go.glb").read_bytes())
+
+
+class ModelTest(unittest.TestCase):
+    """Soát các file .glb đã commit."""
+
+    def test_every_prop_has_a_file_and_a_size(self):
+        self.assertEqual(set(props.ALL), set(SIZES))
+        self.assertEqual({p.stem for p in build.MODELS.glob("*.glb")}, set(props.ALL))
+
+    def test_containers_follow_gltf(self):
+        for name in props.ALL:
+            with self.subTest(name):
+                m = model(name)
+                views, accessors = m.json["bufferViews"], m.json["accessors"]
+                self.assertEqual(m.json["asset"]["version"], "2.0")
+                self.assertLessEqual(set(m.json.get("extensionsUsed", ())),
+                                     {"KHR_materials_emissive_strength"})
+                end = 0
+                for view in views:
+                    self.assertEqual(view["byteOffset"] % 4, 0)
+                    self.assertGreaterEqual(view["byteOffset"], end)
+                    end = view["byteOffset"] + view["byteLength"]
+                self.assertLessEqual(end, m.json["buffers"][0]["byteLength"])
+                for image in m.json.get("images", ()):
+                    self.assertEqual(image["mimeType"], "image/png")
+                    self.assertNotIn("target", views[image["bufferView"]])
+                    data = m.view(image["bufferView"])
+                    self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+                    for side in struct.unpack(">II", data[16:24]):
+                        self.assertEqual(side & (side - 1), 0, "cạnh ảnh phải là lũy thừa của 2")
+                indices = {p["indices"] for _, _, p in m.surfaces()}
+                for i, accessor in enumerate(accessors):
+                    self.assertEqual(views[accessor["bufferView"]]["target"],
+                                     34963 if i in indices else 34962)
+                    values = m.read(i)
+                    self.assertEqual(len(values), accessor["count"])
+                    if "min" in accessor:
+                        self.assertEqual([min(v) for v in zip(*values)], accessor["min"])
+                        self.assertEqual([max(v) for v in zip(*values)], accessor["max"])
+
+    def test_geometry(self):
+        for name in props.ALL:
+            with self.subTest(name):
+                m = model(name)
+                self.assertLess(m.triangles(), 15000)
+                for part, _, primitive in m.surfaces():
+                    attributes = primitive["attributes"]
+                    self.assertIn("min", m.json["accessors"][attributes["POSITION"]])
+                    points, normals = m.read(attributes["POSITION"]), m.read(attributes["NORMAL"])
+                    self.assertEqual(len(points), len(normals))
+                    self.assertEqual(len(points), len(m.read(attributes["TEXCOORD_0"])))
+                    self.assertLess(max(abs(dot(n, n) - 1) for n in normals), 1e-4)
+                    corners = [i for i, in m.read(primitive["indices"])]
+                    self.assertEqual(len(corners) % 3, 0)
+                    self.assertEqual(set(corners), set(range(len(points))))
+                    for t in range(0, len(corners), 3):
+                        a, b, c = corners[t:t + 3]
+                        face = cross(sub(points[b], points[a]), sub(points[c], points[a]))
+                        area = math.sqrt(dot(face, face)) / 2
+                        self.assertGreater(area, 1e-9, f"{part}: tam giác suy biến")
+                        for i in (a, b, c):
+                            self.assertGreater(dot(face, normals[i]), 0, f"{part}: normal ngược")
+
+    def test_materials(self):
+        for name in props.ALL:
+            with self.subTest(name):
+                m = model(name)
+                names = [material["name"] for material in m.json["materials"]]
+                self.assertEqual(len(names), len(set(names)))
+                for material in m.json["materials"]:
+                    pbr = material["pbrMetallicRoughness"]
+                    self.assertEqual(len(pbr["baseColorFactor"]), 4)
+                    for value in (*pbr["baseColorFactor"], pbr["metallicFactor"],
+                                  pbr["roughnessFactor"], *material.get("emissiveFactor", ())):
+                        self.assertTrue(0 <= value <= 1)
+                # đuôi tên mà bộ nhập của Godot hiểu thành lệnh
+                magic = re.compile(r"[-_$](alpha|vcol|noimp|col\w*|convcol\w*|rigid|navmesh|occ\w*|"
+                                   r"vehicle|wheel|loop|cycle)[\d_]*$", re.I)
+                for label in names + [node["name"] for node in m.json["nodes"]]:
+                    self.assertIsNone(magic.search(label), label)
+
+    def test_sizes_and_origins(self):
+        for name in props.ALL:
+            with self.subTest(name):
+                m = model(name)
+                box = bounds(m.points())
+                for (low, high), (least, most) in zip(box, SIZES[name]):
+                    self.assertTrue(least - 1e-4 <= high - low <= most + 1e-4,
+                                    f"{high - low:.3f} ngoài {least}..{most}")
+                x, y, z = box
+                if name == "quat_tran":
+                    self.assertAlmostEqual(y[1], 0, 4)
+                else:
+                    self.assertTrue(-1e-4 <= y[0] <= 0.0085)
+                if name == "canh_cua":                          # gốc ở bản lề
+                    self.assertAlmostEqual(x[0], 0, 2)
+                    continue
+                if name != "quat_tran":                         # ba cánh nên không cân
+                    self.assertAlmostEqual(x[0] + x[1], 0, 1)
+                if name in WALL_MOUNTED:
+                    self.assertAlmostEqual(z[0], 0, 3)
+                elif name != "quat_tran":
+                    self.assertLess(abs(z[0] + z[1]), 0.25)
+
+    def test_named_parts(self):
+        for name, wanted in PARTS.items():
+            nodes = {node["name"] for node in model(name).json["nodes"]}
+            self.assertLessEqual(wanted | {"than"}, nodes, name)
+        for name, part in (("ban_tho", "den_do"), ("den_ong", "ong_sang"),
+                           ("ban_truc", "bong_den")):
+            m = model(name)
+            lit = [m.json["materials"][p["material"]] for node, _,
+                   p in m.surfaces() if node == part]
+            self.assertTrue(any(any(material.get("emissiveFactor", (0,))) for material in lit))
+
+    def test_doors_fit_the_opening(self):
+        for name in ("cua_go", "khung_cua"):
+            x, y, _ = bounds(model(name).points())
+            self.assertLessEqual(x[1] - x[0], layout.DOOR_WIDTH + 1e-4)
+            self.assertLessEqual(y[1], layout.DOOR_HEIGHT + 1e-4)
+        z = bounds(model("khung_cua").points())[2]
+        self.assertGreater(z[1] - z[0], layout.WALL)        # nhô ra hai mặt tường
+        leaf = bounds(model("canh_cua").points())
+        self.assertLess(leaf[0][1], layout.DOOR_WIDTH - 0.08)
+
+    def test_fan_blades_turn_around_their_own_node(self):
+        m = model("quat_tran")
+        node = next(n for n in m.json["nodes"] if n["name"] == "canh")
+        self.assertEqual((node["translation"][0], node["translation"][2]), (0, 0))
+        reach = [math.hypot(p[0], p[2]) for p in m.points("canh")]
+        for turn in (0, 1, 2):                              # ba cánh dài bằng nhau
+            angle = turn * math.tau / 3
+            side = max(p[0] * math.cos(angle) + p[2] * math.sin(angle) for p in m.points("canh"))
+            self.assertAlmostEqual(side, max(reach), 2)
+
+    def test_screen_uv_covers_the_picture_upright(self):
+        m = model("tivi")
+        for node, _, primitive in m.surfaces():
+            if node == "man_hinh":
+                points = m.read(primitive["attributes"]["POSITION"])
+                uvs = m.read(primitive["attributes"]["TEXCOORD_0"])
+        self.assertEqual([tuple(round(v, 3) for v in side) for side in bounds(uvs)], [(0, 1)] * 2)
+        left = min(range(len(uvs)), key=lambda i: uvs[i][0] + uvs[i][1])
+        right = max(range(len(uvs)), key=lambda i: uvs[i][0] + uvs[i][1])
+        self.assertLess(points[left][0], points[right][0])
+        self.assertGreater(points[left][1], points[right][1])
+
+    def test_two_portraits_differ_only_in_the_picture(self):
+        a, b = model("di_anh_thang"), model("di_anh_liec")
+        self.assertEqual(a.points(), b.points())
+        pictures = [m.view(m.json["images"][0]["bufferView"]) for m in (a, b)]
+        # chỉ vùng hai mắt đổi, và đổi rõ
+        size, rows = struct.unpack(">I", pictures[0][16:20])[0], []
+        for data in pictures:
+            at, packed = 8, b""
+            while at < len(data):
+                length, kind = struct.unpack(">I4s", data[at:at + 8])
+                packed += data[at + 8:at + 8 + length] if kind == b"IDAT" else b""
+                at += 12 + length
+            raw, line, image = zlib.decompress(packed), bytes(size), []
+            for start in range(0, len(raw), size + 1):      # bộ lọc Up, ảnh xám
+                self.assertEqual(raw[start], 2)
+                line = bytes((p + q) & 255 for p, q in zip(line, raw[start + 1:start + 1 + size]))
+                image.append(line)
+            rows.append(image)
+        moved = [(x, y, abs(p - q)) for y, (one, two) in enumerate(zip(*rows))
+                 for x, (p, q) in enumerate(zip(one, two)) if p != q]
+        self.assertTrue(all(0.38 < y / size < 0.54 and 0.2 < x / size < 0.8 for x, y, _ in moved))
+        self.assertGreater(sum(d > 80 for _, _, d in moved), 1500)
+
+
+class BuildTest(unittest.TestCase):
+    def test_files_match_their_script(self):
+        self.assertEqual(build.problems(), [])
+
+    def test_files_are_small(self):
+        for path in build.MODELS.glob("*.glb"):
+            self.assertLess(path.stat().st_size, 1.5e6, path.name)
+
+    def test_import_settings(self):
+        ids = set()
+        for name in props.ALL:
+            text = (build.MODELS / f"{name}.glb.import").read_text(encoding="utf-8")
+            self.assertEqual(text, build.scene_import(name))
+            for line in ('importer="scene"', "importer_version=1", 'type="PackedScene"',
+                         "gltf/embedded_image_handling=2", "gltf/texture_map_mode=1",
+                         f"meshes/light_baking={build.light_baking(name)}",
+                         f'source_file="res://assets/models/{name}.glb"'):
+                self.assertIn(line, text.splitlines())
+            ids.add(re.search(r'uid="(.+)"', text).group(1))
+        self.assertEqual(len(ids), len(props.ALL))
+        for name in ("dep", "di_anh_thang", "di_anh_liec", "quat_tran"):
+            self.assertEqual(build.light_baking(name), 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
