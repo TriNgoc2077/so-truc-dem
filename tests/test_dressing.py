@@ -161,7 +161,7 @@ class DressingTest(unittest.TestCase):
     def test_rain_falls_only_in_the_open_and_rings_lie_on_a_floor(self):
         script = (flatten.ROOT / "src/fx/rain_follow.gd").read_text(encoding="utf-8")
         block = script[script.index("const PLACES"):script.index("const HEIGHT")]
-        places = re.findall(r"sky = Rect2\(([^)]*)\),\s*ground = ([\d.]+),\s*floors = \[(.*?)\]", block, re.S)
+        places = re.findall(r"sky = Rect2\(([^)]*)\),\s*ground = ([\d.]+),\s*fall = [^\n]*,\s*floors = \[(.*?)\]", block, re.S)
         self.assertEqual(len(places), 2)
         rect = lambda text: (lambda x, z, w, d: (x, z, x + w, z + d))(*(float(v) for v in text.split(",")))
         shell = [box for _, box in self.shell]

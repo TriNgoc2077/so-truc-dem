@@ -15,9 +15,28 @@ func test_only_two_places_have_it() -> void:
 	eq(RainFollow.place_at(Vector3(9, 18.6, 0)), 0, "stair hut, looking out")
 	eq(RainFollow.place_at(Vector3(0, 1.6, 30)), 1, "alley")
 	eq(RainFollow.place_at(Vector3(0, 1.6, 5)), 1, "behind the gate")
+	eq(RainFollow.place_at(Vector3(0, 1.6, -5)), 1, "far side of the yard")
 	eq(RainFollow.place_at(Vector3(0, 5.0, 5)), -1, "second floor")
 	eq(RainFollow.place_at(Vector3(-12, 1.6, 0)), -1, "garage")
 	eq(RainFollow.place_at(Vector3(6, 15.2, 0)), -1, "fifth floor")
+
+
+func test_no_step_in_loudness_across_the_yard() -> void:
+	var last := RainFollow.loudness(Vector3(0, 1.6, -5.9))
+	var biggest := 0.0
+	for i in 160:
+		var now := RainFollow.loudness(Vector3(0, 1.6, -5.9 + 0.1 * i))
+		biggest = maxf(biggest, absf(now - last))
+		last = now
+	eq(biggest < 1.0, true, "biggest step %.1f dB" % biggest)
+	eq(last, RainFollow.LOUD_DB, "full in the alley")
+	eq(RainFollow.loudness(Vector3(0, 1.6, -5.9)) < -55.0, true, "silent at the north wall")
+	eq(RainFollow.loudness(Vector3(-6.4, 18.6, 0)), RainFollow.LOUD_DB, "full on the roof")
+
+
+func test_rain_reaches_the_ground() -> void:
+	for place: Dictionary in RainFollow.PLACES:
+		eq(is_equal_approx(place.ground + RainFollow.HEIGHT, place.fall), true, "falls to y 0")
 
 
 func test_rain_stays_in_the_open() -> void:

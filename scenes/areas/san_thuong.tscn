@@ -3,11 +3,25 @@
 [ext_resource type="PackedScene" path="res://scenes/generated/san_thuong.tscn" id="1_khung"]
 [ext_resource type="PackedScene" path="res://scenes/generated/do_san_thuong.tscn" id="2_do"]
 
+[sub_resource type="BoxShape3D" id="shape_buong_thang"]
+size = Vector3(3.9, 4.1, 2.9)
+
 [node name="SanThuong" type="Node3D"]
 
 [node name="Khung" parent="." instance=ExtResource("1_khung")]
 
 [node name="Do" parent="." instance=ExtResource("2_do")]
+
+; Vế thang cuối và buồng thang trên mái. Đáy ở y 15,4: thấp hơn thì đầu người vừa lên tới tầng 5 đã chạm,
+; cao hơn thì lớp mưa của sân thượng (rain_follow.gd, từ y 15,6) kêu trước khi được làm nhỏ lại.
+[node name="TrongNha" type="Area3D" parent="." groups=["indoor"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 17.45, 0)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Khoi" type="CollisionShape3D" parent="TrongNha"]
+shape = SubResource("shape_buong_thang")
 
 ; Vũng nước và nền ướt trên mái soi được đèn thành phố ở xa, nên max_distance phải lớn.
 [node name="PhanChieuMai" type="ReflectionProbe" parent="."]

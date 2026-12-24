@@ -8,6 +8,7 @@ import re
 
 from tests.test_dressing import WIDE, pieces
 from tools.levelgen import flatten, layout, light
+from tools.levelgen.stairs import HOUSE_TOP
 
 NEAR = 0.25                             # vùng được hụt chừng này ở chỗ cửa, không được lố ra ngoài phòng
 
@@ -19,6 +20,9 @@ def rooms():
         "san/TrongNha/Khoi": ((g.GUARD_X[0], 0, g.GUARD_Z[0]), (g.GUARD_X[1], g.GUARD_HIGH, g.GUARD_Z[1])),
         "nha_xe/TrongNha/Khoi": ((g.GARAGE_X, 0, -g.HALL_Z), (-g.HALL_X - g.WALL, g.GARAGE_HIGH, g.HALL_Z)),
     }
+    # buồng thang trên mái, từ chiếu nghỉ của vế cuối
+    made["san_thuong/TrongNha/Khoi"] = ((g.STAIR_X0 + g.WALL, g.ROOF - g.STOREY / 2, -g.STAIR_Z),
+                                       (g.STAIR_X2, HOUSE_TOP, g.STAIR_Z))
     for storey in layout.FLOORS:
         base = layout.base_of(storey)
         made[f"tang{storey}/TrongNha/Khoi"] = (
@@ -46,6 +50,16 @@ class RoomsTest(unittest.TestCase):
         self.assertEqual(self.zones("indoor"), set(want))
         for path, room in want.items():
             self.assertSameBox(path, flatten.bounds(self.items[path]), room, NEAR)
+
+    def test_stair_hut_mutes_the_roof_rain_in_time(self):
+        rain = (flatten.ROOT / "src/fx/rain_follow.gd").read_text(encoding="utf-8")
+        roof = re.search(r"eye = AABB\(Vector3\(([-\d., ]+)\)", rain).group(1)
+        heard = float(roof.split(",")[1]) - 1.6             # chân của người bắt đầu nghe lớp mưa mái
+        player = (flatten.ROOT / "src/player/player.tscn").read_text(encoding="utf-8")
+        tall = float(re.search(r"^height = ([\d.]+)", player, re.M).group(1))
+        low = flatten.bounds(self.items["san_thuong/TrongNha/Khoi"])[0][1]
+        self.assertGreater(low, layout.FLOOR_5 + tall)      # đứng ở tầng 5 thì chưa chạm
+        self.assertLess(low, heard + tall)
 
     def test_guard_room_glass_fills_its_window(self):
         (x0, x1), (y0, y1) = layout.GUARD_WINDOW, layout.GUARD_WINDOW_Y
@@ -97,7 +111,7 @@ class RoomsTest(unittest.TestCase):
         buried = lambda p: any(all(a < v < b for a, v, b in zip(low, p, high)) for low, high, _ in solid)
         for path, item in self.items.items():
             area, _, rest = path.partition("/")
-            if area in ("nha_xe", "hem") and rest.startswith("Do/") and item.kind in ("glb", "MeshInstance3D"):
+            if area in ("nha_xe", "hem", "tang3", "tang4") and rest.startswith("Do/") and item.kind in ("glb", "MeshInstance3D"):
                 # mặt tiền gộp nhiều căn thì xét từng mảnh rời, vì hộp bao của nó trùm cả hẻm
                 for low, high in pieces(item) if item.source in WIDE else [flatten.bounds(item)]:
                     faces.setdefault(area + ("/mảnh" if item.source in WIDE else ""), []).extend(itertools.product(*(

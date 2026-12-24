@@ -134,7 +134,7 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
 - [ ] **Nạp file:** có dòng `LOAD OK 71`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 46`. Không thấy dòng này, hoặc số khác 46, là **không đạt**.
+- [ ] **Test:** có dòng `PASS 48`. Không thấy dòng này, hoặc số khác 48, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, và giếng trời.
 - [ ] **Đo:** có dòng `BENCH`. Lần đầu là số trước bake.
@@ -259,7 +259,7 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 
 ### Cổng khu
 
-Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi tắt game. **Thoát game rồi mở lại, chưa bấm F5**, sau đó mới làm phần này.
+Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi sang đêm mới. Để chắc chắn, **thoát game rồi mở lại, chưa bấm F5**, sau đó mới làm phần này.
 
 - [ ] **Ca làm quen:** sáu cổng đều đóng: ra hẻm (nam), nhà xe (tây), và ở chân mỗi vế thang đi lên từ tầng 2, 3, 4, 5. Nhìn xuyên
       qua song được, đẩy, chạy, đi xiên vào đều không lọt. Khi chưa bấm F5 bạn chỉ thấy ba cổng đầu.
@@ -292,7 +292,8 @@ Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi tắt game
 - [ ] Cố leo qua tường chắn, lan can quanh giếng trời, cả ở mái căn 503: không rơi được.
 - [ ] Quần áo trên dây đung đưa nhẹ, cùng chiều, không giật, không rách ở vai áo. Đi xuyên qua được (cố ý).
 - [ ] Mưa rơi quanh bạn, không rơi trong buồng thang; vòng nước chỉ có trên nền, không lơ lửng trên miệng giếng. Đi nhanh có thấy
-      đám mưa chạy theo không.
+      đám mưa chạy theo không. Cúi nhìn qua tường chắn: vệt mưa rơi tiếp xuống dưới, không đứt ngang mặt mái.
+- [ ] Đi lên vế thang cuối: tiếng mưa trong buồng thang nhỏ và đục, bước ra mái thì rõ hẳn.
 - [ ] Vũng nước và nền ướt có soi trời. Vũng nào trông như lỗ đen thì ghi lại.
 - [ ] Từ hành lang tầng 4 và 5 nhìn lên qua miệng giếng: thấy vài ngọn nhà cao và cột phát sóng.
 - [ ] **F3 trên sân thượng:** đứng cạnh ghế bố, rồi ở góc đông bắc nhìn chéo xuống giếng trời, xoay chậm một vòng; ghi FPS thấp nhất và VRAM.
@@ -304,7 +305,9 @@ Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi tắt game
 - [ ] Tên tiệm trên các tấm biển nằm gọn trong khung, đủ dấu; chữ "HỦ TIẾU" nằm trên xe.
 - [ ] Vũng sáng dưới cột đèn khớp với bóng đèn. Xe hủ tiếu có đèn ấm, có hơi bốc từ nồi, có bóng dưới chân.
 - [ ] Áo mưa phủ trên ghế: thoạt nhìn có giật mình không.
-- [ ] Mưa chỉ rơi giữa hẻm, không rơi xuyên mái hiên; tiếng mưa rõ, đi qua cổng vào sân thì liền mạch.
+- [ ] Mưa chỉ rơi giữa hẻm, không rơi xuyên mái hiên; tiếng mưa rõ. Đi từ hẻm qua cổng tới giữa sân: tiếng
+      nhỏ dần đều, không có chỗ nào bật tắt; mưa nhìn qua cổng không tự hiện ra hay biến mất.
+- [ ] Hơi trên nồi nước lèo nở to dần khi bay lên.
 - [ ] Trong lúc đi cầu thang từ tầng 3 lên 5, nhìn xuống sân: nhà xe và hẻm không biến mất trước mắt (chúng được ẩn khi khuất).
 - [ ] **F3 trong hẻm:** đứng ở cổng nhìn dọc hẻm, rồi ở xe hủ tiếu quay lại nhìn chung cư; ghi FPS thấp nhất và VRAM.
 
