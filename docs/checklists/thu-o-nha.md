@@ -65,29 +65,64 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | Shift | chạy |
 | Chuột | nhìn |
 | F | bật, tắt đèn pin |
+| Giữ chuột phải | giơ điện thoại, thả ra thì hạ |
+| Chuột trái khi đang giơ | chụp |
+| F4 | (chỉ để thử) đổi mọi sai lệch giữa bình thường và lạ |
 | F3 | hiện FPS và VRAM |
 | Esc | nhả chuột |
-| Chuột trái | giữ chuột lại |
+| Chuột trái sau khi Esc | giữ chuột lại |
 | Alt+F4 | thoát |
 
 ## 5. Bạn sẽ thấy gì
 
 Đây là **khối xám**, chưa phải đồ họa cuối: các khối hộp màu trơn, không ảnh bề mặt, đèn tạm không đổ bóng
 (chỉ đèn pin có bóng), ánh sáng phẳng, hơi giống mô hình chưa tô. Trời đêm, sương nhẹ. Bậc thang, lan can, cửa
-chỉ là khối đơn giản. Chưa có đồ vật, âm thanh, chụp ảnh hay sổ trực. Cửa đóng không mở được.
+chỉ là khối đơn giản. Chưa có âm thanh hay sổ trực, chưa có đồ vật ngoài vài khối tạm của phần
+chụp ảnh (biển số cửa, đôi dép, di ảnh). Cửa đóng không mở được.
 
 Bạn bắt đầu ở hành lang tầng 2, nhìn ra giếng trời. Cầu thang ở phía đông, bên trái bạn lúc mới vào.
 
 ## 6. Việc cần kiểm
 
 - [ ] **Tóm tắt:** cả bốn bước ghi **ĐẠT**.
-- [ ] **Nạp file:** có dòng `LOAD OK 17`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 11`. Không thấy dòng này, hoặc số khác 11, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 21`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 16`. Không thấy dòng này, hoặc số khác 16, là **không đạt**.
 - [ ] **Đo:** có dòng `BENCH`.
 - [ ] **Cầu thang:** bạn bắt đầu ở tầng 2, nên trước hết đi cầu thang phía đông **xuống sân**, rồi đi lên lại.
       Cả hai chiều không bị khựng.
 - [ ] **Lan can:** cố lọt qua lan can quanh giếng trời và chỗ đầu cầu thang tầng 2: không rơi xuống.
 - [ ] **Căn 203:** vào được (cửa đang mở nằm ngay sau lưng bạn lúc bắt đầu).
+
+### Chụp ảnh
+
+Ba chỗ có sai lệch ở tầng 2. Lúc mới vào, tất cả ở trạng thái **bình thường**; bấm **F4** để đổi.
+
+| Chỗ | Bình thường | Lạ | Tên in ra | Xa tối đa |
+|---|---|---|---|---|
+| Biển số ở cửa bên phải căn 203 | 204 | 203 | `so_phong_trung` | 6 m |
+| Đôi dép trước cửa 206 (đối diện căn 203, bên kia giếng trời) | quai đỏ (mũi) phía cửa | mũi quay ra hành lang | `dep_quay_ra` | 5 m |
+| Di ảnh trên tường trái trong căn 203 | mắt nhìn thẳng | mắt liếc về phía cửa ra vào | `di_anh_nhin` | 4 m |
+
+Mỗi lần chụp, game in một dòng `PHOTO ids=[...]`: trong ngoặc là những sai lệch ảnh đó **được tính**. Ngay
+trên nó, mỗi sai lệch đang lạ có một dòng cho biết có trong khung không, cách bao xa, có bị che không.
+Chơi bằng `-Choi` thì các dòng này nằm trong `ket-qua.txt` sau khi thoát. Muốn xem ngay khi đang chơi thì mở bằng lệnh này thay cho `-Choi` (chữ hiện trong PowerShell):
+
+```powershell
+& "C:\Godot\Godot_v4.8-stable_win64_console.exe" --path .
+```
+
+Tấm ảnh mới nhất được lưu ở đường dẫn in sau dòng `DEBUG ảnh:`.
+
+- [ ] Giữ chuột phải: góc nhìn hẹp lại, hiện khung điện thoại. Thả ra: trở lại như cũ.
+- [ ] Đang giơ máy bấm Esc, hoặc Alt+Tab rồi quay lại: máy đã hạ, không kẹt; bấm chuột trái thì chơi tiếp được.
+- [ ] Sau khi bấm F4, chụp từng chỗ ở gần: dòng `PHOTO` có đúng tên.
+- [ ] Chụp lúc đang bình thường (bấm F4 lần nữa): `PHOTO ids=[]`.
+- [ ] Chụp di ảnh từ ngoài hành lang, qua tường bên cạnh cửa: không được tính, dòng in ra ghi `bị che=true`.
+- [ ] Đứng xa hơn mức trong bảng, hoặc để sai lệch lọt dưới viền đen của khung: không được tính.
+- [ ] Bấm chuột trái thật nhanh: không lỗi; máy nháy trắng mỗi tấm chụp được.
+- [ ] Mở file ảnh: không có khung điện thoại, dấu ngắm, chớp trắng hay chữ FPS (thử cả khi đang bật F3).
+- [ ] Số trên biển cửa đọc xuôi, không bị ngược hay chìm vào tường.
+- [ ] Ở khoảng 3 m, có nhận ra mắt trong di ảnh đã đổi không.
 
 Để ý thêm ba chỗ, gặp thì ghi lại:
 
@@ -112,6 +147,8 @@ Gửi file **`ket-qua.txt`** (sau khi đã đi dạo), kèm mẫu này:
 Cầu thang lên xuống: đạt / không, vì ...
 Lan can: đạt / không, vì ...
 Căn 203: đạt / không, vì ...
+Chụp ảnh: đạt / không, vì ...
+Di ảnh: thấy / không thấy mắt đổi
 Lún chân ở bậc:
 Đèn pin:
 Vướng ở chỗ nối thang:

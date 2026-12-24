@@ -1,7 +1,391 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/generated/tang2.tscn" id="1_khung"]
+[ext_resource type="Script" path="res://src/anomaly/anomaly.gd" id="2_sai_lech"]
+
+[sub_resource type="StandardMaterial3D" id="mat_bien"]
+albedo_color = Color(0.06, 0.16, 0.36, 1)
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="mat_dep"]
+albedo_color = Color(0.12, 0.35, 0.33, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="mat_quai"]
+albedo_color = Color(0.75, 0.16, 0.12, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="mat_bong"]
+albedo_color = Color(0, 0, 0, 0.45)
+transparency = 1
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_go"]
+albedo_color = Color(0.14, 0.07, 0.04, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="mat_giay"]
+albedo_color = Color(0.72, 0.68, 0.58, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="mat_da"]
+albedo_color = Color(0.55, 0.43, 0.34, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="mat_toc"]
+albedo_color = Color(0.05, 0.04, 0.04, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="mat_ao"]
+albedo_color = Color(0.2, 0.2, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="mat_trang"]
+albedo_color = Color(0.93, 0.92, 0.88, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="mesh_bien"]
+material = SubResource("mat_bien")
+size = Vector3(0.28, 0.16, 0.02)
+
+[sub_resource type="BoxMesh" id="mesh_de_dep"]
+material = SubResource("mat_dep")
+size = Vector3(0.1, 0.03, 0.26)
+
+[sub_resource type="BoxMesh" id="mesh_quai_dep"]
+material = SubResource("mat_quai")
+size = Vector3(0.11, 0.016, 0.035)
+
+[sub_resource type="BoxMesh" id="mesh_bong_dep"]
+material = SubResource("mat_bong")
+size = Vector3(0.34, 0.002, 0.34)
+
+[sub_resource type="BoxMesh" id="mesh_khung"]
+material = SubResource("mat_go")
+size = Vector3(0.6, 0.76, 0.03)
+
+[sub_resource type="BoxMesh" id="mesh_giay"]
+material = SubResource("mat_giay")
+size = Vector3(0.5, 0.66, 0.006)
+
+[sub_resource type="BoxMesh" id="mesh_ao"]
+material = SubResource("mat_ao")
+size = Vector3(0.42, 0.14, 0.004)
+
+[sub_resource type="BoxMesh" id="mesh_mat"]
+material = SubResource("mat_da")
+size = Vector3(0.3, 0.38, 0.004)
+
+[sub_resource type="BoxMesh" id="mesh_toc"]
+material = SubResource("mat_toc")
+size = Vector3(0.34, 0.14, 0.004)
+
+[sub_resource type="BoxMesh" id="mesh_long_trang"]
+material = SubResource("mat_trang")
+size = Vector3(0.08, 0.035, 0.004)
+
+[sub_resource type="BoxMesh" id="mesh_trong_den"]
+material = SubResource("mat_toc")
+size = Vector3(0.03, 0.03, 0.004)
+
+[sub_resource type="BoxMesh" id="mesh_mieng"]
+material = SubResource("mat_toc")
+size = Vector3(0.1, 0.015, 0.004)
 
 [node name="Tang2" type="Node3D"]
 
 [node name="Khung" parent="." instance=ExtResource("1_khung")]
+
+[node name="BienSo" type="Node3D" parent="."]
+
+[node name="bien_201" type="Node3D" parent="BienSo"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 5.05, -2.68)
+
+[node name="Tam" type="MeshInstance3D" parent="BienSo/bien_201"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+gi_mode = 2
+mesh = SubResource("mesh_bien")
+
+[node name="So" type="Label3D" parent="BienSo/bien_201"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+gi_mode = 2
+pixel_size = 0.0012
+shaded = true
+double_sided = false
+text = "201"
+font_size = 96
+outline_size = 0
+
+[node name="bien_202" type="Node3D" parent="BienSo"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 5.05, 1.32)
+
+[node name="Tam" type="MeshInstance3D" parent="BienSo/bien_202"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+gi_mode = 2
+mesh = SubResource("mesh_bien")
+
+[node name="So" type="Label3D" parent="BienSo/bien_202"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+gi_mode = 2
+pixel_size = 0.0012
+shaded = true
+double_sided = false
+text = "202"
+font_size = 96
+outline_size = 0
+
+[node name="bien_203" type="Node3D" parent="BienSo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 5.05, -6)
+
+[node name="Tam" type="MeshInstance3D" parent="BienSo/bien_203"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+gi_mode = 2
+mesh = SubResource("mesh_bien")
+
+[node name="So" type="Label3D" parent="BienSo/bien_203"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+gi_mode = 2
+pixel_size = 0.0012
+shaded = true
+double_sided = false
+text = "203"
+font_size = 96
+outline_size = 0
+
+[node name="bien_205" type="Node3D" parent="BienSo"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.68, 5.05, 6)
+
+[node name="Tam" type="MeshInstance3D" parent="BienSo/bien_205"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+gi_mode = 2
+mesh = SubResource("mesh_bien")
+
+[node name="So" type="Label3D" parent="BienSo/bien_205"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+gi_mode = 2
+pixel_size = 0.0012
+shaded = true
+double_sided = false
+text = "205"
+font_size = 96
+outline_size = 0
+
+[node name="bien_206" type="Node3D" parent="BienSo"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.68, 5.05, 6)
+
+[node name="Tam" type="MeshInstance3D" parent="BienSo/bien_206"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+gi_mode = 2
+mesh = SubResource("mesh_bien")
+
+[node name="So" type="Label3D" parent="BienSo/bien_206"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+gi_mode = 2
+pixel_size = 0.0012
+shaded = true
+double_sided = false
+text = "206"
+font_size = 96
+outline_size = 0
+
+[node name="bien_207" type="Node3D" parent="BienSo"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.32, 5.05, 6)
+
+[node name="Tam" type="MeshInstance3D" parent="BienSo/bien_207"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+gi_mode = 2
+mesh = SubResource("mesh_bien")
+
+[node name="So" type="Label3D" parent="BienSo/bien_207"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+gi_mode = 2
+pixel_size = 0.0012
+shaded = true
+double_sided = false
+text = "207"
+font_size = 96
+outline_size = 0
+
+[node name="so_phong_trung" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.68, 5.05, -6)
+script = ExtResource("2_sai_lech")
+id = &"so_phong_trung"
+normal_node = NodePath("Thuong")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Thuong" type="Node3D" parent="so_phong_trung"]
+
+[node name="Tam" type="MeshInstance3D" parent="so_phong_trung/Thuong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+gi_mode = 2
+mesh = SubResource("mesh_bien")
+
+[node name="So" type="Label3D" parent="so_phong_trung/Thuong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+gi_mode = 2
+pixel_size = 0.0012
+shaded = true
+double_sided = false
+text = "204"
+font_size = 96
+outline_size = 0
+
+[node name="Lech" type="Node3D" parent="so_phong_trung"]
+visible = false
+
+[node name="Tam" type="MeshInstance3D" parent="so_phong_trung/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+gi_mode = 2
+mesh = SubResource("mesh_bien")
+
+[node name="So" type="Label3D" parent="so_phong_trung/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+gi_mode = 2
+pixel_size = 0.0012
+shaded = true
+double_sided = false
+text = "203"
+font_size = 96
+outline_size = 0
+
+[node name="Diem" type="Marker3D" parent="so_phong_trung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.07)
+
+[node name="dep_quay_ra" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 5.66)
+script = ExtResource("2_sai_lech")
+id = &"dep_quay_ra"
+normal_node = NodePath("Thuong")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Thuong" type="Node3D" parent="dep_quay_ra"]
+
+[node name="de_trai" type="MeshInstance3D" parent="dep_quay_ra/Thuong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.015, 0)
+gi_mode = 2
+mesh = SubResource("mesh_de_dep")
+
+[node name="quai_trai" type="MeshInstance3D" parent="dep_quay_ra/Thuong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.038, 0.045)
+gi_mode = 2
+mesh = SubResource("mesh_quai_dep")
+
+[node name="de_phai" type="MeshInstance3D" parent="dep_quay_ra/Thuong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.015, 0)
+gi_mode = 2
+mesh = SubResource("mesh_de_dep")
+
+[node name="quai_phai" type="MeshInstance3D" parent="dep_quay_ra/Thuong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.038, 0.045)
+gi_mode = 2
+mesh = SubResource("mesh_quai_dep")
+
+[node name="Lech" type="Node3D" parent="dep_quay_ra"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+visible = false
+
+[node name="de_trai" type="MeshInstance3D" parent="dep_quay_ra/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.015, 0)
+gi_mode = 2
+mesh = SubResource("mesh_de_dep")
+
+[node name="quai_trai" type="MeshInstance3D" parent="dep_quay_ra/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.038, 0.045)
+gi_mode = 2
+mesh = SubResource("mesh_quai_dep")
+
+[node name="de_phai" type="MeshInstance3D" parent="dep_quay_ra/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.015, 0)
+gi_mode = 2
+mesh = SubResource("mesh_de_dep")
+
+[node name="quai_phai" type="MeshInstance3D" parent="dep_quay_ra/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.038, 0.045)
+gi_mode = 2
+mesh = SubResource("mesh_quai_dep")
+
+[node name="BongGia" type="MeshInstance3D" parent="dep_quay_ra"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0)
+gi_mode = 2
+mesh = SubResource("mesh_bong_dep")
+
+[node name="Diem" type="Marker3D" parent="dep_quay_ra"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="di_anh_nhin" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3, 4.9, -10)
+script = ExtResource("2_sai_lech")
+id = &"di_anh_nhin"
+normal_node = NodePath("Thuong")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Khung" type="MeshInstance3D" parent="di_anh_nhin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.015)
+gi_mode = 2
+mesh = SubResource("mesh_khung")
+
+[node name="Giay" type="MeshInstance3D" parent="di_anh_nhin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.033)
+gi_mode = 2
+mesh = SubResource("mesh_giay")
+
+[node name="Ao" type="MeshInstance3D" parent="di_anh_nhin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0.038)
+gi_mode = 2
+mesh = SubResource("mesh_ao")
+
+[node name="Mat" type="MeshInstance3D" parent="di_anh_nhin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.038)
+gi_mode = 2
+mesh = SubResource("mesh_mat")
+
+[node name="Toc" type="MeshInstance3D" parent="di_anh_nhin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0.041)
+gi_mode = 2
+mesh = SubResource("mesh_toc")
+
+[node name="LongTrai" type="MeshInstance3D" parent="di_anh_nhin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.04, 0.042)
+gi_mode = 2
+mesh = SubResource("mesh_long_trang")
+
+[node name="LongPhai" type="MeshInstance3D" parent="di_anh_nhin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.04, 0.042)
+gi_mode = 2
+mesh = SubResource("mesh_long_trang")
+
+[node name="Mieng" type="MeshInstance3D" parent="di_anh_nhin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0.042)
+gi_mode = 2
+mesh = SubResource("mesh_mieng")
+
+[node name="Thuong" type="Node3D" parent="di_anh_nhin"]
+
+[node name="TrongTrai" type="MeshInstance3D" parent="di_anh_nhin/Thuong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.04, 0.046)
+gi_mode = 2
+mesh = SubResource("mesh_trong_den")
+
+[node name="TrongPhai" type="MeshInstance3D" parent="di_anh_nhin/Thuong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.04, 0.046)
+gi_mode = 2
+mesh = SubResource("mesh_trong_den")
+
+[node name="Lech" type="Node3D" parent="di_anh_nhin"]
+visible = false
+
+[node name="TrongTrai" type="MeshInstance3D" parent="di_anh_nhin/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.095, 0.04, 0.046)
+gi_mode = 2
+mesh = SubResource("mesh_trong_den")
+
+[node name="TrongPhai" type="MeshInstance3D" parent="di_anh_nhin/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 0.04, 0.046)
+gi_mode = 2
+mesh = SubResource("mesh_trong_den")
+
+[node name="Diem" type="Marker3D" parent="di_anh_nhin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.1)

@@ -42,6 +42,7 @@ var _overlay_wait := 0.0
 
 func _ready() -> void:
 	var layer := CanvasLayer.new()
+	layer.add_to_group("hide_in_photo")
 	add_child(layer)
 	_overlay = Label.new()
 	_overlay.position = Vector2(12.0, 8.0)

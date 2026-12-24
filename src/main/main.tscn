@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/areas/san.tscn" id="3_san"]
 [ext_resource type="PackedScene" path="res://src/player/player.tscn" id="4_player"]
 [ext_resource type="Script" path="res://src/debug/bench.gd" id="5_bench"]
+[ext_resource type="Script" path="res://src/debug/debug_odd.gd" id="6_debug_odd"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.01, 0.015, 0.045, 1)
@@ -47,6 +48,9 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.5, -5)
 
 [node name="Bench" type="Node" parent="."]
 script = ExtResource("5_bench")
+
+[node name="DebugSaiLech" type="Node" parent="."]
+script = ExtResource("6_debug_odd")
 
 [node name="AnhSangTam" type="Node3D" parent="."]
 

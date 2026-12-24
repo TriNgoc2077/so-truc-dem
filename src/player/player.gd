@@ -3,6 +3,9 @@ extends CharacterBody3D
 ## Người chơi góc nhìn thứ nhất: đi, nhìn quanh, đèn pin.
 ## Gốc thân ở dưới chân. Chế độ chuột do cảnh chính quản lý.
 
+## Vừa được đưa về chỗ xuất phát.
+signal respawned
+
 const WALK_SPEED := 2.2
 const RUN_SPEED := 3.8
 const MAX_PITCH := deg_to_rad(85.0)
@@ -58,6 +61,7 @@ func respawn() -> void:
 	global_transform = _start_transform
 	_head.rotation = _start_head_rotation
 	velocity = Vector3.ZERO
+	respawned.emit()
 
 
 ## Không nhân delta: quãng chuột đi đã không phụ thuộc số khung hình.
