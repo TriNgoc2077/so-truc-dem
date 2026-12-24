@@ -103,7 +103,7 @@ class AnomalySceneTest(unittest.TestCase):
         ids = [value(nodes, at, "id")[2:-1] for _, nodes, at in anomalies()]
         self.assertEqual(sorted(ids), sorted(set(ids)), "id trùng")
         self.assertEqual([i for i in ids if i not in self.data], [])
-        self.assertLessEqual(set(STANDS), set(ids))
+        self.assertEqual(set(STANDS), set(ids), "mỗi sai lệch đã đặt cần một chỗ đứng")
         for ident, (path, _, at) in self.found.items():
             self.assertEqual(at.rpartition("/")[2], ident, "tên node phải là id")
             self.assertEqual(self.data[ident]["area"], path.stem, ident)
@@ -114,6 +114,10 @@ class AnomalySceneTest(unittest.TestCase):
             listed = re.findall(r"\d+", nodes[at][0].attrs.get("node_paths", ""))
             names = [nodes[at][1][int(i)] for i in listed]
             self.assertIn("target", names, ident)
+            body = nodes[at][0].body
+            for name in ("normal_node", "odd_node", "target"):
+                if re.search(rf"^{name} = ", body, re.M):
+                    self.assertIn(name, names, f"{ident}: thiếu trong node_paths")
             for name in names:
                 child = value(nodes, at, name)
                 self.assertIsNotNone(child, f"{ident}.{name}")
@@ -121,8 +125,11 @@ class AnomalySceneTest(unittest.TestCase):
 
     def test_starts_normal(self):
         for ident, (_, nodes, at) in self.found.items():
-            self.assertEqual(value(nodes, f"{at}/Lech", "visible"), "false", ident)
-            self.assertIsNone(value(nodes, f"{at}/Thuong", "visible"), ident)
+            for key, hidden in (("normal_node", None), ("odd_node", "false")):
+                state = value(nodes, at, key)      # có sai lệch chỉ có một trạng thái
+                if state:
+                    child = f"{at}/{state[len('NodePath(') + 1:-2]}"
+                    self.assertEqual(value(nodes, child, "visible"), hidden, f"{ident}.{key}")
 
     def test_target_can_be_photographed(self):
         for ident, (x, z) in STANDS.items():

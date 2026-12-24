@@ -50,16 +50,17 @@ func name_of(id: StringName) -> String:
 
 ## 0 nếu không có id này, nên ảnh không bao giờ được tính.
 func max_distance(id: StringName) -> float:
-	return _entries[id]["max_distance"] if _entries.has(id) else 0.0
+	return float(_entries[id]["max_distance"]) if _entries.has(id) else 0.0
 
 
 func area_of(id: StringName) -> StringName:
 	return StringName(_entries[id]["area"]) if _entries.has(id) else &""
 
 
-# Số trong JSON luôn là float.
+# Nhận cả int lẫn float cho số, để không phụ thuộc cách bộ đọc JSON trả số.
 static func _is_entry(item: Variant) -> bool:
 	return item is Dictionary \
 			and item.get("id") is String and item.get("name") is String \
-			and item.get("area") is String and item.get("night") is float \
-			and item.get("max_distance") is float
+			and item.get("area") is String \
+			and typeof(item.get("night")) in [TYPE_INT, TYPE_FLOAT] \
+			and typeof(item.get("max_distance")) in [TYPE_INT, TYPE_FLOAT]
