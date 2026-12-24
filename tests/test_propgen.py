@@ -1,6 +1,7 @@
 """Kiểm tra đồ vật tự sinh. So toàn bộ file với script sinh (khoảng một phút):
 python3 -m tools.propgen.build --check
 """
+import ast
 import json
 import math
 import re
@@ -9,6 +10,7 @@ import unittest
 import zlib
 from collections import Counter
 from functools import lru_cache
+from itertools import combinations
 from pathlib import Path
 
 from tools.levelgen import layout
@@ -111,6 +113,72 @@ def dot(a, b):
 
 def sub(a, b):
     return tuple(x - y for x, y in zip(a, b))
+
+
+def triangles(m, *only):
+    """(node, vật liệu, ba đỉnh đã dời chỗ) của mọi tam giác."""
+    for node, move, primitive in m.surfaces():
+        if only and node not in only:
+            continue
+        points = [tuple(a + b for a, b in zip(p, move))
+                  for p in m.read(primitive["attributes"]["POSITION"])]
+        corners = [i for i, in m.read(primitive["indices"])]
+        material = m.json["materials"][primitive["material"]]
+        for t in range(0, len(corners), 3):
+            yield node, material, [points[i] for i in corners[t:t + 3]]
+
+
+def components(m):
+    """Các khối rời của từng node, chỉ kể vật liệu một mặt. Khối nối qua cạnh chung chứ không
+    qua đỉnh; cạnh có hơn hai mặt (ván ghép sát nhau) thì ghép từng đôi gần cùng hướng nhất."""
+    nodes = {}
+    for node, material, corners in triangles(m):
+        if not material.get("doubleSided"):
+            nodes.setdefault(node, []).append([tuple(round(v, 5) for v in p) for p in corners])
+    for node, faces in nodes.items():
+        parent = list(range(len(faces)))
+
+        def root(i):
+            while parent[i] != i:
+                parent[i] = i = parent[parent[i]]
+            return i
+
+        def normal(i):
+            a, b, c = faces[i]
+            return mesh.unit(cross(sub(b, a), sub(c, a)))
+        shared = {}
+        for i, (a, b, c) in enumerate(faces):
+            for edge in ((a, b), (b, c), (c, a)):
+                shared.setdefault(frozenset(edge), []).append(i)
+        for touching in shared.values():
+            pairs = [touching] if len(touching) == 2 else sorted(
+                combinations(touching, 2), key=lambda two: -dot(normal(two[0]), normal(two[1])))
+            free = set(touching)
+            for i, j in pairs if len(touching) > 1 else ():
+                if i in free and j in free:
+                    free -= {i, j}
+                    parent[root(j)] = root(i)
+        pieces = {}
+        for i, face in enumerate(faces):
+            pieces.setdefault(root(i), []).append(face)
+        for piece in pieces.values():
+            yield node, piece
+
+
+def edges_of(piece):
+    return Counter(edge for a, b, c in piece for edge in ((a, b), (b, c), (c, a)))
+
+
+def is_closed(edges):
+    return all(edges[q, p] == n for (p, q), n in edges.items())
+
+
+def volume_of(piece):
+    """Thể tích có dấu, tính quanh trọng tâm các đỉnh; âm là khối bị lộn trái."""
+    corners = [p for face in piece for p in face]
+    middle = tuple(sum(axis) / len(corners) for axis in zip(*corners))
+    return sum(dot(sub(a, middle), cross(sub(b, middle), sub(c, middle)))
+               for a, b, c in piece) / 6
 
 
 class MeshTest(unittest.TestCase):
@@ -233,6 +301,57 @@ class ModelTest(unittest.TestCase):
                         for i in (a, b, c):
                             self.assertGreater(dot(face, normals[i]), 0, f"{part}: normal ngược")
 
+    def test_nothing_is_inside_out(self):
+        inner = Counter()
+        for name in props.ALL:
+            for node, piece in components(model(name)):
+                with self.subTest(name, node=node):
+                    edges = edges_of(piece)
+                    # hai mặt chung cạnh phải đi ngược chiều nhau trên cạnh đó
+                    self.assertTrue(all(n - edges[q, p] < 2 for (p, q), n in edges.items()),
+                                    "có tam giác ngược chiều hàng xóm")
+                    volume = volume_of(piece)
+                    if is_closed(edges):
+                        # gần 0 là hai nắp trùng nhau ở chỗ nối thân bút, nằm khuất bên trong
+                        self.assertGreater(volume, -1e-10, "khối lộn trái")
+                    elif abs(volume) < 1e-9:                # tấm phẳng: ngửa lên hoặc ra trước
+                        facing = [sum(axis) for axis in zip(*(cross(sub(b, a), sub(c, a))
+                                                              for a, b, c in piece))]
+                        self.assertGreater(facing[1] + facing[2], 0, "tấm phẳng quay lưng")
+                    elif volume < 0:
+                        inner[name, node] += 1
+        # vỏ hở cũng phải dương, trừ lòng hai cái bát
+        self.assertEqual(inner, {("mam_com", "bat_1"): 1, ("mam_com", "bat_2"): 1})
+
+    def test_static_props_have_no_edge_the_unwrap_would_drop(self):
+        # importer_mesh.cpp (4.8) bỏ hẳn tam giác có cạnh bình phương dưới 1,19e-7, tức 0,345 mm
+        for name in props.ALL:
+            if build.light_baking(name) == build.STATIC_LIGHTMAPS:
+                with self.subTest(name):
+                    shortest = min(math.dist(c[k], c[k - 1])
+                                   for _, _, c in triangles(model(name)) for k in range(3))
+                    self.assertGreater(shortest, 0.0004)
+
+    def test_fronts_face_plus_z(self):
+        def z_of(name, node, keep=lambda p: True, material=None):
+            found = [p[2] for _, made, corners in triangles(model(name), node) for p in corners
+                     if keep(p) and material in (None, made["name"])]
+            self.assertTrue(found, name)
+            return min(found), max(found)
+        for name in ("ghe_go", "ghe_phu_khan"):             # lưng ghế
+            self.assertLess(z_of(name, "than", lambda p: p[1] > 0.6)[1], -0.15)
+        self.assertGreater(z_of("tivi", "man_hinh")[0], 0.15)
+        self.assertGreater(z_of("ban_truc", "than", material="dong")[0], 0.25)      # núm ngăn kéo
+        self.assertGreater(z_of("dep", "than", lambda p: p[1] > 0.045)[0], -0.02)   # quai ở nửa mũi
+        self.assertGreater(z_of("canh_cua", "than", material="dong")[0], 0.02)      # ổ khóa
+        self.assertGreater(z_of("mam_com", "bat_1", material="com")[0], 0)
+        self.assertLess(z_of("mam_com", "bat_2", material="com")[1], 0)
+        for name, node, made in (("tivi", "man_hinh", "kinh_man_hinh"),
+                                 ("di_anh_thang", "than", "anh"), ("di_anh_liec", "than", "anh")):
+            for _, material, (a, b, c) in triangles(model(name), node):
+                if material["name"] == made:
+                    self.assertGreater(cross(sub(b, a), sub(c, a))[2], 0)
+
     def test_materials(self):
         for name in props.ALL:
             with self.subTest(name):
@@ -263,16 +382,19 @@ class ModelTest(unittest.TestCase):
                 if name == "quat_tran":
                     self.assertAlmostEqual(y[1], 0, 4)
                 else:
-                    self.assertTrue(-1e-4 <= y[0] <= 0.0085)
+                    self.assertAlmostEqual(y[0], 0.008 if name == "canh_cua" else 0, 3)
                 if name == "canh_cua":                          # gốc ở bản lề
                     self.assertAlmostEqual(x[0], 0, 2)
                     continue
                 if name != "quat_tran":                         # ba cánh nên không cân
-                    self.assertAlmostEqual(x[0] + x[1], 0, 1)
+                    # chuồng cọp có lá cây thò ra một bên
+                    self.assertLess(abs(x[0] + x[1]), 0.04 if name == "chuong_cop" else 0.007)
                 if name in WALL_MOUNTED:
                     self.assertAlmostEqual(z[0], 0, 3)
                 elif name != "quat_tran":
-                    self.assertLess(abs(z[0] + z[1]), 0.25)
+                    # lưng ghế và khăn phủ ngả ra sau; món khác cân quanh gốc
+                    back = {"ghe_go": -0.094, "ghe_phu_khan": -0.079, "tivi": 0.0145}.get(name, 0)
+                    self.assertLess(abs(z[0] + z[1] - back), 0.007)
 
     def test_named_parts(self):
         for name, wanted in PARTS.items():
@@ -344,6 +466,19 @@ class ModelTest(unittest.TestCase):
 
 
 class BuildTest(unittest.TestCase):
+    def test_every_source_is_hashed(self):
+        hashed = {(build.HERE / name).resolve() for name in build.SOURCES}
+        used = set()
+        for path in hashed:
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.ImportFrom) and node.level:
+                    folder = path.parents[node.level - 1].joinpath(*(node.module or "").split("."))
+                    names = [folder / alias.name for alias in node.names]
+                    used |= {p.with_suffix(".py") for p in (folder, *names)
+                             if p.with_suffix(".py").is_file()}
+        only_uid = ROOT / "tools" / "assetgen" / "build.py"    # test_import_settings lo phần này
+        self.assertEqual(used - hashed, {only_uid})
+
     def test_files_match_their_script(self):
         self.assertEqual(build.problems(), [])
 

@@ -17,8 +17,10 @@ ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / "assets" / "models"
 HERE = Path(__file__).resolve().parent
 MANIFEST = HERE / "manifest.json"
-# textures.py chỉ góp hàm ghi PNG; file .glb vẫn được soát từng byte
-SOURCES = ("build.py", "glb.py", "mesh.py", "pictures.py", "props.py")
+# Mọi file góp phần vào nội dung .glb. textures.py ở bên assetgen cho nhiễu, làm tròn màu
+# và cách ghi PNG của các ảnh nhúng. assetgen/build.py chỉ góp uid của file .import, và
+# bộ test so thẳng chữ trong file .import.
+SOURCES = ("build.py", "glb.py", "mesh.py", "pictures.py", "props.py", "../assetgen/textures.py")
 
 STATIC_LIGHTMAPS, DYNAMIC = 2, 3
 # Không bake: ba món đổi trạng thái ở tầng 2 và quạt đang quay. Các món khác đều có UV2;

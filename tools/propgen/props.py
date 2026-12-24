@@ -698,7 +698,7 @@ def chau_cay():
                                                             v * 0.95 + 0.12))) * (1
                                                             - v ** 7) ** 0.6 * t
             if v > 0.999:
-                w = 0.0012 * t
+                w = 0.0012 * round(t)                            # ngọn còn ba đỉnh, cạnh 1,2 mm
             spin = math.radians(twist * v)
             cup = 0.42 * abs(w)
             return (w * math.cos(spin) + bend * v * v, long * v,
@@ -786,7 +786,7 @@ def ghe_nhua():
     def half_at(y):
         return 0.182 - 0.040 * (y / top) ** 0.9
     # cột dày hơn ở mép vòm để đường cong không gãy khúc
-    half_side = [0.0, 0.15, 0.28, 0.38, 0.46, 0.52, 0.56, 0.59, 0.61, 0.62, 0.70, 0.78, 0.86, 0.93,
+    half_side = [0.0, 0.15, 0.28, 0.38, 0.46, 0.52, 0.56, 0.59, 0.62, 0.70, 0.78, 0.86, 0.93,
                  1.0]
     spread = [-t for t in half_side[::-1]] + half_side[1:]
     around = [(k + 0.5 + t / 2) / 4 for k in range(4) for t in spread[:-1]]
