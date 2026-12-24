@@ -1,0 +1,242 @@
+{
+ "areas": {
+  "san": {
+   "name": "Sân",
+   "opens": 0
+  },
+  "tret": {
+   "name": "Tầng trệt",
+   "opens": 0
+  },
+  "tang2": {
+   "name": "Tầng 2",
+   "opens": 0
+  },
+  "nha_xe": {
+   "name": "Nhà xe",
+   "opens": 1
+  },
+  "tang3": {
+   "name": "Tầng 3",
+   "opens": 2
+  },
+  "tang4": {
+   "name": "Tầng 4",
+   "opens": 3
+  },
+  "tang5": {
+   "name": "Tầng 5",
+   "opens": 4
+  },
+  "san_thuong": {
+   "name": "Sân thượng",
+   "opens": 4
+  },
+  "hem": {
+   "name": "Hẻm",
+   "opens": 5
+  }
+ },
+ "anomalies": [
+  {
+   "id": "so_phong_trung",
+   "name": "Hai phòng cùng số 203",
+   "area": "tang2",
+   "night": 1,
+   "compare": false,
+   "max_distance": 6,
+   "normal": "Biển cửa bên phải căn 203 ghi 204",
+   "odd": "Biển đó cũng ghi 203"
+  },
+  {
+   "id": "dep_quay_ra",
+   "name": "Đôi dép quay ra ngoài",
+   "area": "tang2",
+   "night": 1,
+   "compare": true,
+   "max_distance": 5,
+   "normal": "Dép trước 206 quay mũi vào cửa",
+   "odd": "Mũi dép quay ra hành lang"
+  },
+  {
+   "id": "di_anh_nhin",
+   "name": "Di ảnh nhìn ra cửa",
+   "area": "tang2",
+   "night": 1,
+   "compare": true,
+   "max_distance": 4,
+   "normal": "Di ảnh trong căn 203 nhìn thẳng",
+   "odd": "Mắt liếc về phía cửa ra vào"
+  },
+  {
+   "id": "xe_tren_tran",
+   "name": "Xe máy đậu trên trần",
+   "area": "nha_xe",
+   "night": 1,
+   "compare": false,
+   "max_distance": 9,
+   "normal": "Ô số 7 có một xe phủ bạt",
+   "odd": "Chiếc xe đó đậu ngược trên trần"
+  },
+  {
+   "id": "mieu_lua_xanh",
+   "name": "Nến miếu cháy ngược",
+   "area": "san",
+   "night": 2,
+   "compare": false,
+   "max_distance": 6,
+   "normal": "Hai cây nến cháy vàng",
+   "odd": "Ngọn lửa xanh chúc xuống dưới"
+  },
+  {
+   "id": "bang_tin_ngay_mai",
+   "name": "Thông báo của ngày mai",
+   "area": "san",
+   "night": 2,
+   "compare": false,
+   "max_distance": 4,
+   "normal": "Thông báo cúp nước",
+   "odd": "Cáo phó ghi ngày mai, để trống tên"
+  },
+  {
+   "id": "chau_cay_nguoc",
+   "name": "Chậu cây trên trần",
+   "area": "tang3",
+   "night": 2,
+   "compare": false,
+   "max_distance": 7,
+   "normal": "Chậu cây đặt cạnh cửa 306",
+   "odd": "Chậu cây mọc ngược từ trần"
+  },
+  {
+   "id": "mat_cua_304",
+   "name": "Cửa 304 biến mất",
+   "area": "tang3",
+   "night": 2,
+   "compare": true,
+   "max_distance": 8,
+   "normal": "Có cửa 304",
+   "odd": "Chỉ còn mảng tường, thảm chùi chân vẫn nằm đó"
+  },
+  {
+   "id": "thang_may_tang_6",
+   "name": "Thang máy có tầng 6",
+   "area": "tret",
+   "night": 3,
+   "compare": false,
+   "max_distance": 4,
+   "normal": "Bảng nút từ 1 đến 5",
+   "odd": "Có thêm nút 6 đang sáng"
+  },
+  {
+   "id": "dau_chan_tran",
+   "name": "Dấu chân trên trần",
+   "area": "tang4",
+   "night": 3,
+   "compare": false,
+   "max_distance": 7,
+   "normal": "Trần loang ố",
+   "odd": "Một hàng dấu chân ướt đi trên trần"
+  },
+  {
+   "id": "ghe_quay_tuong",
+   "name": "Ghế quay vào tường",
+   "area": "tang4",
+   "night": 3,
+   "compare": true,
+   "max_distance": 5,
+   "normal": "Hai ghế nhỏ trong căn 403 quay vào nhau",
+   "odd": "Cả hai ghế quay mặt vào tường"
+  },
+  {
+   "id": "tivi_thay_ban",
+   "name": "Tivi chiếu hành lang",
+   "area": "tang4",
+   "night": 3,
+   "compare": false,
+   "max_distance": 5,
+   "normal": "Tivi căn 403 nhiễu hạt",
+   "odd": "Tivi chiếu chính hành lang này, có người đứng"
+  },
+  {
+   "id": "so_503_nguoc",
+   "name": "Số phòng soi gương",
+   "area": "tang5",
+   "night": 4,
+   "compare": false,
+   "max_distance": 6,
+   "normal": "Biển ghi 503",
+   "odd": "Số 503 bị lật như trong gương"
+  },
+  {
+   "id": "mam_com_them_bat",
+   "name": "Thêm một bát cơm",
+   "area": "tang5",
+   "night": 4,
+   "compare": true,
+   "max_distance": 4,
+   "normal": "Mâm căn 503 có một bát",
+   "odd": "Có hai bát, bát thứ hai còn bốc khói"
+  },
+  {
+   "id": "quan_ao_nguoc_gio",
+   "name": "Quần áo bay ngược gió",
+   "area": "san_thuong",
+   "night": 4,
+   "compare": false,
+   "max_distance": 9,
+   "normal": "Đồ trên dây bay cùng chiều",
+   "odd": "Một chiếc áo dài bay ngược chiều"
+  },
+  {
+   "id": "bon_nuoc_dau_tay",
+   "name": "Dấu tay trong bồn nước",
+   "area": "san_thuong",
+   "night": 4,
+   "compare": false,
+   "max_distance": 6,
+   "normal": "Bồn nước sạch",
+   "odd": "Dấu bàn tay in từ phía trong bồn"
+  },
+  {
+   "id": "hu_tieu_khong_bong",
+   "name": "Xe hủ tiếu không có bóng",
+   "area": "hem",
+   "night": 5,
+   "compare": false,
+   "max_distance": 9,
+   "normal": "Xe có bóng dưới chân",
+   "odd": "Mọi thứ quanh đó có bóng, riêng xe thì không"
+  },
+  {
+   "id": "ao_mua_ngoi",
+   "name": "Áo mưa ngồi một mình",
+   "area": "hem",
+   "night": 5,
+   "compare": false,
+   "max_distance": 7,
+   "normal": "Áo mưa vắt trên ghế nhựa",
+   "odd": "Áo mưa ngồi thẳng, bên trong trống không"
+  },
+  {
+   "id": "cay_bang_doi_cho",
+   "name": "Cây bàng đổi chỗ",
+   "area": "san",
+   "night": 5,
+   "compare": true,
+   "max_distance": 10,
+   "normal": "Cây bàng ở góc tây bắc sân",
+   "odd": "Cây ở góc đông nam, gốc cũ không có dấu đào"
+  },
+  {
+   "id": "bong_nguoi_ban_truc",
+   "name": "Có người ngồi bàn trực",
+   "area": "san",
+   "night": 5,
+   "compare": false,
+   "max_distance": 9,
+   "normal": "Cửa kính phòng bảo vệ trống",
+   "odd": "Một bóng người ngồi ở ghế của bạn"
+  }
+ ]
+}

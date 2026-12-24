@@ -1,0 +1,51 @@
+# Nội dung game
+
+Bạn sửa thoải mái, code đọc từ `data/`.
+
+## 20 sai lệch
+
+| Đêm | Khu | Bình thường | Lạ | Cách nhận ra |
+|---|---|---|---|---|
+| 1 | Tầng 2 | Biển cửa bên phải căn 203 ghi 204 | Biển đó cũng ghi 203 | Tự lộ |
+| 1 | Tầng 2 | Dép trước 206 quay mũi vào cửa | Mũi dép quay ra hành lang | So với ảnh |
+| 1 | Tầng 2 | Di ảnh trong căn 203 nhìn thẳng | Mắt liếc về phía cửa ra vào | So với ảnh |
+| 1 | Nhà xe | Ô số 7 có một xe phủ bạt | Chiếc xe đó đậu ngược trên trần | Tự lộ |
+| 2 | Sân | Hai cây nến cháy vàng | Ngọn lửa xanh chúc xuống dưới | Tự lộ |
+| 2 | Sân | Thông báo cúp nước | Cáo phó ghi ngày mai, để trống tên | Tự lộ |
+| 2 | Tầng 3 | Chậu cây đặt cạnh cửa 306 | Chậu cây mọc ngược từ trần | Tự lộ |
+| 2 | Tầng 3 | Có cửa 304 | Chỉ còn mảng tường, thảm chùi chân vẫn nằm đó | So với ảnh |
+| 3 | Tầng trệt | Bảng nút từ 1 đến 5 | Có thêm nút 6 đang sáng | Tự lộ |
+| 3 | Tầng 4 | Trần loang ố | Một hàng dấu chân ướt đi trên trần | Tự lộ |
+| 3 | Tầng 4 | Hai ghế nhỏ trong căn 403 quay vào nhau | Cả hai ghế quay mặt vào tường | So với ảnh |
+| 3 | Tầng 4 | Tivi căn 403 nhiễu hạt | Tivi chiếu chính hành lang này, có người đứng | Tự lộ |
+| 4 | Tầng 5 | Biển ghi 503 | Số 503 bị lật như trong gương | Tự lộ |
+| 4 | Tầng 5 | Mâm căn 503 có một bát | Có hai bát, bát thứ hai còn bốc khói | So với ảnh |
+| 4 | Sân thượng | Đồ trên dây bay cùng chiều | Một chiếc áo dài bay ngược chiều | Tự lộ |
+| 4 | Sân thượng | Bồn nước sạch | Dấu bàn tay in từ phía trong bồn | Tự lộ |
+| 5 | Hẻm | Xe có bóng dưới chân | Mọi thứ quanh đó có bóng, riêng xe thì không | Tự lộ |
+| 5 | Hẻm | Áo mưa vắt trên ghế nhựa | Áo mưa ngồi thẳng, bên trong trống không | Tự lộ |
+| 5 | Sân | Cây bàng ở góc tây bắc sân | Cây ở góc đông nam, gốc cũ không có dấu đào | So với ảnh |
+| 5 | Sân | Cửa kính phòng bảo vệ trống | Một bóng người ngồi ở ghế của bạn | Tự lộ |
+
+## Bốn căn vào được
+
+Cả bốn căn nằm chồng lên nhau, cùng cửa giữa hành lang bắc.
+
+- **203, cụ Tư:** mâm cơm dọn cho hai người, một ghế phủ khăn trắng. Vỉ thuốc còn nguyên phần của người kia.
+- **303, cô Hạnh thợ may:** áo cưới dang dở trên ma nơ canh, thiệp mời ghi năm 1998 còn nguyên xấp.
+- **403, nhà bé Na (bỏ hoang):** vạch đo chiều cao trên tường dừng ở 1 m 12. Hai ghế nhỏ, một chiếc tivi vẫn cắm điện.
+- **503, chú Bảy, người trực trước bạn:** tường dán kín ảnh chụp tòa nhà. Cuốn sổ trực của chú dừng ở đêm thứ năm.
+
+## Ghi chú nhận ca
+
+- **Ca làm quen:** "Đêm nay yên. Đi một vòng cho quen, nhìn kỹ mọi thứ lúc còn bình thường. Bảy."
+- **Đêm 1:** "Dưới nhà xe có tiếng nổ máy. Tầng 2 cụ Tư nói có ai đứng ngoài cửa. Bảy."
+- **Đêm 2:** "Miếu ngoài sân ai thắp nến vậy? Tầng 3 đếm lại cửa giùm tôi. Bảy."
+- **Đêm 3:** "Tầng 4 không còn ai ở. Thang máy hư, đừng bấm. Bảy."
+- **Đêm 4:** "Tầng 5 là nhà tôi, cứ vào. Trên sân thượng đồ của ai quên lấy. Bảy."
+- **Đêm 5:** "Ngoài hẻm có người đợi. Đừng nhìn vào phòng bảo vệ từ ngoài sân. Bảy." Nét chữ đêm này giống chữ của bạn.
+
+## Hai kết thúc
+
+- **Rời ca** (độ lấn từ 8 trở xuống): trời sáng, cổng mở. Trong sổ có thêm một dòng: "Cảm ơn đã nhìn kỹ. Bảy."
+- **Ở lại** (trên 8): sáng ra, dãy hộp thư có thêm một ô mang tên "Bảo vệ ca đêm". Trên bàn là ghi chú nhận ca cho người tiếp theo, bằng chữ của bạn.
