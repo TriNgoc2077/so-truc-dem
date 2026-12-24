@@ -77,6 +77,8 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | Mũi tên, Enter | trong sổ: chọn nút và bấm |
 | Alt+F4 | thoát |
 
+Ở trang kết quả sau khi chốt, Tab và Esc cũng sang đêm kế như nút "Đêm tiếp theo".
+
 ## 5. Bạn sẽ thấy gì
 
 Đây là **khối xám**, chưa phải đồ họa cuối: các khối hộp màu trơn, không ảnh bề mặt, đèn tạm không đổ bóng
