@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/thanh_pho/cua_so.png" id="1_cua_so"]
+
+[resource]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_cua_so")
+disable_fog = true
+disable_receive_shadows = true
+texture_filter = 5

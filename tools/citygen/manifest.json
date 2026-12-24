@@ -1,0 +1,18 @@
+{
+ "sources": {
+  "build.py": "cedd653cd8dfadc9fb788bb36ead3ceaa0857c3617b69e04b742d2865007bc02",
+  "city.py": "ff54f63624907ef41f8b31022530576d76e6b9781db702b5d0e59c5a80f852e0",
+  "pictures.py": "bfdddd723613bdd66c6ca0f8fab5d38e42d16d067e4e05aa8c4e9b75946707dd",
+  "../propgen/glb.py": "36b13becfac7bbfa4174bd0553c270bd371b60bfa48eef11359af4c7de32ebeb",
+  "../propgen/mesh.py": "7b9d5c2186d6ac729a41429b7bb98464534770a67a823e583e847c4c2ebfec17",
+  "../assetgen/textures.py": "2b5cbc8abae8d3d554dd673f8a458e443ef771f88906fb8450f64c791733bcc1"
+ },
+ "files": {
+  "assets/models/thanh_pho.glb": "fe60db4e1463e7532ce1fe9691c64f9c959e0d6b43347cde0870e2d448a8af09",
+  "assets/models/thanh_pho.glb.import": "36c35d3030f0e640c0af96527b66122769bf61af0b5299001353fc1b19fe70d1",
+  "assets/thanh_pho/cua_so.png": "64d7eef7f9284214f4208c4f5a2b4b27b878e0a58a2481a688c1e812f2e316fc",
+  "assets/thanh_pho/cua_so.png.import": "7eba7d5f77b24488a6c9d727c8fb77e8ea5683d920b7ed4f23011d0f61dc0e10",
+  "assets/thanh_pho/may_dem.png": "45928577c36eeaa837952ea22cf512ba7e1da75a6a48f2b34a057b5985cd6fee",
+  "assets/thanh_pho/may_dem.png.import": "4d53c709c62b6da5f9061b1bf03eba99df3dfb977a04fe9891e4780b51c60560"
+ }
+}

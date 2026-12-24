@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/thanh_pho.glb" id="1_luoi"]
+[ext_resource type="Material" path="res://assets/materials/thanh_pho.tres" id="2_mau"]
+
+; Thành phố xa: một lưới, một lượt vẽ, không đèn, không va chạm. Phải nằm ngoài KhuNha để không vào bake.
+[node name="ThanhPho" type="Node3D"]
+
+[node name="Luoi" parent="." instance=ExtResource("1_luoi")]
+
+[node name="khoi" parent="Luoi"]
+cast_shadow = 0
+gi_mode = 0
+surface_material_override/0 = ExtResource("2_mau")
+
+[editable path="Luoi"]
