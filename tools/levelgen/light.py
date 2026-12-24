@@ -80,6 +80,11 @@ def solid_boxes(items, thin=0.09):
     found = []
     for item in items.values():
         mesh = item.props.get("@mesh")
+        shell = flatten.shell_boxes(item)
+        if shell:
+            name, boxes = shell
+            found += [(low, high, ALBEDO.get(name, (0.3, 0.3, 0.3))) for low, high in boxes
+                      if sorted(b - a for a, b in zip(low, high))[1] > thin]
         if item.kind == "MeshInstance3D" and item.shown and mesh and mesh.kind == "BoxMesh" \
                 and sorted(flatten.size_of(mesh))[1] > thin:
             found.append((*flatten.bounds(item), ALBEDO.get(material_name(mesh), (0.3, 0.3, 0.3))))
@@ -236,7 +241,8 @@ def lightmap_texels(items):
         elif item.kind == "glb" and item.source not in UNBAKED_MODELS:
             # xatlas còn chừa lề quanh từng mảnh: các món nhiều thanh mảnh tốn hơn diện tích thật
             area = glb_area(item.source, item.path.rpartition("/")[2])
-            side = max(16, math.sqrt(area / 0.05 ** 2 * 2.5)) * scale
+            texel = 0.1 if glb_info.is_shell(item.source) else 0.05       # như trong các .glb.import
+            side = max(16, math.sqrt(area / texel ** 2 * 2.5)) * scale
             made[item.path] = (math.ceil(side), math.ceil(side))
     return made
 
@@ -247,7 +253,7 @@ UNBAKED_MODELS = {"dep", "di_anh_thang", "di_anh_liec", "quat_tran"}    # như p
 def glb_area(model, child):
     from ..propgen import preview
     if model not in glb_area.cache:
-        surfaces, _ = preview.load(glb_info.MODELS / f"{model}.glb")
+        surfaces, _ = preview.load(glb_info.path_of(model))
         # load() trả các mặt theo thứ tự node, mỗi node đúng số vật liệu của nó
         spread, at = {}, 0
         for name, part in glb_info.parts(model).items():
@@ -279,8 +285,12 @@ SPOTS = [
     ("sàn 203 góc sau", (0.3, 3.4, -12.4), UP), ("chiếu nghỉ", (10.5, 1.7, 0.5), UP),
     ("chân cầu thang", (6.4, 0, 0.8), UP), ("giữa sân", (0, 0, 0), UP),
     ("sân cạnh bàn trực", (-3.4, 0, 3.9), UP), ("trệt bắc", (0, 0, -5), UP),
-    ("sàn dưới ống chập chờn", (-5.75, 3.4, 5.5), UP), ("tường tầng 5 bắc", (0, 15.2, -6), NORTH_FACE),
-    ("tường tầng 4 bắc", (0, 11.5, -6), NORTH_FACE),
+    ("sàn dưới ống chập chờn", (-5.75, 3.4, 5.5), UP), ("tường tầng 5 bắc", (1.8, 15.2, -6), NORTH_FACE),
+    ("tường tầng 4 bắc", (-1.2, 11.5, -6), NORTH_FACE),
+    *((f"tầng {k}: {name}", (x, (k - 1) * 3.4, z), UP) for k in (3, 4, 5) for name, x, z in (
+        ("sàn bắc", 0, -4.8), ("sàn tây", -5.6, 0.4), ("sàn nam", 1.0, 4.7), ("sàn đông", 6, 3),
+        ("giữa căn", -0.4, -9.0), ("góc sau căn", 0.4, -12.4), ("đầu thang", 6.4, -0.8))),
+    *((f"chiếu nghỉ lên tầng {k}", (10.5, (k - 1.5) * 3.4, 0.5), UP) for k in (3, 4, 5, 6)),
 ]
 
 
@@ -288,11 +298,12 @@ def budget(items):
     """{khu: (tam giác, mặt phải vẽ, đèn)} nếu nhìn thấy hết; Godot còn bỏ thứ ngoài khung nhìn."""
     from . import preview
     made = {}
-    for area in ("san", "tang2"):
+    for area in flatten.AREAS:
         own = {p: i for p, i in items.items() if p.startswith(area + "/")}
         drawn = [i for i in own.values() if i.shown and i.kind in ("glb", "MeshInstance3D")]
         surfaces = sum(glb_info.parts(i.source)[i.path.rpartition("/")[2]].surfaces
                        if i.kind == "glb" else 1 for i in drawn)
+        surfaces += sum(i.shown and i.kind == "Label3D" for i in own.values())
         made[area] = (len(preview.triangles(own)), surfaces, len(lights(own)))
     return made
 

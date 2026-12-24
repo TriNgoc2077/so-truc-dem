@@ -1,24 +1,36 @@
-"""Sinh scenes/generated/*.tscn. Chạy: python3 -m tools.levelgen.build"""
+"""Sinh scenes/generated/*.tscn và lưới gộp assets/khung/*.glb. Chạy: python3 -m tools.levelgen.build"""
 from pathlib import Path
 
-from . import dressing, layout, tscn
+from . import batch, dressing, layout, tscn
 
-OUTPUT = Path(__file__).resolve().parents[2] / "scenes" / "generated"
-SCENES = {"tang2": "Tang2", "san": "San"}       # khu (cũng là tên file) -> node gốc
+ROOT = Path(__file__).resolve().parents[2]
+SCENES = layout.AREAS               # khu (cũng là tên file) -> node gốc
+FOLDERS = ("scenes/generated", batch.FOLDER)        # chỉ chứa file do script này sinh
 
 
-def main(output=OUTPUT):
-    boxes = layout.build()
-    output.mkdir(parents=True, exist_ok=True)
+def generate():
+    """{đường dẫn từ gốc dự án: bytes}"""
+    boxes, dressed = layout.build(), dressing.build()
+    unknown = ({b.area for b in boxes} | set(dressed)) - set(SCENES)
+    if unknown:
+        raise ValueError(f"khu chưa khai báo trong layout.AREAS: {sorted(unknown)}")
+    made = {}
     for area, root in SCENES.items():
-        path = output / f"{area}.tscn"
-        text = tscn.render(root, [b for b in boxes if b.area == area])
-        path.write_text(text, encoding="utf-8", newline="\n")
-        print(path)
-    for area, content in dressing.build().items():
-        path = output / f"do_{area}.tscn"
-        path.write_text(dressing.render(content), encoding="utf-8", newline="\n")
-        print(path)
+        mine = [b for b in boxes if b.area == area]
+        made[f"scenes/generated/{area}.tscn"] = tscn.render(root, mine, area).encode()
+        for name, data in batch.files(mine, area).items():
+            made[f"{batch.FOLDER}/{name}"] = data
+    for area, content in dressed.items():
+        made[f"scenes/generated/do_{area}.tscn"] = dressing.render(content).encode()
+    return made
+
+
+def main(output=ROOT):
+    for name, data in generate().items():
+        path = output / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        print(name)
 
 
 if __name__ == "__main__":

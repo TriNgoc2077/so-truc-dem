@@ -1,8 +1,8 @@
 """Ghi danh sách Box thành nội dung file cảnh .tscn của Godot 4."""
 import math
 
-# Từ tầng 3 lên chỉ là mặt ngoài nhìn từ xa: bake thưa bằng nửa các chỗ khác.
-FAR_FROM, FAR_TEXELS = 6.8 - 1e-6, 0.5
+from . import batch
+
 MATERIAL_PATH = "res://assets/materials/{}.tres"
 
 
@@ -30,8 +30,10 @@ def node(name, kind, parent=None, *lines):
     return "\n".join([head + "]", *lines])
 
 
-def render(root_name, boxes):
+def render(root_name, boxes, area=""):
     """Mỗi cảnh: các mesh, rồi tối đa một thân `than` (lớp 1) và một `chan` (lớp 2).
+
+    Khối có `batch` nằm trong khung_<khu>.glb, đặt ở node `Gop`; ở đây chỉ gắn vật liệu cho nó.
 
     Mỗi khối va chạm là một shape con mang tên khối; metadata `vat_lieu` để sau
     này biết người chơi đang giẫm lên mặt gì.
@@ -41,10 +43,18 @@ def render(root_name, boxes):
            for m in materials]
     sub = []
     nodes = [node(root_name, "Node3D")]
+    merged = batch.groups(boxes)
+    if merged:
+        ext.append(f'[ext_resource type="PackedScene" '
+                   f'path="res://{batch.FOLDER}/{batch.model_name(area)}.glb" id="gop"]')
+        nodes.append('[node name="Gop" parent="." instance=ExtResource("gop")]')
+        nodes += [f'[node name="{name}" parent="Gop"]\n'
+                  f'surface_material_override/0 = ExtResource("mat_{group[0].material}")'
+                  for name, group in merged.items()]
     bodies = {"than": [], "chan": []}
     for box in boxes:
         place = f"transform = {transform(box)}"
-        if box.visible:
+        if box.visible and not box.batch:
             mesh = f"mesh_{box.name}"
             sub.append("\n".join([
                 f'[sub_resource type="BoxMesh" id="{mesh}"]',
@@ -52,9 +62,7 @@ def render(root_name, boxes):
                 "add_uv2 = true",
                 f"size = {vector(box.size)}",
             ]))
-            far = box.center[1] - box.size[1] / 2 >= FAR_FROM
             nodes.append(node(box.name, "MeshInstance3D", ".", place,
-                              *([f"gi_lightmap_texel_scale = {FAR_TEXELS}"] if far else []),
                               f'mesh = SubResource("{mesh}")'))
         if box.collide:
             shape = f"shape_{box.name}"
@@ -74,4 +82,5 @@ def render(root_name, boxes):
     blocks = ["[gd_scene format=3]"]
     if ext:
         blocks.append("\n".join(ext))
-    return "\n\n".join(blocks + sub + nodes) + "\n"
+    tail = ['[editable path="Gop"]'] if merged else []
+    return "\n\n".join(blocks + sub + nodes + tail) + "\n"

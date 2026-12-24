@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from tools.check import project_check
+from tools.levelgen.layout import AREAS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -214,7 +215,7 @@ class RepoTest(unittest.TestCase):
                      if p.attrs.get("type") == "LightmapGI"]
         self.assertEqual(lightmaps, [("LightmapGI", "KhuNha")])
         paths = {p.attrs["id"]: p.attrs["path"] for p in parts if p.kind == "ext_resource"}
-        for name, area in (("San", "san"), ("Tang2", "tang2")):
+        for area, name in AREAS.items():
             child, = [p for p in nodes if p.attrs["name"] == name
                       and p.attrs.get("parent") == "KhuNha"]
             ident = project_check.reference(child.attrs.get("instance", ""), strings)
@@ -229,7 +230,7 @@ class RepoTest(unittest.TestCase):
 
     def test_one_lightmap_beside_the_areas(self):
         main = self.text("src/main/main.tscn")
-        scenes = {a: self.text(f"scenes/areas/{a}.tscn") for a in ("san", "tang2")}
+        scenes = {a: self.text(f"scenes/areas/{a}.tscn") for a in AREAS}
         self.assertOneLightmap(main, scenes)
         saved = lambda text: re.sub(r"^(\[node .*)\]$", r"\1 unique_id=123]", text, flags=re.M)
         self.assertOneLightmap(saved(main), {a: saved(t) for a, t in scenes.items()})

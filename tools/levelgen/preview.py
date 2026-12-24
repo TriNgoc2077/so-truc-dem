@@ -1,6 +1,6 @@
-"""Vẽ gần đúng tầng 2 đã bày đồ, để xem bố cục khi không có Godot.
+"""Vẽ gần đúng khu nhà đã bày đồ, để xem bố cục khi không có Godot.
 
-python3 -m tools.levelgen.preview                 -> docs/xem-truoc/tang2_*.png
+python3 -m tools.levelgen.preview                 -> các ảnh trong docs/xem-truoc/ (SHOWN)
 python3 -m tools.levelgen.preview /tmp hanh_lang   -> bản nhỏ của vài góc, bỏ tên là vẽ hết
 python3 -m tools.levelgen.preview /tmp hanh_lang --chua-bake
 
@@ -34,8 +34,25 @@ VIEWS = {
     "san": ((2.9, 1.6, -2.6), (-2.6, 1.3, 4.6), 75),
     "nhin_len": ((-1.5, 1.6, 2.6), (1.0, 9.0, -5.0), 80),
     "cau_thang": ((5.3, 5.0, -0.6), (10.0, 3.6, -0.3), 70),
+    "t3_nam": ((6.3, 8.4, 4.9), (-5.0, 7.8, 5.2), 68),
+    "t3_bac": ((-6.2, 8.4, -4.9), (6.0, 7.8, -5.2), 68),
+    "t3_tay": ((-5.4, 8.4, 5.0), (-6.3, 7.7, -3.0), 72),
+    "t3_can": ((0.0, 8.4, -6.5), (-0.3, 7.7, -11.0), 75),
+    "t4_nam": ((-6.2, 11.8, 4.8), (5.0, 11.0, 5.2), 70),
+    "t4_bac": ((-6.0, 11.8, -4.8), (5.0, 11.2, -5.3), 68),
+    "t4_can": ((0.0, 11.8, -6.5), (-0.5, 11.0, -11.0), 75),
+    "t5_bac": ((6.2, 15.2, -4.9), (-6.0, 14.6, -5.0), 68),
+    "t5_nam": ((-5.6, 15.2, 4.6), (4.0, 14.5, 5.4), 70),
+    "t5_can": ((-0.6, 15.2, -6.7), (0.9, 14.7, -11.0), 75),
+    "thang_len": ((6.0, 5.0, 0.8), (10.0, 6.4, 0.4), 75),
+    "thang_giua": ((10.5, 10.1, 0.8), (7.2, 11.6, -0.6), 78),
+    "thang_mai": ((10.6, 16.9, -0.6), (6.0, 18.2, 0.2), 78),
+    "gieng_len": ((-3.4, 1.6, 2.9), (1.4, 10.0, -3.0), 84),
 }
-SHOWN = ("hanh_lang", "can_203", "san")
+# {tên file trong docs/xem-truoc: góc nhìn}
+SHOWN = {"tang2_hanh_lang": "hanh_lang", "tang2_can_203": "can_203", "tang2_san": "san",
+         "tang3_hanh_lang": "t3_nam", "tang4_hanh_lang": "t4_nam", "tang5_can_503": "t5_can",
+         "gieng_troi_nhin_len": "gieng_len"}
 FOG, FOG_DENSITY = (0.0045, 0.0070, 0.0152), 0.012
 ROUGH = {"gach_bong": 0.42, "xi_mang_uot": 0.24, "sat_son": 0.55, "go_cua": 0.6}
 
@@ -72,7 +89,7 @@ def triangles(items):
         owner = item.path.rpartition("/")[0]
         if item.kind == "glb":
             if item.source not in cache:
-                cache[item.source] = models.load(flatten.glb_info.MODELS / f"{item.source}.glb")
+                cache[item.source] = models.load(flatten.glb_info.path_of(item.source))
             surfaces, images = cache[item.source]
             at = 0
             for name, part in flatten.glb_info.parts(item.source).items():
@@ -91,7 +108,12 @@ def triangles(items):
                         if "baseColorTexture" in pbr else None}
                 painted = item.props.get(f"@surface_material_override/{k}")
                 if painted:
-                    made |= {"base": colour_of(painted, "albedo_color"), "image": None}
+                    made["glow"] = (0, 0, 0)
+                    if painted.path:                    # khung gộp: vật liệu là file .tres
+                        name = painted.path.rpartition("/")[2].removesuffix(".tres")
+                        made |= {"tile": name, "rough": ROUGH.get(name, 0.85)}
+                    else:
+                        made |= {"base": colour_of(painted, "albedo_color"), "image": None}
                 spots, ways = [flatten.move(frame, p) for p in points], [turn(n) for n in normals]
                 for t in range(0, len(corners), 3):
                     ids = corners[t:t + 3]
@@ -156,7 +178,8 @@ SIDES = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
 def rooms():
     """Các khoảng trống không có tường bên trong: (góc nhỏ, góc lớn)."""
     from .layout import STOREY as h
-    return [((-3, 3.4, -13), (3, 6.6, -6.2)), ((7, 0, -1.5), (11.2, 6.6, 1.5)),
+    return [*(((-3, k * h, -13), (3, (k + 1) * h - 0.2, -6.2)) for k in range(1, 5)),
+            ((7, 0, -1.5), (11.2, 19.6, 1.5)),
             *((( -7, k * h, -6), (7, (k + 1) * h - 0.2, 6)) for k in range(5))]
 
 
@@ -213,13 +236,11 @@ def noise(a, b):
     return v - math.floor(v)
 
 
-def band(rows):
-    """Các hàng [y0, y1): (màu) từng điểm ảnh, sau khi tô đèn."""
-    y0, y1 = rows
+def project(height, step):
+    """Chiếu mọi tam giác một lần: {hàng đầu của dải: [(số thứ tự, các đỉnh trên ảnh)]}."""
     w, h, eye, right, up, back, focal = STATE["camera"]
-    size = w * (y1 - y0)
-    depth, seen, shade = [1e9] * size, [None] * size, [1.0] * size
-    for index, (points, _, uvs, _, made) in enumerate(STATE["triangles"]):
+    found = {y: [] for y in range(0, height, step)}
+    for index, (points, _, _, _, _) in enumerate(STATE["triangles"]):
         flat = []
         for p in points:
             q = (p[0] - eye[0], p[1] - eye[1], p[2] - eye[2])
@@ -242,9 +263,22 @@ def band(rows):
             poly = cut
         spots = [(w / 2 + v[0] * focal / v[2], h / 2 - v[1] * focal / v[2], v[2], share)
                  for v, share in poly]
-        if max(s[1] for s in spots) < y0 or min(s[1] for s in spots) > y1 \
-                or max(s[0] for s in spots) < 0 or min(s[0] for s in spots) > w:
+        low, high = min(s[1] for s in spots), max(s[1] for s in spots)
+        if high < 0 or low > h or max(s[0] for s in spots) < 0 or min(s[0] for s in spots) > w:
             continue
+        for y in range(max(0, int(low) // step * step), min(height, int(high) + 1), step):
+            found[y].append((index, spots))
+    return found
+
+
+def band(rows):
+    """Các hàng [y0, y1): (màu) từng điểm ảnh, sau khi tô đèn."""
+    y0, y1 = rows
+    w, h, eye, right, up, back, focal = STATE["camera"]
+    size = w * (y1 - y0)
+    depth, seen, shade = [1e9] * size, [None] * size, [1.0] * size
+    for index, spots in STATE["rows"][y0]:
+        _, _, uvs, _, made = STATE["triangles"][index]
         shadow = made.get("shadow")
         for k in range(1, len(spots) - 1):
             (ax, ay, az, wa), (bx, by, bz, wb), (cx, cy, cz, wc) = spots[0], spots[k], spots[k + 1]
@@ -415,11 +449,14 @@ def prepare(baked=True):
     casters = []
     for item in items.values():
         mesh = item.props.get("@mesh")
-        if item.kind == "MeshInstance3D" and item.shown and mesh.kind == "BoxMesh" \
+        shell = flatten.shell_boxes(item)
+        if shell:
+            casters += [(low, high, item.path) for low, high in shell[1]]
+        elif item.kind == "MeshInstance3D" and item.shown and mesh.kind == "BoxMesh" \
                 and item.props.get("gi_mode", "1") == "1":
             casters.append((*flatten.bounds(item), item.path))
         elif item.kind == "CollisionShape3D" and "/Do/than/" in item.path \
-                and not item.path.endswith(("chuong_cop", "ban_tho", "ban_tho_goc")):
+                and not item.path.rpartition("/")[2].startswith(("chuong_cop", "ban_tho")):
             owner = item.path.replace("/than/", "/")
             casters.append((*flatten.bounds(item), owner.rstrip("_123") if owner[-2:] in ("_2", "_3") else owner))
     STATE["lamps"] = [(lamp, [c for c in casters if all(
@@ -446,6 +483,7 @@ def draw(name, width, height, fine=1):
     STATE["camera"] = (w, h, eye, right, models.cross(back, right), back,
                        h / 2 / math.tan(math.radians(fov) / 2))
     step = 6
+    STATE["rows"] = project(h, step)
     with FORK.Pool() as pool:
         rows = pool.map(band, [(y, min(h, y + step)) for y in range(0, h, step)], chunksize=1)
     image = [pixel for part in rows for pixel in part]
@@ -475,8 +513,8 @@ def main(arguments):
         for name in names or VIEWS:
             (folder / f"{name}.png").write_bytes(draw(name, 640, 360))
         return
-    for name in SHOWN:
-        path = OUT / f"tang2_{name}.png"
+    for file, name in SHOWN.items():
+        path = OUT / f"{file}.png"
         path.write_bytes(draw(name, 960, 540, fine=2))
         print(f"{path.relative_to(flatten.ROOT)}: {path.stat().st_size / 1e6:.2f} MB")
 

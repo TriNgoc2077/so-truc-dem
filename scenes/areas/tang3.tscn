@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/generated/tang3.tscn" id="1_khung"]
+[ext_resource type="PackedScene" path="res://scenes/generated/do_tang3.tscn" id="2_do"]
+[ext_resource type="Script" path="res://src/fx/indoors.gd" id="3_indoors"]
+
+[sub_resource type="BoxShape3D" id="shape_can"]
+size = Vector3(6, 3.2, 6.6)
+
+[node name="Tang3" type="Node3D"]
+
+[node name="Khung" parent="." instance=ExtResource("1_khung")]
+
+[node name="Do" parent="." instance=ExtResource("2_do")]
+
+; Vào trong căn 303 (nhà cô Hạnh) thì tiếng mưa nhỏ và đục lại.
+[node name="TrongNha" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4, -9.7)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+script = ExtResource("3_indoors")
+
+[node name="Khoi" type="CollisionShape3D" parent="TrongNha"]
+shape = SubResource("shape_can")
+
+[node name="PhanChieuBac" type="ReflectionProbe" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4, -5)
+blend_distance = 0.25
+max_distance = 24.0
+size = Vector3(14, 3.2, 2)
+box_projection = true
+ambient_mode = 0

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from ..check import project_check
 from . import glb_info
+from .geometry import AREAS
 
 ROOT = Path(__file__).resolve().parents[2]
 IDENTITY = (1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)     # ba hàng của basis, rồi tới gốc
@@ -144,6 +145,14 @@ def bounds(item):
             tuple(max(p[k] for p in spots) for k in range(3)))
 
 
+def shell_boxes(item):
+    """(tên vật liệu, [(góc nhỏ, góc lớn)]) của một node trong lưới khung gộp, None nếu là món khác."""
+    if item.kind != "glb" or not glb_info.is_shell(item.source):
+        return None
+    material = item.props["@surface_material_override/0"].path.rpartition("/")[2]
+    return material.removesuffix(".tres"), glb_info.boxes(item.source)[item.path.rpartition("/")[2]]
+
+
 def size_of(shape):
     get = lambda key, default: float(shape.props.get(key, default))
     if shape.kind in ("BoxMesh", "BoxShape3D"):
@@ -164,6 +173,6 @@ def size_of(shape):
 
 
 def building():
-    """Cả khu nhà: hai cảnh khu, đúng chỗ như trong main.tscn (không dời, không xoay)."""
-    return {f"{area}/{path}": item for area in ("san", "tang2")
+    """Cả khu nhà: mọi cảnh khu, đúng chỗ như trong main.tscn (không dời, không xoay)."""
+    return {f"{area}/{path}": item for area in AREAS
             for path, item in scene(ROOT / "scenes" / "areas" / f"{area}.tscn").items()}

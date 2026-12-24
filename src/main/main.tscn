@@ -8,6 +8,9 @@
 [ext_resource type="Script" path="res://src/debug/debug_odd.gd" id="6_debug_odd"]
 [ext_resource type="Script" path="res://src/debug/capture_reference.gd" id="7_capture"]
 [ext_resource type="PackedScene" path="res://src/ui/log_book.tscn" id="8_so"]
+[ext_resource type="PackedScene" path="res://scenes/areas/tang3.tscn" id="9_tang3"]
+[ext_resource type="PackedScene" path="res://scenes/areas/tang4.tscn" id="10_tang4"]
+[ext_resource type="PackedScene" path="res://scenes/areas/tang5.tscn" id="11_tang5"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.01, 0.015, 0.045, 1)
@@ -45,6 +48,12 @@ environment = SubResource("environment")
 [node name="San" parent="KhuNha" instance=ExtResource("3_san")]
 
 [node name="Tang2" parent="KhuNha" instance=ExtResource("2_tang2")]
+
+[node name="Tang3" parent="KhuNha" instance=ExtResource("9_tang3")]
+
+[node name="Tang4" parent="KhuNha" instance=ExtResource("10_tang4")]
+
+[node name="Tang5" parent="KhuNha" instance=ExtResource("11_tang5")]
 
 [node name="LightmapGI" type="LightmapGI" parent="KhuNha"]
 quality = 1

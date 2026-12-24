@@ -6,16 +6,18 @@ import unittest
 
 from tests.test_anomaly_scene import STANDS
 from tests.test_levelgen import walk
-from tools.levelgen import build, dressing, flatten, glb_info, layout, light
+from tools.levelgen import build, dressing, flatten, glb_info, layout, light, upper
 
 F = layout.FLOOR_2
+BASES = [layout.base_of(k) for k in layout.FLOORS]
 TOUCH = 0.012                       # được lún vào nhau chừng này (m)
 BODY, HEAD = 0.3, 1.75              # thân người chơi
-# Khối vỏ nhà mà đồ được phép cắm vào: khung cửa 203 nằm trong ô cửa.
-IN_WALL = {"khung_203"}
-ON_WALL = ("cua_go", "chuong_cop", "ban_tho", "den_ong")
+# Khối vỏ nhà mà đồ được phép cắm vào: khung cửa các căn x03 nằm trong ô cửa.
+IN_WALL = {"khung_203", "khung_303", "khung_403", "khung_503"}
+ON_WALL = ("cua_go", "chuong_cop", "ban_tho", "den_ong", "van_cua", "tuong_anh")
 ON_FLOOR = ("cua_go", "chuong_cop", "ban_tho", "dep", "chau_cay", "ban_tron", "ghe_nhua", "ghe_go",
-            "ghe_phu_khan", "tham_chan", "khung_cua", "canh_cua")
+            "ghe_phu_khan", "tham_chan", "khung_cua", "canh_cua",
+            "van_cua", "gach_vo", "ma_no_canh", "may_khau", "ban_truc")
 
 
 def emits(material):
@@ -80,6 +82,13 @@ class DressingTest(unittest.TestCase):
                      and "/TrongNha/" not in path and "/chan/" not in path
                      and not path.rpartition("/")[2].startswith("doc_")]
 
+    def area_of(self, prop):
+        return next(name for name, area in self.areas.items() if any(p is prop for p in area.props))
+
+    def test_names_are_unique_across_areas(self):
+        names = [x.name for a in self.areas.values() for x in (*a.props, *a.blocks, *a.lamps)]
+        self.assertEqual(sorted(set(names)), sorted(names))
+
     def test_nothing_is_inside_the_building(self):
         for name, box in self.things.items():
             if name in IN_WALL:
@@ -91,7 +100,8 @@ class DressingTest(unittest.TestCase):
         # `under` nêu rõ món nào được nằm trên hay dưới món nào
         allowed = {frozenset((p.name, other)) for p in self.props for other in p.under}
         allowed |= {frozenset(("ban_an", name)) for name in ("thuoc_day", "thuoc_het")}
-        allowed.add(frozenset(("bong_chuong_cop", "chuong_cop")))       # bóng treo trong chuồng
+        for cage in ("chuong_cop", "chuong_cop_3"):                     # bóng treo trong chuồng
+            allowed.add(frozenset((f"bong_{cage}", cage)))
         for (a, box), (b, other) in itertools.combinations(self.things.items(), 2):
             if frozenset((a, b)) not in allowed:
                 self.assertLessEqual(overlap(box, other), TOUCH, f"{a} và {b}")
@@ -114,8 +124,8 @@ class DressingTest(unittest.TestCase):
             if prop.model not in ON_FLOOR:
                 continue
             low, high = dressing.prop_bounds(prop)
-            floor = 0 if prop.at[1] < 1 else F
-            self.assertAlmostEqual(prop.at[1], floor, places=6, msg=prop.name)
+            floor = prop.at[1]
+            self.assertIn(floor, [0, *BASES], prop.name)
             for x, z in itertools.product((low[0], high[0]), (low[2], high[2])):
                 self.assertTrue(any(abs(box[1][1] - floor) < 1e-6
                                     and box[0][0] - 1e-3 <= x <= box[1][0] + 1e-3
@@ -141,8 +151,12 @@ class DressingTest(unittest.TestCase):
         # Ô vuông rộng 0,9 m đi hết các lối này mà không chạm gì có va chạm.
         # Tâm hành lang nằm giữa chỗ đồ dựa tường và tấm chắn lan can (dày 5 cm mỗi bên).
         ring = [(5.52, F, -4.52), (-5.52, F, -4.52), (-5.52, F, 4.52), (5.52, F, 4.52), (5.52, F, -4.52)]
+        homes = {f"trong {k}03": [(0, layout.base_of(k), -7.6), (-0.65, layout.base_of(k), -8.8),
+                                  (-0.65, layout.base_of(k), -10.9)] for k in (3, 4, 5)}
         paths = {
-            "vòng hành lang": ring,
+            **{f"vòng hành lang tầng {k}": [(x, layout.base_of(k), z) for x, _, z in ring]
+               for k in layout.FLOORS},
+            **homes,
             "trong 203, từ sau cửa tới bàn thờ": [(-0.3, F, -7.75), (-0.75, F, -8.4), (-0.75, F, -10.0)],
             "trong 203, ra sau bàn": [(-0.75, F, -10.0), (-0.3, F, -11.0)],
             "sân từ cổng tới cầu thang": [(0, 0, 5.4), (0, 0, 3.2), (4.0, 0, 3.0), (6.4, 0, 0.8)],
@@ -165,8 +179,10 @@ class DressingTest(unittest.TestCase):
     def test_player_cannot_walk_through_big_props(self):
         for prop in self.props:
             low, high = dressing.prop_bounds(prop)
-            tall = high[1] - low[1] > 0.4 and prop.at[1] in (0, F)
-            self.assertEqual(bool(prop.solid), tall and prop.model != "cua_go", prop.name)
+            tall = high[1] - low[1] > 0.4 and prop.at[1] in (0, *BASES)
+            # cửa và ván đóng cửa mỏng, áp sát tường có va chạm; cửa mang va chạm riêng thì `apart`
+            flat = prop.model in ("cua_go", "van_cua") and not prop.apart
+            self.assertEqual(bool(prop.solid), tall and not flat, prop.name)
 
     def test_colliders_are_on_the_world_layer_and_know_their_surface(self):
         for path, item in self.items.items():
@@ -227,16 +243,74 @@ class DressingTest(unittest.TestCase):
 
     def test_doors_and_signs(self):
         doors = {p.name: p for p in self.props if p.model == "cua_go"}
-        self.assertEqual(sorted(doors), [f"cua_{n}" for n in (201, 202, 204, 205, 206, 207)])
+        self.assertEqual(sorted(doors), [f"cua_{k}0{n}" for k in layout.FLOORS for n in (1, 2, 4, 5, 6, 7)])
         for path, item in self.items.items():
             if not path.endswith("/Tam"):
                 continue
             box = flatten.bounds(item)
             for name, other in self.things.items():
                 self.assertLessEqual(overlap(box, other), 0, f"{path} chạm {name}")
-            touching = [n for n, wall in self.shell if n.startswith("tuong_tang2") and any(
+            touching = [n for n, wall in self.shell if n.startswith("tuong_tang") and any(
                 abs(box[a][k] - wall[b][k]) < 1e-4 for a, b, k in ((0, 1, 0), (1, 0, 0), (0, 1, 2), (1, 0, 2)))]
             self.assertTrue(touching, f"{path} hở khỏi tường")
+
+    def test_signs_match_doors_and_skip_the_ones_anomalies_own(self):
+        texts = {}
+        for path, item in self.items.items():
+            if item.kind == "Label3D" and "/Lech/" not in path:
+                texts.setdefault(item.props["text"].strip('"'), []).append(path)
+        numbers = {str(k * 100 + n) for k in layout.FLOORS for n in range(1, 8)}
+        self.assertEqual(set(texts), numbers - {"503"})     # so_503_nguoc sẽ tự mang biển 503
+        self.assertEqual({n: p for n, p in texts.items() if len(p) != 1}, {})
+        self.assertNotIn("/Do/", texts["204"][0])           # so_phong_trung giữ biển 204
+        doors = {p.name[4:]: p.at for p in self.props if p.model == "cua_go"}
+        doors |= {f"{k}03": (0, layout.base_of(k), -layout.HALL_Z) for k in layout.FLOORS}
+        for number, (path,) in texts.items():
+            frame = self.items[path].frame
+            self.assertLess(math.dist(frame[9::2], doors[number][::2]), 0.8, number)
+            self.assertAlmostEqual(frame[10] - doors[number][1], 1.65, delta=0.1, msg=number)
+            front = tuple(a - b for a, b in zip(flatten.move(frame, (0, 0, 1)), frame[9:]))
+            inward = (1, 0, 0) if frame[9] < -6.5 else (0, 0, 1 if frame[11] < 0 else -1)
+            self.assertLess(math.dist(front, inward), 1e-4, number)
+
+    def test_door_304_can_vanish_whole(self):
+        # Ẩn một node là mất cửa, biển số, bóng và va chạm; không gì của cửa nằm ngoài node đó.
+        inside = {p.removeprefix("tang3/Do/cua_304/"): i for p, i in self.items.items()
+                  if p.startswith("tang3/Do/cua_304/")}
+        for child in ("Canh/than", "Than/Khoi", "bong_cua_304", "bien_304/Tam", "bien_304/So"):
+            self.assertIn(child, inside)
+        self.assertEqual(inside["Canh/than"].props["gi_mode"], "2")
+        self.assertEqual([p for p in self.items if "304" in p and "/cua_304" not in p
+                          and "tham_304" not in p], [])
+        self.assertIn("tang3/Do/tham_304/than", self.items)
+        dynamic = {p.name for p in self.props if p.model == "cua_go" and p.dynamic}
+        self.assertGreaterEqual(len(dynamic), 4)            # không phải cánh cửa duy nhất không bake
+
+    def test_room_is_left_for_later_anomalies(self):
+        x, y, z = upper.POT_306
+        kept = {"chậu 306": ((x - 0.25, y, z - 0.25), (x + 0.25, y + 1, z + 0.25)),
+                "trần 306": ((x - 0.6, y + 2.7, z - 0.6), (x + 0.6, y + 3.2, z + 0.25))}
+        x, y, z = upper.CHAIRS_403
+        kept["ghế nhỏ 403"] = ((x - 0.6, y, z - 0.6), (x + 0.6, y + 1, z + 0.6))
+        low, high = self.things["tu_tivi_403"]
+        kept["tivi 403"] = ((low[0], high[1] + 0.001, low[2]), (high[0], high[1] + 0.5, high[2]))
+        x, y, z = upper.TABLE_503
+        kept["mâm cơm 503"] = ((x - 0.3, y + 0.75, z - 0.3), (x + 0.3, y + 1, z + 0.3))
+        y = layout.FLOOR_4
+        for name, (x, z) in {"bắc": ((-7, 7), (-6, -4)), "nam": ((-7, 7), (4, 6)),
+                             "tây": ((-7, -5), (-4, 4)), "đông": ((5, 7), (-4, 4))}.items():
+            kept[f"trần tầng 4 {name}"] = ((x[0], y + 2.9, z[0]), (x[1], y + 3.2, z[1]))
+        for spot, box in kept.items():
+            for name, thing in self.things.items():
+                self.assertLessEqual(overlap(box, thing), 0, f"{name} chiếm chỗ {spot}")
+
+    def test_floor_4_south_has_no_working_light(self):
+        for lamp in light.lights(self.items):
+            if layout.FLOOR_4 < lamp.at[1] < layout.FLOOR_5:
+                self.assertFalse(lamp.at[2] > 0.5, lamp.name)
+        for path, item in self.items.items():
+            if path.startswith("tang4/Do/ong_nam") and path.endswith("/ong_sang"):
+                self.assertEqual(glow_state(item)[0], 0, path)
 
     # --- Không bake, bóng giả ---
 
@@ -247,8 +321,8 @@ class DressingTest(unittest.TestCase):
             if item.kind == "glb" and "/Do/" in path and item.source in light.UNBAKED_MODELS:
                 self.assertEqual(item.props["gi_mode"], "2", path)
         for prop in plain:
-            area = "tang2" if prop in self.areas["tang2"].props else "san"
-            shadow = self.items[f"{area}/Do/bong_{prop.name}"]
+            inside = f"{prop.name}/" if prop.apart else ""
+            shadow = self.items[f"{self.area_of(prop)}/Do/{inside}bong_{prop.name}"]
             self.assertEqual((shadow.props["gi_mode"], shadow.props["cast_shadow"]), ("0", "0"))
             low, high = flatten.bounds(shadow)
             under, over = dressing.prop_bounds(prop)
@@ -283,9 +357,10 @@ class DressingTest(unittest.TestCase):
 
     def test_baked_lights_hang_in_open_air(self):
         # Đèn nằm trong lưới được bake thì chính lưới đó che mất nó.
-        baked = [(p, flatten.bounds(i)) for p, i in self.items.items()
+        baked = [(p, box) for p, i in self.items.items()
                  if i.kind in ("glb", "MeshInstance3D") and i.shown and i.props.get("gi_mode", "1") == "1"
-                 and i.source not in ("chuong_cop", "ban_truc", "ban_tho")]
+                 and i.source not in ("chuong_cop", "ban_truc", "ban_tho")
+                 for box in (flatten.shell_boxes(i) or (0, [flatten.bounds(i)]))[1]]
         for path, item in self.items.items():
             if item.kind not in ("OmniLight3D", "SpotLight3D"):
                 continue
@@ -323,7 +398,7 @@ class DressingTest(unittest.TestCase):
         twins = [p for p in self.props if p.model in ranges]
         self.assertGreaterEqual(len(twins), 3)
         for prop in twins:
-            area = "tang2" if prop in self.areas["tang2"].props else "san"
+            area = self.area_of(prop)
             for path, item in self.items.items():
                 if path.startswith(f"{area}/Do/{prop.name}/") or path == f"{area}/Do/bong_{prop.name}":
                     self.assertEqual({reach(item)}, ranges[prop.model], path)
@@ -363,10 +438,11 @@ class DressingTest(unittest.TestCase):
 
     def test_generated_scenes_name_real_children(self):
         for area in self.areas:
-            text = (build.OUTPUT / f"do_{area}.tscn").read_text(encoding="utf-8")
+            text = (build.ROOT / f"scenes/generated/do_{area}.tscn").read_text(encoding="utf-8")
             for prop in self.areas[area].props:
                 for child in glb_info.parts(prop.model):
-                    self.assertIn(f'[node name="{child}" parent="{prop.name}"]', text)
+                    at = f"{prop.name}/Canh" if prop.apart else prop.name
+                    self.assertIn(f'[node name="{child}" parent="{at}"]', text)
 
 
 if __name__ == "__main__":

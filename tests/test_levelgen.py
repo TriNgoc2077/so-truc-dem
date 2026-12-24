@@ -1,13 +1,10 @@
-import contextlib
-import io
 import itertools
 import math
 import re
-import tempfile
 import unittest
-from pathlib import Path
+from unittest import mock
 
-from tools.levelgen import build, dressing, layout, tscn
+from tools.levelgen import batch, build, dressing, glb_info, layout, tscn
 from tools.levelgen.layout import Box
 
 EPS = 1e-6
@@ -60,7 +57,7 @@ def nodes(text):
         if not head.startswith("[node "):
             continue
         attrs = dict(re.findall(r'(\w+)="([^"]*)"', head))
-        yield attrs["name"], {"type": attrs["type"], "parent": attrs.get("parent"),
+        yield attrs["name"], {"type": attrs.get("type"), "parent": attrs.get("parent"),
                              "props": dict(line.split(" = ", 1) for line in lines)}
 
 
@@ -72,14 +69,34 @@ class LayoutTest(unittest.TestCase):
         self.assertEqual(len({b.name for b in self.boxes}), len(self.boxes))
 
     def test_stairs(self):
-        steps = self.named("bac_")
-        self.assertEqual(len(steps), 20)
-        self.assertAlmostEqual(max(b.center[1] + b.size[1]/2 for b in steps), 3.4)
-        self.assertFalse(any(b.collide for b in steps))   # đi trên mặt dốc ẩn
+        for level in range(2, 7):
+            steps = self.steps(level)
+            low, high = layout.base_of(level - 1), layout.base_of(level)
+            # tầng trệt: chân thang nằm ngay trong nền xi măng nên thiếu nấc 0
+            self.assertEqual(len(steps), 21 if level == 2 else 22)
+            tops = sorted(hi(b, 1) for b in steps)
+            self.assertAlmostEqual(tops[-1], high)
+            gaps = {round(b - a, 6) for a, b in zip([low, *tops], tops)}
+            self.assertLessEqual(gaps, {0, layout.RISE})        # mọi cổ bậc bằng nhau
+            self.assertFalse(any(b.collide for b in steps))     # đi trên mặt dốc ẩn
+
+    def steps(self, level):
+        return self.named(f"bac{layout.tag(level)}_") if level > 2 \
+            else [b for b in self.boxes if re.fullmatch(r"bac_\d\d", b.name)]
+
+    def test_steps_hug_the_ramp(self):
+        # mặt bậc cách mặt dốc không quá nửa nhịp, nên chân không lún hay lơ lửng thấy rõ
+        for level in range(2, 7):
+            low = layout.base_of(level - 1)
+            for b in self.steps(level):
+                for x in (lo(b, 0), hi(b, 0)):
+                    climbed = (x - layout.STAIR_X0) * layout.RISE / layout.RUN
+                    ramp = low + climbed if b.center[2] > 0 else low + layout.STOREY - climbed
+                    self.assertLessEqual(abs(hi(b, 1) - ramp), layout.RISE / 2 + EPS, b.name)
 
     def test_ramps_walkable(self):
         ramps = self.named("doc_")
-        self.assertEqual(len(ramps), 2)
+        self.assertEqual(len(ramps), 10)
         for r in ramps:
             self.assertTrue(r.collide and not r.visible)
             self.assertAlmostEqual(abs(r.rot_z), 31.26, places=1)
@@ -93,22 +110,27 @@ class LayoutTest(unittest.TestCase):
                 ends.append((r.center[0] + x * math.cos(angle) - y * math.sin(angle),
                              r.center[1] + x * math.sin(angle) + y * math.cos(angle)))
             return ends
-        expected = {"doc_1": [(7, 0), (9.8, 1.7)], "doc_2": [(7, 3.4), (9.8, 1.7)]}
+        expected = {f"doc{layout.tag(k)}_{flight}": [(7, layout.base_of(k - 2 + flight)),
+                                                     (9.8, layout.base_of(k) - 1.7)]
+                    for k in range(2, 7) for flight in (1, 2)}
         for r in self.named("doc_"):
             for got, want in zip(top_ends(r), expected[r.name]):
                 self.assertAlmostEqual(got[0], want[0], places=4, msg=r.name)
                 self.assertAlmostEqual(got[1], want[1], places=4, msg=r.name)
 
     def test_railing_barrier_has_no_gap(self):
-        # 4 tấm chắn ẩn quanh giếng trời ở tầng 2, phủ kín cạnh 10 và 8
-        walls = self.named("chan_gieng_")
-        self.assertEqual(sorted(max(b.size[0], b.size[2]) for b in walls), [8, 8, 10, 10])
-        for b in walls:
-            self.assertGreaterEqual(b.center[1] + b.size[1]/2, 3.4 + 1.1)
+        # mỗi tầng 4 tấm chắn ẩn quanh giếng trời, phủ kín cạnh 10 và 8
+        for storey in layout.FLOORS:
+            base = layout.base_of(storey)
+            walls = [b for b in self.named("chan_gieng") if abs(lo(b, 1) - base) < EPS]
+            self.assertEqual(sorted(max(b.size[0], b.size[2]) for b in walls), [8, 8, 10, 10])
+            for b in walls:
+                self.assertGreaterEqual(hi(b, 1), base + 1.1)
 
-    def test_door_203_open(self):
-        # điểm giữa ô cửa không nằm trong khối va chạm nào
-        self.assertFalse(any(contains(b, (0, 4.4, -6)) for b in self.boxes if b.collide))
+    def test_x03_doors_open(self):
+        # điểm giữa ô cửa không nằm trong khối nào
+        for storey in layout.FLOORS:
+            self.assertFalse(any(contains(b, (0, layout.base_of(storey) + 1, -6)) for b in self.boxes))
 
     def test_headroom_on_walking_path(self):
         path = [
@@ -128,6 +150,7 @@ class LayoutTest(unittest.TestCase):
             (1.7, 9.8, 11.2, -1.5, 1.5),                # chiếu nghỉ
             (0, -7, 7, -6, 6), (0, 7, 11.2, -1.5, 1.5),
         ]
+        areas += [(round(y + up, 6), *rest) for up in (3.4, 6.8, 10.2) for y, *rest in areas[:6]]
         for y, x0, x1, z0, z1 in areas:
             floors = [b for b in self.boxes if b.rot_z == 0 and abs(hi(b, 1) - y) < EPS]
             for x, z in itertools.product(frange(x0, x1), frange(z0, z1)):
@@ -147,46 +170,61 @@ class LayoutTest(unittest.TestCase):
                              or abs(hi(a, axis) - hi(b, axis)) < EPS)
                 self.assertFalse(overlap and same_face, f"{a.name} / {b.name} trục {axis}")
 
+    def test_dressing_blocks_do_not_share_faces_with_the_building(self):
+        shown = [b for b in self.boxes if b.visible and not b.rot_z]
+        for area in dressing.build().values():
+            for block in area.blocks:
+                low, high = dressing.block_bounds(block)
+                for b in shown:
+                    for axis in range(3):
+                        same = abs(low[axis] - lo(b, axis)) < EPS or abs(high[axis] - hi(b, axis)) < EPS
+                        self.assertFalse(same and all(
+                            min(high[i], hi(b, i)) - max(low[i], lo(b, i)) > EPS
+                            for i in range(3) if i != axis), f"{block.name} / {b.name}")
+
     def assertBlocked(self, x, feet, z):
         self.assertTrue(body_hits(self.boxes, x, feet, z), f"lọt qua tại {(x, feet, z)}")
 
     def test_drops_blocked(self):
-        for x in frange(-5, 5):
-            self.assertBlocked(x, 3.4, -4)
-            self.assertBlocked(x, 3.4, 4)
-        for z in frange(-4, 4):
-            self.assertBlocked(-5, 3.4, z)
-            self.assertBlocked(5, 3.4, z)
+        for storey in layout.FLOORS:
+            base = layout.base_of(storey)
+            for x in frange(-5, 5):
+                self.assertBlocked(x, base, -4)
+                self.assertBlocked(x, base, 4)
+            for z in frange(-4, 4):
+                self.assertBlocked(-5, base, z)
+                self.assertBlocked(5, base, z)
         for z in frange(0.1, 1.5):
-            self.assertBlocked(7.05, 3.4, z)     # hụt xuống vế 1
-        for x in frange(7, 9.8):
-            self.assertBlocked(x, 0.85, 0)       # vách giữa hai vế
-            self.assertBlocked(x, 2.55, 0)
+            self.assertBlocked(7.05, layout.ROOF, z)     # hụt xuống vế 1
+        for level in range(2, 7):
+            for x in frange(7, 9.8):                    # vách giữa hai vế
+                self.assertBlocked(x, layout.base_of(level) - 2.55, 0)
+                self.assertBlocked(x, layout.base_of(level) - 0.85, 0)
 
     def test_building_closed(self):
-        for feet in (0, 3.4):
+        for feet in (0, *map(layout.base_of, layout.FLOORS)):
             for x in frange(-7, 7):
-                if not (feet == 3.4 and abs(x) < 0.45):     # ô cửa 203
+                if not (feet and abs(x) < 0.45):        # ô cửa x03
                     self.assertBlocked(x, feet, -6.1)
                 self.assertBlocked(x, feet, 6.1)
             for z in frange(-6, 6):
                 self.assertBlocked(-7.1, feet, z)
-        for z in frange(-6, 6):
-            if not 0.1 < z < 1.5:                # lối lên vế 1
-                self.assertBlocked(7.1, 0, z)
-            if not -1.5 < z < 1.5:               # lối xuống vế 2 và chỗ có tấm chắn
-                self.assertBlocked(7.1, 3.4, z)
-        for feet in (0, 1.7):
+                if not -1.5 < z < 1.5:                  # hai lối cầu thang
+                    self.assertBlocked(7.1, feet, z)
+            if feet:
+                for z in frange(-13, -6.2):
+                    self.assertBlocked(-3.1, feet, z)
+                    self.assertBlocked(3.1, feet, z)
+                for x in frange(-3, 3):
+                    self.assertBlocked(x, feet, -13.1)
+        for feet in frange(0, layout.ROOF, 1.7):
             for x in frange(7.5, 11.2):
                 self.assertBlocked(x, feet, -1.6)
                 self.assertBlocked(x, feet, 1.6)
             for z in frange(-1.5, 1.5):
                 self.assertBlocked(11.3, feet, z)
-        for z in frange(-13, -6.2):
-            self.assertBlocked(-3.1, 3.4, z)
-            self.assertBlocked(3.1, 3.4, z)
-        for x in frange(-3, 3):
-            self.assertBlocked(x, 3.4, -13.1)
+        for z in frange(-1.5, 0.1):                     # cửa ra mái còn khoá
+            self.assertBlocked(7.1, layout.ROOF, z)
 
     def test_gate_closed_on_south(self):
         gate, = self.named("cong")
@@ -195,36 +233,45 @@ class LayoutTest(unittest.TestCase):
         self.assertGreater(gate.center[2], 0)
 
     def test_closed_doors(self):
-        # Tầng 2 dùng cửa thật (cua_go) đặt đúng chỗ cánh cửa phẳng cũ, không vẽ cả hai.
-        real = {p.name: p for p in dressing.build()["tang2"].props if p.model == "cua_go"}
-        plain = {b.name: b for b in layout.doors(2)}
-        self.assertEqual(sorted(plain), [f"cua_{n}" for n in (201, 202, 204, 205, 206, 207)])
-        self.assertEqual(sorted(real), sorted(plain))
-        for name, box in plain.items():
-            self.assertEqual(self.named(name), [], name)
-            self.assertLess(math.dist(box.center[::2], real[name].at[::2]), 0.1, name)
+        # Mọi tầng dùng cửa thật (cua_go) đặt đúng chỗ của layout.doors(), không vẽ thêm cửa phẳng.
+        self.assertEqual(self.named("cua_") and {b.name[:7] for b in self.named("cua_")}, {"cua_mai"})
+        for storey in layout.FLOORS:
+            real = {p.name: p for p in dressing.build()[f"tang{storey}"].props if p.model == "cua_go"}
+            plain = {b.name: b for b in layout.doors(storey)}
+            self.assertEqual(sorted(plain), [f"cua_{storey}0{n}" for n in (1, 2, 4, 5, 6, 7)])
+            self.assertEqual(sorted(real), sorted(plain))
+            for name, box in plain.items():
+                self.assertLess(math.dist(box.center[::2], real[name].at[::2]), 0.1, name)
+                self.assertAlmostEqual(lo(box, 1), real[name].at[1], msg=name)
 
-    def test_stair_guard_rails_reach_both_walls(self):
+    def test_stair_guard_only_at_the_roof_and_well_built(self):
+        self.assertEqual([lo(b, 1) for b in self.named("chan_cau_thang")], [layout.ROOF])
         rails = [b for b in self.named("lc_thang_") if "tru" not in b.name]
-        self.assertEqual(len(rails), 2)
+        posts = self.named("lc_thang_tru")
+        self.assertEqual((len(rails), len(posts)), (2, 3))
+        for b in rails + posts:
+            self.assertGreaterEqual(lo(b, 1), layout.ROOF - EPS, b.name)
         for b in rails:                          # không lơ lửng ở đầu cầu thang
             self.assertLessEqual(lo(b, 2), 0.1 + EPS, b.name)
             self.assertGreaterEqual(hi(b, 2), 1.5 - EPS, b.name)
-
-    def test_upper_storeys_have_a_door_above_203(self):
-        for number in (303, 403, 503):
-            self.assertEqual(len(self.named(f"cua_{number}")), 1, number)
-        self.assertEqual(self.named("cua_203"), [])     # 203 để mở
+        self.assertLessEqual(min(lo(b, 2) for b in posts), 0.1 + EPS)
+        self.assertGreaterEqual(max(hi(b, 2) for b in posts), 1.5 - EPS)
 
     def test_areas(self):
-        self.assertEqual({b.area for b in self.boxes}, {"tang2", "san"})
-        for b in self.named("bac_") + self.named("doc_"):
-            self.assertEqual(b.area, "tang2")
+        self.assertEqual({b.area for b in self.boxes}, set(layout.AREAS))
+        for level in range(2, 7):               # thang lên mức nào thuộc khu của tầng đó, mái thuộc tầng 5
+            for b in self.steps(level) + self.named(f"chieu_nghi{layout.tag(level)}"):
+                if level > 2 or re.fullmatch(r"bac_\d\d|chieu_nghi", b.name):
+                    self.assertEqual(b.area, f"tang{min(level, 5)}", b.name)
 
-    def test_upper_storeys_are_facades_only(self):
-        upper = [b for b in self.boxes if lo(b, 1) >= 6.8 - EPS]
-        self.assertTrue(upper)
-        self.assertFalse(any(b.collide for b in upper))
+    def test_storeys_repeat(self):
+        # tầng 3 đến 5 cùng kích thước; chỉ trần tầng 5 dày thêm vì phía trên là mái
+        def shape(storey):
+            return {(re.sub(r"_[3-5](03)?(?=_|$)|tang[3-5]", "", b.name).replace(f"{storey}03", ""),
+                     round(lo(b, 1) - layout.base_of(storey), 6), b.center[0], b.center[2], b.size[0], b.size[2])
+                    for b in layout.floor(storey) + layout.apartment(storey) + layout.stairs(storey, "x")}
+        self.assertEqual(shape(3), shape(4))
+        self.assertEqual(shape(4), shape(5))
 
 
 class TscnTest(unittest.TestCase):
@@ -265,7 +312,7 @@ class TscnTest(unittest.TestCase):
     def test_one_body_per_layer(self):
         # tối đa một thân cho mỗi lớp, nằm ngay dưới gốc; mỗi khối là một shape con
         boxes = layout.build()
-        for area in ("tang2", "san"):
+        for area in layout.AREAS:
             mine = [b for b in boxes if b.area == area]
             s = tscn.render("T", mine)
             bodies = {name: head for name, head in nodes(s)
@@ -291,7 +338,7 @@ class TscnTest(unittest.TestCase):
                    for name, head in nodes(s) if "collision_layer" in head["props"]}
         self.assertEqual(layered, {"chan": "2"})
         barriers = {b.name for b in boxes if b.name.startswith("chan_")}
-        self.assertEqual(len(barriers), 5)
+        self.assertEqual(len(barriers), 4 * len(layout.FLOORS) + 1)
         self.assertEqual({name for name, head in nodes(s) if head["parent"] == "chan"},
                          barriers)
 
@@ -314,17 +361,51 @@ class TscnTest(unittest.TestCase):
         self.assertNotEqual(shapes["doc_1"]["transform"].split(", ")[1], "0")   # dốc nghiêng
 
 
+class BatchTest(unittest.TestCase):
+    def test_merged_mesh_holds_every_box(self):
+        for area in layout.AREAS:
+            found = batch.groups([b for b in layout.build() if b.area == area])
+            for name, boxes in found.items():
+                read = glb_info.boxes(batch.model_name(area))[name]
+                self.assertEqual(len(read), len(boxes), name)
+                for b, (low, high) in zip(boxes, read):
+                    for k in range(3):
+                        self.assertAlmostEqual(low[k], lo(b, k), places=5, msg=b.name)
+                        self.assertAlmostEqual(high[k], hi(b, k), places=5, msg=b.name)
+
+    def test_merged_chunks_stay_small_enough_to_cull(self):
+        # không lưới gộp nào trải quá một mặt tường, một cạnh lan can hay một vế nhà
+        for area in layout.AREAS:
+            for name, boxes in batch.groups([b for b in layout.build() if b.area == area]).items():
+                size = sorted(max(hi(b, k) for b in boxes) - min(lo(b, k) for b in boxes) for k in range(3))
+                self.assertLess(size[1], 7.5, name)
+                self.assertLess(size[2], 15, name)
+
+    def test_scene_places_merged_meshes(self):
+        for area in layout.AREAS:
+            names = set(batch.groups([b for b in layout.build() if b.area == area]))
+            text = (build.ROOT / f"scenes/generated/{area}.tscn").read_text(encoding="utf-8")
+            placed = {n for n, head in nodes(text) if head["parent"] == "Gop"}
+            self.assertEqual(placed, names, area)
+            self.assertEqual("[editable path=\"Gop\"]" in text, bool(names), area)
+
+
 class BuildTest(unittest.TestCase):
-    def test_committed_scenes_match_generator(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            with contextlib.redirect_stdout(io.StringIO()):
-                build.main(Path(tmp))
-            made = {p.name: p.read_bytes() for p in Path(tmp).iterdir()}
-        committed = {p.name: p.read_bytes() for p in build.OUTPUT.glob("*.tscn")}
+    def test_committed_files_match_generator(self):
+        made = build.generate()
+        committed = {p.relative_to(build.ROOT).as_posix()
+                     for folder in build.FOLDERS for p in (build.ROOT / folder).iterdir()
+                     if p.suffix != ".unwrap_cache"}
         self.assertEqual(sorted(made), sorted(committed))
         for name, data in made.items():
-            self.assertTrue(data == committed[name],
+            self.assertTrue(data == (build.ROOT / name).read_bytes(),
                             f"{name} lệch với script sinh; chạy lại tools.levelgen.build")
+
+    def test_undeclared_area_is_an_error(self):
+        lost = Box("a", (0, 0, 0), (1, 1, 1), "xi_mang", "tang9")
+        with mock.patch.object(layout, "build", return_value=[lost]), self.assertRaisesRegex(ValueError, "tang9"):
+            build.generate()
+
 
 if __name__ == "__main__":
     unittest.main()
