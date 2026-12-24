@@ -25,6 +25,8 @@
 - Mức: 0 khi dưới 3; 1 từ 3; 2 từ 8; 3 từ 14.
 - Kết thúc **Rời ca** khi độ lấn từ 8 trở xuống; **Ở lại** khi trên 8.
 
+- Mỗi đêm có 4 sai lệch. Sổ không cho biết còn thiếu bao nhiêu trước khi chốt.
+
 ## Review Focus
 
 1. File lưu hỏng, cụt hoặc của bản cũ: game vẫn mở được và nói rõ bằng tiếng Việt (Task 3).
@@ -41,10 +43,10 @@
 
 **Interfaces — Produces:**
 - `class_name RunState`: `night: int`, `encroachment: int`; `func apply(result: NightResult) -> int` (trả số vừa cộng); `func level() -> int`; `func is_over() -> bool`; `func ending() -> StringName` (`&"roi_ca"` hoặc `&"o_lai"`); `func to_dict() -> Dictionary`; `static func from_dict(d: Dictionary) -> RunState` (null nếu sai kiểu hoặc ngoài khoảng).
-- `class_name ShiftClock`: `func advance(delta: float) -> void`; `func text() -> String` (`"23:40"`); ca từ 22:00 tới 05:00.
+- `class_name ShiftClock`: `func on_area(area: StringName) -> void`, `func on_photo() -> void`, `func text() -> String` (`"23:40"`); ca từ 22:00 tới 05:00. Một đêm mới là một đối tượng mới.
 
 - [ ] **Step 1:** Test bảng tính độ lấn ở các mốc 0, 2, 3, 7, 8, 9, 13, 14 và trần +3 ảnh sai; rồi viết `RunState`.
-- [ ] **Step 2:** Đồng hồ chỉ tạo không khí, không ép giờ: 7 giờ trong game trải trên 25 phút, dừng ở 05:00 và không tự kết thúc đêm. Hiện trên điện thoại và trong sổ.
+- [ ] **Step 2:** Đồng hồ không chạy theo thời gian thật. Nó chỉ nhích khi vào một khu lần đầu trong đêm (+25 phút) hoặc khi chụp ảnh (+7 phút), dừng ở 04:50, không ép giờ. Hiện trên điện thoại và trong sổ. Test: vào lại khu cũ không nhích; chụp 40 tấm không vượt 04:50.
 - [ ] **Step 3:** Ghi chú nhận ca hiện trên bàn trực đầu mỗi đêm, đọc lại được trong sổ. `LAST_NIGHT` thành 5.
 - [ ] **Step 4:** Nộp sổ trống được phép, có một câu hỏi lại. Commit `add run state clock and shift notes`.
 
@@ -63,10 +65,10 @@ Chia hai lượt giao việc: đêm 1 đến 3, rồi đêm 4 và 5.
 
 **Files:** Create `src/night/save_file.gd`, `tests/test_save_file.gd`, `src/ui/album.gd`, `src/ui/album.tscn`; Modify `src/main/main.gd`
 
-**Interfaces — Produces:** `class_name SaveFile`: `static func write(state: RunState, path := "user://luu.json") -> Error`; `static func read(path := "user://luu.json") -> RunState` (null nếu không có hoặc hỏng).
+**Interfaces — Produces:** `class_name SaveFile`: `static func write(state: RunState, path := "user://luu.json") -> Error`; `static func read(path := "user://luu.json") -> Dictionary` với `status` là `&"ok"`, `&"none"` hoặc `&"broken"`, và `state: RunState` (null nếu không ok).
 
-- [ ] **Step 1:** Ghi vào `luu.json.tmp`, giữ bản cũ thành `luu.json.bak`, rồi đổi tên. Đọc hỏng thì thử `.bak`. Có trường `version`.
-- [ ] **Step 2:** Lưu sau mỗi lần nộp sổ. Mở game thì chơi tiếp đầu đêm đang dở; menu đầy đủ ở mốc 5.
+- [ ] **Step 1:** Ghi vào `luu.json.tmp`, giữ bản cũ thành `luu.json.bak`, rồi đổi tên. Đọc hỏng thì thử `.bak`. Cả hai đều hỏng thì báo rõ và cho chơi lại từ đầu; file hỏng được đổi tên thành `luu-hong-<thời điểm>.json`, không bao giờ xóa. Có trường `version`.
+- [ ] **Step 2:** Lưu khi chốt sổ và khi thoát game. Thoát giữa đêm thì lần sau chơi lại từ đầu đêm đó, và game nói trước điều này. Mở game thì chơi tiếp đầu đêm đang dở; menu đầy đủ ở mốc 5.
 - [ ] **Step 3:** Album: ảnh chốt "giữ lại" lưu thành `user://album/dem<N>_<stt>.jpg`, tối đa 200 tấm, xem được trong sổ. Đĩa đầy hoặc không ghi được thì báo một câu, không mất đêm.
 - [ ] **Step 4:** Commit `add save file and album`.
 
