@@ -44,7 +44,6 @@ var _selected := 0
 @onready var _back_button: Button = $Trang/Cot/XacNhan/Nut/XemLai
 @onready var _result_page: Control = $Trang/Cot/TrangKetQua
 @onready var _result_label: Label = $Trang/Cot/TrangKetQua/TomTat
-@onready var _wrong_scroll: Control = $Trang/Cot/TrangKetQua/CuonSai
 @onready var _wrong_grid: Control = $Trang/Cot/TrangKetQua/CuonSai/AnhSai
 @onready var _next_button: Button = $Trang/Cot/TrangKetQua/DemTiep
 
@@ -71,7 +70,10 @@ func open(night_log: NightLog, can_submit: bool) -> void:
 	_result_page.visible = false
 	_build_cards()
 	_show_page(false)
-	# Thẻ vừa thêm chưa được xếp chỗ: chờ một khung rồi mới cuộn tới ảnh đang chọn.
+	# Cuộn tới ảnh đang chọn sau khi các thẻ đã được xếp chỗ. Việc xếp chạy lúc xả
+	# hàng đợi hoãn, mà process_frame phát TRƯỚC lần xả đó trong cùng khung: chỉ lần
+	# phát thứ hai mới chắc chắn nằm sau một lần xả.
+	await get_tree().process_frame
 	await get_tree().process_frame
 	if visible and _cards.has(_selected):
 		_scroll.ensure_control_visible(_cards[_selected]["card"])
@@ -84,6 +86,8 @@ func close() -> void:
 	visible = false
 	_clear_cards()
 	_clear_children(_wrong_grid)
+	# Không giữ sổ của đêm đã qua (cùng ảnh của nó); `open` đưa sổ vào lại.
+	_log = null
 	closed.emit()
 
 
@@ -102,7 +106,6 @@ func show_result(result: NightResult, db: AnomalyDB) -> void:
 	for photo in _log.photos:
 		if photo.id in result.wrong_photo_ids:
 			_wrong_grid.add_child(_picture(_texture_of(photo)))
-	_wrong_scroll.visible = _wrong_grid.get_child_count() > 0
 	_next_button.grab_focus()
 
 

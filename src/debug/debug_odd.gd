@@ -4,8 +4,6 @@ extends Node
 
 const PHOTO_PATH := "user://anh_cuoi.png"
 
-var _odd := false
-
 @onready var _phone: PhoneCamera = $"../Player/PhoneCamera"
 
 
@@ -18,9 +16,12 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_odd"):
-		_odd = not _odd
-		get_tree().call_group("anomaly", "set_odd", _odd)
-		print("DEBUG sai lệch: %s" % ("lạ" if _odd else "bình thường"))
+		# Xét trạng thái thật, vì đêm cũng đổi sai lệch: còn cái nào lạ thì đưa tất
+		# cả về bình thường, không thì làm lạ tất cả.
+		var odd := not get_tree().get_nodes_in_group("anomaly").any(
+				func(anomaly: Anomaly) -> bool: return anomaly.is_odd)
+		get_tree().call_group("anomaly", "set_odd", odd)
+		print("DEBUG sai lệch: %s" % ("lạ" if odd else "bình thường"))
 
 
 func _save(image: Image, _ids: Array[StringName]) -> void:

@@ -114,6 +114,13 @@ static func photo_rect(size: Vector2) -> Rect2:
 	return Rect2((size - fit) / 2.0, fit)
 
 
+## Tấm ảnh cắt ra từ một khung hình: phần `photo_rect`, thu về PHOTO_SIZE.
+static func to_photo(frame: Image) -> Image:
+	var photo := frame.get_region(Rect2i(photo_rect(Vector2(frame.get_size()))))
+	photo.resize(PHOTO_SIZE.x, PHOTO_SIZE.y, Image.INTERPOLATE_BILINEAR)
+	return photo
+
+
 ## Điểm trên màn hình có nằm trong 90% giữa tấm ảnh không.
 static func in_photo(point: Vector2, size: Vector2) -> bool:
 	var photo := photo_rect(size)
@@ -141,8 +148,7 @@ func _capture() -> void:
 	if image == null or image.is_empty():
 		push_warning("PhoneCamera: không lấy được ảnh")
 		return
-	image = image.get_region(Rect2i(photo_rect(Vector2(image.get_size()))))
-	image.resize(PHOTO_SIZE.x, PHOTO_SIZE.y, Image.INTERPOLATE_BILINEAR)
+	image = to_photo(image)
 	if OS.is_debug_build():
 		print("PHOTO ids=%s" % [ids])
 	_play_flash()

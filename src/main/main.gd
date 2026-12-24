@@ -72,7 +72,8 @@ func _process(delta: float) -> void:
 
 
 # Tab và Esc xử lý ở đây, trước giao diện: Tab không bị dùng để chuyển tiêu điểm,
-# và một lần bấm Esc chỉ làm một việc.
+# và một lần bấm Esc chỉ làm một việc. Đang ở trang kết quả thì cả hai phím bị nuốt
+# và không làm gì: sổ đã chốt chỉ đóng bằng nút "Đêm tiếp theo".
 func _input(event: InputEvent) -> void:
 	if _tool_mode:
 		return
@@ -80,13 +81,16 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventKey and event.alt_pressed:
 			return
 		get_viewport().set_input_as_handled()
-		if event.is_action_pressed("log_book") and not _phone.is_capturing():
+		if event.is_action_pressed("log_book") and not _result_shown \
+				and not _phone.is_capturing():
 			if _book.visible:
 				_book.close()
 			else:
-				_open_book(false)
+				_open_book(_at_desk)
 	elif event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
+		if _result_shown:
+			return
 		if _book.visible:
 			_book.close()
 		else:
@@ -136,6 +140,8 @@ func _start_night() -> void:
 	for anomaly: Anomaly in get_tree().get_nodes_in_group("anomaly"):
 		anomaly.set_odd(anomaly.id in ids)
 	_player.respawn()
+	# Đã rời bàn trực; body_exited chỉ tới ở bước vật lý sau.
+	_at_desk = false
 	_show_message("Ca làm quen" if _flow.night == 0 else "Đêm %d" % _flow.night)
 
 
@@ -149,7 +155,8 @@ func _on_submitted() -> void:
 	_book.show_result(_log.submit(), _db)
 
 
-# Đóng trang kết quả bằng cách nào cũng sang đêm kế: sổ đã chốt không mở lại.
+# Sổ đóng khi đang ở trang kết quả nghĩa là đã bấm "Đêm tiếp theo" (Tab và Esc bị
+# chặn ở _input). Sổ đã chốt không mở lại.
 func _on_book_closed() -> void:
 	if _result_shown:
 		_result_shown = false

@@ -41,9 +41,7 @@ func start(flashlight: SpotLight3D) -> void:
 		if image == null or image.is_empty():
 			_fail("không lấy được ảnh %s" % entry["slug"])
 			return
-		image = image.get_region(Rect2i(PhoneCamera.photo_rect(Vector2(image.get_size()))))
-		image.resize(PhoneCamera.PHOTO_SIZE.x, PhoneCamera.PHOTO_SIZE.y,
-				Image.INTERPOLATE_BILINEAR)
+		image = PhoneCamera.to_photo(image)
 		var path: String = ReferencePhotos.PATH % entry["slug"]
 		if image.save_jpg(path, 0.92) != OK:
 			_fail("không ghi được %s" % path)

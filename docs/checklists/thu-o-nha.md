@@ -69,16 +69,16 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | F | bật, tắt đèn pin |
 | Giữ chuột phải | giơ điện thoại, thả ra thì hạ |
 | Chuột trái khi đang giơ | chụp |
-| Tab | mở, đóng sổ trực (ở đâu cũng được; không chốt được) |
+| Tab | mở, đóng sổ trực (ở đâu cũng được; chỉ chốt được khi đứng cạnh bàn trực) |
 | E | đứng cạnh bàn trực dưới sân: mở sổ để chốt |
 | F4 | (chỉ để thử) đổi mọi sai lệch giữa bình thường và lạ |
 | F3 | hiện FPS và VRAM |
-| Esc | đang mở sổ: đóng sổ; đang chơi: nhả chuột |
+| Esc | đang mở sổ: đóng sổ; đang chơi: nhả chuột; ở trang kết quả: không làm gì |
 | Chuột trái sau khi Esc hay Alt+Tab | giữ chuột lại |
 | Mũi tên, Enter | trong sổ: chọn nút và bấm |
 | Alt+F4 | thoát |
 
-Ở trang kết quả sau khi chốt, Tab và Esc cũng sang đêm kế như nút "Đêm tiếp theo".
+Ở trang kết quả sau khi chốt, Tab và Esc không làm gì: chỉ nút "Đêm tiếp theo" (bấm chuột, hoặc Enter, Space) sang đêm kế.
 
 ## 5. Bạn sẽ thấy gì
 
@@ -113,13 +113,15 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
 
 - [ ] Vào game thấy chữ "Ca làm quen". Đi một vòng, chụp vài tấm; lúc giơ máy có số "Ảnh: n/40".
 - [ ] Bấm Tab: sổ mở ra như trang giấy cũ, chữ tiếng Việt đủ dấu, đọc rõ. Chọn ảnh thì hiện lớn bên phải.
-      Ảnh mới ghi "Chưa phân loại". Không có nút "Chốt sổ", có dòng "Về bàn trực để chốt sổ".
+      Ảnh mới ghi "Chưa phân loại". Đứng xa bàn trực thì không có nút "Chốt sổ", có dòng "Về bàn trực để chốt sổ".
 - [ ] Trang "Lúc bình thường" có bốn ảnh kèm chú thích. Bấm một ảnh: nó phóng to cả trang; bấm lần nữa: hiện
       lại cả bốn. Đang phóng to mà đổi trang rồi quay lại cũng hiện đủ bốn.
 - [ ] Chụp từ 10 tấm trở lên rồi bấm Tab: thấy ngay tấm mới nhất cùng ba nút của nó, không phải cuộn tay.
 - [ ] Xuống sân, lại bàn trực (góc sân phía tây nam, bên phải cổng khi nhìn ra cổng): hiện "E: mở sổ trực".
+      Bấm Tab ở đó: sổ có nút "Chốt sổ" và không có dòng "Về bàn trực"; bấm Tab đóng lại.
       Bấm E, đánh dấu một tấm "Sai lệch", bấm "Chốt sổ": câu hỏi ghi đúng số ảnh. "Xem lại" quay về sổ.
-- [ ] Bấm "Chốt": kết quả ghi "Đêm nay không có gì sai lệch", "Ảnh báo nhầm: 1" kèm ảnh nhỏ.
+- [ ] Bấm "Chốt": kết quả ghi "Đêm nay không có gì sai lệch", "Ảnh báo nhầm: 1" kèm ảnh nhỏ. Bấm Tab, rồi
+      Esc: trang kết quả vẫn nguyên, chuột vẫn hiện. Nút "Đêm tiếp theo" nằm sát đáy trang.
 - [ ] Bấm "Đêm tiếp theo": bạn về chỗ xuất phát ở tầng 2, hiện "Đêm 1", sổ trống.
 
 **Đêm 1**
@@ -129,7 +131,10 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
       Đổi trang qua lại, không lỗi.
 - [ ] Trong lúc chơi không chỗ nào cho biết tổng số sai lệch.
 - [ ] Chốt ở bàn trực: kết quả ghi số và tên tìm thấy, tên bỏ sót, không tính tấm "Album".
-- [ ] Bấm "Đêm tiếp theo": quay lại "Ca làm quen", ba chỗ trở lại bình thường, sổ trống.
+      Lần này xác nhận "Chốt" bằng Enter (chọn bằng mũi tên): trang kết quả hiện ra và không tự nhảy sang đêm kế;
+      bấm Enter thêm một lần mới sang.
+- [ ] Sang đêm kế: quay lại "Ca làm quen", ba chỗ trở lại bình thường, sổ trống. Chưa ra bàn trực mà bấm Tab
+      thì không có nút "Chốt sổ".
 
 **Các trường hợp khó**
 
