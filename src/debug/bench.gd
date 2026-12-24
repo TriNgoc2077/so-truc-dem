@@ -1,8 +1,8 @@
 class_name Bench
 extends Node
 ## F3: hiện FPS và VRAM. start(): tắt VSync, đưa camera riêng đi qua 6 điểm
-## trong 30 giây; rồi đứng ở từng khu, quay đủ một vòng, in mỗi khu một dòng BENCH_KHU.
-## Dòng BENCH (chỉ tính 30 giây đầu) in sau cùng rồi thoát: có dòng đó nghĩa là đã đo đủ mọi khu.
+## trong 30 giây, in một dòng BENCH; rồi đứng ở từng khu, quay đủ một vòng, in mỗi khu một dòng BENCH_KHU
+## rồi thoát. Có dòng của khu cuối (hem) nghĩa là đã đo đủ mọi khu.
 ##
 ## main.gd đã mở hết cổng; AreaCull và mưa theo camera đang dùng nên các khu ẩn hiện như lúc chơi.
 
@@ -56,7 +56,6 @@ var _last_usec := 0
 var _frame_times := PackedFloat64Array()
 ## Khu đang đo trong AREAS; -1 là đang ở đoạn đường 30 giây.
 var _area := -1
-var _summary := ""
 var _peak_vram := 0.0
 var _camera: Camera3D
 var _overlay: Label
@@ -142,8 +141,8 @@ func _step() -> void:
 
 	var stats := frame_stats(_frame_times)
 	if _area < 0:
-		_summary = "BENCH avg_fps=%.1f low1_fps=%.1f vram_mb=%.0f" \
-				% [stats["avg_fps"], stats["low1_fps"], _peak_vram / MIB]
+		print("BENCH avg_fps=%.1f low1_fps=%.1f vram_mb=%.0f"
+				% [stats["avg_fps"], stats["low1_fps"], _peak_vram / MIB])
 	else:
 		print("BENCH_KHU ten=%s avg_fps=%.1f low1_fps=%.1f"
 				% [AREAS[_area].area, stats["avg_fps"], stats["low1_fps"]])
@@ -156,7 +155,6 @@ func _step() -> void:
 		_place(0.0)
 		return
 	_running = false
-	print(_summary)
 	get_tree().quit()
 
 

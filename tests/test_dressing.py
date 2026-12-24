@@ -164,7 +164,9 @@ class DressingTest(unittest.TestCase):
         script = (flatten.ROOT / "src/fx/rain_follow.gd").read_text(encoding="utf-8")
         block = script[script.index("const PLACES"):script.index("const HEIGHT")]
         places = re.findall(r"sky = Rect2\(([^)]*)\),\s*ground = ([\d.]+),\s*floors = \[(.*?)\]", block, re.S)
-        self.assertEqual(len(places), 3)
+        self.assertEqual(len(places), 2)
+        (more,) = re.findall(r"more = \[Rect2\(([^)]*)\)\]", block)
+        places.append((more, places[0][1], ""))         # mái căn 503
         rect = lambda text: (lambda x, z, w, d: (x, z, x + w, z + d))(*(float(v) for v in text.split(",")))
         shell = [box for _, box in self.shell]
         covers = [*shell, *(b for name, boxes in self.wide.items() if name != "day_dien" for b in boxes)]
@@ -194,10 +196,12 @@ class DressingTest(unittest.TestCase):
         # mắt sát tường chắn nhất nhìn qua mép ngoài nắp tường: tia đó tới cao độ mặt mái ở cách mặt trong bao xa
         cap = layout.WALL + roof.OVER
         hidden = (BODY + cap) * 1.6 / (1.6 - layout.RAIL_HEIGHT) - BODY
-        skies = [tuple(map(float, t.split(","))) for t in re.findall(r"sky = Rect2\(([^)]*)\)", script)]
+        skies = [tuple(map(float, t.split(","))) for t in re.findall(r"(?:sky = |more = \[)Rect2\(([^)]*)\)", script)]
         hall, room = (layout.HALL_X, -layout.HALL_Z), (layout.APARTMENT_X, layout.APARTMENT_Z)
-        for (x, z, wide, deep), (side, back), east in ((skies[0], hall, False), (skies[2], room, True)):
-            edges = [-side - x, back - z, z + deep - layout.HALL_Z] + [x + wide - side] * east
+        for (x, z, wide, deep), (side, back), east in ((skies[0], hall, False), (skies[1], room, True)):
+            edges = [-side - x, back - z] + ([x + wide - side] if east else [z + deep - layout.HALL_Z])
+            if east:                                    # hai vùng mưa giáp nhau, không hở không chồng
+                self.assertAlmostEqual(z + deep, skies[0][1])
             for past in edges:                          # phía đông mái chính dừng trước buồng thang
                 self.assertTrue(1.0 < past < hidden, (past, hidden))
 
@@ -564,7 +568,7 @@ class DressingTest(unittest.TestCase):
         self.assertGreater(min([*SEE.values(), SIGN_SEE]), farthest + 2 * SEE_MARGIN)
         # chéo xa nhất trong nhà: từ góc sân tới góc hành lang tầng 5 bên kia
         across = math.dist((-layout.HALL_X, 1.6, -layout.HALL_Z), (layout.HALL_X, layout.ROOF, layout.HALL_Z))
-        lit = 0
+        lit = garage = 0
         for path, item in self.items.items():
             if item.kind not in ("glb", "MeshInstance3D") or item.props.get("layers") == "0" or not glow_state(item)[0]:
                 continue
@@ -573,6 +577,10 @@ class DressingTest(unittest.TestCase):
             if abs(x) <= layout.HALL_X and abs(z) <= layout.HALL_Z:
                 self.assertTrue(not see or see > across, path)
                 lit += 1
+            elif path.startswith("nha_xe/"):            # thấy qua lối vào từ tận hành lang đông
+                self.assertTrue(not see or see > math.dist((layout.GARAGE_X, -layout.HALL_Z), (layout.HALL_X, layout.HALL_Z)), path)
+                garage += 1
+        self.assertGreaterEqual(garage, 4)
         self.assertGreater(lit, 20)
         for path, item in self.items.items():                   # biển hiệu ngoài hẻm, từ đầu tới cuối hẻm
             if item.kind == "Label3D" and path.startswith("hem/"):
@@ -607,8 +615,33 @@ class DressingTest(unittest.TestCase):
         for area, eye in light.bench_eyes().items():
             shown, near = light.seen_from(self.items, eye)
             self.assertTrue(0 < near <= shown <= whole, area)
-            self.assertLess(near, 1450, area)
+            self.assertLess(near, 1500, area)
         self.assertLess(light.seen_from(self.items, light.bench_eyes()["san_thuong"])[0], whole)
+
+    def test_unbaked_things_take_light_from_their_own_bake(self):
+        # `interior` của LightmapGI giành vật không bake của mọi hộp probe nó chạm; tâm vật ở ngoài hộp đó thì đen.
+        flags = {block: gi.get("interior") == "true" for block, gi in light.lightmaps().items()}
+        self.assertEqual(flags, {"KhuNha": True, "NhaXe": False, "Hem": False})
+        self.assertEqual(self.items["nha_xe/PhanChieu"].props.get("interior"), "true")
+        own = light.block_items(self.items, "KhuNha")
+        baked = [flatten.bounds(own[path]) for path in light.lightmap_texels(own)]
+        low = [min(b[0][k] for b in baked) - 0.02 for k in range(3)]
+        size = [max(b[1][k] for b in baked) + 0.02 - low[k] for k in range(3)]
+        cell = max(size) / 16                           # lightmap_gi.cpp: generate_probes_subdiv = 3, làm tròn lên
+        high = [low[k] + math.ceil(size[k] / cell - 1e-6) * cell for k in range(3)]
+        odd, count = set(), 0
+        for path, item in self.items.items():
+            if item.props.get("gi_mode") != "2" or item.kind not in ("glb", "MeshInstance3D", "Label3D"):
+                continue
+            box = (item.frame[9:],) * 2 if item.kind == "Label3D" else flatten.bounds(item)
+            count += 1
+            middle = [(a + b) / 2 for a, b in zip(*box)]
+            inside = all(low[k] <= middle[k] <= high[k] for k in range(3))
+            touches = all(box[0][k] < high[k] and box[1][k] > low[k] for k in range(3))
+            if touches and not (inside and path in own):
+                odd.add(path.split("/")[2])
+        self.assertGreater(count, 100)
+        self.assertEqual(odd, {"day_dien", "chu_chung_cu"})     # chấp nhận: dây mảnh tối màu, và chữ sát tường nhà
 
     def test_lightmaps_fit_in_video_memory(self):
         total = 0

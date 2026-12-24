@@ -18,7 +18,7 @@ Chọn một cách:
 - Repo **riêng tư** của bạn: đẩy nhánh `hoan-thien` lên, rồi ở nhà clone và chuyển sang nhánh đó.
 
 **Đã bake ở nhà rồi thì đừng chép đè** bản mới từ máy làm việc lên thư mục đó: `main.tscn` đã bake sẽ mất. Cũng **đừng
-`git pull` trong thư mục đã bake**: Git báo xung đột ở `main.tscn` và `nha_xe.tscn`, hoặc trộn khung nhà mới với ánh sáng
+`git pull` trong thư mục đã bake**: Git báo xung đột ở `main.tscn`, `nha_xe.tscn` và `hem.tscn`, hoặc trộn khung nhà mới với ánh sáng
 cũ. Chép hay clone bản mới vào một thư mục khác.
 
 ## 3. Chạy
@@ -138,8 +138,8 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 - [ ] **Test:** có dòng `PASS 48`. Không thấy dòng này, hoặc số khác 48, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, và giếng trời.
-- [ ] **Đo:** có chín dòng `BENCH_KHU ten=... avg_fps=... low1_fps=...` (`san`, `tret`, `tang2`, `tang3`, `tang4`, `tang5`, `nha_xe`,
-      `san_thuong`, `hem`), rồi một dòng `BENCH`. Thiếu dòng nào là đo dở chừng. Lần đầu là số trước bake.
+- [ ] **Đo:** có một dòng `BENCH`, rồi chín dòng `BENCH_KHU ten=... avg_fps=... low1_fps=...` (`san`, `tret`, `tang2`, `tang3`, `tang4`, `tang5`, `nha_xe`,
+      `san_thuong`, `hem`). Thiếu dòng nào là đo dở chừng. Lần đầu là số trước bake.
       Dòng `BENCH` vẫn đo đúng đoạn đường cũ nên so được với lần trước. Khu nào `low1_fps` thấp nhất là khu nặng nhất.
 - [ ] **Cầu thang:** từ phòng bảo vệ đi cầu thang phía đông **lên tầng 2**, rồi xuống lại.
       Cả hai chiều không bị khựng.
@@ -166,8 +166,8 @@ Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ả
 ### Bake ánh sáng (ba cảnh, làm sau khi chạy xong lệnh kiểm tra lần đầu)
 
 **Bản bake của mốc 1 không dùng được nữa**: khung nhà, đồ và đèn đã đổi. Nếu chép `main.lmbake` hay `main*.exr` cũ sang
-thì xóa đi. Mốc 2 còn thêm khu mới, nên bản bake để giữ lại là bản làm **sau khi xong cả mốc 2**, bake lại từ đầu;
-bake bây giờ chỉ để xem thử ánh sáng.
+thì xóa đi. Đây là bản đã xong mốc 2, nên **bản bake lần này là bản để giữ**: bake đủ cả ba cảnh dưới đây, rồi mang kết quả
+về máy làm việc (mục 8).
 
 Bake là để Godot tính sẵn ánh sáng và bóng rồi ghi vào file. Ước chừng vài phút tới nửa giờ trên GTX 1650 (chưa đo).
 
@@ -301,6 +301,7 @@ Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi sang đêm
 - [ ] Mưa rơi quanh bạn, không rơi trong buồng thang; vòng nước chỉ có trên nền, không lơ lửng trên miệng giếng. Đi nhanh có thấy
       đám mưa chạy theo không. Cúi nhìn qua tường chắn: không thấy vệt mưa đứt giữa trời.
 - [ ] Từ mái đi xuống vế thang cuối, nhìn vào hành lang tầng 5: không có mưa rơi trong nhà.
+- [ ] Đi từ mái chính sang mái căn 503 và quay lại: mưa liền mạch ở cả hai mái, không nhảy chỗ.
 - [ ] Đi lên vế thang cuối: tiếng mưa trong buồng thang nhỏ và đục, bước ra mái thì rõ hẳn.
 - [ ] Vũng nước và nền ướt có soi trời. Vũng nào trông như lỗ đen thì ghi lại.
 - [ ] Từ hành lang tầng 4 và 5 nhìn lên qua miệng giếng: thấy vài ngọn nhà cao và cột phát sóng.

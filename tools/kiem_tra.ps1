@@ -119,7 +119,7 @@ if ($Choi) {
         Chay-Buoc 'Test' '--headless --path . --script tests/run_tests.gd' '(?m)^PASS \d+' 5
         Chay-Buoc 'Chụp ảnh đối chiếu' '--path . -- --capture-reference' '(?m)^REFERENCE OK \d+' 5
         Chay-Buoc 'Nhập ảnh vừa chụp' '--headless --path . --import' '' 15
-        Chay-Buoc 'Đo tốc độ' '--path . -- --bench' '(?m)^BENCH ' 10
+        Chay-Buoc 'Đo tốc độ' '--path . -- --bench' '(?m)^BENCH_KHU ten=hem ' 10
     )
 }
 

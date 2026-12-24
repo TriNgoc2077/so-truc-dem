@@ -77,7 +77,6 @@ bounces = 3
 directional = true
 specular_intensity = 0.6
 max_texture_size = 4096
-interior = true
 environment_mode = 0
 generate_probes_subdiv = 3
 

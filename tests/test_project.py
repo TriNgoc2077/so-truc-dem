@@ -270,8 +270,10 @@ class RepoTest(unittest.TestCase):
         for line in made:
             self.assertRegex(line, wanted)
         done = re.search(r"'--path \. -- --bench' '(.+?)'", script).group(1)
-        self.assertRegex(made[0], done)                     # dòng in sau cùng mới tính là xong
-        self.assertNotRegex(made[1], done)
+        last = re.findall(r'area = &"(\w+)"', bench)[-1]     # khu đo sau cùng mới tính là xong
+        self.assertRegex(made[1].replace("%s", last), done)
+        self.assertNotRegex(made[0], done)
+        self.assertNotRegex(made[1].replace("%s", "san"), done)
 
 
 if __name__ == "__main__":

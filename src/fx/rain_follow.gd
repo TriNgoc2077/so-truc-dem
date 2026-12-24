@@ -13,15 +13,18 @@ extends Node3D
 ## `floors` là những mảng nền để vẽ vòng nước (mái không có nền ở miệng giếng). Rect2 theo (x, z).
 ## Vệt mưa tắt đúng ở `ground`, không rơi tiếp vào hành lang bên dưới. Nên ở mái, `sky` chỉ nhô quá tường chắn
 ## 1,5 m: xa hơn thì cúi nhìn qua tường chắn sẽ thấy vệt mưa đứt giữa trời.
+## `more` là phần lộ thiên còn lại, giáp với `sky`: mái căn 503 có cụm hạt đứng yên của nó, nên đi giữa
+## hai mái mưa không nhảy chỗ.
 const PLACES: Array[Dictionary] = [
 	{
-		eye = AABB(Vector3(-7.2, 15.6, -6.2), Vector3(18.6, 5.0, 12.4)),
+		eye = AABB(Vector3(-7.2, 15.6, -13.2), Vector3(18.6, 5.0, 19.4)),
 		sky = Rect2(-8.5, -7.5, 15.4, 15.0),
 		ground = 17.0,
 		floors = [
 			Rect2(-6.95, -5.95, 1.9, 11.9), Rect2(5.05, -5.95, 1.9, 11.9),
 			Rect2(-5.05, 4.05, 10.1, 1.9), Rect2(-5.05, -5.95, 10.1, 1.9), Rect2(-2.95, -12.95, 5.9, 7.0),
 		],
+		more = [Rect2(-4.5, -14.5, 9.0, 7.0)],
 	},
 	{
 		# cả mặt trệt và vế thang đầu: từ đó còn nhìn qua cổng thấy hẻm
@@ -29,13 +32,7 @@ const PLACES: Array[Dictionary] = [
 		sky = Rect2(-1.5, 7.2, 3.0, 40.0),
 		ground = 0.0,
 		floors = [Rect2(-1.5, 7.2, 3.0, 38.0)],
-	},
-	{
-		# mái căn 503
-		eye = AABB(Vector3(-3.2, 15.6, -13.2), Vector3(6.4, 5.0, 7.0)),
-		sky = Rect2(-4.5, -14.5, 9.0, 22.0),
-		ground = 17.0,
-		floors = [Rect2(-2.95, -12.95, 5.9, 7.0)],
+		more = [],
 	},
 ]
 const HEIGHT := 6.2                     ## chỗ sinh hạt, tính từ mặt nền
@@ -47,6 +44,7 @@ const SILENT_DB := -60.0
 const FADE_DB := 60.0                   ## mỗi giây
 
 var _place := -1
+var _streaks_503: GPUParticles3D
 
 @onready var _streaks: GPUParticles3D = $Vet
 @onready var _rings: GPUParticles3D = $Ban
@@ -54,6 +52,11 @@ var _place := -1
 
 
 func _ready() -> void:
+	_streaks_503 = _streaks.duplicate()
+	_streaks_503.process_material = _streaks.process_material.duplicate()
+	add_child(_streaks_503)
+	_apply(_streaks_503, PLACES[0].more[0], PLACES[0].ground + HEIGHT, HALF)
+	_streaks_503.emitting = false
 	_streaks.emitting = false
 	_rings.emitting = false
 	_sound.volume_db = SILENT_DB
@@ -69,6 +72,8 @@ func _process(delta: float) -> void:
 		_place = place
 		visible = place >= 0
 		_streaks.emitting = place >= 0
+		_streaks_503.emitting = place == 0
+		_streaks_503.visible = place == 0
 		_rings.emitting = place >= 0
 	if place < 0:
 		return
@@ -93,9 +98,10 @@ static func loudness(eye: Vector3) -> float:
 	var place := place_at(eye)
 	if place < 0:
 		return SILENT_DB
-	var sky: Rect2 = PLACES[place].sky
 	var at := Vector2(eye.x, eye.z)
-	var gap := at.distance_to(at.clamp(sky.position, sky.end))
+	var gap := INF
+	for area: Rect2 in [PLACES[place].sky] + PLACES[place].more:
+		gap = minf(gap, at.distance_to(at.clamp(area.position, area.end)))
 	return maxf(LOUD_DB - DB_PER_METRE * gap, SILENT_DB)
 
 

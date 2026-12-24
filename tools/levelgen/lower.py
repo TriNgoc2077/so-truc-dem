@@ -6,7 +6,7 @@ data/anomalies.json: bảng tin và ghế trực thuộc "san", bảng nút than
 CHỪA RA cho các sai lệch và kết thúc, đừng bày ở đây:
 - `ghe_truc`, `bang_nut`, `xe_so_7` và node viết tay ToThongBao (san.tscn): mỗi thứ một node riêng.
 - Trần trên ô xe số 7; khoảng tường MAIL_GAP cạnh dãy hộp thư.
-- Góc tây bắc và đông nam của sân (cây bàng), cả lòng sân (miếu, 2D).
+- Góc tây bắc và đông nam của sân (cây bàng), cả lòng sân (miếu). Miếu và cây bàng làm ở mốc 3.
 """
 from ..propgen import street
 from . import flatten
@@ -198,9 +198,9 @@ def vents():
     for k, z in enumerate((-3.6, 0.0, 3.6)):
         x, y = GARAGE_X, GARAGE_HIGH - 0.42
         blocks.append(Block(f"thong_gio_{k}", (x + 0.004, y, z), (0.008, 0.26, 0.90), "den_duong",
-                            dynamic=True, see=20, group=f"o_thong_gio_{k}"))
+                            dynamic=True, group=f"o_thong_gio_{k}"))
         blocks += [Block(f"thong_gio_{k}_song_{n}", (x + 0.028, y, z - 0.36 + 0.12 * n), (0.03, 0.30, 0.03),
-                         "sat_son", see=20, group=f"o_thong_gio_{k}") for n in range(7)]
+                         "sat_son", group=f"o_thong_gio_{k}") for n in range(7)]
         lamps.append(Lamp(f"pho_{k}", (x + 0.30, y, z), PHO, 0.55, 6.5, 1.0, aim=(0.86, -0.5, 0), angle=70.0,
                           size=0.25))
     return blocks, lamps
@@ -215,7 +215,7 @@ def garage():
         [*(bike(n) for n in BIKES),
          Prop("vach_xe", "vach_xe", (street.SLOTS_MIDDLE, 0.002, 0)),
          Prop("lop_xe", "lop_xe", (-14.95, 0, 5.42), 20, solid=whole("lop_xe"), feel="sat_son"),
-         Prop("ghe_nha_xe", "ghe_nhua", (-7.62, 0, 2.55), 70, True, solid=whole("ghe_nhua"))],
+         Prop("ghe_nha_xe", "ghe_nhua", (-7.92, 0, 2.55), 70, True, solid=whole("ghe_nhua"))],
         [box("do_cu_tu", (-16.55, 0, 5.55), (0.80, 1.35, 0.60), kind="go_cua"),
          box("do_cu_thung_1", (-15.70, 0, 5.62), (0.62, 0.46, 0.52)),
          box("do_cu_thung_2", (-15.72, 0.46, 5.64), (0.48, 0.34, 0.42), solid=False),

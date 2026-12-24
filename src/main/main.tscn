@@ -68,12 +68,15 @@ environment = SubResource("environment")
 
 ; Màu trời ở đây là đêm tối, cho mái và tường ngoài. Giếng trời không dùng nó: miệng giếng có tấm sáng
 ; troi_gieng (tools/levelgen/roof.py, assets/materials/anh_troi.tres) chỉ bộ bake thấy.
+; interior: vật không bake chạm cả hộp probe của khối khác thì lấy ánh sáng của khối này. Hộp probe nhà xe lấn qua
+; hành lang tây tới 0,7 m, nên chỉ khối này được đặt cờ đó.
 [node name="LightmapGI" type="LightmapGI" parent="KhuNha"]
 quality = 1
 bounces = 3
 directional = true
 specular_intensity = 0.6
 max_texture_size = 4096
+interior = true
 environment_mode = 3
 environment_custom_color = Color(0.1, 0.1, 0.135, 1)
 environment_custom_energy = 1.0
