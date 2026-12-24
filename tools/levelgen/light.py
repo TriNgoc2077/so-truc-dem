@@ -1,0 +1,325 @@
+"""Ước lượng ánh sáng của khu nhà, không cần Godot. Chạy: python3 -m tools.levelgen.light
+
+Dùng đúng công thức suy giảm của Godot 4.8 (scene_forward_lights_inc.glsl, lm_compute.glsl)
+trên các khối hộp của khung nhà. In độ sáng trước và sau khi bake ở vài chỗ đứng, và cỡ
+lightmap. Đây là ước lượng để chỉnh đèn, không phải kết quả bake thật.
+"""
+import math
+import random
+import re
+from dataclasses import dataclass
+
+from . import flatten, glb_info
+
+# Màu trung bình (tuyến tính) của các bề mặt lớn, lấy gần đúng từ assets/textures.
+ALBEDO = {"tuong_voi": (0.47, 0.37, 0.18), "gach_bong": (0.30, 0.24, 0.17),
+          "xi_mang": (0.13, 0.12, 0.12), "xi_mang_uot": (0.05, 0.05, 0.06),
+          "sat_son": (0.07, 0.14, 0.10), "go_cua": (0.10, 0.045, 0.03)}
+
+
+@dataclass
+class Light:
+    name: str
+    at: tuple
+    color: tuple                    # tuyến tính, đã nhân độ sáng
+    reach: float
+    fade: float
+    aim: tuple = None
+    rim: float = 0.0                # cos của góc chóp
+    soft: float = 1.0
+    baked: bool = True
+
+    def reaches(self, p, n):
+        """Ánh sáng tới điểm p có pháp tuyến n nếu không bị che: (hệ số, hướng về đèn, xa)."""
+        d = tuple(a - b for a, b in zip(self.at, p))
+        far = math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) or 1e-4
+        if far >= self.reach:
+            return 0.0, None, far
+        way = (d[0] / far, d[1] / far, d[2] / far)
+        facing = way[0] * n[0] + way[1] * n[1] + way[2] * n[2]
+        if facing <= 0:
+            return 0.0, way, far
+        window = 1 - (far / self.reach) ** 4
+        power = facing * window * window * far ** -self.fade
+        if self.aim:
+            cone = max(-sum(a * b for a, b in zip(way, self.aim)), self.rim)
+            power *= 1 - max(1e-4, (1 - cone) / (1 - self.rim)) ** self.soft
+        return power, way, far
+
+
+def linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def lights(items):
+    found = []
+    for item in items.values():
+        if item.kind not in ("OmniLight3D", "SpotLight3D"):
+            continue
+        spot = item.kind == "SpotLight3D"
+        word = "spot" if spot else "omni"
+        energy = item.number("light_energy", 1)
+        found.append(Light(
+            item.path, item.frame[9:],
+            tuple(linear(c) * energy for c in item.numbers("light_color", (1, 1, 1, 1))[:3]),
+            item.number(f"{word}_range", 5), item.number(f"{word}_attenuation", 1),
+            tuple(-item.frame[3 * k + 2] for k in range(3)) if spot else None,
+            math.cos(math.radians(item.number("spot_angle", 45))) if spot else 0.0,
+            item.number("spot_angle_attenuation", 1), item.props.get("light_bake_mode") == "1"))
+    return found
+
+
+def material_name(resource):
+    """Tên file material của một BoxMesh, "" nếu là material viết trong cảnh."""
+    target = flatten.link(resource.props.get("material"), resource.items)
+    return target.path.rpartition("/")[2].removesuffix(".tres") if target else ""
+
+
+def solid_boxes(items, thin=0.09):
+    """[(góc nhỏ, góc lớn, màu)] của các hộp lớn trong cảnh, để chặn và dội ánh sáng."""
+    found = []
+    for item in items.values():
+        mesh = item.props.get("@mesh")
+        if item.kind == "MeshInstance3D" and item.shown and mesh and mesh.kind == "BoxMesh" \
+                and sorted(flatten.size_of(mesh))[1] > thin:
+            found.append((*flatten.bounds(item), ALBEDO.get(material_name(mesh), (0.3, 0.3, 0.3))))
+    return found
+
+
+def hit(boxes, p, way, limit=1e9):
+    """(khoảng cách, hộp, pháp tuyến) của mặt trước đầu tiên, hoặc None."""
+    best, found = limit, None
+    ox, oy, oz = p
+    ix, iy, iz = (1 / v if v else 1e30 for v in way)
+    for box in boxes:
+        (lx, ly, lz), (hx, hy, hz) = box[0], box[1]
+        a, b = (lx - ox) * ix, (hx - ox) * ix
+        if a > b:
+            a, b = b, a
+        c, d = (ly - oy) * iy, (hy - oy) * iy
+        if c > d:
+            c, d = d, c
+        near, far, axis = (a, b, 0) if a > c else (c, b, 1)
+        if d < far:
+            far = d
+        if near > far:
+            continue
+        c, d = (lz - oz) * iz, (hz - oz) * iz
+        if c > d:
+            c, d = d, c
+        if c > near:
+            near, axis = c, 2
+        if d < far:
+            far = d
+        if near <= far and 1e-4 < near < best:
+            best, found = near, (box, axis)
+    if not found:
+        return None
+    box, axis = found
+    normal = [0, 0, 0]
+    normal[axis] = -1 if way[axis] > 0 else 1
+    return best, box, tuple(normal)
+
+
+def blocked(boxes, p, way, limit):
+    ox, oy, oz = p
+    ix, iy, iz = (1 / v if v else 1e30 for v in way)
+    for (lx, ly, lz), (hx, hy, hz), _ in boxes:
+        a, b = (lx - ox) * ix, (hx - ox) * ix
+        if a > b:
+            a, b = b, a
+        if b < 0 or a > limit:
+            continue
+        c, d = (ly - oy) * iy, (hy - oy) * iy
+        if c > d:
+            c, d = d, c
+        if c > a:
+            a = c
+        if d < b:
+            b = d
+        if a > b:
+            continue
+        c, d = (lz - oz) * iz, (hz - oz) * iz
+        if c > d:
+            c, d = d, c
+        if c > a:
+            a = c
+        if d < b:
+            b = d
+        if a <= b and b > 1e-4 and a < limit:
+            return True
+    return False
+
+
+class Bake:
+    """Dò tia trên các hộp, như LightmapGI: trực tiếp, vài lần dội, và màu trời."""
+
+    def __init__(self, items, sky, bounces=3):
+        self.boxes = solid_boxes(items)
+        self.lights = [light for light in lights(items) if light.baked]
+        self.sky, self.bounces = sky, bounces
+        self.near = [[b for b in self.boxes if all(
+            b[0][k] - light.reach < light.at[k] < b[1][k] + light.reach for k in range(3))]
+            for light in self.lights]
+
+    def direct(self, p, n):
+        total = [0.0, 0.0, 0.0]
+        start = tuple(a + 0.004 * b for a, b in zip(p, n))
+        for light, near in zip(self.lights, self.near):
+            power, way, far = light.reaches(p, n)
+            if power > 1e-3 and not blocked(near, start, way, far - 0.004):
+                for k in range(3):
+                    total[k] += power * light.color[k]
+        return total
+
+    def indirect(self, p, n, rays, rng):
+        total = [0.0, 0.0, 0.0]
+        for _ in range(rays):
+            at, normal, weight = p, n, (1.0, 1.0, 1.0)
+            for _ in range(self.bounces):
+                way = cosine(normal, rng)
+                start = tuple(a + 0.002 * b for a, b in zip(at, normal))
+                found = hit(self.boxes, start, way)
+                if not found:
+                    for k in range(3):
+                        total[k] += weight[k] * self.sky[k]
+                    break
+                far, box, normal = found
+                at = tuple(a + far * b for a, b in zip(start, way))
+                weight = tuple(a * b for a, b in zip(weight, box[2]))
+                light = self.direct(at, normal)
+                for k in range(3):
+                    total[k] += weight[k] * light[k]
+        return [v / rays for v in total]
+
+
+def cosine(n, rng):
+    while True:
+        x, y, z = (rng.uniform(-1, 1) for _ in range(3))
+        size = x * x + y * y + z * z
+        if 1e-3 < size <= 1:
+            size = math.sqrt(size)
+            x, y, z = x / size + n[0] * 1.0001, y / size + n[1] * 1.0001, z / size + n[2] * 1.0001
+            size = math.sqrt(x * x + y * y + z * z)
+            if size > 1e-6:
+                return (x / size, y / size, z / size)
+
+
+def settings():
+    """(màu nền trước bake, màu trời khi bake, {thuộc tính LightmapGI}) đọc từ main.tscn."""
+    items = flatten.scene(flatten.ROOT / "src" / "main" / "main.tscn")
+    world = items["MoiTruong"].props["@environment"].props
+    numbers = lambda text: [float(v) for v in text.partition("(")[2].rstrip(")").split(",")][:3]
+    ambient = tuple(linear(c) * float(world["ambient_light_energy"])
+                    for c in numbers(world["ambient_light_color"]))
+    gi = items["KhuNha/LightmapGI"].props
+    # Chế độ Custom Color không đổi sRGB sang tuyến tính (lightmap_gi.cpp)
+    sky = tuple(c * float(gi["environment_custom_energy"])
+                for c in numbers(gi["environment_custom_color"]))
+    return ambient, sky, gi
+
+
+def lightmap_texels(items):
+    """{node: số điểm lightmap}. BoxMesh theo primitive_meshes.cpp; .glb theo diện tích."""
+    text = (flatten.ROOT / "project.godot").read_text(encoding="utf-8")
+    size = float(re.search(r"primitive_meshes/texel_size=([\d.]+)", text).group(1))
+    made = {}
+    for item in items.values():
+        if not item.shown or item.props.get("gi_mode", "1") != "1":
+            continue
+        scale = item.number("gi_lightmap_texel_scale", 1)
+        if item.kind == "MeshInstance3D" and item.props["@mesh"].props.get("add_uv2") == "true":
+            x, y, z = flatten.size_of(item.props["@mesh"])
+            wide = int(max(1, (x + z) / size) + 4) * scale
+            tall = int(max(1, (2 * y + max(x, z)) / size) + 6) * scale
+            made[item.path] = (int(wide), int(tall))
+        elif item.kind == "glb" and item.source not in UNBAKED_MODELS:
+            # xatlas còn chừa lề quanh từng mảnh: các món nhiều thanh mảnh tốn hơn diện tích thật
+            area = glb_area(item.source, item.path.rpartition("/")[2])
+            side = max(16, math.sqrt(area / 0.05 ** 2 * 2.5)) * scale
+            made[item.path] = (math.ceil(side), math.ceil(side))
+    return made
+
+
+UNBAKED_MODELS = {"dep", "di_anh_thang", "di_anh_liec", "quat_tran"}    # như propgen/build.py
+
+
+def glb_area(model, child):
+    from ..propgen import preview
+    if model not in glb_area.cache:
+        surfaces, _ = preview.load(glb_info.MODELS / f"{model}.glb")
+        # load() trả các mặt theo thứ tự node, mỗi node đúng số vật liệu của nó
+        spread, at = {}, 0
+        for name, part in glb_info.parts(model).items():
+            total = 0.0
+            for points, _, _, _, corners, _ in surfaces[at:at + part.surfaces]:
+                for t in range(0, len(corners), 3):
+                    a, b, c = (points[i] for i in corners[t:t + 3])
+                    u, v = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]
+                    total += 0.5 * math.sqrt((u[1] * v[2] - u[2] * v[1]) ** 2
+                                             + (u[2] * v[0] - u[0] * v[2]) ** 2
+                                             + (u[0] * v[1] - u[1] * v[0]) ** 2)
+            spread[name] = total
+            at += part.surfaces
+        glb_area.cache[model] = spread
+    return glb_area.cache[model][child]
+
+
+glb_area.cache = {}
+
+UP, NORTH_FACE = (0, 1, 0), (0, 0, 1)
+SPOTS = [
+    ("sàn dưới đèn bắc phải", (2.9, 3.4, -5.0), UP), ("sàn dưới đèn bắc trái", (-4.2, 3.4, -5.0), UP),
+    ("sàn chỗ xuất phát", (0, 3.4, -5), UP), ("sàn đông bắc", (6, 3.4, -3), UP),
+    ("sàn đầu cầu thang", (6, 3.4, 0.5), UP), ("sàn tây, cạnh chuồng cọp", (-5.6, 3.4, 0), UP),
+    ("sàn trước cửa 206", (0, 3.4, 5.5), UP), ("sàn góc tây nam", (-5.7, 3.4, 5), UP),
+    ("sàn góc đông nam", (6.3, 3.4, 5), UP), ("tường bắc cạnh biển 204", (5.6, 5.0, -6), NORTH_FACE),
+    ("trần hành lang bắc", (0, 6.6, -5), (0, -1, 0)), ("sàn 203 giữa phòng", (-1, 3.4, -9), UP),
+    ("mặt bàn ăn", (1.2, 4.15, -9.4), UP), ("di ảnh", (-2.96, 4.94, -10), (1, 0, 0)),
+    ("sàn 203 góc sau", (0.3, 3.4, -12.4), UP), ("chiếu nghỉ", (10.5, 1.7, 0.5), UP),
+    ("chân cầu thang", (6.4, 0, 0.8), UP), ("giữa sân", (0, 0, 0), UP),
+    ("sân cạnh bàn trực", (-3.4, 0, 3.9), UP), ("trệt bắc", (0, 0, -5), UP),
+    ("tường tầng 4 bắc", (0, 11.5, -6), NORTH_FACE),
+]
+
+
+def budget(items):
+    """{khu: (tam giác, mặt phải vẽ, đèn)} nếu nhìn thấy hết; Godot còn bỏ thứ ngoài khung nhìn."""
+    from . import preview
+    made = {}
+    for area in ("san", "tang2"):
+        own = {p: i for p, i in items.items() if p.startswith(area + "/")}
+        drawn = [i for i in own.values() if i.shown and i.kind in ("glb", "MeshInstance3D")]
+        surfaces = sum(glb_info.parts(i.source)[i.path.rpartition("/")[2]].surfaces
+                       if i.kind == "glb" else 1 for i in drawn)
+        made[area] = (len(preview.triangles(own)), surfaces, len(lights(own)))
+    return made
+
+
+def main():
+    items = flatten.building()
+    ambient, sky, _ = settings()
+    bake = Bake(items, sky)
+    every = lights(items)
+    rng = random.Random(1)
+    show = lambda rgb: " ".join(f"{v:5.2f}" for v in rgb)
+    print(f"{'chỗ':28}{'trước bake (R G B)':22}{'sau bake: trực tiếp':22}{'dội và trời':22}")
+    for name, p, n in SPOTS:
+        before = list(ambient)
+        for light in every:
+            power, _, _ = light.reaches(p, n)
+            before = [a + power * c for a, c in zip(before, light.color)]
+        print(f"{name:28}{show(before):22}{show(bake.direct(p, n)):22}"
+              f"{show(bake.indirect(p, n, 400, rng)):22}")
+    sizes = lightmap_texels(items)
+    total = sum(a * b for a, b in sizes.values())
+    print(f"lightmap: {len(sizes)} lưới, {total / 1e6:.2f} triệu điểm, "
+          f"cạnh lớn nhất {max(max(s) for s in sizes.values())}")
+    for name, size in sorted(sizes.items(), key=lambda s: -s[1][0] * s[1][1])[:8]:
+        print(f"  {size[0]:5} x {size[1]:<5} {name}")
+    for area, (faces, surfaces, lamps) in budget(items).items():
+        print(f"{area}: {faces} tam giác, {surfaces} lượt vẽ, {lamps} đèn (mức trần, chưa bỏ gì)")
+
+
+if __name__ == "__main__":
+    main()

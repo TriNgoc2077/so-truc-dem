@@ -1,0 +1,485 @@
+"""Vẽ gần đúng tầng 2 đã bày đồ, để xem bố cục khi không có Godot.
+
+python3 -m tools.levelgen.preview                 -> docs/xem-truoc/tang2_*.png
+python3 -m tools.levelgen.preview /tmp hanh_lang   -> bản nhỏ của vài góc, bỏ tên là vẽ hết
+python3 -m tools.levelgen.preview /tmp hanh_lang --chua-bake
+
+Đọc các cảnh trong scenes/areas, dùng công thức đèn của Godot và bóng đổ của các khối
+hộp. KHÔNG phải hình của Godot: thiếu bóng của chi tiết nhỏ, phản chiếu, vết loang.
+"""
+import math
+import multiprocessing
+import random
+import sys
+from pathlib import Path
+
+from ..assetgen.textures import png
+from ..propgen import preview as models
+from . import flatten, light
+
+FORK = multiprocessing.get_context("fork")
+OUT = flatten.ROOT / "docs" / "xem-truoc"
+# (mắt, điểm nhìn, góc dọc). Mắt người chơi cao 1,6 m trên sàn; fov của game là 75.
+VIEWS = {
+    "xuat_phat": ((0.0, 5.0, -4.9), (-1.6, 4.4, 4.0), 75),
+    "hanh_lang": ((6.3, 5.0, -5.0), (-6.0, 4.4, -5.0), 65),
+    "bien_so": ((3.2, 5.3, -2.2), (3.2, 4.6, -6.0), 60),          # ảnh đối chiếu
+    "dep_206": ((1.8, 5.0, 4.3), (-0.1, 4.15, 5.8), 65),          # ảnh đối chiếu
+    "chuong_cop": ((-5.35, 5.0, 4.6), (-6.3, 4.5, -2.0), 72),
+    "goc_do": ((5.4, 5.0, -1.4), (6.2, 4.3, 6.0), 70),
+    "can_203": ((0.0, 5.0, -6.6), (0.0, 4.25, -10.8), 75),
+    "di_anh": ((-0.1, 5.0, -8.9), (-3.0, 4.6, -10.0), 60),
+    "ban_an": ((-0.4, 5.0, -8.2), (1.1, 4.05, -10.0), 62),
+    "gieng_troi": ((4.5, 6.2, 3.6), (-2.0, 1.5, -2.0), 75),       # ảnh đối chiếu
+    "san": ((2.9, 1.6, -2.6), (-2.6, 1.3, 4.6), 75),
+    "nhin_len": ((-1.5, 1.6, 2.6), (1.0, 9.0, -5.0), 80),
+    "cau_thang": ((5.3, 5.0, -0.6), (10.0, 3.6, -0.3), 70),
+}
+SHOWN = ("hanh_lang", "can_203", "san")
+FOG, FOG_DENSITY = (0.0045, 0.0070, 0.0152), 0.012
+ROUGH = {"gach_bong": 0.42, "xi_mang_uot": 0.24, "sat_son": 0.55, "go_cua": 0.6}
+
+
+# --- Lưới -------------------------------------------------------------------------------
+
+def tube(shape):
+    """Lưới thô cho hình cầu và hình trụ: (điểm, các tam giác)."""
+    x, y, _ = flatten.size_of(shape)
+    ball = shape.kind == "SphereMesh"
+    if ball:
+        rings = [(math.sin(math.pi * j / 6) * x / 2, -math.cos(math.pi * j / 6) * y / 2) for j in range(7)]
+    else:
+        rings = [(float(shape.props["bottom_radius"]), -y / 2), (float(shape.props["top_radius"]), y / 2)]
+    count = 14
+    spots = [(r * math.cos(math.tau * i / count), h, r * math.sin(math.tau * i / count))
+             for r, h in rings for i in range(count)]
+    faces = []
+    for j in range(len(rings) - 1):
+        for i in range(count):
+            a, b = j * count + i, j * count + (i + 1) % count
+            faces += [(a, b, a + count), (b, b + count, a + count)]
+    return spots, faces
+
+
+def triangles(items):
+    """[(ba điểm, ba normal, ba uv, ba màu, vật liệu)] của mọi thứ nhìn thấy được."""
+    found, cache = [], {}
+    for item in items.values():
+        if not item.shown or (item.kind != "glb" and item.kind != "MeshInstance3D"):
+            continue
+        frame = item.frame
+        turn = lambda n: models.unit(tuple(sum(frame[3 * i + k] * n[k] for k in range(3)) for i in range(3)))
+        owner = item.path.rpartition("/")[0]
+        if item.kind == "glb":
+            if item.source not in cache:
+                cache[item.source] = models.load(flatten.glb_info.MODELS / f"{item.source}.glb")
+            surfaces, images = cache[item.source]
+            at = 0
+            for name, part in flatten.glb_info.parts(item.source).items():
+                if name == item.path.rpartition("/")[2]:
+                    break
+                at += part.surfaces
+            for k, (points, normals, uvs, colours, corners, raw) in enumerate(
+                    surfaces[at:at + part.surfaces]):
+                pbr = raw["pbrMetallicRoughness"]
+                strength = raw.get("extensions", {}).get(
+                    "KHR_materials_emissive_strength", {}).get("emissiveStrength", 1)
+                made = {"base": pbr["baseColorFactor"][:3], "rough": pbr["roughnessFactor"],
+                        "metal": pbr["metallicFactor"], "owner": owner,
+                        "glow": tuple(v * strength for v in raw.get("emissiveFactor", (0, 0, 0))),
+                        "image": images[pbr["baseColorTexture"]["index"]]
+                        if "baseColorTexture" in pbr else None}
+                painted = item.props.get(f"@surface_material_override/{k}")
+                if painted:
+                    made |= {"base": colour_of(painted, "albedo_color"), "image": None}
+                spots, ways = [flatten.move(frame, p) for p in points], [turn(n) for n in normals]
+                for t in range(0, len(corners), 3):
+                    ids = corners[t:t + 3]
+                    found.append(([spots[i] for i in ids], [ways[i] for i in ids], [uvs[i] for i in ids],
+                                  [colours[i] for i in ids] if colours else None, made))
+            continue
+        mesh = item.props["@mesh"]
+        name = light.material_name(mesh)
+        made = {"base": (0.4, 0.4, 0.4), "rough": 0.8, "metal": 0.0, "owner": item.path,
+                "glow": (0, 0, 0), "image": None}
+        if name == "bong_gia":
+            made["shadow"] = True
+        elif name:
+            made |= {"tile": name, "rough": ROUGH.get(name, 0.85)}
+        else:
+            paint = flatten.link(mesh.props["material"], mesh.items)
+            made |= {"base": colour_of(paint, "albedo_color"),
+                     "rough": float(paint.props.get("roughness", 1)),
+                     "metal": float(paint.props.get("metallic", 0))}
+            if paint.props.get("emission_enabled") == "true":
+                power = float(paint.props["emission_energy_multiplier"])
+                made["glow"] = tuple(v * power for v in colour_of(paint, "emission"))
+        if mesh.kind in ("SphereMesh", "CylinderMesh"):
+            spots, faces = tube(mesh)
+            for ids in faces:
+                corners = [flatten.move(frame, spots[i]) for i in ids]
+                ways = [turn((spots[i][0], spots[i][1] if mesh.kind == "SphereMesh" else 0, spots[i][2]))
+                        for i in ids]
+                found.append((corners, ways, [(0, 0)] * 3, None, made))
+            continue
+        x, y, z = (v / 2 for v in flatten.size_of(mesh))
+        for axis in range(3):
+            for side in (-1, 1):
+                if mesh.kind == "PlaneMesh" and (axis, side) != (1, 1):
+                    continue
+                n = [0, 0, 0]
+                n[axis] = side
+                a, b = [k for k in range(3) if k != axis]
+                half = (x, y, z)
+                square = []
+                for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    p = [0, 0, 0]
+                    p[axis], p[a], p[b] = side * half[axis], u * half[a], v * half[b]
+                    square.append(flatten.move(frame, p))
+                uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
+                way = turn(n)
+                for ids in ((0, 1, 2), (0, 2, 3)):
+                    found.append(([square[i] for i in ids], [way] * 3, [uv[i] for i in ids], None, made))
+    return found
+
+
+def colour_of(resource, key):
+    return tuple(light.linear(float(v)) for v in
+                 resource.props[key].partition("(")[2].rstrip(")").split(",")[:3])
+
+
+# --- Ánh sáng gián tiếp trên lưới điểm ----------------------------------------------------
+
+SIDES = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+
+
+def rooms():
+    """Các khoảng trống không có tường bên trong: (góc nhỏ, góc lớn)."""
+    from .layout import STOREY as h
+    return [((-3, 3.4, -13), (3, 6.6, -6.2)), ((7, 0, -1.5), (11.2, 6.6, 1.5)),
+            *((( -7, k * h, -6), (7, (k + 1) * h - 0.2, 6)) for k in range(5))]
+
+
+class Volume:
+    def __init__(self, room, step=1.05):
+        self.low, self.high = room
+        self.count = [max(2, round((b - a) / step) + 1) for a, b in zip(self.low, self.high)]
+
+    def points(self):
+        for k in range(self.count[2]):
+            for j in range(self.count[1]):
+                for i in range(self.count[0]):
+                    yield tuple(a + (b - a) * (0.03 + 0.94 * n / (c - 1)) for a, b, n, c in
+                                zip(self.low, self.high, (i, j, k), self.count))
+
+    def holds(self, p):
+        return all(a - 0.03 <= v <= b + 0.03 for a, v, b in zip(self.low, p, self.high))
+
+    def look(self, p, n):
+        cell, part = [], []
+        for k in range(3):
+            at = (p[k] - self.low[k]) / (self.high[k] - self.low[k]) * (self.count[k] - 1)
+            i = min(self.count[k] - 2, max(0, int(at)))
+            cell.append(i)
+            part.append(min(1.0, max(0.0, at - i)))
+        out = [0.0, 0.0, 0.0]
+        faces = [(2 * k + (n[k] < 0), n[k] * n[k]) for k in range(3) if n[k]]
+        for corner in range(8):
+            i, j, l = (cell[k] + (corner >> k & 1) for k in range(3))
+            w = 1.0
+            for k in range(3):
+                w *= part[k] if corner >> k & 1 else 1 - part[k]
+            if w:
+                cube = self.data[(l * self.count[1] + j) * self.count[0] + i]
+                for side, share in faces:
+                    for c in range(3):
+                        out[c] += w * share * cube[side][c]
+        return out
+
+
+def gather(job):
+    seed, p = job
+    rng = random.Random(seed)
+    return [STATE["bake"].indirect(p, n, 40, rng) for n in SIDES]
+
+
+# --- Vẽ ---------------------------------------------------------------------------------
+
+STATE = {}
+
+
+def noise(a, b):
+    v = math.sin(a * 12.9898 + b * 78.233) * 43758.5453
+    return v - math.floor(v)
+
+
+def band(rows):
+    """Các hàng [y0, y1): (màu) từng điểm ảnh, sau khi tô đèn."""
+    y0, y1 = rows
+    w, h, eye, right, up, back, focal = STATE["camera"]
+    size = w * (y1 - y0)
+    depth, seen, shade = [1e9] * size, [None] * size, [1.0] * size
+    for index, (points, _, uvs, _, made) in enumerate(STATE["triangles"]):
+        flat = []
+        for p in points:
+            q = (p[0] - eye[0], p[1] - eye[1], p[2] - eye[2])
+            flat.append((q[0] * right[0] + q[1] * right[1] + q[2] * right[2],
+                         q[0] * up[0] + q[1] * up[1] + q[2] * up[2],
+                         -(q[0] * back[0] + q[1] * back[1] + q[2] * back[2])))
+        if max(v[2] for v in flat) < 0.05:
+            continue
+        # cắt ở mặt gần, giữ toạ độ trọng tâm của từng đỉnh
+        poly = [(flat[k], tuple(float(k == m) for m in range(3))) for k in range(3)]
+        if min(v[2] for v in flat) < 0.05:
+            cut = []
+            for (a, wa), (b, wb) in zip(poly, poly[1:] + poly[:1]):
+                if a[2] >= 0.05:
+                    cut.append((a, wa))
+                if (a[2] >= 0.05) != (b[2] >= 0.05):
+                    t = (0.05 - a[2]) / (b[2] - a[2])
+                    cut.append((tuple(u + t * (v - u) for u, v in zip(a, b)),
+                                tuple(u + t * (v - u) for u, v in zip(wa, wb))))
+            poly = cut
+        spots = [(w / 2 + v[0] * focal / v[2], h / 2 - v[1] * focal / v[2], v[2], share)
+                 for v, share in poly]
+        if max(s[1] for s in spots) < y0 or min(s[1] for s in spots) > y1 \
+                or max(s[0] for s in spots) < 0 or min(s[0] for s in spots) > w:
+            continue
+        shadow = made.get("shadow")
+        for k in range(1, len(spots) - 1):
+            (ax, ay, az, wa), (bx, by, bz, wb), (cx, cy, cz, wc) = spots[0], spots[k], spots[k + 1]
+            area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+            if abs(area) < 1e-9:
+                continue
+            for y in range(max(y0, math.ceil(min(ay, by, cy) - 0.5)),
+                           min(y1 - 1, math.floor(max(ay, by, cy) - 0.5)) + 1):
+                py = y + 0.5
+                # khoảng x trong tam giác ở hàng này
+                left, end = 1e9, -1e9
+                for (ux, uy), (vx, vy) in (((ax, ay), (bx, by)), ((bx, by), (cx, cy)), ((cx, cy), (ax, ay))):
+                    if (uy <= py) != (vy <= py):
+                        x = ux + (py - uy) / (vy - uy) * (vx - ux)
+                        left, end = min(left, x), max(end, x)
+                for x in range(max(0, math.ceil(left - 0.5)), min(w - 1, math.floor(end - 0.5)) + 1):
+                    px = x + 0.5
+                    a = ((bx - px) * (cy - py) - (by - py) * (cx - px)) / area
+                    b = ((cx - px) * (ay - py) - (cy - py) * (ax - px)) / area
+                    a, b, c = a / az, b / bz, (1 - a - b) / cz
+                    z = 1 / (a + b + c)
+                    at = (y - y0) * w + x
+                    if z >= depth[at]:
+                        continue
+                    a, b, c = a * z, b * z, c * z
+                    mix = [a * wa[m] + b * wb[m] + c * wc[m] for m in range(3)]
+                    if shadow:
+                        u = abs(2 * sum(s * q[0] for s, q in zip(mix, uvs)) - 1)
+                        v = abs(2 * sum(s * q[1] for s, q in zip(mix, uvs)) - 1)
+                        t = min(1.0, max(0.0, (0.97 - (u ** 2.6 + v ** 2.6) ** (1 / 2.6)) / 0.62))
+                        shade[at] = min(shade[at], 1 - 0.62 * t * t * (3 - 2 * t))
+                        continue
+                    depth[at], seen[at] = z, (index, mix)
+    out = []
+    for at in range(size):
+        x, y = at % w, y0 + at // w
+        ray = models.unit(tuple(right[k] * (x + 0.5 - w / 2) / focal + up[k] * (h / 2 - y - 0.5) / focal
+                                - back[k] for k in range(3)))
+        out.append(paint(ray, depth[at], seen[at], shade[at]))
+    return out
+
+
+def surface(p, n, made, mix, uvs, colours):
+    if "tile" in made:
+        width, height, rows, scale = STATE["tiles"][made["tile"]]
+        axis = max(range(3), key=lambda k: abs(n[k]))
+        u, v = {0: (p[2], -p[1]), 1: (p[0], p[2]), 2: (p[0], -p[1])}[axis]
+        colour = rows[int(v * scale[1] % 1 * height) % height][int(u * scale[0] % 1 * width) % width]
+        return tuple(a * b for a, b in zip(colour, scale[2]))
+    colour = made["base"]
+    if made["image"]:
+        width, height, rows = made["image"]
+        u, v = (sum(s * q[k] for s, q in zip(mix, uvs)) for k in range(2))
+        texel = rows[int(v % 1 * height) % height][int(u % 1 * width) % width]
+        colour = tuple(a * b for a, b in zip(colour, texel))
+    if colours:
+        colour = tuple(q * sum(s * c[k] for s, c in zip(mix, colours)) for k, q in enumerate(colour))
+    return colour
+
+
+def lit(p, n, made):
+    """Ánh sáng khuếch tán tới một điểm."""
+    total = [0.0, 0.0, 0.0]
+    spark = []
+    for lamp, near in STATE["lamps"]:
+        power, way, far = lamp.reaches(p, n)
+        if power < 2e-3:
+            continue
+        if STATE["baked"] and light.blocked([b for b in near if b[2] != made["owner"]],
+                                            tuple(a + 0.01 * b for a, b in zip(p, n)), way, far - 0.01):
+            continue
+        spark.append((power, way, lamp.color))
+        for k in range(3):
+            total[k] += power * lamp.color[k]
+    if STATE["baked"]:
+        away = tuple(a + 0.06 * b for a, b in zip(p, n))
+        for room in STATE["rooms"]:
+            if room.holds(away):
+                total = [a + b for a, b in zip(total, room.look(away, n))]
+                break
+    else:
+        total = [a + b for a, b in zip(total, STATE["ambient"])]
+    return total, spark
+
+
+def paint(ray, z, found, shade):
+    sky = tuple(a + (b - a) * max(0.0, 1 - abs(ray[1]) * 2.2) for a, b in
+                zip((0.0008, 0.0012, 0.0035), (0.0055, 0.0068, 0.017)))
+    if not found:
+        return sky
+    index, mix = found
+    points, ways, uvs, colours, made = STATE["triangles"][index]
+    p = tuple(sum(s * q[k] for s, q in zip(mix, points)) for k in range(3))
+    n = models.unit(tuple(sum(s * q[k] for s, q in zip(mix, ways)) for k in range(3)))
+    if sum(a * b for a, b in zip(n, ray)) > 0:
+        n = tuple(-v for v in n)
+    if any(made["glow"]):
+        colour = made["glow"]
+    else:
+        base = surface(p, n, made, mix, uvs, colours)
+        total, spark = lit(p, n, made)
+        metal, rough = made["metal"], made["rough"]
+        colour = [b * t * (1 - 0.7 * metal) for b, t in zip(base, total)]
+        power = 2 / max(0.06, rough) ** 4
+        for amount, way, tone in spark:
+            half = models.unit(tuple(a - b for a, b in zip(way, ray)))
+            gleam = (0.04 + 0.5 * metal) * (power + 8) / 25 * max(0, sum(
+                a * b for a, b in zip(n, half))) ** power
+            for k in range(3):
+                colour[k] += min(1.5, gleam) * amount * tone[k] * (base[k] * 2 if metal > 0.5 else 1)
+        if made.get("tile") == "xi_mang_uot" and n[1] > 0.9:        # sân ướt soi tường và đèn
+            bounce = models.unit((ray[0] + 0.07 * (noise(p[0], p[2]) - 0.5), -ray[1],
+                                  ray[2] + 0.07 * (noise(p[2], p[0]) - 0.5)))
+            mirror = 0.05 + 0.75 * (1 + ray[1]) ** 4
+            other = light.hit(STATE["walls"], p, bounce)
+            if other:
+                spot = tuple(a + other[0] * b for a, b in zip(p, bounce))
+                shine = [a * b for a, b in zip(other[1][2], lit(spot, other[2], {"owner": None})[0])]
+            else:
+                shine = (0.0055, 0.0068, 0.017)
+            colour = [a + mirror * b for a, b in zip(colour, shine)]
+        colour = [v * shade for v in colour]
+    haze = 1 - math.exp(-z * FOG_DENSITY)
+    return tuple(a + (b - a) * haze for a, b in zip(colour, FOG))
+
+
+def filmic(x):
+    x *= 2.0
+    f = lambda v: (v * (0.22 * v + 0.03) + 0.002) / (v * (0.22 * v + 0.30) + 0.06) - 0.01 / 0.30
+    return max(0.0, f(x) / f(8.0))
+
+
+def blur(field, w, h, r):
+    """Trung bình trượt hai chiều cho một kênh."""
+    for along, step, lines, jump in ((w, 1, h, w), (h, w, w, 1)):
+        out = [0.0] * len(field)
+        for i in range(lines):
+            at = i * jump
+            line = field[at:at + along * step:step]
+            pad = [0.0] * r + line + [0.0] * (r + 1)
+            total = sum(pad[:2 * r])
+            for k in range(along):
+                total += pad[k + 2 * r]
+                out[at + k * step] = total / (2 * r + 1)
+                total -= pad[k]
+        field = out
+    return field
+
+
+def prepare(baked=True):
+    """Đọc cảnh và dò ánh sáng gián tiếp một lần, dùng chung cho mọi góc nhìn."""
+    items = flatten.building()
+    ambient, sky, _ = light.settings()
+    STATE.update(baked=baked, ambient=ambient, triangles=triangles(items))
+    STATE["tiles"] = {}
+    for tile in light.ALBEDO:
+        source = tile.removesuffix("_uot")
+        text = (flatten.ROOT / "assets" / "materials" / f"{tile}.tres").read_text(encoding="utf-8")
+        _, _, parts = flatten.read(flatten.ROOT / "assets" / "materials" / f"{tile}.tres")
+        props = parts[""].props
+        scale = [float(v) for v in props["uv1_scale"][8:-1].split(",")]
+        tint = colour_of(parts[""], "albedo_color") if "albedo_color" in text else (1, 1, 1)
+        image = models.unpack((flatten.ROOT / "assets" / "textures" / f"{source}_mau.png").read_bytes())
+        STATE["tiles"][tile] = (*image, (scale[0], scale[1], tint))
+    bake = light.Bake(items, sky)
+    STATE.update(bake=bake, walls=bake.boxes)
+    # bóng: mọi hộp của khung nhà kể cả lan can, và hộp chắn của đồ vật
+    casters = []
+    for item in items.values():
+        mesh = item.props.get("@mesh")
+        if item.kind == "MeshInstance3D" and item.shown and mesh.kind == "BoxMesh" \
+                and item.props.get("gi_mode", "1") == "1":
+            casters.append((*flatten.bounds(item), item.path))
+        elif item.kind == "CollisionShape3D" and "/Do/than/" in item.path \
+                and not item.path.endswith(("chuong_cop", "ban_tho", "ban_tho_goc")):
+            owner = item.path.replace("/than/", "/")
+            casters.append((*flatten.bounds(item), owner.rstrip("_123") if owner[-2:] in ("_2", "_3") else owner))
+    STATE["lamps"] = [(lamp, [c for c in casters if all(
+        c[0][k] - lamp.reach < lamp.at[k] < c[1][k] + lamp.reach for k in range(3))])
+        for lamp in light.lights(items)]
+    volumes = [Volume(room) for room in rooms()]
+    with FORK.Pool() as pool:
+        if baked:
+            jobs = [(n, p) for n, p in enumerate(p for v in volumes for p in v.points())]
+            data = pool.map(gather, jobs, chunksize=40)
+            at = 0
+            for v in volumes:
+                count = v.count[0] * v.count[1] * v.count[2]
+                v.data = data[at:at + count]
+                at += count
+    STATE["rooms"] = volumes
+
+
+def draw(name, width, height, fine=1):
+    eye, target, fov = VIEWS[name]
+    back = models.unit(models.sub(eye, target))
+    right = models.unit(models.cross((0, 1, 0), back))
+    w, h = width * fine, height * fine
+    STATE["camera"] = (w, h, eye, right, models.cross(back, right), back,
+                       h / 2 / math.tan(math.radians(fov) / 2))
+    step = 6
+    with FORK.Pool() as pool:
+        rows = pool.map(band, [(y, min(h, y + step)) for y in range(0, h, step)], chunksize=1)
+    image = [pixel for part in rows for pixel in part]
+    if fine > 1:
+        image = [tuple(sum(min(4.0, image[(y * fine + j) * w + x * fine + i][k]) for j in range(fine)
+                           for i in range(fine)) / fine ** 2 for k in range(3))
+                 for y in range(height) for x in range(width)]
+    halo = []
+    for k in range(3):
+        bright = [max(0.0, min(6.0, p[k]) - 1.0) for p in image]
+        soft = blur(blur(bright, width, height, max(1, width // 160)), width, height, max(1, width // 160))
+        wide = blur(blur(bright, width, height, width // 45), width, height, width // 45)
+        halo.append([0.35 * a + 0.35 * b for a, b in zip(soft, wide)])
+    out = bytearray()
+    for i, pixel in enumerate(image):
+        for k in range(3):
+            v = min(1.0, filmic(pixel[k] + halo[k][i]))
+            out.append(round(255 * (v * 12.92 if v < 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055)))
+    return png(width, height, 3, bytes(out))
+
+
+def main(arguments):
+    prepare("--chua-bake" not in arguments)
+    names = [a for a in arguments if not a.startswith("--")]
+    if names:
+        folder = Path(names.pop(0))
+        for name in names or VIEWS:
+            (folder / f"{name}.png").write_bytes(draw(name, 640, 360))
+        return
+    for name in SHOWN:
+        path = OUT / f"tang2_{name}.png"
+        path.write_bytes(draw(name, 960, 540, fine=2))
+        print(f"{path.relative_to(flatten.ROOT)}: {path.stat().st_size / 1e6:.2f} MB")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
