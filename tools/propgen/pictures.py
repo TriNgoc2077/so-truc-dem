@@ -98,9 +98,9 @@ def arc(x, y, radius, start, end, steps=10, squash=1.0):
 
 # --- Chân dung --------------------------------------------------------------------------
 
-PHOTO = (0.46, 0.60)                    # phần ảnh thấy được trong khung, mét
-EYE_X, EYE_Y, EYE_HALF = 0.072, 0.034, 0.047
-IRIS, GAZE = 0.0225, 0.0265             # bán kính tròng, độ lệch khi liếc
+PHOTO = (0.385, 0.502)                   # phần ảnh thấy được trong khung, mét
+EYE_X, EYE_Y, EYE_HALF = 0.073, 0.034, 0.050
+IRIS, GAZE = 0.0230, 0.0290             # bán kính tròng, độ lệch khi liếc
 
 
 def jaw(y):
@@ -170,7 +170,7 @@ def portrait(gaze):
     half_light = (-0.27, 0.28, 0.92)
     out = []
     for j in range(n):
-        y = (0.5 - (j + 0.5) / n) * tall + 0.012
+        y = (0.5 - (j + 0.5) / n) * tall + 0.020
         for i in range(n):
             x = ((i + 0.5) / n - 0.5) * wide
             side, k = abs(x), j * n + i

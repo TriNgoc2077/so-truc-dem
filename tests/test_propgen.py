@@ -284,6 +284,8 @@ class ModelTest(unittest.TestCase):
             lit = [m.json["materials"][p["material"]] for node, _,
                    p in m.surfaces() if node == part]
             self.assertTrue(any(any(material.get("emissiveFactor", (0,))) for material in lit))
+        candles = model("ban_tho").points("den_do")            # chỉ có hai cây đèn, không lẫn nhang
+        self.assertTrue(all(0.12 < abs(x) < 0.15 for x, _, _ in candles))
 
     def test_doors_fit_the_opening(self):
         for name in ("cua_go", "khung_cua"):
@@ -337,7 +339,7 @@ class ModelTest(unittest.TestCase):
             rows.append(image)
         moved = [(x, y, abs(p - q)) for y, (one, two) in enumerate(zip(*rows))
                  for x, (p, q) in enumerate(zip(one, two)) if p != q]
-        self.assertTrue(all(0.38 < y / size < 0.54 and 0.2 < x / size < 0.8 for x, y, _ in moved))
+        self.assertTrue(all(0.38 < y / size < 0.54 and 0.17 < x / size < 0.83 for x, y, _ in moved))
         self.assertGreater(sum(d > 80 for _, _, d in moved), 1500)
 
 

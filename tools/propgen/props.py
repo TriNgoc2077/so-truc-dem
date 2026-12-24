@@ -423,7 +423,7 @@ def ban_tho():
                           h in ((1, 0.115), (1.7, 0.20), (3.0, 0.36)))
         out.add("do_tho", stub, rod(foot, mid, 0.0014, 5))
         out.add("do_tho", stick, rod(mid, tip, 0.0021, 5))
-        out.add("den_do", Material("dau_nhang", "ff7a30", 0.9, glow="ff5a1c", power=3.0),
+        out.add("do_tho", Material("dau_nhang", "ff7a30", 0.9, glow="ff5a1c", power=3.0),
                 m.ball(0.0030, 6, 4).move(*tip))
 
     # mâm quả bên trái
@@ -611,6 +611,7 @@ def slipper(side):
     def put(p, h):
         return arch(clamp(p[0]), clamp(p[1]), h)
     pitch_u, pitch_v = 1 / across, 1 / (along - 0.5 + 0.75)
+    rims = {}                                                    # cạnh ô -> số lần gặp
     for r in range(along):
         for q in range(across + r % 2):
             cx = (q + (0.5 if r % 2 == 0 else 0.0)) * pitch_u
@@ -625,6 +626,8 @@ def slipper(side):
                 # k tăng thì đi ngược chiều kim đồng hồ khi nhìn từ trên với v hướng ra xa;
                 # v ở đây là +z nên nhìn từ ngoài phải đảo lại
                 a0, a1, b0, b1 = hexa[k], hexa[n], hole[k], hole[n]
+                key = tuple(sorted((round(a, 6), round(b, 6)) for a, b in (a0, a1)))
+                rims.setdefault(key, []).append((a0, a1))
                 if half_cell:                                    # ô bị mép quai cắt: để đặc
                     mid = (cx, cy)
                     for p, q, h in ((a1, a0, thick), (a0, a1, 0)):
@@ -633,6 +636,10 @@ def slipper(side):
                 strap.quad(put(a1, thick), put(a0, thick), put(b0, thick), put(b1, thick))
                 strap.quad(put(b1, thick), put(b0, thick), put(b0, 0), put(b1, 0))
                 strap.quad(put(a0, 0), put(a1, 0), put(b1, 0), put(b0, 0))
+    for found in rims.values():                                  # bịt thành ngoài của tấm quai
+        if len(found) == 1:
+            a0, a1 = found[0]
+            strap.quad(put(a0, thick), put(a1, thick), put(a1, 0), put(a0, 0))
     # nẹp viền hai mép trước sau, che đường ziczac của các ô
     for v in (0.0, 1.0):
         path = [arch(i / 28, v, thick / 2) for i in range(29)]
@@ -1234,8 +1241,9 @@ def tham_chan():
         for (a0, h0), (a1, h1) in zip(section, section[1:]):
             for i in range(count):
                 k = (i + 1) % count
-                puff = lambda j, h: (h + (0.0025 * (1 if j % 2 else -1) if h > 0.005 else 0)
-                                     + 0.0015 * math.sin(j * 0.9 + ring))
+                # mép hai vòng kề nhau cùng độ cao nên không hở
+                puff = lambda j, h: h if h < 0.005 else \
+                    h + 0.0025 * (1 if j % 2 else -1) + 0.0015 * math.sin(j * 0.9 + ring)
                 braid.quad(spot(ring, i, a1, puff(i, h1)), spot(ring, i, a0, puff(i, h0)),
                            spot(ring, k, a0, puff(k, h0)), spot(ring, k, a1, puff(k, h1)))
         def weave(p, dye=dye, other=other, ring=ring):
@@ -1249,9 +1257,9 @@ def tham_chan():
     r = turns
     for i in range(count):
         k = (i + 1) % count
-        edge.quad(spot(r, k, 0, 0), spot(r, i, 0, 0),
-                  spot(r, i, 0, 0.003 + 0.0015 * math.sin(i * 0.9 + turns - 1)),
-                  spot(r, k, 0, 0.003 + 0.0015 * math.sin(k * 0.9 + turns - 1)))
+        edge.quad(spot(r, k, 0, 0), spot(r, i, 0, 0), spot(r, i, 0, 0.003), spot(r, k, 0, 0.003))
+    for i in range(1, count - 1):                                # mặt dưới
+        edge.tri(spot(r, 0, 0, 0), spot(r, i, 0, 0), spot(r, i + 1, 0, 0))
     out.add("than", Material("vai_vun", "ffffff", 1.0), *lumps, edge.paint(lambda p: 0.08))
     return out
 
