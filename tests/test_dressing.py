@@ -274,7 +274,8 @@ class DressingTest(unittest.TestCase):
             self.assertLess(math.dist(front, inward), 1e-4, number)
 
     def test_door_304_can_vanish_whole(self):
-        # Ẩn một node là mất cửa, biển số, bóng và va chạm; không gì của cửa nằm ngoài node đó.
+        # Cửa, biển số, bóng và va chạm đều nằm trong một node, không gì của cửa ở ngoài.
+        # Ẩn node không tắt va chạm: sai lệch mat_cua_304 phải tự tắt Than/Khoi.
         inside = {p.removeprefix("tang3/Do/cua_304/"): i for p, i in self.items.items()
                   if p.startswith("tang3/Do/cua_304/")}
         for child in ("Canh/than", "Than/Khoi", "bong_cua_304", "bien_304/Tam", "bien_304/So"):

@@ -89,9 +89,20 @@ Khối nhà là hình hộp đã có bề mặt, và tầng 2 đã **bày đồ,
 vàng bong lộ lớp xanh cũ, cầu thang và sân xi măng nứt, lan can sắt sơn xanh tróc gỉ, cửa ván sơn nâu mòn.
 Hành lang có đèn huỳnh quang ám xanh, giữa các đèn là quãng tối; góc đông nam có bàn thờ hắt đỏ; góc tây nam có
 một ống đèn sắp hỏng, chớp vài cái rồi yên. Dưới sân bóng tròn vàng, nền sân ướt. Căn 203 là nhà cụ Tư: đèn treo
-trên mâm cơm hai người. Cửa đóng không mở được. Các tầng trên và mặt trệt còn sơ sài, chưa tới lượt.
+trên mâm cơm hai người. Cửa đóng không mở được.
 
-Hình phác ở `docs\xem-truoc\tang2_*.png` do một script vẽ gần đúng, **không phải hình của Godot**, chỉ để biết bố cục.
+**Tầng 3, 4, 5 đi được hết** (theo cầu thang phía đông), chưa có cổng nào chặn, mỗi tầng một kiểu:
+
+- **Tầng 3** còn đông người ở: chuồng cọp sáng đèn, bàn cờ, nhiều dép và ghế. Căn 303 là nhà thợ may, áo cưới dở
+  trên ma-nơ-canh giữa phòng.
+- **Tầng 4** bỏ hoang nửa phía nam: gạch vỡ, ba cửa đóng ván, không đèn nào cháy; phía bắc còn một ống đèn và bàn thờ
+  đỏ. Căn 403 gần như trống, có vạch đo chiều cao trẻ con bằng bút chì trên tường bên trái cửa.
+- **Tầng 5** ngăn nắp và im. Căn 503 có hai mảng tường dán kín ảnh và một bàn trực giống bàn của bạn.
+- Cầu thang lên tiếp tới buồng thang trên mái; cửa sắt ra sân thượng đang khoá.
+
+Ba căn này mới có vài món chính, và chưa có sai lệch nào ở tầng 3 đến 5. Cửa 503 cố ý chưa có biển số. Mặt trệt còn sơ sài.
+
+Hình phác ở `docs\xem-truoc\` (`tang2_*`, `tang3_*`, `tang4_*`, `tang5_*`, `gieng_troi_nhin_len.png`) do một script vẽ gần đúng, **không phải hình của Godot**, chỉ để biết bố cục.
 
 **Trước khi bake** (mục 6, "Bake ánh sáng"): thấy đủ mọi thứ nhưng đèn đi xuyên tường, không có bóng, góc nào cũng
 hơi xanh đều; đồ vật có vẻ nổi. **Sau khi bake:** góc tối hẳn lại, đèn có bóng mềm, tường gần đèn đỏ và vàng hắt
@@ -108,14 +119,18 @@ Bạn bắt đầu ở hành lang tầng 2, nhìn ra giếng trời. Cầu thang
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 36`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Nạp file:** có dòng `LOAD OK 45`, và không có dòng nào bắt đầu bằng `FAIL`.
 - [ ] **Test:** có dòng `PASS 31`. Không thấy dòng này, hoặc số khác 31, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, và giếng trời.
 - [ ] **Đo:** có dòng `BENCH`. Lần đầu là số trước bake.
 - [ ] **Cầu thang:** bạn bắt đầu ở tầng 2, nên trước hết đi cầu thang phía đông **xuống sân**, rồi đi lên lại.
       Cả hai chiều không bị khựng.
-- [ ] **Lan can:** cố lọt qua lan can quanh giếng trời và chỗ đầu cầu thang tầng 2: không rơi xuống.
+- [ ] **Lên hết toà nhà:** đi cầu thang từ sân lên tới cửa sắt trên mái rồi xuống lại, thử cả chạy: không khựng ở
+      chiếu nghỉ hay đầu thang, không cụng đầu, không chỗ nào hụt chân. Cửa sắt trên mái không mở, không lọt qua.
+- [ ] **Lan can:** ở **mỗi tầng** cố lọt qua lan can quanh giếng trời; trên cùng cố lọt qua lan can cạnh cửa sắt:
+      không rơi xuống.
+- [ ] **Căn 303, 403, 503:** cửa mở, vào được, đi quanh đồ đạc không bị kẹt.
 - [ ] **Căn 203:** vào được (cửa đang mở nằm ngay sau lưng bạn lúc bắt đầu).
 
 ### Bề mặt
@@ -133,6 +148,10 @@ Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ả
 - [ ] Ván cửa chạy dọc, không nằm ngang.
 
 ### Bake ánh sáng (một lần, làm sau khi chạy xong lệnh kiểm tra lần đầu)
+
+**Bản bake của mốc 1 không dùng được nữa**: khung nhà, đồ và đèn đã đổi. Nếu chép `main.lmbake` hay `main*.exr` cũ sang
+thì xóa đi. Mốc 2 còn thêm khu mới, nên bản bake để giữ lại là bản làm **sau khi xong cả mốc 2**, bake lại từ đầu;
+bake bây giờ chỉ để xem thử ánh sáng.
 
 Bake là để Godot tính sẵn ánh sáng và bóng rồi ghi vào file. Ước chừng vài phút tới nửa giờ trên GTX 1650 (chưa đo).
 
@@ -189,12 +208,26 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 - [ ] Bóng dưới dép và ghế nhựa mềm, không nhấp nháy, không lộ viền vuông.
 - [ ] Đi lại gần rồi lùi xa các món nhỏ: có thấy chúng hiện ra, biến mất đột ngột không.
 
+### Đi dạo tầng 3, 4, 5 (tắt đèn pin mà đi)
+
+- [ ] Ba tầng nhìn khác nhau rõ, không có cảm giác một tầng chép ra ba lần. Tầng nào thích nhất, tầng nào chán.
+- [ ] Đứng giữa sân nhìn lên, và đứng ở lan can tầng 5 nhìn xuống: đủ bốn tầng, không tường nào nhấp nháy, thiếu hay
+      vẽ chồng. Lướt nhanh chuột: không mảng tường hay lan can nào biến mất rồi hiện lại.
+- [ ] Hành lang nam tầng 4 tối nhưng vẫn thấy đường đi; gạch vỡ không làm khựng chân, không nhấp nháy trên sàn.
+- [ ] Ống đèn đã chết nhìn xám, không phát sáng, không ù.
+- [ ] Biển số: 301 đến 307, 401 đến 407, 501 đến 507, trừ 503. Chữ đọc xuôi, đúng cửa.
+- [ ] Căn 303: máy khâu, bàn cắt, áo cưới. Căn 403: tìm được vạch chiều cao. Căn 503: ảnh trên tường đúng chiều.
+- [ ] Vào căn 303, 403, 503: tiếng mưa nhỏ và đục lại, bước ra thì rõ lại, như căn 203.
+- [ ] Bậc thang: chân không lún hay lơ lửng rõ rệt; lan can trên cùng có trụ ở hai đầu.
+
 ### Đồ vật
 
-19 món nằm trong `assets\models\`, xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
+24 món nằm trong `assets\models\`; 19 món đầu xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
 Muốn xem riêng: mở dự án bằng Godot, bấm đúp một file `.glb` trong khung FileSystem.
 
-- [ ] Bước nhập tài nguyên không có dòng lỗi nào nhắc tới `assets/models`.
+- [ ] Bước nhập tài nguyên không có dòng lỗi nào nhắc tới `assets/models` hay `assets/khung`.
+- [ ] Tường, bậc thang, lan can đều **nhìn thấy**. Chỗ nào vô hình mà vẫn chặn người, hoặc màu trắng trơn, là lưới gộp trong
+      `assets\khung\` nhập hỏng: ghi lại tầng nào, mặt nào.
 - [ ] Mở `dep`, `ban_tho`, `di_anh_liec`: có màu và hình vẽ như ảnh xem trước, không chỗ nào thủng hay lộn mặt.
 - [ ] Trong `assets\models\` không có thêm file `.png` nào sau khi nhập (có thì cài đặt `.glb.import` không được dùng).
 
@@ -341,7 +374,7 @@ Trong bản chép phải có:
 
 - thư mục ẩn `.git` (trong File Explorer: bật View > Hidden items để thấy);
 - `src\main\main.tscn` đã bake, `src\main\main.lmbake`, các ảnh `src\main\main*.exr` và file `main*.exr.import`;
-- các file `assets\models\*.unwrap_cache`;
+- các file `assets\models\*.unwrap_cache` và `assets\khung\*.unwrap_cache`;
 - bốn ảnh `assets\reference\*.jpg` và file `.jpg.import` đi kèm;
 - các file `*.gd.uid` Godot tạo cạnh mỗi script, các file `.import` và `project.godot` (Godot có thể đã ghi lại);
 - `ket-qua.txt` và `ket-qua-truoc-bake.txt`.
@@ -367,6 +400,8 @@ Trước và sau bake: đẹp hơn / xấu hơn ở chỗ nào:
 Cầu thang lên xuống: đạt / không, vì ...
 Lan can: đạt / không, vì ...
 Căn 203: đạt / không, vì ...
+Lên tới mái và xuống lại: đạt / không, vì ...
+Tầng 3 / 4 / 5: thích / chán chỗ nào:
 Một lượt chơi trọn (ca làm quen, đêm 1): đạt / không, vì ...
 Các trường hợp khó của sổ: đạt / không, vì ...
 Ảnh đối chiếu (gửi kèm 4 file): rõ / không rõ, vì ...

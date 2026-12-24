@@ -4,7 +4,8 @@ Tầng 3 còn đông người ở; tầng 4 bỏ hoang nửa phía nam; tầng 5
 vài món đủ để nhận ra là nhà ai, truyện đầy đủ tới ở mốc 4.
 
 CHỪA RA cho các sai lệch trong data/anomalies.json, đừng bày ở đây:
-- 304: cửa có node riêng `cua_304` (ẩn node là mất cửa, biển, bóng và va chạm); tấm thảm ở ngoài.
+- 304: cửa có node riêng `cua_304` gồm cửa, biển, bóng và va chạm; tấm thảm ở ngoài. Ẩn node chỉ mất phần
+  nhìn thấy: phải tắt thêm shape `Than/Khoi` thì va chạm mới mất.
 - 306: chậu cây cạnh cửa, chỗ POT_306 và trần ngay trên nó.
 - Tầng 4: trần hành lang; hai ghế nhỏ quanh CHAIRS_403; tivi trên tủ `tu_tivi_403`.
 - 503: biển số; mâm cơm trên bàn `ban_503`.
