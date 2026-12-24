@@ -166,6 +166,63 @@ size = Vector3(0.2, 3.4, 3.4)
 [sub_resource type="BoxShape3D" id="shape_vach_thang_4"]
 size = Vector3(2.8, 3.4, 0.2)
 
+[sub_resource type="BoxOccluder3D" id="che_01"]
+size = Vector3(6.36, 0.11, 9.16)
+
+[sub_resource type="BoxOccluder3D" id="che_02"]
+size = Vector3(14.36, 3.36, 0.16)
+
+[sub_resource type="BoxOccluder3D" id="che_03"]
+size = Vector3(0.16, 3.36, 12.36)
+
+[sub_resource type="BoxOccluder3D" id="che_04"]
+size = Vector3(14.36, 0.11, 2.16)
+
+[sub_resource type="BoxOccluder3D" id="che_05"]
+size = Vector3(14.36, 0.11, 2.16)
+
+[sub_resource type="BoxOccluder3D" id="che_06"]
+size = Vector3(2.16, 0.11, 12.36)
+
+[sub_resource type="BoxOccluder3D" id="che_07"]
+size = Vector3(1.96, 0.11, 12.36)
+
+[sub_resource type="BoxOccluder3D" id="che_08"]
+size = Vector3(0.16, 3.36, 7.16)
+
+[sub_resource type="BoxOccluder3D" id="che_09"]
+size = Vector3(0.16, 3.36, 7.16)
+
+[sub_resource type="BoxOccluder3D" id="che_10"]
+size = Vector3(6.71, 3.36, 0.16)
+
+[sub_resource type="BoxOccluder3D" id="che_11"]
+size = Vector3(6.71, 3.36, 0.16)
+
+[sub_resource type="BoxOccluder3D" id="che_12"]
+size = Vector3(6.36, 3.36, 0.16)
+
+[sub_resource type="BoxOccluder3D" id="che_13"]
+size = Vector3(0.16, 3.36, 4.66)
+
+[sub_resource type="BoxOccluder3D" id="che_14"]
+size = Vector3(0.16, 3.36, 4.66)
+
+[sub_resource type="BoxOccluder3D" id="che_15"]
+size = Vector3(4.36, 3.36, 0.16)
+
+[sub_resource type="BoxOccluder3D" id="che_16"]
+size = Vector3(4.36, 3.36, 0.16)
+
+[sub_resource type="BoxOccluder3D" id="che_17"]
+size = Vector3(0.16, 3.36, 3.36)
+
+[sub_resource type="BoxOccluder3D" id="che_18"]
+size = Vector3(2.76, 3.36, 0.16)
+
+[sub_resource type="BoxOccluder3D" id="che_19"]
+size = Vector3(1.36, 0.16, 2.96)
+
 [sub_resource type="BoxShape3D" id="shape_cong_tang5_Chan"]
 size = Vector3(1.4, 2.1, 0.1)
 
@@ -414,6 +471,84 @@ metadata/vat_lieu = "sat_son"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 10.9, 0)
 shape = SubResource("shape_chan_gieng_4_dong")
 metadata/vat_lieu = "sat_son"
+
+[node name="CheKhuat" type="Node3D" parent="."]
+
+[node name="che_01" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.475, -8.6)
+occluder = SubResource("che_01")
+
+[node name="che_02" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.9, 6.1)
+occluder = SubResource("che_02")
+
+[node name="che_03" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 11.9, 0)
+occluder = SubResource("che_03")
+
+[node name="che_04" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.475, -5.1)
+occluder = SubResource("che_04")
+
+[node name="che_05" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.475, 5.1)
+occluder = SubResource("che_05")
+
+[node name="che_06" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 13.475, 0)
+occluder = SubResource("che_06")
+
+[node name="che_07" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 13.475, 0)
+occluder = SubResource("che_07")
+
+[node name="che_08" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 11.9, -9.6)
+occluder = SubResource("che_08")
+
+[node name="che_09" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 11.9, -9.6)
+occluder = SubResource("che_09")
+
+[node name="che_10" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.825, 11.9, -6.1)
+occluder = SubResource("che_10")
+
+[node name="che_11" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.825, 11.9, -6.1)
+occluder = SubResource("che_11")
+
+[node name="che_12" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.9, -13.1)
+occluder = SubResource("che_12")
+
+[node name="che_13" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 11.9, -3.85)
+occluder = SubResource("che_13")
+
+[node name="che_14" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 11.9, 3.85)
+occluder = SubResource("che_14")
+
+[node name="che_15" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 11.9, -1.6)
+occluder = SubResource("che_15")
+
+[node name="che_16" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 11.9, 1.6)
+occluder = SubResource("che_16")
+
+[node name="che_17" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 11.9, 0)
+occluder = SubResource("che_17")
+
+[node name="che_18" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 9.6, 0)
+occluder = SubResource("che_18")
+
+[node name="che_19" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 8.4, 0)
+occluder = SubResource("che_19")
 
 [node name="cong_tang5" parent="." instance=ExtResource("cong")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.1, 10.2, 0.8)

@@ -138,7 +138,7 @@ def bounds(item):
         part = glb_info.parts(item.source)[item.path.rpartition("/")[2]]
         low, high = part.low, part.high
     else:
-        shape = item.props.get("@mesh") or item.props.get("@shape")
+        shape = item.props.get("@mesh") or item.props.get("@shape") or item.props.get("@occluder")
         if not shape:
             return None
         size = size_of(shape)
@@ -159,7 +159,7 @@ def shell_boxes(item):
 
 def size_of(shape):
     get = lambda key, default: float(shape.props.get(key, default))
-    if shape.kind in ("BoxMesh", "BoxShape3D"):
+    if shape.kind in ("BoxMesh", "BoxShape3D", "BoxOccluder3D"):
         return tuple(map(float, re.findall(r"-?[\d.e]+", shape.props["size"].partition("(")[2])))
     if shape.kind == "SphereMesh":
         wide = 2 * get("radius", 0.5)

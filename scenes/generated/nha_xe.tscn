@@ -125,6 +125,18 @@ size = Vector3(0.24, 2.58, 0.24)
 [sub_resource type="BoxShape3D" id="shape_cot_nha_xe_3b"]
 size = Vector3(0.24, 2.58, 0.24)
 
+[sub_resource type="BoxOccluder3D" id="che_01"]
+size = Vector3(9.96, 0.16, 12.36)
+
+[sub_resource type="BoxOccluder3D" id="che_02"]
+size = Vector3(0.16, 2.96, 12.36)
+
+[sub_resource type="BoxOccluder3D" id="che_03"]
+size = Vector3(9.96, 2.96, 0.16)
+
+[sub_resource type="BoxOccluder3D" id="che_04"]
+size = Vector3(9.96, 2.96, 0.16)
+
 [node name="NhaXe" type="Node3D"]
 
 [node name="Gop" parent="." instance=ExtResource("gop")]
@@ -274,5 +286,23 @@ metadata/vat_lieu = "tuong_voi"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.9, 1.29, 2.6)
 shape = SubResource("shape_cot_nha_xe_3b")
 metadata/vat_lieu = "tuong_voi"
+
+[node name="CheKhuat" type="Node3D" parent="."]
+
+[node name="che_01" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 2.9, 0)
+occluder = SubResource("che_01")
+
+[node name="che_02" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.1, 1.5, 0)
+occluder = SubResource("che_02")
+
+[node name="che_03" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 1.5, -6.1)
+occluder = SubResource("che_03")
+
+[node name="che_04" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 1.5, 6.1)
+occluder = SubResource("che_04")
 
 [editable path="Gop"]

@@ -1,7 +1,7 @@
 """Ghi danh sách Box thành nội dung file cảnh .tscn của Godot 4."""
 import math
 
-from . import batch
+from . import batch, occlude
 from .geometry import GATE_BAR, GATE_FOLDED, GATE_THICK
 
 MATERIAL_PATH = "res://assets/materials/{}.tres"
@@ -60,6 +60,8 @@ def render(root_name, boxes, area="", gates=()):
 
     Khối có `batch` nằm trong khung_<khu>.glb, đặt ở node `Gop`; ở đây chỉ gắn vật liệu cho nó.
 
+    Vật che khuất nằm dưới `CheKhuat` (occlude.py).
+
     Mỗi khối va chạm là một shape con mang tên khối; metadata `vat_lieu` để sau
     này biết người chơi đang giẫm lên mặt gì.
     """
@@ -105,6 +107,9 @@ def render(root_name, boxes, area="", gates=()):
         if shapes:
             layer = ["collision_layer = 2"] if name == "chan" else []
             nodes += [node(name, "StaticBody3D", ".", *layer), *shapes]
+    shades, hiding = occlude.nodes(boxes)
+    sub += shades
+    nodes += hiding
     used = {}
     for gate in gates:
         nodes += gate_nodes(gate, used, sub)

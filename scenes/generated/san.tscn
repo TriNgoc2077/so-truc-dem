@@ -96,6 +96,24 @@ size = Vector3(0.2, 2.8, 3)
 [sub_resource type="BoxShape3D" id="shape_tuong_truc_sau"]
 size = Vector3(4.4, 2.8, 0.2)
 
+[sub_resource type="BoxOccluder3D" id="che_01"]
+size = Vector3(5.96, 3.36, 0.16)
+
+[sub_resource type="BoxOccluder3D" id="che_02"]
+size = Vector3(4.36, 0.16, 3.36)
+
+[sub_resource type="BoxOccluder3D" id="che_03"]
+size = Vector3(4.36, 2.96, 0.16)
+
+[sub_resource type="BoxOccluder3D" id="che_04"]
+size = Vector3(0.16, 2.96, 3.36)
+
+[sub_resource type="BoxOccluder3D" id="che_05"]
+size = Vector3(0.16, 2.96, 3.36)
+
+[sub_resource type="BoxOccluder3D" id="che_06"]
+size = Vector3(5.96, 1.21, 0.16)
+
 [sub_resource type="BoxShape3D" id="shape_cong_hem_Chan"]
 size = Vector3(2.4, 2.1, 0.1)
 
@@ -231,6 +249,32 @@ metadata/vat_lieu = "tuong_voi"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 1.4, 9.3)
 shape = SubResource("shape_tuong_truc_sau")
 metadata/vat_lieu = "tuong_voi"
+
+[node name="CheKhuat" type="Node3D" parent="."]
+
+[node name="che_01" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 1.7, 6.1)
+occluder = SubResource("che_01")
+
+[node name="che_02" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 2.9, 7.7)
+occluder = SubResource("che_02")
+
+[node name="che_03" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 1.5, 9.3)
+occluder = SubResource("che_03")
+
+[node name="che_04" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.5, 7.7)
+occluder = SubResource("che_04")
+
+[node name="che_05" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 1.5, 7.7)
+occluder = SubResource("che_05")
+
+[node name="che_06" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 2.775, 6.1)
+occluder = SubResource("che_06")
 
 [node name="cong_hem" parent="." instance=ExtResource("cong")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 6.1)
