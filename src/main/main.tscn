@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/generated/tang2.tscn" id="2_tang2"]
+[ext_resource type="PackedScene" path="res://scenes/generated/san.tscn" id="3_san"]
+[ext_resource type="PackedScene" path="res://src/player/player.tscn" id="4_player"]
+[ext_resource type="Script" path="res://src/debug/bench.gd" id="5_bench"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.01, 0.015, 0.045, 1)
+sky_horizon_color = Color(0.07, 0.08, 0.14, 1)
+ground_horizon_color = Color(0.07, 0.08, 0.14, 1)
+ground_bottom_color = Color(0.01, 0.01, 0.015, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.28, 0.34, 0.52, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.06, 0.08, 0.13, 1)
+fog_density = 0.012
+fog_sky_affect = 0.3
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="MoiTruong" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="KhuTang2" type="Node3D" parent="."]
+
+[node name="Tang2" parent="KhuTang2" instance=ExtResource("2_tang2")]
+
+[node name="LightmapGI" type="LightmapGI" parent="KhuTang2"]
+
+[node name="KhuSan" type="Node3D" parent="."]
+
+[node name="San" parent="KhuSan" instance=ExtResource("3_san")]
+
+[node name="LightmapGI" type="LightmapGI" parent="KhuSan"]
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.5, -5)
+
+[node name="Bench" type="Node" parent="."]
+script = ExtResource("5_bench")
+
+[node name="AnhSangTam" type="Node3D" parent="."]
+
+[node name="HanhLangBac" type="OmniLight3D" parent="AnhSangTam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, -5)
+light_color = Color(0.55, 0.68, 0.95, 1)
+light_energy = 0.8
+light_bake_mode = 0
+omni_range = 9.0
+
+[node name="HanhLangNam" type="OmniLight3D" parent="AnhSangTam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, 5)
+light_color = Color(0.55, 0.68, 0.95, 1)
+light_energy = 0.5
+light_bake_mode = 0
+omni_range = 9.0
+
+[node name="HanhLangTay" type="OmniLight3D" parent="AnhSangTam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 6.1, 0)
+light_color = Color(0.55, 0.68, 0.95, 1)
+light_energy = 0.5
+light_bake_mode = 0
+omni_range = 7.0
+
+[node name="HanhLangDong" type="OmniLight3D" parent="AnhSangTam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 6.1, 0)
+light_color = Color(0.55, 0.68, 0.95, 1)
+light_energy = 0.6
+light_bake_mode = 0
+omni_range = 7.0
+
+[node name="Can203" type="OmniLight3D" parent="AnhSangTam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -9.5)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 0.7
+light_bake_mode = 0
+omni_range = 7.0
+
+[node name="CauThang" type="OmniLight3D" parent="AnhSangTam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 4.8, 0)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 0.6
+light_bake_mode = 0
+omni_range = 7.0
+
+[node name="San" type="OmniLight3D" parent="AnhSangTam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+light_color = Color(0.85, 0.75, 0.55, 1)
+light_energy = 0.8
+light_bake_mode = 0
+omni_range = 10.0
+
+[node name="TretBac" type="OmniLight3D" parent="AnhSangTam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -5)
+light_color = Color(0.55, 0.68, 0.95, 1)
+light_energy = 0.35
+light_bake_mode = 0
+omni_range = 8.0
+
+[node name="TretNam" type="OmniLight3D" parent="AnhSangTam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 5)
+light_color = Color(0.55, 0.68, 0.95, 1)
+light_energy = 0.35
+light_bake_mode = 0
+omni_range = 8.0
+
+[node name="GiengTren" type="OmniLight3D" parent="AnhSangTam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, 0)
+light_color = Color(0.55, 0.68, 0.95, 1)
+light_energy = 0.6
+light_bake_mode = 0
+omni_range = 12.0
