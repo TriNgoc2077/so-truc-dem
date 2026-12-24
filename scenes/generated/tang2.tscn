@@ -1683,24 +1683,28 @@ mesh = SubResource("mesh_cua_207")
 
 [node name="chan_gieng_bac" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, -4)
+collision_layer = 2
 
 [node name="hinh" type="CollisionShape3D" parent="chan_gieng_bac"]
 shape = SubResource("shape_chan_gieng_bac")
 
 [node name="chan_gieng_nam" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 4)
+collision_layer = 2
 
 [node name="hinh" type="CollisionShape3D" parent="chan_gieng_nam"]
 shape = SubResource("shape_chan_gieng_nam")
 
 [node name="chan_gieng_tay" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 4.1, 0)
+collision_layer = 2
 
 [node name="hinh" type="CollisionShape3D" parent="chan_gieng_tay"]
 shape = SubResource("shape_chan_gieng_tay")
 
 [node name="chan_gieng_dong" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 4.1, 0)
+collision_layer = 2
 
 [node name="hinh" type="CollisionShape3D" parent="chan_gieng_dong"]
 shape = SubResource("shape_chan_gieng_dong")
@@ -2083,6 +2087,7 @@ shape = SubResource("shape_vach_thang")
 
 [node name="chan_cau_thang" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.05, 4.1, 0.8)
+collision_layer = 2
 
 [node name="hinh" type="CollisionShape3D" parent="chan_cau_thang"]
 shape = SubResource("shape_chan_cau_thang")

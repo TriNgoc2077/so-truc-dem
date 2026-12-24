@@ -56,7 +56,9 @@ def render(root_name, boxes):
                 nodes.append(node("than", "StaticBody3D", box.name))
                 body = f"{box.name}/than"
             else:
-                nodes.append(node(box.name, "StaticBody3D", ".", place))
+                # chắn ẩn chan_* ở riêng lớp 2 "barrier" để tia chụp ảnh đi xuyên qua
+                layer = ["collision_layer = 2"] if box.name.startswith("chan_") else []
+                nodes.append(node(box.name, "StaticBody3D", ".", place, *layer))
                 body = box.name
             nodes.append(node("hinh", "CollisionShape3D", body,
                               f'shape = SubResource("{shape}")'))

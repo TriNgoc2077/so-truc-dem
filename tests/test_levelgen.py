@@ -241,6 +241,21 @@ class TscnTest(unittest.TestCase):
         used = set(re.findall(r'(?:Sub|Ext)Resource\("([^"]+)"\)', s))
         self.assertEqual(used, set(ids))
 
+    def test_barriers_on_their_own_layer(self):
+        # chan_* chỉ ở lớp 2 (giá trị 2); mọi thân khác giữ lớp 1 mặc định
+        boxes = layout.build()
+        s = tscn.render("T", boxes)
+        layered = {}
+        for block in s.split("\n\n"):
+            if "collision_layer" not in block:
+                continue
+            name, kind = re.match(r'\[node name="([^"]+)" type="([^"]+)"', block).groups()
+            self.assertEqual(kind, "StaticBody3D", name)
+            layered[name] = re.findall(r"^collision_layer = (\d+)$", block, re.M)
+        barriers = {b.name for b in boxes if b.name.startswith("chan_")}
+        self.assertEqual(len(barriers), 5)
+        self.assertEqual(layered, {name: ["2"] for name in barriers})
+
 
 if __name__ == "__main__":
     unittest.main()
