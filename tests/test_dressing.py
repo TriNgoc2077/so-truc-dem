@@ -271,9 +271,46 @@ class DressingTest(unittest.TestCase):
                 self.assertGreater(near, 0.05, f"{path} nằm trong hoặc sát {name}")
 
     def test_glowing_parts_are_not_baked_twice(self):
+        glowing = {}
         for path, item in self.items.items():
-            if path.rpartition("/")[2] in ("ong_sang", "den_do", "bong_den"):
-                self.assertEqual(item.props.get("gi_mode"), "0", path)
+            if item.kind == "glb":
+                part = glb_info.parts(item.source)[path.rpartition("/")[2]]
+                if part.glows:
+                    glowing[path] = part.glows == part.surfaces
+            elif item.kind == "MeshInstance3D":
+                mesh = item.props["@mesh"]
+                paint = flatten.link(mesh.props.get("material"), mesh.items)
+                if paint and paint.path:
+                    paint = flatten.read(flatten.local(paint.path))[2][""]
+                if paint and paint.props.get("emission_enabled") == "true":
+                    glowing[path] = True
+        for name in ("den_nam/ong_sang", "ban_tho/den_do", "ban_tho/do_tho", "tivi/than", "Ban/bong_den"):
+            self.assertTrue(any(path.endswith(name) for path in glowing), name)
+        for path, whole in glowing.items():             # chỉ gi_mode 1 mới vào lightmap
+            self.assertEqual(self.items[path].props.get("gi_mode"), "0" if whole else "2", path)
+
+    def test_range_does_not_give_an_anomaly_away(self):
+        # Món thường trông giống món lạ phải ẩn hiện cùng tầm; bóng giả cũng vậy.
+        def reach(item):
+            return item.number("visibility_range_end")
+        ranges = {}
+        for path, item in self.items.items():
+            name = next((n for n in STANDS if f"/{n}/" in path), None)
+            if name and item.kind == "glb":
+                ranges.setdefault(item.source, set()).add(reach(item))
+                shadow = self.items.get(f"tang2/{name}/BongGia")
+                if shadow:
+                    ranges[item.source].add(reach(shadow))
+        self.assertIn("dep", ranges)
+        for model, found in ranges.items():
+            self.assertEqual(len(found), 1, model)
+        twins = [p for p in self.props if p.model in ranges]
+        self.assertGreaterEqual(len(twins), 3)
+        for prop in twins:
+            area = "tang2" if prop in self.areas["tang2"].props else "san"
+            for path, item in self.items.items():
+                if path.startswith(f"{area}/Do/{prop.name}/") or path == f"{area}/Do/bong_{prop.name}":
+                    self.assertEqual({reach(item)}, ranges[prop.model], path)
 
     def test_every_baked_mesh_gets_texels(self):
         sizes = light.lightmap_texels(self.items)

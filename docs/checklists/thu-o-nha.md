@@ -108,7 +108,7 @@ Bạn bắt đầu ở hành lang tầng 2, nhìn ra giếng trời. Cầu thang
 - [ ] **Test:** có dòng `PASS 31`. Không thấy dòng này, hoặc số khác 31, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, và giếng trời.
-- [ ] **Đo:** có dòng `BENCH`.
+- [ ] **Đo:** có dòng `BENCH`. Lần đầu là số trước bake.
 - [ ] **Cầu thang:** bạn bắt đầu ở tầng 2, nên trước hết đi cầu thang phía đông **xuống sân**, rồi đi lên lại.
       Cả hai chiều không bị khựng.
 - [ ] **Lan can:** cố lọt qua lan can quanh giếng trời và chỗ đầu cầu thang tầng 2: không rơi xuống.
@@ -132,6 +132,21 @@ Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ả
 
 Bake là để Godot tính sẵn ánh sáng và bóng rồi ghi vào file. Ước chừng vài phút tới nửa giờ trên GTX 1650 (chưa đo).
 
+**Trước khi bake**, theo đúng thứ tự:
+
+1. Cho Godot dùng card GTX 1650: Windows Settings > System > Display > Graphics, thêm `Godot_v4.8-stable_win64.exe`
+   (bản không có `_console`) và cả bản `_console.exe`, mỗi file chọn **High performance**. Rồi xem mục 7: nếu lần
+   kiểm tra đầu chạy bằng card Intel thì chạy lại lệnh kiểm tra, xong mới làm tiếp.
+2. Đi dạo một vòng bằng lệnh `-Choi` (mục 3), chụp vài màn hình (Win+Shift+S): hành lang bắc, căn 203, sân.
+   Lưu lại với tên có chữ `truoc`. Thoát game.
+3. Giữ lại kết quả, vì lần kiểm tra sau **ghi đè** `ket-qua.txt`:
+
+   ```powershell
+   Copy-Item ket-qua.txt ket-qua-truoc-bake.txt
+   ```
+
+**Bake:**
+
 1. Bấm đúp file `Godot_v4.8-stable_win64.exe` (bản không có `_console`). Cửa sổ Project Manager hiện ra: bấm
    **Import**, chọn file `project.godot` của dự án, bấm **Import** hoặc **Open** lần nữa. Lần sau dự án có sẵn trong danh sách.
 2. Khung **FileSystem** (góc dưới bên trái): mở `src`, `main`, bấm đúp **`main.tscn`**.
@@ -139,14 +154,18 @@ Bake là để Godot tính sẵn ánh sáng và bóng rồi ghi vào file. Ướ
 4. Nhìn thanh công cụ ngay trên khung hình 3D ở giữa (không thấy khung 3D thì bấm chữ **3D** trên cùng): có nút
    **Bake Lightmaps**. Bấm.
 5. Lần đầu nó hỏi chỗ lưu: để nguyên tên `main.lmbake` trong `src/main`, bấm **Save**. Máy sẽ chậm; chờ thanh
-   tiến độ chạy hết.
-6. Bấm **Ctrl+S** để lưu cảnh. **Quên bước này thì game vẫn như chưa bake.**
+   tiến độ chạy hết, đừng bấm Cancel.
+6. Kiểm là bake xong thật (ô kiểm đầu tiên bên dưới), rồi bấm **Ctrl+S** để lưu cảnh. **Quên bước này thì game vẫn như chưa bake.**
 7. Đóng Godot. Chạy lại lệnh kiểm tra ở mục 3: bốn ảnh đối chiếu và số `BENCH` lần này mới là số dùng được.
+   Rồi đi dạo lại bằng `-Choi` và chụp đúng những chỗ đã chụp ở trên để so.
 
 Bake tạo `main.lmbake` và ảnh `main*.exr` trong `src\main\`, và sửa `main.tscn`: giữ lại cả ba.
 Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 
-- [ ] Khung Output ở đáy có dòng `Done baking lightmaps in ...`, không có dòng đỏ. Ghi lại thời gian đó.
+- [ ] Bake xong thật khi có **đủ ba điều**: có file `src\main\main.lmbake`; không có hộp thoại cảnh báo nào hiện ra; và
+      dòng `Done baking lightmaps in ...` **cuối cùng** trong khung Output ghi thời gian khác 0. Riêng dòng này chưa nói
+      lên gì: Godot in nó cả khi hỏng, và in một dòng gần 0 giây ngay lúc mới hỏi chỗ lưu (bỏ qua dòng đầu đó).
+      Có cảnh báo thì chụp lại, gửi kèm. Xong thì ghi lại thời gian của dòng cuối.
 - [ ] Trước và sau khi bake đều nhìn thấy đường đi; không chỗ nào đen kịt hay cháy trắng.
 - [ ] Sau khi bake: không có vệt sáng lọt ở chân tường, không có đốm loang lổ hay đường nối lộ trên tường và sàn.
 - [ ] Dép, ghế nhựa, di ảnh (những thứ không bake) không sáng hay tối lệch hẳn so với chỗ chúng đứng.
@@ -275,14 +294,16 @@ Tấm ảnh mới nhất được lưu ở đường dẫn in sau dòng `DEBUG �
 ## 7. Kiểm tra card đồ họa
 
 Trong mục TÓM TẮT, dưới bước đo, có dòng `... Using Device #...`. Phải là **NVIDIA GeForce GTX 1650**.
-Nếu là Intel thì số đo vô nghĩa: vào Settings > System > Display > Graphics, thêm cả hai file `.exe` của Godot,
-chọn **High performance**, rồi chạy lại.
+Nếu là Intel thì số đo vô nghĩa: làm bước chọn card ở đầu mục "Bake ánh sáng" (mục 6), rồi chạy lại. Xem dòng này
+**trước khi bake**, vì bake cũng chạy trên card đó.
 
-Đọc số `BENCH` của lần chạy **sau khi bake**. Đích là **60 FPS** ở 1080p và dưới 3 GB VRAM. Gửi cả số trước bake để so.
+Đọc số `BENCH` của lần chạy **sau khi bake**. Đích là **60 FPS** ở 1080p và dưới 3 GB VRAM. Số trước bake nằm trong
+`ket-qua-truoc-bake.txt`.
 
 ## 8. Gửi lại
 
-Gửi file **`ket-qua.txt`** (sau khi đã bake và đi dạo), kèm mẫu này. Ba câu đầu quan trọng nhất:
+Gửi **hai file**: `ket-qua-truoc-bake.txt` và `ket-qua.txt` (lần chạy sau khi bake, đã đi dạo), kèm ảnh màn hình trước
+và sau bake, và mẫu này. Ba câu đầu quan trọng nhất:
 
 ```text
 1. Chỉ đi dạo và nhìn ngó có thích không? Chỗ nào muốn đứng lại lâu, chỗ nào chán:
@@ -309,7 +330,7 @@ Tiếng bước chân, tiếng chụp: ổn / chưa, vì ...
 Mưa, đèn ù, quạt trong cảnh: giống / chưa, vì ...
 Vướng ở chỗ nối thang:
 Lỗi khác bạn thấy:
-Ảnh chụp màn hình (Win+Shift+S): đính kèm
+Ảnh chụp màn hình trước và sau bake (Win+Shift+S): đính kèm
 ```
 
 Nếu lệnh không chạy được và không có `ket-qua.txt`, chép nguyên văn chữ trên màn hình PowerShell.

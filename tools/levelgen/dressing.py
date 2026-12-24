@@ -17,8 +17,17 @@ from .tscn import MATERIAL_PATH, node, number, vector
 CEILING_2 = FLOOR_3 - SLAB
 STATIC, DYNAMIC, NO_GI = 1, 2, 0
 
-# Phần tự sáng: đèn thật đã đặt cạnh nó, bake thêm nữa thì sáng gấp đôi và lấm tấm.
-GLOWING = {"den_ong": ("ong_sang",), "ban_tho": ("den_do",), "ban_truc": ("bong_den",)}
+
+def gi_mode(part, dynamic):
+    """Không lưới nào có phần tự sáng được bake: đèn thật đã đặt cạnh nó, bake thêm thì sáng gấp đôi.
+
+    Lưới chỉ có một chấm sáng vài mm (đầu nhang, đèn báo tivi) cũng vậy: một điểm lightmap rộng
+    5 cm nên chấm đó thành nguồn sáng to gấp nhiều lần, để lại đốm đỏ. Cả lưới chuyển sang động:
+    vẫn được đèn chiếu và nhận ánh sáng dội từ probe, chỉ mất bóng bake của chính nó, là phần nhỏ
+    với đồ thờ và cái tivi kê sát tường."""
+    if part.glows == part.surfaces:
+        return NO_GI
+    return DYNAMIC if dynamic or part.glows else STATIC
 
 # Tường nào thì quay mặt món đồ bao nhiêu độ (mặt trước là +Z)
 NORTH, WEST, SOUTH, EAST = 0, 90, 180, -90
@@ -143,13 +152,14 @@ def doors_2():
 
 
 def corridor():
+    # Dép không có tầm ẩn: đôi dep_quay_ra luôn được vẽ, nếu dép thường biến mất thì nó tự lộ.
     pot = (((-0.17, 0.17), (0, 0.6), (-0.17, 0.17)),)
     stool = whole("ghe_nhua")
     return [
         # tây: chuồng cọp nằm gọn giữa cửa 201 và 202
         Prop("chuong_cop", "chuong_cop", (-HALL_X, F, -0.14), WEST, solid=whole("chuong_cop"),
              feel="sat_son", detail=0.6),
-        Prop("dep_201", "dep", (-6.62, F, -2.06), -82, True, 12, paint=NAU),
+        Prop("dep_201", "dep", (-6.62, F, -2.06), -82, True, paint=NAU),
         Prop("chau_tay", "chau_cay", (-6.70, F, 3.36), 40, solid=pot, see=22, detail=0.5),
         # góc tây nam: ghế trống dưới ống đèn chập chờn
         Prop("ghe_goc", "ghe_nhua", (-6.55, F, 5.52), 12, True, 20, solid=stool),
@@ -158,12 +168,12 @@ def corridor():
         Prop("ghe_bac", "ghe_nhua", (-2.35, F, -5.74), 5, True, 20, solid=stool),
         Prop("tham_203", "tham_chan", (0.02, F, -5.74), 3, True, 14),
         Prop("chau_bac", "chau_cay", (2.35, F, -5.74), 110, solid=pot, see=22, detail=0.5),
-        Prop("dep_204", "dep", (5.12, F, -5.64), 212, True, 12, paint=XANH),
+        Prop("dep_204", "dep", (5.12, F, -5.64), 212, True, paint=XANH),
         # nam
         Prop("tham_205", "tham_chan", (-4.0, F, 5.70), 178, see=14),
         Prop("ghe_nam", "ghe_nhua", (-3.05, F, 5.72), 30, True, 20, solid=stool),
         Prop("chau_nam", "chau_cay", (1.72, F, 5.72), 75, True, 22, solid=pot),
-        Prop("dep_207", "dep", (3.86, F, 5.66), 9, True, 12),
+        Prop("dep_207", "dep", (3.86, F, 5.66), 9, True),
         Prop("ban_tho_goc", "ban_tho", on_wall(SOUTH, 6.36, F), SOUTH, see=25, detail=0.6,
              solid=whole("ban_tho")),
         # đèn: hai ống bắc, một ống nam, chừa khoảng tối giữa chúng
@@ -191,7 +201,7 @@ def home_203():
              under=("ban_an",)),        # mép ghế đẩy vào dưới mặt bàn
         Prop("ghe_phu_khan", "ghe_phu_khan", (x, y, z - 0.73), 0,
              solid=(((-0.24, 0.24), (0, 0.92), (-0.28, 0.24)),), feel="tuong_voi"),
-        Prop("dep_nguoi_kia", "dep", (x, y, z - 0.245), 0, True, 9, paint=NAU, under=("ban_an",)),
+        Prop("dep_nguoi_kia", "dep", (x, y, z - 0.245), 0, True, paint=NAU, under=("ban_an",)),
         Prop("tivi", "tivi", (2.76, F + 0.52, -7.9), EAST, see=16, under=("tu_tivi",)),
     ]
 
@@ -418,12 +428,12 @@ def render(area):
         model = outside("PackedScene", f"res://assets/models/{prop.model}.glb")
         nodes.append(f'[node name="{prop.name}" parent="." instance={model}]\n'
                      + place_line(prop.at, prop.turn))
-        for child in glb_info.parts(prop.model):
-            glowing = child in GLOWING.get(prop.model, ())
-            lines = [f"gi_mode = {NO_GI if glowing else DYNAMIC if prop.dynamic else STATIC}"]
-            if glowing:
+        for child, part in glb_info.parts(prop.model).items():
+            mode = gi_mode(part, prop.dynamic)
+            lines = [f"gi_mode = {mode}"]
+            if mode == NO_GI:
                 lines.append("cast_shadow = 0")
-            elif prop.detail != 1 and not prop.dynamic:
+            elif prop.detail != 1 and mode == STATIC:
                 lines.append(f"gi_lightmap_texel_scale = {number(prop.detail)}")
             if prop.see:
                 lines += [f"visibility_range_end = {number(prop.see)}",
