@@ -2,7 +2,7 @@
  "sources": {
   "audio.py": "015cd6e7d39b820b8b933b68e5cfc5b423c1272902304be2c1730dd2860f7341",
   "build.py": "42cfb2e543c2e23d723b189c1a79bfdaf87695da49e2c13605c7b62d05089eb7",
-  "textures.py": "db3ee09d37aa9119efe30c30ad08b72303f5564ccce90ddd413ce75a3a830f48"
+  "textures.py": "db925f4a4e97c130fa42acd6b33d8e89d51ee2f1f466ce0f4450f76cf0533562"
  },
  "files": {
   "assets/audio/buoc_gach_1.wav": "376dfc2309919c95cb8aeaf1062231dddcb4d0204f0072c11762567fbda12366",
@@ -23,7 +23,7 @@
   "assets/textures/go_cua_mau.png": "1ca0ccdd9160be0025ae069f62abf2b4d60831f8a44916eb875979e213c64f0d",
   "assets/textures/go_cua_nham.png": "3a588455f2ee4ae737a1c0207b08fc1c9fba13bc5f1314aa59ed0a13de4605a7",
   "assets/textures/go_cua_normal.png": "44af6303fd9880394d078d126f6901c8d7cbe91e48741f677db7760c78156b69",
-  "assets/textures/loang.png": "71bd9771aa67377b001eef89b366b3cecba8983fed3eb888f91aea021d9d26af",
+  "assets/textures/loang.png": "b7f594fbe5bdddee4749d3868b8ef47ca3ae2f652bba58970a943ef6c3f55615",
   "assets/textures/sat_son_mau.png": "ec00f69854fb1228d59d0b36150fa7646b2e2325388dee5c128f2b0a0fda9390",
   "assets/textures/sat_son_nham.png": "b3adedc29733b69c18b4b5b3bc0e7057b09e098b7f7d055d922621ee9862daae",
   "assets/textures/sat_son_normal.png": "531922fd73f9738d77385ccb08ec6a9cae05aa5dcf7306715a0777b7de6cba60",

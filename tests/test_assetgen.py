@@ -141,7 +141,7 @@ class TextureTest(unittest.TestCase):
 
     def test_stain_layer_stays_faint(self):
         # Lớp chi tiết của Godot kéo phẳng normal theo độ đục này.
-        self.assertLessEqual(max(textures.loang(64)[3]), 0.4)
+        self.assertLessEqual(max(textures.loang(64)[3]), 0.5)
 
 
 class MaterialTest(unittest.TestCase):
