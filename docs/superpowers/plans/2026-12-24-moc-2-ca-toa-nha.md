@@ -31,6 +31,18 @@
 - **Nhà xe:** phía tây tầng trệt, x -17 đến -7,2; z -6 đến 6; lối vào rộng 2 ở z=0; cao 2,8.
 - **Hẻm:** ra từ cổng, x -2,5 đến 2,5; z 6,2 đến 46; hai bên là tường và mặt tiền nhà, đầu hẻm có rào.
 
+## Quyết định sau review mốc 1
+
+- **Biển số và cửa do sai lệch giữ:** bộ sinh nhận danh sách chừa ra. Không sinh biển 204 (thuộc `so_phong_trung`) và 503 (thuộc `so_503_nguoc`). Cửa 304 sinh thành node riêng để sai lệch sau này ẩn được.
+- **Ba lần bake riêng:** giếng trời (mọi tầng, sân, trệt, mái), `nha_xe`, `hem`. Mỗi khối có đúng một `LightmapGI` trong cảnh của nó. Test đếm theo khối, không đếm một cái cho cả game.
+- **Bản bake ở nhà:** tới lúc này chưa có bản nào mang về, nên cứ sửa `main.tscn`. Checklist nói rõ: sau mốc 2 phải bake lại từ đầu, bản bake của mốc 1 bỏ đi.
+- **Sương:** đường chân trời phải thấy được. Vật liệu thành phố bỏ qua sương (`disable_fog`) và tự ngả màu theo khoảng cách.
+- **Kính phòng bảo vệ:** nằm ở lớp 2 (chặn người), không ở lớp 1, để tia chụp ảnh đi xuyên qua.
+- **Số lệnh vẽ:** tầng 2 đã khoảng 523 trước khi cắt. Gộp lan can, cửa giả và các khối tĩnh cùng vật liệu thành ít mesh cho mỗi mặt nhà. Mục tiêu: cả khối giếng trời dưới 1.500 trước khi cắt.
+- **Vị trí bàn trực** chỉ khai báo một chỗ; `main.gd` và `dressing.py` cùng đọc từ đó.
+- **Khu lạ:** `build.py` báo lỗi khi gặp khu không khai báo, không bỏ qua im lặng. `layout.py` không ghi cứng `"tang2"`.
+- **Âm trong nhà:** một node duy nhất quyết định độ nhỏ của tiếng mưa, đếm số vùng trong nhà đang đứng trong đó.
+
 ## Review Focus
 
 1. Lọt ra ngoài ở chỗ nối giữa hai khu, mép mái, sau cổng chưa mở (Task 1, 2, 3).
@@ -73,9 +85,9 @@
 
 ### Task 4: Che khuất, hiệu năng, đường đo mới (2D)
 
-**Files:** Modify bộ sinh, `src/debug/bench.gd`, `src/main/main.tscn`, checklist
+**Files:** Modify bộ sinh, `src/debug/bench.gd`, `src/main/main.tscn`, `tools/kiem_tra.ps1`, `tests/test_dressing.py`, checklist
 
 - [ ] **Step 1:** Bộ sinh tạo `OccluderInstance3D` với `BoxOccluder3D` cho tường và sàn đặc, nhỏ hơn khối thật 2 cm mỗi phía. Test: không vật che nào thò ra ngoài khối đặc hay phủ ô cửa.
 - [ ] **Step 2:** Bóng đèn và đồ nhỏ có `visibility_range_end` hợp lý. Đếm số mesh và số đèn mỗi khu, ghi vào báo cáo.
-- [ ] **Step 3:** Bench đi qua mọi khu, in thêm một dòng cho từng khu: `BENCH_KHU ten=… avg_fps=… low1_fps=…`. Dòng `BENCH` cũ giữ nguyên định dạng.
+- [ ] **Step 3:** Bench đi qua mọi khu, in thêm một dòng cho từng khu: `BENCH_KHU ten=… avg_fps=… low1_fps=…`. Dòng `BENCH` cũ giữ nguyên định dạng. `kiem_tra.ps1` đưa cả các dòng này vào phần tóm tắt.
 - [ ] **Step 4:** Lightmap: tính trước kích thước ước lượng cho khối giếng trời; chỉnh `lightmap_texel_scale` để tổng texture dưới 600 MB VRAM. Commit `add occluders and per area bench`.
