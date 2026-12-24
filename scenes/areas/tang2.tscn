@@ -11,7 +11,6 @@
 [ext_resource type="Script" path="res://src/fx/flicker.gd" id="9_flicker"]
 [ext_resource type="PackedScene" path="res://assets/models/quat_tran.glb" id="10_quat"]
 [ext_resource type="Script" path="res://src/fx/spin.gd" id="11_spin"]
-[ext_resource type="Script" path="res://src/fx/indoors.gd" id="12_indoors"]
 [ext_resource type="AudioStream" path="res://assets/audio/den_u_lap.wav" id="13_u"]
 [ext_resource type="AudioStream" path="res://assets/audio/quat_lap.wav" id="14_quat"]
 
@@ -289,12 +288,11 @@ autoplay = true
 max_distance = 9.0
 
 ; Vào trong căn 203 thì tiếng mưa nhỏ và đục lại.
-[node name="TrongNha" type="Area3D" parent="."]
+[node name="TrongNha" type="Area3D" parent="." groups=["indoor"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -9.7)
 collision_layer = 0
 collision_mask = 4
 monitorable = false
-script = ExtResource("12_indoors")
 
 [node name="Khoi" type="CollisionShape3D" parent="TrongNha"]
 shape = SubResource("shape_can_203")

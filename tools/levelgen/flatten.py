@@ -102,6 +102,8 @@ def scene(path, base="", frame=IDENTITY, shown=True):
         mine = own.numbers("transform", IDENTITY)
         if at in items:                                 # sửa đè một node trong cảnh con
             items[at].props |= props
+            if "transform" in props:                    # node lá: con của nó, nếu có, không dời theo
+                items[at].frame = join(above.frame if above else frame, mine)
             continue
         start = above.frame if above else frame
         own.frame = join(start, mine)
@@ -174,5 +176,9 @@ def size_of(shape):
 
 def building():
     """Cả khu nhà: mọi cảnh khu, đúng chỗ như trong main.tscn (không dời, không xoay)."""
-    return {f"{area}/{path}": item for area in AREAS
-            for path, item in scene(ROOT / "scenes" / "areas" / f"{area}.tscn").items()}
+    made = {}
+    for area in AREAS:
+        for path, item in scene(ROOT / "scenes" / "areas" / f"{area}.tscn").items():
+            item.path = f"{area}/{path}"
+            made[item.path] = item
+    return made

@@ -17,6 +17,7 @@ const THUMB_SIZE := Vector2(320.0, 180.0)
 
 var _log: NightLog
 var _can_submit := false
+var _news := ""
 ## id ảnh -> ImageTexture, chỉ giữ trong lúc sổ đang mở.
 var _textures := {}
 ## id ảnh -> {"card": Control, "thumb": Button, "status": Label}
@@ -60,10 +61,11 @@ func _ready() -> void:
 	_build_reference_page()
 
 
-## `can_submit` chỉ true khi mở tại bàn trực.
-func open(night_log: NightLog, can_submit: bool) -> void:
+## `can_submit` chỉ true khi mở tại bàn trực. `news` là dòng tin của đêm nay, có thể rỗng.
+func open(night_log: NightLog, can_submit: bool, news := "") -> void:
 	_log = night_log
 	_can_submit = can_submit
+	_news = news
 	visible = true
 	_tabs.visible = true
 	_close_button.visible = true
@@ -107,6 +109,20 @@ func show_result(result: NightResult, db: AnomalyDB) -> void:
 		if photo.id in result.wrong_photo_ids:
 			_wrong_grid.add_child(_picture(_texture_of(photo)))
 	_next_button.grab_focus()
+
+
+static func footer_text(can_submit: bool, news: String) -> String:
+	var lines: Array[String] = []
+	if news != "":
+		lines.append(news)
+	if not can_submit:
+		lines.append("Về bàn trực để chốt sổ")
+	return "\n".join(lines)
+
+
+## "" nếu đêm nay không mở thêm khu nào.
+static func opening_text(areas: Array[String]) -> String:
+	return "" if areas.is_empty() else "Đêm nay mở thêm: " + ", ".join(areas)
 
 
 static func confirm_text(photos: Array[PhotoRecord]) -> String:
@@ -155,7 +171,7 @@ func _show_page(normal: bool) -> void:
 	_tabs.visible = true
 	_submit_button.visible = _can_submit
 	_zoom_reference(null)
-	_note.text = "" if _can_submit else "Về bàn trực để chốt sổ"
+	_note.text = footer_text(_can_submit, _news)
 	if normal:
 		_normal_tab.grab_focus()
 	elif _cards.has(_selected):

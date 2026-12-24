@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/generated/tret.tscn" id="1_khung"]
+[ext_resource type="PackedScene" path="res://scenes/generated/do_tret.tscn" id="2_do"]
+
+[node name="Tret" type="Node3D"]
+
+[node name="Khung" parent="." instance=ExtResource("1_khung")]
+
+[node name="Do" parent="." instance=ExtResource("2_do")]

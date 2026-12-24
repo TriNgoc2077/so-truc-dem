@@ -51,6 +51,7 @@ class Prop:
     under: tuple = ()               # các món nó được phép nằm trong khung bao (để dưới, để trên)
     # Món mà một sai lệch sẽ giấu cả cụm: node riêng gồm lưới `Canh`, thân `Than`, bóng, biển số
     apart: bool = False
+    shadow: bool = True             # đồ động treo tường thì không có bóng giả trên sàn
 
 
 @dataclass
@@ -91,18 +92,32 @@ class Sign:
 
 
 @dataclass
+class Note:
+    """Chữ viết trên một mặt phẳng: hướng ra +Z của node, `high` là chiều cao chữ (m)."""
+    name: str
+    text: str
+    at: tuple
+    turn: float
+    high: float
+    colour: str = "ffffff"
+    see: float = 0.0
+
+
+@dataclass
 class Dressing:
     root: str
     props: list
     blocks: list
     lamps: list
     signs: list = field(default_factory=list)
+    notes: list = field(default_factory=list)
 
 
 # (màu sRGB, độ nhám, kim loại, màu phát sáng, độ sáng)
 PAINTS = {
     "bong_den_am": ("fff0c8", 0.4, 0.0, "ffcf86", 5.0),
     "khe_cua": ("ffd9a0", 0.9, 0.0, "ffb45c", 2.2),
+    "den_duong": ("c98a4a", 0.9, 0.0, "ff9e4c", 0.55),
     "chao_den": ("2f5b4c", 0.45, 0.0, None, 0),
     "day_dien": ("211e1c", 0.7, 0.0, None, 0),
     "vi_nhom": ("b9bcbc", 0.35, 0.7, None, 0),
@@ -181,12 +196,12 @@ def bulb(name, at, color, energy, reach, fade=1.0, away=(0, -0.14, 0)):
 
 
 def door_props(storey, dynamic=(), apart=()):
-    """Sáu cửa đóng, vị trí lấy từ layout.doors() để biển số và cửa không lệch nhau."""
+    """Sáu cửa đóng của một tầng, vị trí lấy từ layout.doors() để biển số và cửa không lệch nhau."""
     made = []
     for box in doors(storey):
         x, y, z = box.center
-        side = WEST if x < -6.5 else NORTH if z < 0 else SOUTH
-        along, number = z if side == WEST else x, int(box.name[4:])
+        side = WEST if x < -6.5 else EAST if x > 6.5 else NORTH if z < 0 else SOUTH
+        along, number = z if side in (WEST, EAST) else x, int(box.name[4:])
         alone = number in apart
         made.append(Prop(box.name, "cua_go", on_wall(side, along, base_of(storey)), side,
                          alone or number in dynamic, apart=alone,
@@ -200,7 +215,8 @@ SIGN_ASIDE, SIGN_HIGH = 0.68, 1.65  # tâm biển so với giữa chân cửa, v
 def door_signs(storey, skip=()):
     """Biển số mọi cửa của tầng, kể cả căn x03 để mở, trừ các biển do sai lệch giữ."""
     spots = [(int(p.name[4:]), p.at, p.turn) for p in door_props(storey)]
-    spots.append((storey * 100 + 3, on_wall(NORTH, 0.0, base_of(storey)), NORTH))
+    if storey > 1:
+        spots.append((storey * 100 + 3, on_wall(NORTH, 0.0, base_of(storey)), NORTH))
     made = []
     for number, at, turn in sorted(spots):
         aside = turned((SIGN_ASIDE, SIGN_HIGH, 0), turn)

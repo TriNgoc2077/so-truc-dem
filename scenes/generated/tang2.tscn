@@ -5,6 +5,8 @@
 [ext_resource type="Material" path="res://assets/materials/tuong_voi.tres" id="mat_tuong_voi"]
 [ext_resource type="Material" path="res://assets/materials/xi_mang.tres" id="mat_xi_mang"]
 [ext_resource type="PackedScene" path="res://assets/khung/khung_tang2.glb" id="gop"]
+[ext_resource type="PackedScene" path="res://src/world/area_gate.tscn" id="cong"]
+[ext_resource type="PackedScene" path="res://assets/models/cong_xep_140.glb" id="cong_xep_140"]
 
 [sub_resource type="BoxMesh" id="mesh_san_tang2_bac"]
 material = ExtResource("mat_gach_bong")
@@ -263,6 +265,12 @@ size = Vector3(4.2, 0.2, 3)
 
 [sub_resource type="BoxShape3D" id="shape_san_thang"]
 size = Vector3(4.2, 0.2, 3)
+
+[sub_resource type="BoxShape3D" id="shape_cong_tang3_Chan"]
+size = Vector3(1.4, 2.1, 0.1)
+
+[sub_resource type="BoxShape3D" id="shape_cong_tang3_Gap"]
+size = Vector3(0.224, 2.1, 0.1)
 
 [node name="Tang2" type="Node3D"]
 
@@ -588,4 +596,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 4.1, 0)
 shape = SubResource("shape_chan_gieng_dong")
 metadata/vat_lieu = "sat_son"
 
+[node name="cong_tang3" parent="." instance=ExtResource("cong")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.1, 3.4, 0.8)
+area = &"tang3"
+
+[node name="Cong" parent="cong_tang3" instance=ExtResource("cong_xep_140")]
+
+[node name="Chan" parent="cong_tang3/Than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("shape_cong_tang3_Chan")
+
+[node name="Gap" parent="cong_tang3/Than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.588, 1.05, 0)
+shape = SubResource("shape_cong_tang3_Gap")
+
+[node name="khung" parent="cong_tang3/Cong"]
+gi_mode = 2
+
+[node name="la" parent="cong_tang3/Cong"]
+gi_mode = 2
+
 [editable path="Gop"]
+[editable path="cong_tang3"]
+[editable path="cong_tang3/Cong"]

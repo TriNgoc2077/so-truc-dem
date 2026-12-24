@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from tools.check import project_check
-from tools.levelgen.layout import AREAS
+from tools.levelgen.layout import AREAS, BLOCKS, block_of
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -214,10 +214,12 @@ class RepoTest(unittest.TestCase):
         lightmaps = [(p.attrs["name"], p.attrs.get("parent")) for p in nodes
                      if p.attrs.get("type") == "LightmapGI"]
         self.assertEqual(lightmaps, [("LightmapGI", "KhuNha")])
+        # LightmapGI bake mọi node dưới cha của nó: khối riêng phải nằm ngoài KhuNha
+        self.assertEqual(set(BLOCKS) - {"KhuNha"}, {AREAS["nha_xe"]})
         paths = {p.attrs["id"]: p.attrs["path"] for p in parts if p.kind == "ext_resource"}
         for area, name in AREAS.items():
             child, = [p for p in nodes if p.attrs["name"] == name
-                      and p.attrs.get("parent") == "KhuNha"]
+                      and p.attrs.get("parent") == ("KhuNha" if block_of(area) == "KhuNha" else ".")]
             ident = project_check.reference(child.attrs.get("instance", ""), strings)
             self.assertEqual(paths.get(ident), f"res://scenes/areas/{area}.tscn")
             inner, _ = read(scenes[area])
@@ -225,7 +227,9 @@ class RepoTest(unittest.TestCase):
                           [p.attrs["path"] for p in inner if p.kind == "ext_resource"])
             root = next(p for p in inner if p.kind == "node")
             self.assertEqual((root.attrs["name"], root.attrs.get("type")), (name, "Node3D"))
-            self.assertNotIn("LightmapGI", scenes[area])
+            inside = [(p.attrs["name"], p.attrs.get("parent")) for p in inner if p.kind == "node"
+                      and p.attrs.get("type") == "LightmapGI"]
+            self.assertEqual(inside, [] if block_of(area) == "KhuNha" else [("LightmapGI", ".")])
         self.assertNotIn("scenes/generated", main_text)
 
     def test_one_lightmap_beside_the_areas(self):
@@ -237,6 +241,10 @@ class RepoTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             self.assertOneLightmap(main + '\n[node name="Hai" type="LightmapGI" parent="."]\n',
                                    scenes)
+        nested = main.replace('[node name="NhaXe" parent="."', '[node name="NhaXe" parent="KhuNha"')
+        self.assertNotEqual(nested, main)
+        with self.assertRaises((AssertionError, ValueError)):       # bake hai lần
+            self.assertOneLightmap(nested, scenes)
 
     def test_checklist_numbers_match_repo(self):
         checklist = self.text("docs/checklists/thu-o-nha.md")

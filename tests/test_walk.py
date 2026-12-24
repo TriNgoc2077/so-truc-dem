@@ -4,6 +4,7 @@ Loang trên lưới 10 cm từ chỗ xuất phát. Mỗi ô: tìm độ cao caps
 từ trục capsule tới mọi khối quanh đó. Người chơi không có lệnh bước lên bậc, nên gờ nào làm
 capsule phải leo dốc hơn cầu thang thì coi như tường.
 """
+import json
 import math
 import re
 import unittest
@@ -25,6 +26,16 @@ class Solid:
     def __init__(self, name, frame, size):
         self.name, self.half = name, tuple(s / 2 for s in size)
         self.at, self.c, self.s = frame[9:], frame[0], frame[3]
+        if abs(frame[2]) > 1 - 1e-6:            # cổng quay 90 độ: đổi chỗ bề ngang và bề dày
+            self.half = (self.half[2], self.half[1], self.half[0])
+            self.c, self.s, frame = 1, 0, (1, 0, 0, 0, 1, 0, 0, 0, 1)
+        elif abs(frame[8] + 1) < 1e-6:
+            self.c, frame = 1, (1, 0, 0, 0, 1, 0, 0, 0, 1)
+        elif 1e-6 < abs(frame[2]) < 0.2 or abs(frame[8]) < 1:
+            # đồ đặt hơi lệch góc: lấy hộp bao, chỉ rộng hơn chút ít
+            c, s = abs(frame[0]), abs(frame[2])
+            self.half = (c * self.half[0] + s * self.half[2], self.half[1], s * self.half[0] + c * self.half[2])
+            self.c, frame = 1, (1, 0, 0, 0, 1, 0, 0, 0, 1)
         assert abs(frame[8] - 1) < 1e-6 and abs(self.c ** 2 + self.s ** 2 - 1) < 1e-6, name
         reach = (abs(self.c) * self.half[0] + abs(self.s) * self.half[1],
                  abs(self.s) * self.half[0] + abs(self.c) * self.half[1], self.half[2])
@@ -102,6 +113,7 @@ class Player:
 
     def explore(self, x, feet, z):
         """({(i, j): [các độ cao]}, [(ô, độ cao) hụt chân]) của mọi chỗ đi tới được."""
+        self.links = defaultdict(list)          # (i, j, độ cao) -> các chỗ bước tiếp được
         start = (round(x / CELL), round(z / CELL))
         feet, blocked = self.stand(*start, feet)
         assert blocked is None and feet is not None, blocked
@@ -110,7 +122,9 @@ class Player:
         while queue:
             i, j, feet = queue.popleft()
             for cell in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
-                if any(abs(y - feet) < 0.5 for y in seen.get(cell, ())):
+                old = [y for y in seen.get(cell, ()) if abs(y - feet) < 0.5]
+                if old:
+                    self.links[i, j, feet].append((*cell, old[0]))
                     continue
                 y, blocked = self.stand(*cell, feet)
                 if blocked:
@@ -119,20 +133,63 @@ class Player:
                     falls.append((cell, feet))
                     continue
                 seen[cell].append(y)
+                self.links[i, j, feet].append((*cell, y))
                 queue.append((*cell, y))
         return seen, falls
 
+    def touches(self, spot, solid):
+        i, j, feet = spot
+        return solid.gap(i * CELL, feet + self.r, feet + self.tall - self.r, j * CELL) < self.r - SKIN
+
+    def reach(self, start, closed=()):
+        """Những chỗ còn tới được khi đóng thêm các khối `closed`, đi theo đường đã loang."""
+        seen, queue = {start}, deque([start])
+        while queue:
+            for spot in self.links[queue.popleft()]:
+                if spot not in seen and not any(self.touches(spot, solid) for solid in closed):
+                    seen.add(spot)
+                    queue.append(spot)
+        return seen
+
+
+def spawn():
+    """Chỗ và hướng xuất phát, đọc từ main.tscn."""
+    return flatten.scene(ROOT / "src/main/main.tscn")["Player"].frame
+
+
+def gate_solids():
+    """{khu: khối chắn của cổng đang đóng}"""
+    found, items = {}, flatten.building()
+    for path, item in items.items():
+        if path.endswith("/Than/Chan"):
+            area = items[path.removesuffix("/Than/Chan")].props["area"].strip('&"')
+            assert area not in found, f"hai cổng cho {area}"
+            found[area] = Solid(path, item.frame, flatten.size_of(item.props["@shape"]))
+    return found
+
 
 def solids(skip=()):
-    """Mọi khối chặn người trong các cảnh khu: tường, tấm chắn ẩn và đồ vật."""
+    """Mọi khối chặn người khi mọi cổng đang mở: tường, tấm chắn ẩn, đồ vật, cổng đã xếp."""
     found = []
     for path, item in flatten.building().items():
         if item.kind != "CollisionShape3D" or "/Vung/" in path or "/TrongNha/" in path:
             continue
         name = path.rpartition("/")[2]
-        if name not in skip:
+        if name not in skip and not path.endswith("/Than/Chan"):
             found.append(Solid(path, item.frame, flatten.size_of(item.props["@shape"])))
     return found
+
+
+def area_at(spot):
+    """Khu ở tầng trệt của một chỗ đứng, "" nếu là phần còn lại của toà nhà."""
+    x, z = spot[0] * CELL, spot[1] * CELL
+    if spot[2] > 1:
+        return ""
+    if x < -layout.HALL_X - layout.WALL:
+        return "nha_xe"
+    if z > layout.HALL_Z + layout.WALL:
+        return "hem" if abs(x) < layout.FRONT_X else "phong_truc" if x > layout.GUARD_X[0] else ""
+    return ""
 
 
 class WalkTest(unittest.TestCase):
@@ -140,7 +197,11 @@ class WalkTest(unittest.TestCase):
     def setUpClass(cls):
         cls.solids = solids()
         cls.player = Player(cls.solids)
-        cls.seen, cls.falls = cls.player.explore(0, layout.FLOOR_2, -5)
+        cls.gates = gate_solids()
+        cls.x, _, cls.z = spawn()[9:]
+        cls.seen, cls.falls = cls.player.explore(cls.x, 0, cls.z)
+        i, j = round(cls.x / CELL), round(cls.z / CELL)
+        cls.start = (i, j, cls.seen[i, j][0])
 
     def reached(self, x, feet, z, within=0.25):
         """Có đứng được trong vòng `within` mét quanh điểm này không."""
@@ -154,6 +215,8 @@ class WalkTest(unittest.TestCase):
             base = layout.base_of(storey)
             for x, z in ((0, -5), (6, -5), (6, 0), (6, 5), (0, 4.8), (-5.6, 4.8), (-5.6, 0), (-5.6, -5)):
                 self.assertTrue(self.reached(x, base, z), f"tầng {storey}: {(x, z)}")
+        for x, z in ((3.35, 6.6), (4.4, 8.6), (5.0, 8.5), (-8, 0), (-16.5, 0), (-12, 3.4), (-14, -3.5)):
+            self.assertTrue(self.reached(x, 0, z), f"phòng bảo vệ, nhà xe: {(x, z)}")
         for storey in layout.FLOORS:
             base = layout.base_of(storey)
             for x, z in ((0, -7), (-0.6, -10), (0.3, -11.6), (2.5, -7)):
@@ -176,10 +239,76 @@ class WalkTest(unittest.TestCase):
             hall = abs(x) < layout.HALL_X and abs(z) < layout.HALL_Z
             home = abs(x) < layout.APARTMENT_X and layout.APARTMENT_Z < z < 0
             stair = 0 < x < layout.STAIR_X2 and abs(z) < layout.STAIR_Z
+            low_room = area_at((i, j, 0)) != "" or 5.9 < z < 6.3 or -7.3 < x < -6.9    # và ba ô cửa
             for y in heights:
-                self.assertTrue(hall or stair or home and y > 3, (x, y, z))
+                self.assertTrue(hall or stair or home and y > 3 or low_room and y < 0.1, (x, y, z))
                 over_well = abs(x) < layout.WELL_X and abs(z) < layout.WELL_Z
                 self.assertFalse(over_well and y > 1, (x, y, z))
+
+    # --- Cổng khu ---
+
+    def closed(self, *areas):
+        return self.player.reach(self.start, [self.gates[a] for a in areas])
+
+    def test_every_area_opened_later_has_exactly_one_gate(self):
+        areas = json.loads((ROOT / "data/anomalies.json").read_text(encoding="utf-8"))["areas"]
+        self.assertEqual(set(self.gates), {a for a, own in areas.items() if own["opens"] > 0})
+        self.assertEqual(len(self.gates), len(layout.GATES))
+
+    def test_open_gates_hide_nothing(self):
+        every = {(i, j, y) for (i, j), ys in self.seen.items() for y in ys}
+        self.assertGreater(len(self.closed()), 0.999 * len(every))
+
+    def test_each_closed_gate_seals_its_area(self):
+        everything = self.closed()
+        above = {"tang3": 2, "tang4": 3, "tang5": 4, "san_thuong": 5}      # khu -> tầng ở dưới cổng
+        for area in self.gates:
+            left = self.closed(area)
+            self.assertLess(len(left), len(everything), area)
+            for spot in left:
+                if area in above:
+                    self.assertLess(spot[2], layout.base_of(above[area]) + 0.1, (area, spot))
+                else:
+                    self.assertNotEqual(area_at(spot), area, spot)
+            # chỉ mất đúng khu đó: phía ngoài cổng, cách nó hơn nửa mét, vẫn đi được như cũ
+            for spot in everything - left:
+                x, z = spot[0] * CELL, spot[1] * CELL
+                inside = spot[2] > layout.base_of(above[area]) + 0.05 or x > layout.HALL_X - 0.5 \
+                    if area in above else area_at(spot) == area or math.dist(
+                        (x, z), self.gates[area].at[::2]) < 1.8
+                self.assertTrue(inside, (area, spot))
+
+    def test_all_gates_closed_leaves_the_first_night_areas(self):
+        left = self.closed(*self.gates)
+        near = lambda x, y, z: any(abs(i * CELL - x) < 0.25 and abs(j * CELL - z) < 0.25 and abs(h - y) < 0.1
+                                   for i, j, h in left)
+        f = layout.FLOOR_2
+        for spot in ((0, 0, 0), (0, 0, 5), (-6, 0, 0), (0, 0, -5), (5.1, 0, 8.4), (3.35, 0, 6.1),
+                     (6, f, 0), (0, f, -5), (0, f, 5), (-0.6, f, -10), (10.5, 1.7, 0)):
+            self.assertTrue(near(*spot), spot)
+        self.assertLess(max(y for _, _, y in left), f + 0.1)
+        self.assertEqual({area_at(s) for s in left} & {"nha_xe", "hem"}, set())
+
+    def test_spawn_faces_the_desk_and_no_gate_can_trap_it(self):
+        frame, items = spawn(), flatten.building()
+        for area, gate in self.gates.items():
+            self.assertFalse(self.player.touches(self.start, gate))
+            self.assertGreater(math.dist(gate.at, frame[9:]), 2, area)
+        desk = items["san/BanTruc"].frame[9:]
+        to = (desk[0] - self.x, desk[2] - self.z)
+        ahead = -(frame[2] * to[0] + frame[8] * to[1]) / math.hypot(*to)    # -Z của người chơi
+        self.assertGreater(ahead, math.cos(math.radians(20)))
+        # ngoài vùng bàn trực: đứng sẵn trong đó thì body_entered không tới, không chốt được sổ
+        low, high = flatten.bounds(items["san/BanTruc/Vung/Khoi"])
+        out = max(low[0] - self.x, self.x - high[0], low[2] - self.z, self.z - high[2])
+        self.assertGreater(out, self.player.r + 0.05)
+        self.assertGreater(low[2], layout.HALL_Z)               # vùng không thò ra hành lang
+        self.assertTrue(any(low[0] < i * CELL < high[0] and low[2] < j * CELL < high[2]
+                            for i, j, _ in self.closed(*self.gates)), "không bước tới bàn được")
+
+    def test_player_returns_to_the_start_before_gates_move(self):
+        text = (ROOT / "src/main/main.gd").read_text(encoding="utf-8").partition("func _start_night")[2]
+        self.assertLess(text.index("_player.respawn()"), text.index(".set_open("))
 
     def test_the_walk_notices_mistakes(self):
         # thiếu một tấm chắn thì hụt chân, có gờ 17 cm ở cửa thì không vào được căn đó

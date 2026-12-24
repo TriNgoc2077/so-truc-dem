@@ -206,9 +206,12 @@ class LayoutTest(unittest.TestCase):
             for x in frange(-7, 7):
                 if not (feet and abs(x) < 0.45):        # ô cửa x03
                     self.assertBlocked(x, feet, -6.1)
-                self.assertBlocked(x, feet, 6.1)
+                south = (-1.2 < x < 1.2, 2.9 < x < 3.8)         # cổng ra hẻm, cửa phòng bảo vệ
+                if feet or not any(south):
+                    self.assertBlocked(x, feet, 6.1)
             for z in frange(-6, 6):
-                self.assertBlocked(-7.1, feet, z)
+                if feet or not -1 < z < 1:              # lối vào nhà xe
+                    self.assertBlocked(-7.1, feet, z)
                 if not -1.5 < z < 1.5:                  # hai lối cầu thang
                     self.assertBlocked(7.1, feet, z)
             if feet:
@@ -217,6 +220,18 @@ class LayoutTest(unittest.TestCase):
                     self.assertBlocked(3.1, feet, z)
                 for x in frange(-3, 3):
                     self.assertBlocked(x, feet, -13.1)
+        for x in frange(-17, -7.4):                     # nhà xe
+            self.assertBlocked(x, 0, 6.1)
+            self.assertBlocked(x, 0, -6.1)
+        for z in frange(-6, 6):
+            self.assertBlocked(-17.1, 0, z)
+        for x in frange(2.7, 6.7):                      # phòng bảo vệ
+            self.assertBlocked(x, 0, 9.3)
+        for z in frange(6.3, 9.2):
+            self.assertBlocked(2.6, 0, z)
+            self.assertBlocked(6.8, 0, z)
+        for x in frange(-1.2, 1.2):                     # sau cổng ra hẻm, tới khi có khu hẻm
+            self.assertBlocked(x, 0, layout.PORCH_Z - 0.04)
         for feet in frange(0, layout.ROOF, 1.7):
             for x in frange(7.5, 11.2):
                 self.assertBlocked(x, feet, -1.6)
@@ -226,19 +241,47 @@ class LayoutTest(unittest.TestCase):
         for z in frange(-1.5, 0.1):                     # cửa ra mái còn khoá
             self.assertBlocked(7.1, layout.ROOF, z)
 
-    def test_gate_closed_on_south(self):
-        gate, = self.named("cong")
-        self.assertTrue(gate.collide and gate.visible)
-        self.assertEqual(gate.area, "san")
-        self.assertGreater(gate.center[2], 0)
+    def test_low_rooms_have_a_roof(self):
+        for (x0, x1), (z0, z1) in ((layout.GUARD_X, layout.GUARD_Z), ((layout.GARAGE_X, -7.2), (-6, 6)),
+                                   ((-1.2, 1.2), (6.2, layout.PORCH_Z))):
+            for x in frange(x0 + 0.05, x1 - 0.05):
+                for z in frange(z0 + 0.05, z1 - 0.05):
+                    self.assertTrue(any(b.visible and 2.5 < b.center[1] < 3.1 and lo(b, 0) <= x <= hi(b, 0)
+                                        and lo(b, 2) <= z <= hi(b, 2) for b in self.boxes), (x, z))
+
+    def test_gates_fill_their_openings(self):
+        every = {g.name: g for g in layout.GATES}
+        self.assertEqual(len(every), len(layout.GATES))
+        self.assertAlmostEqual(every["cong_hem"].width, 2 * layout.FRONT_X)
+        for gate in layout.GATES:
+            across = 2 if gate.turn == 90 else 0
+            for side in (-1, 1):                        # sát hai bên cổng là tường
+                spot = list(gate.at)
+                spot[across] += side * (gate.width / 2 + 0.05)
+                spot[1] += 1
+                self.assertTrue([b for b in self.boxes if b.visible and contains(b, spot)], (gate.name, side))
+        # bộ dựng lưới và khối va chạm dùng cùng một con số khi xếp cổng
+        text = (build.ROOT / "src/world/area_gate.gd").read_text(encoding="utf-8")
+        self.assertIn(f"const FOLDED := {layout.GATE_FOLDED}\n", text)
+
+    def test_bake_only_boxes_are_never_drawn(self):
+        plugs = [b for b in self.boxes if b.bake_only]
+        self.assertEqual([b.name for b in plugs], ["che_troi_nha_xe"])
+        made = {name: head for name, head in nodes(tscn.render("T", self.boxes))}
+        for b in plugs:
+            self.assertFalse(b.collide or b.visible)
+            self.assertEqual((made[b.name]["props"]["layers"], made[b.name]["props"]["cast_shadow"]), ("0", "0"))
+            self.assertNotIn("gi_mode", made[b.name]["props"])      # mặc định là Static: có vào bake
 
     def test_closed_doors(self):
         # Mọi tầng dùng cửa thật (cua_go) đặt đúng chỗ của layout.doors(), không vẽ thêm cửa phẳng.
         self.assertEqual(self.named("cua_") and {b.name[:7] for b in self.named("cua_")}, {"cua_mai"})
-        for storey in layout.FLOORS:
-            real = {p.name: p for p in dressing.build()[f"tang{storey}"].props if p.model == "cua_go"}
+        for storey in (1, *layout.FLOORS):
+            area = "tret" if storey == 1 else f"tang{storey}"
+            real = {p.name: p for p in dressing.build()[area].props if p.model == "cua_go"}
             plain = {b.name: b for b in layout.doors(storey)}
-            self.assertEqual(sorted(plain), [f"cua_{storey}0{n}" for n in (1, 2, 4, 5, 6, 7)])
+            numbers = (1, 2, 3, 4, 5, 6) if storey == 1 else (1, 2, 4, 5, 6, 7)
+            self.assertEqual(sorted(plain), [f"cua_{storey}0{n}" for n in numbers])
             self.assertEqual(sorted(real), sorted(plain))
             for name, box in plain.items():
                 self.assertLess(math.dist(box.center[::2], real[name].at[::2]), 0.1, name)

@@ -156,8 +156,6 @@ func _capture() -> void:
 	image = to_photo(image)
 	if OS.is_debug_build():
 		print("PHOTO ids=%s" % [ids])
-	_play_flash()
-	_shutter.play()
 	photo_taken.emit(image, ids)
 
 
@@ -204,7 +202,9 @@ func _restore_ui() -> void:
 	_layer.visible = true
 
 
-func _play_flash() -> void:
+## Chớp sáng và tiếng màn trập. Cảnh chính gọi khi ảnh đã vào sổ: sổ đầy thì không chớp.
+func confirm_shot() -> void:
+	_shutter.play()
 	if _flash_tween:
 		_flash_tween.kill()
 	_flash.color.a = 0.8

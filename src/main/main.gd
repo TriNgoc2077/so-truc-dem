@@ -17,6 +17,8 @@ var _db: AnomalyDB
 var _placed: Array[StringName] = []
 var _flow: NightFlow
 var _log: NightLog
+## Dòng "Đêm nay mở thêm: ...", hiện lúc vào đêm và ở chân sổ trực.
+var _news := ""
 var _message_left := 0.0
 
 @onready var _player: Player = $Player
@@ -36,6 +38,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	_tool_mode = args.has("--bench") or args.has("--capture-reference")
 	if _tool_mode:
+		get_tree().call_group("area_gate", "set_open", true)
 		_ui.visible = false
 		_sync_input()
 		var flashlight: SpotLight3D = $Player/Head/Flashlight
@@ -139,14 +142,19 @@ func _start_night() -> void:
 	_log = NightLog.new(ids)
 	for anomaly: Anomaly in get_tree().get_nodes_in_group("anomaly"):
 		anomaly.set_odd(anomaly.id in ids)
+	# Về chỗ xuất phát trước rồi mới đóng mở cổng: không ai đứng trong ô cổng đang đóng.
 	_player.respawn()
+	for gate: AreaGate in get_tree().get_nodes_in_group("area_gate"):
+		gate.set_open(_db.opens(gate.area) <= _flow.night)
 	# Đã rời bàn trực; body_exited chỉ tới ở bước vật lý sau.
 	_at_desk = false
-	_show_message("Ca làm quen" if _flow.night == 0 else "Đêm %d" % _flow.night)
+	_news = LogBook.opening_text(_db.opening_on(_flow.night))
+	var title := "Ca làm quen" if _flow.night == 0 else "Đêm %d" % _flow.night
+	_show_message(title if _news == "" else title + "\n" + _news)
 
 
 func _open_book(can_submit: bool) -> void:
-	_book.open(_log, can_submit)
+	_book.open(_log, can_submit, _news)
 	_sync_input()
 
 
@@ -170,6 +178,8 @@ func _on_book_closed() -> void:
 func _on_photo_taken(image: Image, ids: Array[StringName]) -> void:
 	if _log.add_photo(image, ids) == null:
 		_show_message("Sổ đã đầy, bỏ bớt ảnh cũ")
+	else:
+		_phone.confirm_shot()
 
 
 func _on_desk(body: Node3D, inside: bool) -> void:

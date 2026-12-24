@@ -9,7 +9,8 @@ import random
 import re
 from dataclasses import dataclass
 
-from . import flatten, glb_info
+from . import batch, flatten, glb_info, layout
+from ..propgen.build import UNBAKED as UNBAKED_MODELS
 
 # Màu trung bình (tuyến tính) của các bề mặt lớn, lấy gần đúng từ assets/textures.
 ALBEDO = {"tuong_voi": (0.47, 0.37, 0.18), "gach_bong": (0.30, 0.24, 0.17),
@@ -76,7 +77,7 @@ def material_name(resource):
 
 
 def solid_boxes(items, thin=0.09):
-    """[(góc nhỏ, góc lớn, màu)] của các hộp lớn trong cảnh, để chặn và dội ánh sáng."""
+    """[(góc nhỏ, góc lớn, màu)] của các hộp lớn được bake, để chặn và dội ánh sáng."""
     found = []
     for item in items.values():
         mesh = item.props.get("@mesh")
@@ -86,7 +87,7 @@ def solid_boxes(items, thin=0.09):
             found += [(low, high, ALBEDO.get(name, (0.3, 0.3, 0.3))) for low, high in boxes
                       if sorted(b - a for a, b in zip(low, high))[1] > thin]
         if item.kind == "MeshInstance3D" and item.shown and mesh and mesh.kind == "BoxMesh" \
-                and sorted(flatten.size_of(mesh))[1] > thin:
+                and item.props.get("gi_mode", "1") == "1" and sorted(flatten.size_of(mesh))[1] > thin:
             found.append((*flatten.bounds(item), ALBEDO.get(material_name(mesh), (0.3, 0.3, 0.3))))
     return found
 
@@ -210,6 +211,16 @@ def cosine(n, rng):
                 return (x / size, y / size, z / size)
 
 
+def block_items(items, block):
+    """Các node mà LightmapGI của khối này thấy."""
+    return {path: item for path, item in items.items() if path.partition("/")[0] in layout.BLOCKS[block]}
+
+
+def block_at(p):
+    """Khối bake của mặt nhìn thấy ở điểm p: nhà xe là phần phía tây tường tây."""
+    return "NhaXe" if p[0] < -layout.HALL_X - layout.WALL - 1e-6 else "KhuNha"
+
+
 def settings():
     """(màu nền trước bake, màu trời khi bake, {thuộc tính LightmapGI}) đọc từ main.tscn."""
     items = flatten.scene(flatten.ROOT / "src" / "main" / "main.tscn")
@@ -241,13 +252,10 @@ def lightmap_texels(items):
         elif item.kind == "glb" and item.source not in UNBAKED_MODELS:
             # xatlas còn chừa lề quanh từng mảnh: các món nhiều thanh mảnh tốn hơn diện tích thật
             area = glb_area(item.source, item.path.rpartition("/")[2])
-            texel = 0.1 if glb_info.is_shell(item.source) else 0.05       # như trong các .glb.import
+            texel = batch.TEXEL if glb_info.is_shell(item.source) else 0.05   # như trong các .glb.import
             side = max(16, math.sqrt(area / texel ** 2 * 2.5)) * scale
             made[item.path] = (math.ceil(side), math.ceil(side))
     return made
-
-
-UNBAKED_MODELS = {"dep", "di_anh_thang", "di_anh_liec", "quat_tran"}    # như propgen/build.py
 
 
 def glb_area(model, child):
@@ -284,7 +292,11 @@ SPOTS = [
     ("mặt bàn ăn", (1.2, 4.15, -9.4), UP), ("di ảnh", (-2.96, 4.94, -10), (1, 0, 0)),
     ("sàn 203 góc sau", (0.3, 3.4, -12.4), UP), ("chiếu nghỉ", (10.5, 1.7, 0.5), UP),
     ("chân cầu thang", (6.4, 0, 0.8), UP), ("giữa sân", (0, 0, 0), UP),
-    ("sân cạnh bàn trực", (-3.4, 0, 3.9), UP), ("trệt bắc", (0, 0, -5), UP),
+    ("sân tây nam", (-3.4, 0, 3.9), UP), ("trệt bắc", (0, 0, -5), UP),
+    ("trệt tây, trước nhà xe", (-6, 0, 0), UP), ("trệt nam", (0, 0, 5), UP), ("trệt đông bắc", (5.5, 0, -5), UP),
+    ("phòng bảo vệ, chỗ xuất phát", (3.3, 0, 8.5), UP), ("tường đông phòng bảo vệ", (6.7, 1.5, 7), (-1, 0, 0)),
+    ("nhà xe, lối vào", (-8.2, 0, 0), UP), ("nhà xe, giữa", (-12, 0, 0), UP), ("nhà xe, cuối", (-16, 0, 0), UP),
+    ("nhà xe, trước ô 7", (-14, 0, -3.6), UP),
     ("sàn dưới ống chập chờn", (-5.75, 3.4, 5.5), UP), ("tường tầng 5 bắc", (1.8, 15.2, -6), NORTH_FACE),
     ("tường tầng 4 bắc", (-1.2, 11.5, -6), NORTH_FACE),
     *((f"tầng {k}: {name}", (x, (k - 1) * 3.4, z), UP) for k in (3, 4, 5) for name, x, z in (
@@ -300,7 +312,8 @@ def budget(items):
     made = {}
     for area in flatten.AREAS:
         own = {p: i for p, i in items.items() if p.startswith(area + "/")}
-        drawn = [i for i in own.values() if i.shown and i.kind in ("glb", "MeshInstance3D")]
+        drawn = [i for i in own.values() if i.shown and i.kind in ("glb", "MeshInstance3D")
+                 and i.props.get("layers") != "0"]
         surfaces = sum(glb_info.parts(i.source)[i.path.rpartition("/")[2]].surfaces
                        if i.kind == "glb" else 1 for i in drawn)
         surfaces += sum(i.shown and i.kind == "Label3D" for i in own.values())
@@ -311,22 +324,26 @@ def budget(items):
 def main():
     items = flatten.building()
     ambient, sky, _ = settings()
-    bake = Bake(items, sky)
+    bakes = {block: Bake(block_items(items, block), sky if block == "KhuNha" else (0, 0, 0))
+             for block in layout.BLOCKS}
     every = lights(items)
     rng = random.Random(1)
     show = lambda rgb: " ".join(f"{v:5.2f}" for v in rgb)
     print(f"{'chỗ':28}{'trước bake (R G B)':22}{'sau bake: trực tiếp':22}{'dội và trời':22}")
     for name, p, n in SPOTS:
+        bake = bakes[block_at(p)]
         before = list(ambient)
         for light in every:
             power, _, _ = light.reaches(p, n)
             before = [a + power * c for a, c in zip(before, light.color)]
         print(f"{name:28}{show(before):22}{show(bake.direct(p, n)):22}"
               f"{show(bake.indirect(p, n, 400, rng)):22}")
+    for block in layout.BLOCKS:
+        sizes = lightmap_texels(block_items(items, block))
+        total = sum(a * b for a, b in sizes.values())
+        print(f"lightmap {block}: {len(sizes)} lưới, {total / 1e6:.2f} triệu điểm, "
+              f"cạnh lớn nhất {max(max(s) for s in sizes.values())}")
     sizes = lightmap_texels(items)
-    total = sum(a * b for a, b in sizes.values())
-    print(f"lightmap: {len(sizes)} lưới, {total / 1e6:.2f} triệu điểm, "
-          f"cạnh lớn nhất {max(max(s) for s in sizes.values())}")
     for name, size in sorted(sizes.items(), key=lambda s: -s[1][0] * s[1][1])[:8]:
         print(f"  {size[0]:5} x {size[1]:<5} {name}")
     for area, (faces, surfaces, lamps) in budget(items).items():

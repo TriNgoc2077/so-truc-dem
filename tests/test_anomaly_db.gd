@@ -28,3 +28,13 @@ func test_lookup() -> void:
 	eq(db.name_of(&"khong_co"), "", "unknown name")
 	eq(db.max_distance(&"khong_co"), 0.0, "unknown distance")
 	eq(db.area_of(&"khong_co"), &"", "unknown area")
+
+
+func test_areas_open_by_night() -> void:
+	var db := AnomalyDB.load_file()
+	eq(db.opens(&"san"), 0, "yard")
+	eq(db.opens(&"nha_xe"), 1, "garage")
+	eq(db.opens(&"hem"), 5, "alley")
+	eq(db.opens(&"khong_co"), AnomalyDB.NEVER, "unknown area never opens")
+	eq(db.opening_on(0).size(), 0, "nothing new on night 0")
+	eq(db.opening_on(1), ["Nhà xe"] as Array[String], "night 1")

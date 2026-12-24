@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/area_gate.gd" id="1_cong"]
+[ext_resource type="AudioStream" path="res://assets/audio/cong_keo.wav" id="2_keo"]
+
+[sub_resource type="BoxShape3D" id="shape_chan"]
+size = Vector3(1.4, 2.1, 0.1)
+
+[sub_resource type="BoxShape3D" id="shape_gap"]
+size = Vector3(0.224, 2.1, 0.1)
+
+[node name="AreaGate" type="Node3D" groups=["area_gate"]]
+script = ExtResource("1_cong")
+
+; Cỡ thật của hai khối do tools/levelgen ghi ở từng chỗ đặt cổng.
+[node name="Than" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Chan" type="CollisionShape3D" parent="Than"]
+shape = SubResource("shape_chan")
+metadata/vat_lieu = "sat_son"
+
+; Xấp sắt đã xếp ở mép: luôn chắn, cả khi cổng mở.
+[node name="Gap" type="CollisionShape3D" parent="Than"]
+shape = SubResource("shape_gap")
+metadata/vat_lieu = "sat_son"
+
+[node name="Tieng" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+stream = ExtResource("2_keo")
+volume_db = -4.0
+unit_size = 5.0
+max_distance = 45.0

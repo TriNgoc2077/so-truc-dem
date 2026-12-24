@@ -11,6 +11,9 @@
 [ext_resource type="PackedScene" path="res://scenes/areas/tang3.tscn" id="9_tang3"]
 [ext_resource type="PackedScene" path="res://scenes/areas/tang4.tscn" id="10_tang4"]
 [ext_resource type="PackedScene" path="res://scenes/areas/tang5.tscn" id="11_tang5"]
+[ext_resource type="PackedScene" path="res://scenes/areas/tret.tscn" id="12_tret"]
+[ext_resource type="PackedScene" path="res://scenes/areas/nha_xe.tscn" id="13_nha_xe"]
+[ext_resource type="Script" path="res://src/fx/rain_muffle.gd" id="14_tieng_mua"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.01, 0.015, 0.045, 1)
@@ -47,6 +50,8 @@ environment = SubResource("environment")
 
 [node name="San" parent="KhuNha" instance=ExtResource("3_san")]
 
+[node name="Tret" parent="KhuNha" instance=ExtResource("12_tret")]
+
 [node name="Tang2" parent="KhuNha" instance=ExtResource("2_tang2")]
 
 [node name="Tang3" parent="KhuNha" instance=ExtResource("9_tang3")]
@@ -66,8 +71,15 @@ environment_custom_color = Color(0.2, 0.33, 0.62, 1)
 environment_custom_energy = 3.5
 generate_probes_subdiv = 3
 
+; Ngoài KhuNha để LightmapGI ở trên không bake nó: nhà xe có LightmapGI riêng trong cảnh của nó.
+[node name="NhaXe" parent="." instance=ExtResource("13_nha_xe")]
+
+; Trong phòng bảo vệ, nhìn thẳng vào bàn trực, đứng ngoài BanTruc/Vung để bước tới bàn thì được báo.
 [node name="Player" parent="." instance=ExtResource("4_player")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.5, -5)
+transform = Transform3D(0.6, 0, -0.8, 0, 1, 0, 0.8, 0, 0.6, 3.3, 0.1, 8.3)
+
+[node name="TiengMua" type="Node" parent="."]
+script = ExtResource("14_tieng_mua")
 
 [node name="Bench" type="Node" parent="."]
 script = ExtResource("5_bench")

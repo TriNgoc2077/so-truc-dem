@@ -28,8 +28,27 @@ APARTMENT_X, APARTMENT_Z = 3.0, -13.0     # căn x03: nửa bề ngang, mặt tr
 
 DOOR_WIDTH, DOOR_HEIGHT, DOOR_PROUD = 0.9, 2.1, 0.06
 
+# Mặt trệt. Phòng bảo vệ ở sau tường nam, nhà xe ở sau tường tây; cả hai có mái riêng.
+FRONT_X, FRONT_HIGH = 1.2, 2.6              # ô cổng ra hẻm: nửa bề ngang, cao
+PORCH_Z = 7.0                               # tấm chắn tạm sau cổng, tới khi có hẻm
+GUARD_X, GUARD_Z, GUARD_HIGH = (2.7, 6.7), (6.2, 9.2), 2.8
+GUARD_DOOR = (2.9, 3.8)
+GUARD_WINDOW, GUARD_WINDOW_Y = (4.0, 6.4), (0.85, 2.15)
+GARAGE_X, GARAGE_HIGH = -17.0, 2.8          # nhà xe: x từ đây tới mặt ngoài tường tây
+GARAGE_DOOR, GARAGE_DOOR_HIGH = 1.0, 2.2    # nửa bề ngang lối vào, cao
+GARAGE_BEAMS = (-9.9, -12.9, -15.9)
+LINING = 0.05                               # lớp vữa riêng của nhà xe trên tường tây
+
 # Khu (cũng là tên file cảnh) -> tên node gốc. build.py báo lỗi nếu có khối thuộc khu lạ.
-AREAS = {"san": "San", "tang2": "Tang2", "tang3": "Tang3", "tang4": "Tang4", "tang5": "Tang5"}
+AREAS = {"san": "San", "tret": "Tret", "tang2": "Tang2", "tang3": "Tang3", "tang4": "Tang4",
+         "tang5": "Tang5", "nha_xe": "NhaXe"}
+# Mỗi khối bake một LightmapGI, chỉ thấy các node cùng nhánh với nó: khối -> các khu trong đó.
+# "KhuNha" là node trong main.tscn; khối khác có LightmapGI nằm trong cảnh của chính nó.
+BLOCKS = {"KhuNha": ("san", "tret", "tang2", "tang3", "tang4", "tang5"), "NhaXe": ("nha_xe",)}
+
+
+def block_of(area):
+    return next(block for block, areas in BLOCKS.items() if area in areas)
 
 
 def base_of(storey):
@@ -55,6 +74,24 @@ class Box:
     # Các khối nhìn thấy cùng khu, cùng `batch`, cùng vật liệu được ghi thành một lưới (batch.py).
     # Rỗng thì khối là một BoxMesh riêng. Va chạm không bao giờ gộp.
     batch: str = ""
+    # Đi cùng visible=False. Chỉ để LightmapGI thấy (chắn ánh trời lọt qua ô trống sang khối bake khác):
+    # không camera hay đèn nào vẽ nó, vì `layers = 0`; bộ bake 4.8 chỉ xét gi_mode, visible và UV2.
+    bake_only: bool = False
+
+
+@dataclass(frozen=True)
+class Gate:
+    """Cổng sắt kéo chắn lối vào `area`. Rộng dọc trục X của nó, xếp lại về phía -X."""
+    name: str
+    scene: str                      # khu có cảnh chứa cổng
+    area: str                       # khu nó mở ra, theo data/anomalies.json
+    at: tuple                       # giữa chân ô cổng
+    turn: float
+    width: float
+
+
+GATE_THICK, GATE_BAR = 0.1, 2.1     # bề dày và chiều cao khối chắn người
+GATE_FOLDED = 0.16                  # phần bề ngang còn lại khi xếp gọn
 
 
 def span(name, x, y, z, material, area, **flags):

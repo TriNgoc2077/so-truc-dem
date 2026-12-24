@@ -130,7 +130,7 @@ def render(area):
                     ident, material_text(ident, (colour, 0.65, 0.0, None, 0))))
             nodes.append("\n".join([f'[node name="{child}" parent="{mesh_at}"]', *lines]))
         editable.append(f'[editable path="{mesh_at}"]')
-        if prop.dynamic:
+        if prop.dynamic and prop.shadow:
             wide, deep = shadow_size(prop.model)
             quad = inside("mat_phang", '[sub_resource type="PlaneMesh" id="mat_phang"]\nmaterial = '
                           + outside("Material", MATERIAL_PATH.format("bong_gia"))
@@ -159,6 +159,14 @@ def render(area):
         nodes.append(node("BienSo", "Node3D", "."))
         for sign in shared:
             nodes += sign_nodes(sign, "BienSo", sign.at, sign.turn, plate())
+
+    for note in area.notes:
+        # chữ hoa của phông mặc định cao chừng 0,72 cỡ chữ
+        nodes.append(node(note.name, "Label3D", ".", place_line(note.at, note.turn), "gi_mode = 2",
+                          f"pixel_size = {number(note.high / 0.72 / 64)}", "shaded = true",
+                          "double_sided = false", f"modulate = Color({rgb(note.colour)}, 1)",
+                          f'text = "{note.text}"', "font_size = 64", "outline_size = 0",
+                          *([f"visibility_range_end = {number(note.see)}"] if note.see else [])))
 
     for block in area.blocks:
         glow = block.material in PAINTS and PAINTS[block.material][3]

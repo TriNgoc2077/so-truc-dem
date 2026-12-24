@@ -15,7 +15,7 @@ from pathlib import Path
 
 from ..assetgen.textures import png
 from ..propgen import preview as models
-from . import flatten, light
+from . import flatten, layout, light
 
 FORK = multiprocessing.get_context("fork")
 OUT = flatten.ROOT / "docs" / "xem-truoc"
@@ -31,6 +31,14 @@ VIEWS = {
     "di_anh": ((-0.1, 5.0, -8.9), (-3.0, 4.6, -10.0), 60),
     "ban_an": ((-0.4, 5.0, -8.2), (1.1, 4.05, -10.0), 62),
     "gieng_troi": ((4.5, 6.2, 3.6), (-2.0, 1.5, -2.0), 75),       # ảnh đối chiếu
+    "phong_truc": ((3.0, 1.6, 8.9), (5.6, 0.95, 6.6), 78),
+    "phong_truc_ngoai": ((4.9, 1.6, 2.6), (5.0, 1.2, 7.5), 62),
+    "ban_truc_gan": ((4.2, 1.6, 7.9), (6.3, 0.95, 6.6), 60),
+    "hop_thu": ((-3.9, 1.6, -4.4), (-4.6, 1.15, -6.0), 60),
+    "tret_bac": ((4.2, 1.6, -3.4), (-3.0, 1.35, -6.0), 74),
+    "tret_nam": ((4.6, 1.6, 0.4), (-2.6, 1.3, 6.0), 74),
+    "nha_xe": ((-9.0, 1.6, 1.5), (-14.6, 0.75, -4.0), 74),
+    "o_so_7": ((-12.4, 1.6, -1.2), (-14.2, 0.8, -5.0), 72),
     "san": ((2.9, 1.6, -2.6), (-2.6, 1.3, 4.6), 75),
     "nhin_len": ((-1.5, 1.6, 2.6), (1.0, 9.0, -5.0), 80),
     "cau_thang": ((5.3, 5.0, -0.6), (10.0, 3.6, -0.3), 70),
@@ -50,7 +58,8 @@ VIEWS = {
     "gieng_len": ((-3.4, 1.6, 2.9), (1.4, 10.0, -3.0), 84),
 }
 # {tên file trong docs/xem-truoc: góc nhìn}
-SHOWN = {"tang2_hanh_lang": "hanh_lang", "tang2_can_203": "can_203", "tang2_san": "san",
+SHOWN = {"tang2_hanh_lang": "hanh_lang", "tang2_can_203": "can_203",
+         "tret_nam": "tret_nam", "phong_bao_ve": "phong_truc", "nha_xe": "nha_xe",
          "tang3_hanh_lang": "t3_nam", "tang4_hanh_lang": "t4_nam", "tang5_can_503": "t5_can",
          "gieng_troi_nhin_len": "gieng_len"}
 FOG, FOG_DENSITY = (0.0045, 0.0070, 0.0152), 0.012
@@ -82,7 +91,8 @@ def triangles(items):
     """[(ba điểm, ba normal, ba uv, ba màu, vật liệu)] của mọi thứ nhìn thấy được."""
     found, cache = [], {}
     for item in items.values():
-        if not item.shown or (item.kind != "glb" and item.kind != "MeshInstance3D"):
+        if not item.shown or (item.kind != "glb" and item.kind != "MeshInstance3D") \
+                or item.props.get("layers") == "0":
             continue
         frame = item.frame
         turn = lambda n: models.unit(tuple(sum(frame[3 * i + k] * n[k] for k in range(3)) for i in range(3)))
@@ -122,6 +132,8 @@ def triangles(items):
             continue
         mesh = item.props["@mesh"]
         name = light.material_name(mesh)
+        if name == "kinh":                              # trong suốt, gần như không thấy
+            continue
         made = {"base": (0.4, 0.4, 0.4), "rough": 0.8, "metal": 0.0, "owner": item.path,
                 "glow": (0, 0, 0), "image": None}
         if name == "bong_gia":
@@ -180,6 +192,7 @@ def rooms():
     from .layout import STOREY as h
     return [*(((-3, k * h, -13), (3, (k + 1) * h - 0.2, -6.2)) for k in range(1, 5)),
             ((7, 0, -1.5), (11.2, 19.6, 1.5)),
+            ((2.7, 0, 6.2), (6.7, 2.8, 9.2)), ((-17, 0, -6), (-7.25, 2.8, 6)),
             *((( -7, k * h, -6), (7, (k + 1) * h - 0.2, 6)) for k in range(5))]
 
 
@@ -223,7 +236,8 @@ class Volume:
 def gather(job):
     seed, p = job
     rng = random.Random(seed)
-    return [STATE["bake"].indirect(p, n, 40, rng) for n in SIDES]
+    bake = STATE["bakes"][light.block_at(p)]
+    return [bake.indirect(p, n, 40, rng) for n in SIDES]
 
 
 # --- Vẽ ---------------------------------------------------------------------------------
@@ -343,7 +357,10 @@ def lit(p, n, made):
     """Ánh sáng khuếch tán tới một điểm."""
     total = [0.0, 0.0, 0.0]
     spark = []
-    for lamp, near in STATE["lamps"]:
+    block = light.block_at(tuple(a + 0.03 * b for a, b in zip(p, n)))
+    for lamp, near, home in STATE["lamps"]:
+        if STATE["baked"] and lamp.baked and home != block:
+            continue                        # đèn đã bake của khối kia không còn chiếu lúc chơi
         power, way, far = lamp.reaches(p, n)
         if power < 2e-3:
             continue
@@ -443,8 +460,9 @@ def prepare(baked=True):
         tint = colour_of(parts[""], "albedo_color") if "albedo_color" in text else (1, 1, 1)
         image = models.unpack((flatten.ROOT / "assets" / "textures" / f"{source}_mau.png").read_bytes())
         STATE["tiles"][tile] = (*image, (scale[0], scale[1], tint))
-    bake = light.Bake(items, sky)
-    STATE.update(bake=bake, walls=bake.boxes)
+    bakes = {block: light.Bake(light.block_items(items, block), sky if block == "KhuNha" else (0, 0, 0))
+             for block in layout.BLOCKS}
+    STATE.update(bakes=bakes, walls=[box for bake in bakes.values() for box in bake.boxes])
     # bóng: mọi hộp của khung nhà kể cả lan can, và hộp chắn của đồ vật
     casters = []
     for item in items.values():
@@ -453,6 +471,7 @@ def prepare(baked=True):
         if shell:
             casters += [(low, high, item.path) for low, high in shell[1]]
         elif item.kind == "MeshInstance3D" and item.shown and mesh.kind == "BoxMesh" \
+                and item.props.get("layers") != "0" \
                 and item.props.get("gi_mode", "1") == "1":
             casters.append((*flatten.bounds(item), item.path))
         elif item.kind == "CollisionShape3D" and "/Do/than/" in item.path \
@@ -460,7 +479,8 @@ def prepare(baked=True):
             owner = item.path.replace("/than/", "/")
             casters.append((*flatten.bounds(item), owner.rstrip("_123") if owner[-2:] in ("_2", "_3") else owner))
     STATE["lamps"] = [(lamp, [c for c in casters if all(
-        c[0][k] - lamp.reach < lamp.at[k] < c[1][k] + lamp.reach for k in range(3))])
+        c[0][k] - lamp.reach < lamp.at[k] < c[1][k] + lamp.reach for k in range(3))],
+        layout.block_of(lamp.name.partition("/")[0]))
         for lamp in light.lights(items)]
     volumes = [Volume(room) for room in rooms()]
     with FORK.Pool() as pool:

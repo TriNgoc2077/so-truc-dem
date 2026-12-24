@@ -4,12 +4,34 @@
 [ext_resource type="PackedScene" path="res://assets/models/ban_truc.glb" id="2_ban"]
 [ext_resource type="PackedScene" path="res://scenes/generated/do_san.tscn" id="3_do"]
 [ext_resource type="PackedScene" path="res://src/fx/rain.tscn" id="4_mua"]
+[ext_resource type="Material" path="res://assets/materials/kinh.tres" id="5_kinh"]
+[ext_resource type="PackedScene" path="res://assets/models/quat_ban.glb" id="6_quat"]
+[ext_resource type="Script" path="res://src/fx/spin.gd" id="7_spin"]
+[ext_resource type="AudioStream" path="res://assets/audio/quat_lap.wav" id="8_tieng_quat"]
+
+[sub_resource type="StandardMaterial3D" id="giay"]
+albedo_color = Color(0.85, 0.83, 0.76, 1)
+roughness = 0.95
 
 [sub_resource type="BoxShape3D" id="shape_ban"]
 size = Vector3(1.2, 0.775, 0.6)
 
 [sub_resource type="BoxShape3D" id="shape_vung"]
 size = Vector3(2.6, 2, 2)
+
+[sub_resource type="BoxMesh" id="mesh_kinh"]
+material = ExtResource("5_kinh")
+size = Vector3(2.3, 1.2, 0.01)
+
+[sub_resource type="BoxShape3D" id="shape_kinh"]
+size = Vector3(2.4, 1.3, 0.06)
+
+[sub_resource type="BoxShape3D" id="shape_phong"]
+size = Vector3(4, 2.8, 3)
+
+[sub_resource type="BoxMesh" id="mesh_to"]
+material = SubResource("giay")
+size = Vector3(0.21, 0.297, 0.001)
 
 [node name="San" type="Node3D"]
 
@@ -19,9 +41,10 @@ size = Vector3(2.6, 2, 2)
 
 [node name="Mua" parent="." instance=ExtResource("4_mua")]
 
-; Bàn trực: dưới mái hành lang phía nam, bên phải cổng khi nhìn ra cổng, mưa không tới.
+; Bàn trực trong phòng bảo vệ. Đây là chỗ duy nhất khai vị trí bàn: ghế và đèn bàn (tools/levelgen/lower.py)
+; đọc từ dòng transform này, main.gd dùng thẳng node Vung.
 [node name="BanTruc" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, 4.72)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 0, 7.15)
 
 [node name="Ban" parent="BanTruc" instance=ExtResource("2_ban")]
 
@@ -44,8 +67,75 @@ collision_mask = 4
 monitorable = false
 
 [node name="Khoi" type="CollisionShape3D" parent="BanTruc/Vung"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.15)
 shape = SubResource("shape_vung")
+
+; Kính cửa sổ: lớp 2, nên chắn người mà không chắn tia chụp ảnh từ ngoài sân nhìn vào ghế.
+[node name="KinhPhong" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 1.5, 6.1)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Mat" type="MeshInstance3D" parent="KinhPhong"]
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mesh_kinh")
+
+[node name="Khoi" type="CollisionShape3D" parent="KinhPhong"]
+shape = SubResource("shape_kinh")
+metadata/vat_lieu = "kinh"
+
+; Quạt bàn trên tủ nhỏ, xoay về phía người ngồi trực.
+[node name="QuatBan" parent="." instance=ExtResource("6_quat")]
+transform = Transform3D(0.642788, 0, -0.766044, 0, 1, 0, 0.766044, 0, 0.642788, 6.43, 0.75, 6.5)
+script = ExtResource("7_spin")
+speed = 14.0
+axis = Vector3(0, 0, 1)
+
+[node name="Tieng" type="AudioStreamPlayer3D" parent="QuatBan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+stream = ExtResource("8_tieng_quat")
+volume_db = -20.0
+unit_size = 1.5
+autoplay = true
+max_distance = 6.0
+
+; Tờ thông báo giữa bảng tin; sai lệch bang_tin_ngay_mai sẽ thay cả node này.
+[node name="ToThongBao" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.35, 1.53, 5.9862)
+
+[node name="Giay" type="MeshInstance3D" parent="ToThongBao"]
+gi_mode = 2
+mesh = SubResource("mesh_to")
+
+[node name="Chu" type="Label3D" parent="ToThongBao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0012)
+visibility_range_end = 8.0
+gi_mode = 2
+pixel_size = 0.0004
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.12, 0.14, 1)
+text = "THÔNG BÁO
+
+Khu nhà cúp nước
+từ 22 giờ đêm nay
+tới 5 giờ sáng.
+Bà con nhớ hứng sẵn.
+
+Tổ bảo vệ"
+font_size = 40
+outline_size = 0
+
+; Trong phòng bảo vệ thì tiếng mưa nhỏ và đục lại (TiengMua trong main.tscn đếm các vùng này).
+[node name="TrongNha" type="Area3D" parent="." groups=["indoor"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 1.4, 7.7)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Khoi" type="CollisionShape3D" parent="TrongNha"]
+shape = SubResource("shape_phong")
 
 ; Sân ướt soi được tường và đèn quanh nó.
 [node name="PhanChieuSan" type="ReflectionProbe" parent="."]

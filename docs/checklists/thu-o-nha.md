@@ -17,8 +17,9 @@ Chọn một cách:
 - USB: chép cả thư mục `game`, kể cả thư mục ẩn `.git`. Bỏ `.venv` và `.godot` nếu có.
 - Repo **riêng tư** của bạn: đẩy nhánh `hoan-thien` lên, rồi ở nhà clone và chuyển sang nhánh đó.
 
-**Đã bake ở nhà rồi thì đừng chép đè** bản mới từ máy làm việc lên thư mục đó: `main.tscn` đã bake sẽ mất. Chép
-bản mới vào một thư mục khác.
+**Đã bake ở nhà rồi thì đừng chép đè** bản mới từ máy làm việc lên thư mục đó: `main.tscn` đã bake sẽ mất. Cũng **đừng
+`git pull` trong thư mục đã bake**: Git báo xung đột ở `main.tscn` và `nha_xe.tscn`, hoặc trộn khung nhà mới với ánh sáng
+cũ. Chép hay clone bản mới vào một thư mục khác.
 
 ## 3. Chạy
 
@@ -73,8 +74,9 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | Giữ chuột phải | giơ điện thoại, thả ra thì hạ |
 | Chuột trái khi đang giơ | chụp |
 | Tab | mở, đóng sổ trực (ở đâu cũng được; chỉ chốt được khi đứng cạnh bàn trực) |
-| E | đứng cạnh bàn trực dưới sân: mở sổ để chốt |
+| E | đứng cạnh bàn trực trong phòng bảo vệ: mở sổ để chốt |
 | F4 | (chỉ để thử) đổi mọi sai lệch giữa bình thường và lạ |
+| F5 | (chỉ để thử) mở mọi cổng khu cho tới khi sang đêm mới |
 | F3 | hiện FPS và VRAM |
 | Esc | đang mở sổ: đóng sổ; đang chơi: nhả chuột; ở trang kết quả: không làm gì |
 | Chuột trái sau khi Esc hay Alt+Tab | giữ chuột lại |
@@ -88,10 +90,16 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 Khối nhà là hình hộp đã có bề mặt, và tầng 2 đã **bày đồ, đặt đèn, có mưa**: sàn gạch bông hoa văn xanh xám và nâu đỏ, tường vôi
 vàng bong lộ lớp xanh cũ, cầu thang và sân xi măng nứt, lan can sắt sơn xanh tróc gỉ, cửa ván sơn nâu mòn.
 Hành lang có đèn huỳnh quang ám xanh, giữa các đèn là quãng tối; góc đông nam có bàn thờ hắt đỏ; góc tây nam có
-một ống đèn sắp hỏng, chớp vài cái rồi yên. Dưới sân bóng tròn vàng, nền sân ướt. Căn 203 là nhà cụ Tư: đèn treo
+một ống đèn sắp hỏng, chớp vài cái rồi yên. Căn 203 là nhà cụ Tư: đèn treo
 trên mâm cơm hai người. Cửa đóng không mở được.
 
-**Tầng 3, 4, 5 đi được hết** (theo cầu thang phía đông), chưa có cổng nào chặn, mỗi tầng một kiểu:
+**Mặt trệt:** hành lang quanh sân ướt, đèn ống xanh lạnh: sáu cửa đóng (101 đến 106), tiệm tạp hoá kéo cửa cuốn, dãy hộp thư
+dán tên, bảng tin, thang máy hư có bảng nút 1 đến 5. **Phòng bảo vệ** ở phía nam là chỗ ấm duy nhất: bàn trực, ghế, giường xếp,
+lịch, bảng chìa khoá, quạt bàn; từ ngoài sân nhìn qua cửa kính thấy cái ghế. **Nhà xe** ở phía tây: thấp, dài, một ống đèn
+chập chờn, xe máy hai dãy, vài chiếc phủ bạt, ô số 7 là xe phủ bạt xanh.
+
+**Cổng sắt kéo** chắn các khu chưa mở, nhìn xuyên qua được: nhà xe mở từ đêm 1; tầng 3 đêm 2, tầng 4 đêm 3, tầng 5 và sân
+thượng đêm 4, hẻm đêm 5. Bản này mới chơi tới đêm 1, nên muốn lên tầng 3 trở đi thì **bấm F5**. Mỗi tầng một kiểu:
 
 - **Tầng 3** còn đông người ở: chuồng cọp sáng đèn, bàn cờ, nhiều dép và ghế. Căn 303 là nhà thợ may, áo cưới dở
   trên ma-nơ-canh giữa phòng.
@@ -100,38 +108,38 @@ trên mâm cơm hai người. Cửa đóng không mở được.
 - **Tầng 5** ngăn nắp và im. Căn 503 có hai mảng tường dán kín ảnh và một bàn trực giống bàn của bạn.
 - Cầu thang lên tiếp tới buồng thang trên mái; cửa sắt ra sân thượng đang khoá.
 
-Ba căn này mới có vài món chính, và chưa có sai lệch nào ở tầng 3 đến 5. Cửa 503 cố ý chưa có biển số. Mặt trệt còn sơ sài.
+Ba căn này mới có vài món chính, và chưa có sai lệch nào ở tầng 3 đến 5. Cửa 503 cố ý chưa có biển số. Sau cổng ra hẻm mới có một tấm sắt chắn, hẻm làm sau.
 
-Hình phác ở `docs\xem-truoc\` (`tang2_*`, `tang3_*`, `tang4_*`, `tang5_*`, `gieng_troi_nhin_len.png`) do một script vẽ gần đúng, **không phải hình của Godot**, chỉ để biết bố cục.
+Hình phác ở `docs\xem-truoc\` (`tang2_*`, `tang3_*`, `tang4_*`, `tang5_*`, `gieng_troi_nhin_len.png`, `phong_bao_ve.png`, `tret_nam.png`,
+`nha_xe.png`) do một script vẽ gần đúng, **không phải hình của Godot**, chỉ để biết bố cục.
 
 **Trước khi bake** (mục 6, "Bake ánh sáng"): thấy đủ mọi thứ nhưng đèn đi xuyên tường, không có bóng, góc nào cũng
 hơi xanh đều; đồ vật có vẻ nổi. **Sau khi bake:** góc tối hẳn lại, đèn có bóng mềm, tường gần đèn đỏ và vàng hắt
 màu sang nhau.
 
-Có tiếng mưa quanh giếng trời, đèn ù khi lại gần, quạt trần trong căn 203, cùng bước chân và tiếng chụp ảnh.
+Có tiếng mưa quanh giếng trời, đèn ù khi lại gần, quạt trần trong căn 203, tiếng cổng sắt kéo, cùng bước chân và tiếng chụp ảnh.
 
 Game mở đầu bằng **ca làm quen** (không có gì sai). Chốt sổ xong thì sang **đêm 1** (ba sai lệch ở
 tầng 2). Chốt đêm 1 xong thì quay lại ca làm quen.
 
-Bạn bắt đầu ở hành lang tầng 2, nhìn ra giếng trời. Cầu thang ở phía đông, bên trái bạn lúc mới vào.
+Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hành lang ở bên trái; ra khỏi cửa rẽ phải là tới cầu thang phía đông.
 
 ## 6. Việc cần kiểm
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 45`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 31`. Không thấy dòng này, hoặc số khác 31, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 54`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 39`. Không thấy dòng này, hoặc số khác 39, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, và giếng trời.
 - [ ] **Đo:** có dòng `BENCH`. Lần đầu là số trước bake.
-- [ ] **Cầu thang:** bạn bắt đầu ở tầng 2, nên trước hết đi cầu thang phía đông **xuống sân**, rồi đi lên lại.
+- [ ] **Cầu thang:** từ phòng bảo vệ đi cầu thang phía đông **lên tầng 2**, rồi xuống lại.
       Cả hai chiều không bị khựng.
-- [ ] **Lên hết toà nhà:** đi cầu thang từ sân lên tới cửa sắt trên mái rồi xuống lại, thử cả chạy: không khựng ở
+- [ ] **Lên hết toà nhà:** bấm F5 mở cổng, đi cầu thang từ sân lên tới cửa sắt trên mái rồi xuống lại, thử cả chạy: không khựng ở
       chiếu nghỉ hay đầu thang, không cụng đầu, không chỗ nào hụt chân. Cửa sắt trên mái không mở, không lọt qua.
-- [ ] **Lan can:** ở **mỗi tầng** cố lọt qua lan can quanh giếng trời; trên cùng cố lọt qua lan can cạnh cửa sắt:
-      không rơi xuống.
+- [ ] **Lan can:** ở **mỗi tầng** cố lọt qua lan can quanh giếng trời: không rơi xuống.
 - [ ] **Căn 303, 403, 503:** cửa mở, vào được, đi quanh đồ đạc không bị kẹt.
-- [ ] **Căn 203:** vào được (cửa đang mở nằm ngay sau lưng bạn lúc bắt đầu).
+- [ ] **Căn 203:** lên tầng 2, vào được (cửa giữa hành lang bắc, đang mở).
 
 ### Bề mặt
 
@@ -168,7 +176,10 @@ Bake là để Godot tính sẵn ánh sáng và bóng rồi ghi vào file. Ướ
    Copy-Item ket-qua.txt ket-qua-truoc-bake.txt
    ```
 
-**Bake:**
+**Bake hai lần, ở hai cảnh khác nhau.** Lần một là toà nhà (`main.tscn`), lần hai là nhà xe (`nha_xe.tscn`). Mỗi cảnh có đúng
+một node LightmapGI, và nó chỉ bake phần của mình. Thiếu lần hai thì nhà xe vẫn như chưa bake.
+
+**Lần một, toà nhà:**
 
 1. Bấm đúp file `Godot_v4.8-stable_win64.exe` (bản không có `_console`). Cửa sổ Project Manager hiện ra: bấm
    **Import**, chọn file `project.godot` của dự án, bấm **Import** hoặc **Open** lần nữa. Lần sau dự án có sẵn trong danh sách.
@@ -179,18 +190,29 @@ Bake là để Godot tính sẵn ánh sáng và bóng rồi ghi vào file. Ướ
 5. Lần đầu nó hỏi chỗ lưu: để nguyên tên `main.lmbake` trong `src/main`, bấm **Save**. Máy sẽ chậm; chờ thanh
    tiến độ chạy hết, đừng bấm Cancel.
 6. Kiểm là bake xong thật (ô kiểm đầu tiên bên dưới), rồi bấm **Ctrl+S** để lưu cảnh. **Quên bước này thì game vẫn như chưa bake.**
-7. Đóng Godot. Chạy lại lệnh kiểm tra ở mục 3: bốn ảnh đối chiếu và số `BENCH` lần này mới là số dùng được.
+
+**Lần hai, nhà xe:**
+
+7. Khung **FileSystem**: mở `scenes`, `areas`, bấm đúp **`nha_xe.tscn`**. Khung **Scene**: bấm vào **LightmapGI** (nằm ngay dưới
+   `NhaXe`), rồi **Bake Lightmaps**. Để nguyên tên `nha_xe.lmbake` trong `scenes/areas`, bấm **Save**, chờ xong, **Ctrl+S**.
+   Cảnh này mở riêng thì trời xám sáng quanh nó, đó là trời của trình soạn thảo, không phải lỗi.
+8. Đóng Godot. Chạy lại lệnh kiểm tra ở mục 3: bốn ảnh đối chiếu và số `BENCH` lần này mới là số dùng được.
    Rồi đi dạo lại bằng `-Choi` và chụp đúng những chỗ đã chụp ở trên để so.
 
-Bake tạo `main.lmbake` và ảnh `main*.exr` trong `src\main\`, và sửa `main.tscn`: giữ lại cả ba, và mang cả
+Bake tạo `main.lmbake` và ảnh `main*.exr` trong `src\main\`, `nha_xe.lmbake` và ảnh `nha_xe*.exr` trong `scenes\areas\`, và sửa
+`main.tscn`, `nha_xe.tscn`: giữ lại hết, và mang cả
 thư mục dự án về máy làm việc (mục 8).
 Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 
-- [ ] Bake xong thật khi có **đủ ba điều**: có file `src\main\main.lmbake`; không có hộp thoại cảnh báo nào hiện ra; và
+- [ ] Bake xong thật khi có **đủ ba điều**: có file `src\main\main.lmbake` (lần hai: `scenes\areas\nha_xe.lmbake`); không có hộp thoại cảnh báo nào hiện ra; và
       dòng `Done baking lightmaps in ...` **cuối cùng** trong khung Output ghi thời gian khác 0. Riêng dòng này chưa nói
       lên gì: Godot in nó cả khi hỏng, và in một dòng gần 0 giây ngay lúc mới hỏi chỗ lưu (bỏ qua dòng đầu đó).
       Có cảnh báo thì chụp lại, gửi kèm. Xong thì ghi lại thời gian của dòng cuối.
 - [ ] Trước và sau khi bake đều nhìn thấy đường đi; không chỗ nào đen kịt hay cháy trắng.
+- [ ] Đủ cả nhà, không chỉ tầng 2: nhìn kỹ **mảng tường bắc tầng 5 cạnh cửa 503** và **gầm, mặt bậc cầu thang giữa tầng 3 và 4**.
+      Chỗ nào sáng đều như chưa bake, đen kịt, hoặc lem vệt vuông là lưới gộp trong `assets\khung\` không có lightmap: ghi lại.
+- [ ] Chỗ nối hai bản bake, ở lối vào nhà xe: sàn, hai mép cửa và tường quanh cổng không có đường sáng gãy khúc; hành lang tây
+      không có vệt trời xanh trên sàn trước cổng; từ trong nhà xe nhìn ra và từ ngoài nhìn vào đều hợp lý.
 - [ ] Sau khi bake: không có vệt sáng lọt ở chân tường, không có đốm loang lổ hay đường nối lộ trên tường và sàn.
 - [ ] Dép, ghế nhựa, di ảnh, vỏ tivi, đồ thờ trên bàn thờ (những thứ không bake) không sáng hay tối lệch hẳn so với chỗ chúng đứng.
 
@@ -204,11 +226,35 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
       Đi quanh bàn không bị kẹt.
 - [ ] Mưa chỉ rơi trong giếng trời, không lọt vào hành lang, có gợn nước trên nền sân. Nhìn lên, nhìn ngang, nhìn
       xuống đều thấy vệt mưa hợp lý, không to như que.
-- [ ] Nền sân bóng ướt, có soi đèn. Mưa không rơi lên bàn trực.
+- [ ] Nền sân bóng ướt, có soi đèn. Mưa không lọt vào phòng bảo vệ.
 - [ ] Bóng dưới dép và ghế nhựa mềm, không nhấp nháy, không lộ viền vuông.
 - [ ] Đi lại gần rồi lùi xa các món nhỏ: có thấy chúng hiện ra, biến mất đột ngột không.
 
-### Đi dạo tầng 3, 4, 5 (tắt đèn pin mà đi)
+### Đi dạo mặt trệt và nhà xe (tắt đèn pin mà đi)
+
+- [ ] Phòng bảo vệ: vào game là thấy ngay bàn trực. Phòng ấm hẳn so với hành lang. Quạt bàn quay quanh trục của nó, không
+      lắc, không văng khỏi lồng. Đi quanh ghế và giường không kẹt; ra vào cửa không vướng.
+- [ ] Từ giữa sân nhìn vào cửa kính: thấy rõ ghế sau bàn. Kính gần như trong, không đục, không nhấp nháy; không đi xuyên qua được.
+- [ ] Bảng tin: đọc được tờ thông báo cúp nước ở giữa. Hộp thư: tên nằm gọn trong ô nhãn, đủ dấu; góc trên bên phải dãy
+      thiếu một hộp (cố ý). Bảng nút thang máy: 1 ở dưới tới 5. Biển "TẠP HÓA CÔ BA" và "BẢO VỆ" không chìm, không tràn khung.
+- [ ] Biển số 101 đến 106 đúng cửa, chữ xuôi.
+- [ ] Nhà xe (đêm 1, hoặc F5): số ô đọc xuôi khi đứng ở lối đi giữa, số 7 trước xe phủ bạt xanh. Xe đứng trên nền, có bóng
+      dưới bánh, không lún. Trần thấp nhưng không cụng. Đèn chớp dễ chịu; lúc nó tắt vẫn thấy lối đi.
+- [ ] Vào phòng bảo vệ và nhà xe: tiếng mưa nhỏ và đục lại; bước ra thì rõ lại.
+
+### Cổng khu
+
+- [ ] **Ca làm quen:** sáu cổng đều đóng: ra hẻm (nam), nhà xe (tây), và ở chân mỗi vế thang đi lên từ tầng 2, 3, 4, 5. Nhìn xuyên
+      qua song được, đẩy, chạy, đi xiên vào đều không lọt. Khi chưa bấm F5 bạn chỉ thấy ba cổng đầu.
+- [ ] **Đêm 1:** hiện "Đêm nay mở thêm: Nhà xe" và nghe tiếng sắt kéo từ phía tây. Cổng nhà xe đã xếp gọn về một bên, đi qua
+      được. Mở sổ: dòng đó ở chân trang. Chốt xong quay lại ca làm quen thì cổng đóng lại, sổ không còn dòng đó.
+- [ ] Đang đứng **trong nhà xe** mở sổ thì không chốt được, nên không ai bị nhốt sau cổng. Chốt ở bàn trực xong bạn luôn
+      về phòng bảo vệ.
+- [ ] Bấm F5: mọi cổng mở. Phần sắt xếp lại nhìn có ra một xấp song sắt không, hay bẹp dúm khó coi.
+- [ ] Chụp ảnh **xuyên qua song** cổng vẫn được tính (cố ý, vì song mảnh).
+- [ ] Alt+F4 không làm sai lệch đổi trạng thái trước khi cửa sổ đóng.
+
+### Đi dạo tầng 3, 4, 5 (bấm F5 trước, tắt đèn pin mà đi)
 
 - [ ] Ba tầng nhìn khác nhau rõ, không có cảm giác một tầng chép ra ba lần. Tầng nào thích nhất, tầng nào chán.
 - [ ] Đứng giữa sân nhìn lên, và đứng ở lan can tầng 5 nhìn xuống: đủ bốn tầng, không tường nào nhấp nháy, thiếu hay
@@ -222,7 +268,7 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 
 ### Đồ vật
 
-24 món nằm trong `assets\models\`; 19 món đầu xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
+39 món nằm trong `assets\models\`; 19 món đầu xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
 Muốn xem riêng: mở dự án bằng Godot, bấm đúp một file `.glb` trong khung FileSystem.
 
 - [ ] Bước nhập tài nguyên không có dòng lỗi nào nhắc tới `assets/models` hay `assets/khung`.
@@ -255,12 +301,12 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
 - [ ] Trang "Lúc bình thường" có bốn ảnh kèm chú thích. Bấm một ảnh: nó phóng to cả trang; bấm lần nữa: hiện
       lại cả bốn. Đang phóng to mà đổi trang rồi quay lại cũng hiện đủ bốn.
 - [ ] Chụp từ 10 tấm trở lên rồi bấm Tab: thấy ngay tấm mới nhất cùng ba nút của nó, không phải cuộn tay.
-- [ ] Xuống sân, lại bàn trực (dưới mái hiên phía nam sân, bên phải cổng khi nhìn ra cổng): hiện "E: mở sổ trực".
+- [ ] Lại bàn trực trong phòng bảo vệ: hiện "E: mở sổ trực".
       Bấm Tab ở đó: sổ có nút "Chốt sổ" và không có dòng "Về bàn trực"; bấm Tab đóng lại.
       Bấm E, đánh dấu một tấm "Sai lệch", bấm "Chốt sổ": câu hỏi ghi đúng số ảnh. "Xem lại" quay về sổ.
 - [ ] Bấm "Chốt": kết quả ghi "Đêm nay không có gì sai lệch", "Ảnh báo nhầm: 1" kèm ảnh nhỏ. Bấm Tab, rồi
       Esc: trang kết quả vẫn nguyên, chuột vẫn hiện. Nút "Đêm tiếp theo" nằm sát đáy trang.
-- [ ] Bấm "Đêm tiếp theo": bạn về chỗ xuất phát ở tầng 2, hiện "Đêm 1", sổ trống.
+- [ ] Bấm "Đêm tiếp theo": bạn về chỗ xuất phát trong phòng bảo vệ, hiện "Đêm 1" và "Đêm nay mở thêm: Nhà xe", sổ trống.
 
 **Đêm 1**
 
@@ -271,7 +317,7 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
 - [ ] Chốt ở bàn trực: kết quả ghi số và tên tìm thấy, tên bỏ sót, không tính tấm "Album".
       Lần này xác nhận "Chốt" bằng Enter (chọn bằng mũi tên): trang kết quả hiện ra và không tự nhảy sang đêm kế;
       bấm Enter thêm một lần mới sang.
-- [ ] Sang đêm kế: quay lại "Ca làm quen", ba chỗ trở lại bình thường, sổ trống. Chưa ra bàn trực mà bấm Tab
+- [ ] Sang đêm kế: quay lại "Ca làm quen", ba chỗ trở lại bình thường, sổ trống. Chưa lại bàn trực mà bấm Tab
       thì không có nút "Chốt sổ".
 
 **Các trường hợp khó**
@@ -281,7 +327,7 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
 - [ ] Alt+Tab lúc đang chơi rồi quay lại: hiện "Bấm chuột trái để chơi tiếp", bấm thì chơi tiếp, không chụp ảnh.
 - [ ] Alt+Tab lúc đang mở sổ rồi quay lại: sổ còn đó; đóng sổ thì chơi được ngay.
 - [ ] Chốt sổ khi chưa chụp tấm nào: hỏi "Báo 0 ảnh sai lệch...", chốt được, không lỗi.
-- [ ] Chụp đủ 40 tấm rồi chụp tấm thứ 41: hiện "Sổ đã đầy, bỏ bớt ảnh cũ", sổ vẫn 40 tấm. Bỏ một tấm thì chụp được.
+- [ ] Chụp đủ 40 tấm rồi chụp tấm thứ 41: hiện "Sổ đã đầy, bỏ bớt ảnh cũ", **không chớp trắng, không có tiếng chụp**, sổ vẫn 40 tấm. Bỏ một tấm thì chụp được.
 - [ ] Trong sổ chỉ dùng bàn phím (mũi tên, Enter) vẫn chọn được ảnh và bấm được nút.
 - [ ] Đổi tên thư mục `assets\reference` rồi mở game: trang "Lúc bình thường" ghi "Chưa có ảnh khu này",
       không lỗi. Đổi tên lại sau khi thử.
@@ -344,7 +390,7 @@ F3 khi đang chơi bị VSync chặn ở tần số màn hình (màn hình 60 Hz
 "ít nhất 60". Số `BENCH` thì tắt VSync nên không bị chặn.
 
 Thử ba cách dưới đây **theo đúng thứ tự**, sau khi đã bake. Đóng cửa sổ Godot trước khi sửa file. Để đo lại, dùng
-lệnh này (đừng dùng `kiem_tra.ps1`: nó ghi đè `ket-qua.txt` và chụp lại ảnh đối chiếu), rồi đọc dòng `BENCH` in
+lệnh này (**sửa đường dẫn** cho đúng chỗ bạn giải nén Godot; đừng dùng `kiem_tra.ps1`: nó ghi đè `ket-qua.txt` và chụp lại ảnh đối chiếu), rồi đọc dòng `BENCH` in
 ra trong PowerShell:
 
 ```powershell
@@ -374,13 +420,14 @@ Trong bản chép phải có:
 
 - thư mục ẩn `.git` (trong File Explorer: bật View > Hidden items để thấy);
 - `src\main\main.tscn` đã bake, `src\main\main.lmbake`, các ảnh `src\main\main*.exr` và file `main*.exr.import`;
+- `scenes\areas\nha_xe.tscn` đã bake, `nha_xe.lmbake`, các ảnh `nha_xe*.exr` và file `.exr.import` cạnh nó;
 - các file `assets\models\*.unwrap_cache` và `assets\khung\*.unwrap_cache`;
 - bốn ảnh `assets\reference\*.jpg` và file `.jpg.import` đi kèm;
 - các file `*.gd.uid` Godot tạo cạnh mỗi script, các file `.import` và `project.godot` (Godot có thể đã ghi lại);
 - `ket-qua.txt` và `ket-qua-truoc-bake.txt`.
 
-Cứ chép cả thư mục là đủ hết, đừng nhặt từng file. Sau đó **đừng chép đè** thư mục ở nhà bằng bản từ máy làm việc:
-lần sau chép bản mới vào một thư mục khác.
+Cứ chép cả thư mục là đủ hết, đừng nhặt từng file. Sau đó **đừng chép đè** thư mục ở nhà bằng bản từ máy làm việc, và
+**đừng `git pull`** vào đó: lần sau chép bản mới vào một thư mục khác.
 
 ### Cảm nhận
 

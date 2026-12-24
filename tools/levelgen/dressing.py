@@ -1,10 +1,11 @@
 """Bày đồ và đèn bake cho từng khu, ghi ra scenes/generated/do_<khu>.tscn.
 
 Ở đây chỉ có thứ đứng yên và không có luật chơi. Sai lệch, bàn trực, và đèn hay
-quạt có script nằm trong scenes/areas/*.tscn. Tầng 3 đến 5 ở upper.py.
+quạt có script nằm trong scenes/areas/*.tscn. Mặt trệt ở lower.py, tầng 3 đến 5 ở upper.py.
 """
-from . import upper
+from . import lower, upper
 from .dress_tscn import render  # noqa: F401  (build.py và test lấy từ đây)
+from .lower import DESK  # noqa: F401
 from .layout import APARTMENT_X, APARTMENT_Z, FLOOR_2, FLOOR_3, HALL_X, HALL_Z, SLAB, WALL
 from .pieces import (DO_BAN_THO, EAST, NORTH, SOUTH, VANG_AM, WEST, Block, Dressing, Lamp, Prop,
                      block_bounds, bulb, door_glow, door_props, on_wall, prop_bounds, tube, turned,
@@ -143,37 +144,10 @@ def lamps_2():
     ]
 
 
-# --- Sân --------------------------------------------------------------------------------
-
-YARD_BULBS = [
-    bulb("cong", (1.75, 2.72, HALL_Z - 0.08), VANG_AM, 2.2, 9.5, 1.2, (0, -0.08, -0.18)),
-    bulb("goc_san", (-6.92, 2.62, -4.6), VANG_AM, 1.2, 7.0, 1.1, (0.18, -0.08, 0)),
-]
-DESK = (-3.4, 0.0, 4.72)            # ngoài cảnh khu, chỉ để đặt ghế và đèn cho khớp
-
-
-def yard():
-    x, y, z = DESK
-    return [
-        Prop("ghe_truc", "ghe_go", (x + 0.05, y, z + 0.66), 176, solid=whole("ghe_go")),
-        Prop("chau_cong", "chau_cay", (1.66, 0, HALL_Z - 0.26), 0, see=25, detail=0.5,
-             solid=(((-0.17, 0.17), (0, 0.6), (-0.17, 0.17)),)),
-        Prop("ghe_san", "ghe_nhua", (-1.9, 0, HALL_Z - 0.28), 20, True, 20,
-             solid=whole("ghe_nhua")),
-    ]
-
-
-def yard_lamps():
-    x, y, z = DESK
-    # chụp đèn úp xuống mặt bàn: đèn thật nằm dưới bóng, ngoài chụp
-    return [*(lamp for _, lamp in YARD_BULBS),
-            Lamp("den_ban", (x - 0.27, 0.96, z + 0.10), VANG_AM, 0.42, 4.5, 1.0, size=0.04)]
-
-
 def build():
     """{khu: Dressing}"""
     return {
-        "san": Dressing("DoSan", yard(), [b for b, _ in YARD_BULBS], yard_lamps()),
+        **lower.build(),
         "tang2": Dressing("DoTang2", door_props(2) + corridor() + home_203(),
                           joinery_203() + [b for b, _ in GLOWS + BULBS], lamps_2()),
         **upper.build(),

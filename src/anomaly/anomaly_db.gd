@@ -1,10 +1,14 @@
 class_name AnomalyDB
 extends RefCounted
-## Danh sách sai lệch đọc từ data/anomalies.json. File thiếu hay sai dạng thì
+## Danh sách sai lệch và các khu đọc từ data/anomalies.json. File thiếu hay sai dạng thì
 ## báo lỗi và cho một danh sách rỗng.
+
+## Khu không có trong file thì không bao giờ mở.
+const NEVER := 1 << 30
 
 var _entries: Dictionary = {}           # StringName -> Dictionary
 var _order: Array[StringName] = []      # theo thứ tự trong file
+var _areas: Dictionary = {}             # StringName -> Dictionary, theo thứ tự trong file
 
 
 static func load_file(path := "res://data/anomalies.json") -> AnomalyDB:
@@ -30,6 +34,17 @@ static func load_file(path := "res://data/anomalies.json") -> AnomalyDB:
 		var id := StringName(item["id"])
 		entries[id] = item
 		order.append(id)
+	var areas := {}
+	var listed: Variant = data.get("areas")
+	if not listed is Dictionary:
+		push_error("AnomalyDB: %s không có danh sách areas" % path)
+		return db
+	for id: Variant in listed:
+		if not _is_area(listed[id]):
+			push_error("AnomalyDB: %s có khu sai dạng: %s" % [path, id])
+			return db
+		areas[StringName(id)] = listed[id]
+	db._areas = areas
 	db._entries = entries
 	db._order = order
 	return db
@@ -57,6 +72,20 @@ func area_of(id: StringName) -> StringName:
 	return StringName(_entries[id]["area"]) if _entries.has(id) else &""
 
 
+## Đêm mà khu này mở cổng, NEVER nếu không có khu này.
+func opens(area: StringName) -> int:
+	return int(_areas[area]["opens"]) if _areas.has(area) else NEVER
+
+
+## Tên các khu mở thêm đúng vào đêm này. Đêm 0 không tính: các khu đó vốn đã mở.
+func opening_on(night: int) -> Array[String]:
+	var names: Array[String] = []
+	for area: StringName in _areas:
+		if night > 0 and opens(area) == night:
+			names.append(_areas[area]["name"])
+	return names
+
+
 # Nhận cả int lẫn float cho số, để không phụ thuộc cách bộ đọc JSON trả số.
 static func _is_entry(item: Variant) -> bool:
 	return item is Dictionary \
@@ -64,3 +93,8 @@ static func _is_entry(item: Variant) -> bool:
 			and item.get("area") is String \
 			and typeof(item.get("night")) in [TYPE_INT, TYPE_FLOAT] \
 			and typeof(item.get("max_distance")) in [TYPE_INT, TYPE_FLOAT]
+
+
+static func _is_area(item: Variant) -> bool:
+	return item is Dictionary and item.get("name") is String \
+			and typeof(item.get("opens")) in [TYPE_INT, TYPE_FLOAT]

@@ -4,33 +4,46 @@ build() trả từng khối rời: test, ước lượng ánh sáng và vật ch
 các khối nhìn thấy thành ít lưới chỉ làm lúc ghi file, theo Box.batch.
 """
 # Các file khác lấy mọi kích thước qua layout.
-from .geometry import (APARTMENT_X, APARTMENT_Z, AREAS, BARRIER_HEIGHT, DOOR_HEIGHT, DOOR_PROUD,  # noqa: F401
-                       DOOR_WIDTH, FINISH, FLOOR_2, FLOOR_3, FLOOR_4, FLOOR_5, FLOORS, HALL_X, HALL_Z,
-                       RAIL_HEIGHT, RISE, ROOF, RUN, SLAB, SPINE_Z, STAIR_X0, STAIR_X1, STAIR_X2, STAIR_Z,
-                       STEP_DEPTH, STOREY, WALL, WELL_X, WELL_Z, Box, base_of, outer_walls, railing,
+from .geometry import (APARTMENT_X, APARTMENT_Z, AREAS, BARRIER_HEIGHT, BLOCKS, DOOR_HEIGHT,  # noqa: F401
+                       DOOR_PROUD, DOOR_WIDTH, FINISH, FLOOR_2, FLOOR_3, FLOOR_4, FLOOR_5, FLOORS,
+                       FRONT_HIGH, FRONT_X, GARAGE_BEAMS, GARAGE_DOOR, GARAGE_DOOR_HIGH, GARAGE_HIGH,
+                       GARAGE_X, GATE_BAR, GATE_FOLDED, GATE_THICK, GUARD_DOOR, GUARD_HIGH, GUARD_WINDOW,
+                       GUARD_WINDOW_Y, GUARD_X, GUARD_Z, HALL_X, HALL_Z, LINING, PORCH_Z, RAIL_HEIGHT,
+                       RISE, ROOF, RUN, SLAB, SPINE_Z, STAIR_X0, STAIR_X1, STAIR_X2, STAIR_Z, STEP_DEPTH,
+                       STOREY, WALL, WELL_X, WELL_Z, Box, Gate, base_of, block_of, outer_walls, railing,
                        ring, span, tag)
+from .ground import front_porch, garage, ground, guard_room
 from .stairs import stair_house, stairs
+
+# Mỗi khu chưa mở có đúng một cổng, ở chân vế thang đi lên nó: lên tầng nào cũng phải qua đó.
+GATES = (
+    Gate("cong_hem", "san", "hem", (0, 0, HALL_Z + WALL / 2), 180, 2 * FRONT_X),
+    Gate("cong_nha_xe", "tret", "nha_xe", (-HALL_X - WALL / 2, 0, 0), 90, 2 * GARAGE_DOOR),
+    *(Gate(f"cong_{area}", f"tang{storey}", area,
+           (HALL_X + WALL / 2, base_of(storey), (SPINE_Z + STAIR_Z) / 2), 90, STAIR_Z - SPINE_Z)
+      for storey, area in ((2, "tang3"), (3, "tang4"), (4, "tang5"), (5, "san_thuong"))),
+)
 
 
 def doors(storey):
-    """Chỗ của sáu cửa đóng. Không nằm trong build(): cửa thật là món cua_go do dressing đặt.
-    Căn x03 để mở nên không có ở đây."""
+    """Chỗ của các cửa đóng. Không nằm trong build(): cửa thật là món cua_go do dressing đặt.
+    Căn x03 để mở nên không có ở đây; tầng trệt có sáu cửa, 101 đến 106."""
     base = base_of(storey)
     y = (base, base + DOOR_HEIGHT)
     half = DOOR_WIDTH / 2
     west = (-HALL_X, -HALL_X + DOOR_PROUD)
+    east = (HALL_X - DOOR_PROUD, HALL_X)
     north = (-HALL_Z, -HALL_Z + DOOR_PROUD)
     south = (HALL_Z - DOOR_PROUD, HALL_Z)
-    places = {
-        1: (west, (-2 - half, -2 + half)),
-        2: (west, (2 - half, 2 + half)),
-        4: ((5 - half, 5 + half), north),
-        5: ((-4 - half, -4 + half), south),
-        6: ((-half, half), south),
-        7: ((4 - half, 4 + half), south),
-    }
-    return [span(f"cua_{storey * 100 + n}", x, y, z, "go_cua", f"tang{storey}", collide=False)
-            for n, (x, z) in places.items()]
+    along = lambda middle: (middle - half, middle + half)
+    if storey == 1:
+        places = {1: (west, along(3.6)), 2: (west, along(-3.6)), 3: (along(-1.7), north),
+                  4: (along(5.2), north), 5: (east, along(-3.8)), 6: (east, along(3.8))}
+    else:
+        places = {1: (west, along(-2)), 2: (west, along(2)), 4: (along(5), north),
+                  5: (along(-4), south), 6: (along(0), south), 7: (along(4), south)}
+    return [span(f"cua_{storey * 100 + n}", x, y, z, "go_cua", "tret" if storey == 1 else f"tang{storey}",
+                 collide=False) for n, (x, z) in places.items()]
 
 
 def well_railing(storey, area):
@@ -52,30 +65,6 @@ def well_barriers(storey, area):
                                ("nam", along, (WELL_Z - t, WELL_Z + t)),
                                ("tay", (-WELL_X - t, -WELL_X + t), across),
                                ("dong", (WELL_X - t, WELL_X + t), across))]
-
-
-def ground():
-    y = (-SLAB, 0)
-    boxes = ring("san_tret", y, "gach_bong", "san")
-    boxes.append(span("san_trong", (-WELL_X, WELL_X), y, (-WELL_Z, WELL_Z),
-                      "xi_mang_uot", "san"))
-    boxes += outer_walls("tuong_tret", (0, FLOOR_2), "san")
-    # Tường bắc: đoạn dưới căn 203 thấp hơn để sàn căn đó gác lên, không trùng mặt.
-    z = (-HALL_Z - WALL, -HALL_Z)
-    for name, x, height in (
-            ("tuong_tret_bac_trai", (-HALL_X - WALL, -APARTMENT_X), FLOOR_2),
-            ("tuong_tret_bac_giua", (-APARTMENT_X, APARTMENT_X), FLOOR_2 - SLAB),
-            ("tuong_tret_bac_phai", (APARTMENT_X, HALL_X + WALL), FLOOR_2)):
-        boxes.append(span(name, x, (0, height), z, "tuong_voi", "san"))
-    # Tường đông: chừa lối lên vế 1; đoạn dưới vế 2 thấp hơn để bậc trên cùng lấp vào.
-    x = (HALL_X, HALL_X + WALL)
-    for name, height, z in (
-            ("tuong_tret_dong_bac", FLOOR_2, (-HALL_Z, -STAIR_Z)),
-            ("tuong_tret_dong_gam", FLOOR_2 - STEP_DEPTH - RISE, (-STAIR_Z, -SPINE_Z)),
-            ("tuong_tret_dong_nam", FLOOR_2, (STAIR_Z, HALL_Z))):
-        boxes.append(span(name, x, (0, height), z, "tuong_voi", "san"))
-    boxes.append(span("cong", (-1.2, 1.2), (0, 2.6), (HALL_Z - 0.08, HALL_Z), "sat_son", "san"))
-    return boxes
 
 
 def floor(storey):
@@ -126,7 +115,7 @@ def apartment(storey):
 
 
 def build():
-    boxes = ground()
+    boxes = ground() + guard_room() + front_porch() + garage()
     for storey in FLOORS:
         boxes += floor(storey) + apartment(storey) + stairs(storey, f"tang{storey}")
     return boxes + stairs(6, "tang5") + stair_house("tang5")

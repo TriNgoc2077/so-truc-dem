@@ -6,18 +6,22 @@ import unittest
 
 from tests.test_anomaly_scene import STANDS
 from tests.test_levelgen import walk
-from tools.levelgen import build, dressing, flatten, glb_info, layout, light, upper
+from tests.test_walk import spawn
+from tools.levelgen import build, dressing, flatten, glb_info, layout, light, lower, upper
+from tools.propgen import street
 
 F = layout.FLOOR_2
 BASES = [layout.base_of(k) for k in layout.FLOORS]
 TOUCH = 0.012                       # được lún vào nhau chừng này (m)
 BODY, HEAD = 0.3, 1.75              # thân người chơi
 # Khối vỏ nhà mà đồ được phép cắm vào: khung cửa các căn x03 nằm trong ô cửa.
-IN_WALL = {"khung_203", "khung_303", "khung_403", "khung_503"}
-ON_WALL = ("cua_go", "chuong_cop", "ban_tho", "den_ong", "van_cua", "tuong_anh")
+IN_WALL = {"khung_203", "khung_303", "khung_403", "khung_503", "khung_truc", "khung_kinh"}
+ON_WALL = ("cua_go", "chuong_cop", "ban_tho", "den_ong", "van_cua", "tuong_anh", "hop_thu", "cua_cuon",
+           "cua_thang_may", "bang_nut", "bang_tin", "lich_treo", "bang_chia_khoa")
 ON_FLOOR = ("cua_go", "chuong_cop", "ban_tho", "dep", "chau_cay", "ban_tron", "ghe_nhua", "ghe_go",
             "ghe_phu_khan", "tham_chan", "khung_cua", "canh_cua",
-            "van_cua", "gach_vo", "ma_no_canh", "may_khau", "ban_truc")
+            "van_cua", "gach_vo", "ma_no_canh", "may_khau", "ban_truc", "cua_cuon", "cua_thang_may",
+            "xe_may", "xe_may_phu_bat", "lop_xe")
 
 
 def emits(material):
@@ -71,15 +75,17 @@ class DressingTest(unittest.TestCase):
                 cls.things[name] = tuple(tuple(f(a, b) for a, b in zip(o, n))
                                          for f, o, n in zip((min, max), old, box))
         for path in ("tang2/dep_quay_ra/Thuong/Dep", "tang2/di_anh_nhin/Thuong/Anh",
-                     "tang2/DenChapChon/Den", "tang2/QuatTran", "san/BanTruc/Ban"):
+                     "tang2/DenChapChon/Den", "tang2/QuatTran", "san/BanTruc/Ban", "san/QuatBan",
+                     "nha_xe/DenChapChon/Den"):
             boxes = [flatten.bounds(i) for k, i in cls.items.items()
                      if k.startswith(path + "/") and i.kind == "glb"]
-            cls.things[path.rpartition("/")[0] or path] = (
+            cls.things[path.rpartition("/")[0] if path.count("/") > 1 else path] = (
                 tuple(min(b[0][k] for b in boxes) for k in range(3)),
                 tuple(max(b[1][k] for b in boxes) for k in range(3)))
         cls.solid = [(path, flatten.bounds(i)) for path, i in cls.items.items()
                      if i.kind == "CollisionShape3D" and "/Vung/" not in path
                      and "/TrongNha/" not in path and "/chan/" not in path
+                     and not path.endswith("/Than/Chan")        # cổng đang mở
                      and not path.rpartition("/")[2].startswith("doc_")]
 
     def area_of(self, prop):
@@ -160,7 +166,10 @@ class DressingTest(unittest.TestCase):
             "trong 203, từ sau cửa tới bàn thờ": [(-0.3, F, -7.75), (-0.75, F, -8.4), (-0.75, F, -10.0)],
             "trong 203, ra sau bàn": [(-0.75, F, -10.0), (-0.3, F, -11.0)],
             "sân từ cổng tới cầu thang": [(0, 0, 5.4), (0, 0, 3.2), (4.0, 0, 3.0), (6.4, 0, 0.8)],
-            "bàn trực": [(0, 0, 3.6), (-3.4, 0, 3.6)],
+            "từ sân tới cửa phòng bảo vệ": [(4.0, 0, 3.0), (3.35, 0, 5.2)],
+            "giữa nhà xe": [(-7.9, 0, 0), (-16.4, 0, 0)],
+            "dọc hai dãy xe": [(-8.4, 0, 0), (-8.4, 0, -3.35), (-9.3, 0, -3.35), (-9.3, 0, 1.0), (-9.3, 0, 3.35),
+                              (-14.6, 0, 3.35), (-14.6, 0, -3.35), (-9.3, 0, -3.35)],
         }
         for name, points in paths.items():
             for x, y, z in walk(points, 0.04):
@@ -174,7 +183,10 @@ class DressingTest(unittest.TestCase):
         self.assertEqual(self.hits(6.6, 0, 0.8, BODY), [], "chân cầu thang")
 
     def test_spawn_is_free(self):
-        self.assertEqual(self.hits(0, F, -5, 0.6), [])
+        x, _, z = spawn()[9:]
+        self.assertEqual(self.hits(x, 0, z, BODY + 0.05), [])
+        for point in walk([(x, 0, z), (3.35, 0, 7.2), (3.35, 0, 5.4)], 0.04):    # ra tới hành lang
+            self.assertEqual(self.hits(*point, BODY), [], point)
 
     def test_player_cannot_walk_through_big_props(self):
         for prop in self.props:
@@ -182,7 +194,8 @@ class DressingTest(unittest.TestCase):
             tall = high[1] - low[1] > 0.4 and prop.at[1] in (0, *BASES)
             # cửa và ván đóng cửa mỏng, áp sát tường có va chạm; cửa mang va chạm riêng thì `apart`
             flat = prop.model in ("cua_go", "van_cua") and not prop.apart
-            self.assertEqual(bool(prop.solid), tall and not flat, prop.name)
+            juts = prop.model in ("hop_thu", "lop_xe")  # nhô ra ngang tầm người; thấp nhưng vướng chân
+            self.assertEqual(bool(prop.solid), tall and not flat or juts, prop.name)
 
     def test_colliders_are_on_the_world_layer_and_know_their_surface(self):
         for path, item in self.items.items():
@@ -243,23 +256,25 @@ class DressingTest(unittest.TestCase):
 
     def test_doors_and_signs(self):
         doors = {p.name: p for p in self.props if p.model == "cua_go"}
-        self.assertEqual(sorted(doors), [f"cua_{k}0{n}" for k in layout.FLOORS for n in (1, 2, 4, 5, 6, 7)])
+        self.assertEqual(sorted(doors), [f"cua_10{n}" for n in range(1, 7)]
+                         + [f"cua_{k}0{n}" for k in layout.FLOORS for n in (1, 2, 4, 5, 6, 7)])
         for path, item in self.items.items():
             if not path.endswith("/Tam"):
                 continue
             box = flatten.bounds(item)
             for name, other in self.things.items():
                 self.assertLessEqual(overlap(box, other), 0, f"{path} chạm {name}")
-            touching = [n for n, wall in self.shell if n.startswith("tuong_tang") and any(
+            touching = [n for n, wall in self.shell if n.startswith(("tuong_tang", "tuong_tret")) and any(
                 abs(box[a][k] - wall[b][k]) < 1e-4 for a, b, k in ((0, 1, 0), (1, 0, 0), (0, 1, 2), (1, 0, 2)))]
             self.assertTrue(touching, f"{path} hở khỏi tường")
 
     def test_signs_match_doors_and_skip_the_ones_anomalies_own(self):
         texts = {}
         for path, item in self.items.items():
-            if item.kind == "Label3D" and "/Lech/" not in path:
+            if item.kind == "Label3D" and "/Lech/" not in path and path.endswith("/So"):
                 texts.setdefault(item.props["text"].strip('"'), []).append(path)
         numbers = {str(k * 100 + n) for k in layout.FLOORS for n in range(1, 8)}
+        numbers |= {str(100 + n) for n in range(1, 7)}
         self.assertEqual(set(texts), numbers - {"503"})     # so_503_nguoc sẽ tự mang biển 503
         self.assertEqual({n: p for n, p in texts.items() if len(p) != 1}, {})
         self.assertNotIn("/Do/", texts["204"][0])           # so_phong_trung giữ biển 204
@@ -270,7 +285,8 @@ class DressingTest(unittest.TestCase):
             self.assertLess(math.dist(frame[9::2], doors[number][::2]), 0.8, number)
             self.assertAlmostEqual(frame[10] - doors[number][1], 1.65, delta=0.1, msg=number)
             front = tuple(a - b for a, b in zip(flatten.move(frame, (0, 0, 1)), frame[9:]))
-            inward = (1, 0, 0) if frame[9] < -6.5 else (0, 0, 1 if frame[11] < 0 else -1)
+            inward = (1, 0, 0) if frame[9] < -6.5 else (-1, 0, 0) if frame[9] > 6.5 \
+                else (0, 0, 1 if frame[11] < 0 else -1)
             self.assertLess(math.dist(front, inward), 1e-4, number)
 
     def test_door_304_can_vanish_whole(self):
@@ -282,7 +298,7 @@ class DressingTest(unittest.TestCase):
             self.assertIn(child, inside)
         self.assertEqual(inside["Canh/than"].props["gi_mode"], "2")
         self.assertEqual([p for p in self.items if "304" in p and "/cua_304" not in p
-                          and "tham_304" not in p], [])
+                          and "tham_304" not in p and "/ten_" not in p], [])     # nhãn hộp thư
         self.assertIn("tang3/Do/tham_304/than", self.items)
         dynamic = {p.name for p in self.props if p.model == "cua_go" and p.dynamic}
         self.assertGreaterEqual(len(dynamic), 4)            # không phải cánh cửa duy nhất không bake
@@ -316,7 +332,8 @@ class DressingTest(unittest.TestCase):
     # --- Không bake, bóng giả ---
 
     def test_unbaked_props_have_a_fake_shadow(self):
-        plain = [p for p in self.props if p.dynamic]
+        plain = [p for p in self.props if p.dynamic and p.shadow]
+        self.assertEqual([p.name for p in self.props if not p.shadow], ["bang_nut"])   # treo tường
         self.assertGreaterEqual(len(plain), 8)          # nhiều hơn hẳn ba sai lệch
         for path, item in self.items.items():
             if item.kind == "glb" and "/Do/" in path and item.source in light.UNBAKED_MODELS:
@@ -338,20 +355,22 @@ class DressingTest(unittest.TestCase):
         lamps = {p: i for p, i in self.items.items() if i.kind in ("OmniLight3D", "SpotLight3D")}
         self.assertGreater(len(lamps), 10)
         moving = [p for p, i in lamps.items() if i.props.get("light_bake_mode") != "1"]
-        self.assertEqual(moving, ["tang2/DenChapChon/Sang"])
+        # cùng đèn pin là ba đèn có bóng, mức trần của GTX 1650
+        self.assertEqual(moving, ["tang2/DenChapChon/Sang", "nha_xe/DenChapChon/Sang"])
         # tắt hẳn khỏi bake: chế độ động (2) vẫn để lại ánh sáng dội đứng yên trong lightmap
-        self.assertEqual(lamps[moving[0]].props["light_bake_mode"], "0")
+        self.assertEqual({lamps[p].props["light_bake_mode"] for p in moving}, {"0"})
         shadowed = [p for p, i in lamps.items() if i.props.get("shadow_enabled") == "true"]
         self.assertEqual(shadowed, moving)
 
     def test_wall_tubes_shine_down_into_the_corridor(self):
         lamps = {lamp.name: lamp for lamp in light.lights(self.items)}
-        tubes = [n for n in lamps if "/sang_" in n] + ["DenChapChon/Sang"]
+        tubes = [n for n in lamps if "/sang_" in n] + ["tang2/DenChapChon/Sang"]
         self.assertGreaterEqual(len(tubes), 5)
         for name in tubes:
             lamp = lamps[name]
             self.assertLess(lamp.aim[1], -0.5, f"{name} rọi lên")
-            self.assertLess(lamp.aim[2] * lamp.at[2], 0, f"{name} rọi vào tường")
+            along = 0 if abs(lamp.at[0]) > 6.5 else 2   # tường tây hay tường bắc, nam
+            self.assertLess(lamp.aim[along] * lamp.at[along], 0, f"{name} rọi vào tường")
             floor = lamp.at[1] - (lamp.at[1] % layout.STOREY)
             power, _, _ = lamp.reaches((lamp.at[0], floor, lamp.at[2]), (0, 1, 0))
             self.assertGreater(power * max(lamp.color), 0.15, name)
@@ -408,7 +427,10 @@ class DressingTest(unittest.TestCase):
         sizes = light.lightmap_texels(self.items)
         self.assertGreater(len(sizes), 200)
         self.assertGreaterEqual(min(min(s) for s in sizes.values()), 2)
-        self.assertLess(sum(a * b for a, b in sizes.values()), 4096 * 4096)
+        for block in layout.BLOCKS:
+            own = light.lightmap_texels(light.block_items(self.items, block))
+            self.assertGreater(len(own), 20, block)
+            self.assertLess(sum(a * b for a, b in own.values()), 4096 * 4096, block)
         # mọi món .glb bake phải có gi_mode viết rõ
         for path, item in self.items.items():
             if item.kind == "glb" and "/Do/" in path:
@@ -418,9 +440,11 @@ class DressingTest(unittest.TestCase):
         import random
         ambient, sky, _ = light.settings()
         self.assertGreater(max(ambient), 0.05)          # chưa bake cũng không đen kịt
-        bake = light.Bake(self.items, sky)
+        bakes = {block: light.Bake(light.block_items(self.items, block), sky if block == "KhuNha" else (0, 0, 0))
+                 for block in layout.BLOCKS}
         rng = random.Random(3)
         for name, p, n in light.SPOTS:
+            bake = bakes[light.block_at(p)]
             before = [a + sum(lamp.reaches(p, n)[0] * lamp.color[k] for lamp in light.lights(self.items))
                       for k, a in enumerate(ambient)]
             after = [a + b for a, b in zip(bake.direct(p, n), bake.indirect(p, n, 120, rng))]
@@ -431,11 +455,101 @@ class DressingTest(unittest.TestCase):
                 self.assertGreater(max(value), 0.03, f"{name}: {label} bake quá tối")
                 self.assertLess(max(value), 4.0, f"{name}: {label} bake cháy sáng")
 
-    def test_desk_is_out_of_the_rain(self):
+    def test_desk_stands_in_the_guard_room(self):
         low, high = self.things["san/BanTruc"]
-        self.assertTrue(low[2] > layout.WELL_Z or high[2] < -layout.WELL_Z)
-        desk = self.items["san/BanTruc"].frame[9:]
-        self.assertEqual(desk, dressing.DESK)           # ghế và đèn đặt theo số này
+        for k, (a, b) in ((0, layout.GUARD_X), (2, layout.GUARD_Z)):
+            self.assertTrue(a < low[k] and high[k] < b)
+        self.assertEqual(self.items["san/BanTruc"].frame[9:], dressing.DESK)    # ghế và đèn đặt theo số này
+        self.assertIn("$KhuNha/San/BanTruc/Vung", (flatten.ROOT / "src/main/main.gd").read_text(encoding="utf-8"))
+
+    def test_guard_chair_is_seen_from_the_yard(self):
+        # sai lệch bong_nguoi_ban_truc: từ sân nhìn qua kính thấy lưng ghế và người ngồi đó
+        x, _, z = next(p for p in self.props if p.name == "ghe_truc").at
+        for eye in ((4.8, 1.6, 2.5), (3.0, 1.6, 0.5), (5.0, 1.6, 4.6), (2.6, 1.6, -2.0)):
+            for high in (0.95, 1.25):
+                self.assertEqual(self.blockers(eye, (x, high, z)), ["san/KinhPhong/Khoi"], (eye, high))
+        glass = self.items["san/KinhPhong"].props
+        self.assertEqual((glass["collision_layer"], glass["collision_mask"]), ("2", "0"))
+        self.assertEqual(self.items["san/KinhPhong/Mat"].props["gi_mode"], "0")
+
+    def test_room_is_left_downstairs(self):
+        x, y, z = lower.MAIL_GAP
+        bike = next(p for p in self.props if p.name == "xe_so_7")
+        self.assertTrue(bike.apart and bike.model == "xe_may_phu_bat")
+        kept = {"ô thư trống": ((x - 0.12, y - 0.08, z + 0.004), (x + 0.12, y + 0.08, z + 0.2)),
+                "trần ô 7": ((bike.at[0] - 0.55, 1.35, bike.at[2] - 1), (bike.at[0] + 0.55, 2.8, bike.at[2] + 1)),
+                "lòng sân": ((-5, 0.001, -4), (5, 2.5, 4))}
+        for spot, box in kept.items():
+            for name, thing in self.things.items():
+                if (spot, name) != ("ô thư trống", "hop_thu"):      # hộp bao của cả dãy trùm lên chỗ trống
+                    self.assertLessEqual(overlap(box, thing), 0, f"{name} chiếm chỗ {spot}")
+            if spot == "trần ô 7":
+                self.assertEqual([n for n, wall in self.shell if overlap(box, wall) > 1e-6], [])
+        panel = next(p for p in self.props if p.name == "bang_nut")
+        self.assertTrue(panel.dynamic)
+        # nút 6 nằm gọn trên bảng, chưa có gì ở đó
+        six = street.NUT_1 + 5 * street.NUT_STEP
+        self.assertLess(six + 0.03, 0.442 - 0.005)
+
+    def test_mailbox_labels_sit_on_their_plates(self):
+        flat = [n for a in self.areas.values() for n in a.notes if n.name.startswith("ten_")]
+        self.assertGreater(len(flat), 10)
+        low, high = self.things["hop_thu"]
+        for note in flat:
+            self.assertNotIn(note.name[4:], street.AJAR)
+            self.assertTrue(low[0] < note.at[0] < high[0] and low[1] < note.at[1] < high[1], note.name)
+            self.assertAlmostEqual(note.at[2], -layout.HALL_Z + 0.1505 + 0.0072, delta=0.002)
+
+    # --- Va chạm và ngân sách vẽ ---
+
+    def unseen_colliders(self, extra=()):
+        """(các khối chắn không có gì nhìn thấy ở đó, số khối đã xét). `extra`: thêm [(tên, hộp)]."""
+        seen = [box for i in self.items.values() if i.shown and i.props.get("layers") != "0"
+                and i.kind in ("glb", "MeshInstance3D") and "/bong_" not in i.path
+                for box in (flatten.shell_boxes(i) or (0, [flatten.bounds(i)]))[1]]
+        whole = {}
+        for item in self.items.values():                # món nhiều phần: hộp bao của cả món
+            # không gộp khung nhà: hộp bao của cả tầng thì khối nào cũng nằm gọn trong đó
+            if item.kind == "glb" and item.shown and not glb_info.is_shell(item.source):
+                box, name = flatten.bounds(item), item.path.rpartition("/")[0]
+                old = whole.get(name, box)
+                whole[name] = tuple(tuple(f(a, b) for a, b in zip(o, n)) for f, o, n in zip((min, max), old, box))
+        seen += whole.values()
+        rails = [box for p, i in self.items.items() if "lc_" in p and i.shown
+                 and i.kind in ("glb", "MeshInstance3D")
+                 for box in (flatten.shell_boxes(i) or (0, [flatten.bounds(i)]))[1]]
+        solid = [(p, flatten.bounds(i)) for p, i in self.items.items()
+                 if i.kind == "CollisionShape3D" and "/Vung/" not in p and "/TrongNha/" not in p
+                 and not p.rpartition("/")[2].startswith("doc_")]       # mặt dốc nằm dưới các bậc thang
+        missing = []
+        for path, (low, high) in [*solid, *extra]:
+            if "/chan/" in path:                        # tấm chắn cao hơn lan can nó bọc
+                along = 0 if high[0] - low[0] > high[2] - low[2] else 2
+                other = 2 - along
+                fine = any(b[0][along] < low[along] + 0.2 and b[1][along] > high[along] - 0.2
+                           and b[0][1] < low[1] + 1.2 and b[1][1] > low[1] + 0.9
+                           and b[0][other] < high[other] + 0.15 and b[1][other] > low[other] - 0.15 for b in rails)
+            else:
+                fine = any(all(b[0][k] - 0.06 <= low[k] and high[k] <= b[1][k] + 0.06 for k in range(3))
+                           for b in seen)
+            if not fine:
+                missing.append(path)
+        return missing, len(solid)
+
+    def test_every_solid_collider_has_something_to_see(self):
+        missing, count = self.unseen_colliders()
+        self.assertEqual(missing, [])
+        self.assertGreater(count, 200)
+        fakes = [(f"giả {k}", ((-0.3, y, z - 0.3), (0.3, y + 1.8, z + 0.3)))
+                 for k, (y, z) in enumerate(((0, 0), (0, -5), (F, -5), (F, -9), (layout.FLOOR_4, 5)))]
+        fakes += [("giả nhà xe", ((-12.3, 0, -0.3), (-11.7, 1.8, 0.3))),
+                  ("giả/chan/giữa hành lang", ((-5, F, -5.03), (5, F + 1.4, -4.97)))]
+        self.assertEqual(self.unseen_colliders(fakes)[0], [name for name, _ in fakes])
+
+    def test_draw_budget(self):
+        made = light.budget(self.items)
+        self.assertEqual(set(made), set(layout.AREAS))
+        self.assertLess(sum(surfaces for _, surfaces, _ in made.values()), 1500)
 
     def test_generated_scenes_name_real_children(self):
         for area in self.areas:

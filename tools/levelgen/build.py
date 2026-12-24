@@ -17,7 +17,8 @@ def generate():
     made = {}
     for area, root in SCENES.items():
         mine = [b for b in boxes if b.area == area]
-        made[f"scenes/generated/{area}.tscn"] = tscn.render(root, mine, area).encode()
+        made[f"scenes/generated/{area}.tscn"] = tscn.render(
+            root, mine, area, [g for g in layout.GATES if g.scene == area]).encode()
         for name, data in batch.files(mine, area).items():
             made[f"{batch.FOLDER}/{name}"] = data
     for area, content in dressed.items():
