@@ -72,10 +72,9 @@ def stairs(storey, area):
 
 
 def stair_house(area):
-    """Buồng thang trên mái: vế cuối tới sát cửa `cua_mai`, vế kia có lan can để không hụt xuống.
+    """Buồng thang trên mái: vế cuối bước thẳng ra sân thượng, vế kia có lan can để không hụt xuống.
 
-    `cua_mai*` là cửa sắt khoá tạm, sân thượng (2C) thay nó bằng cổng của khu. Ô trống phía trên
-    lan can nhìn ra mái."""
+    Không có cánh cửa: cổng của khu nằm ở chân vế thang, tầng 5."""
     x = (HALL_X, HALL_X + WALL)
     front = dict(batch="buong_thang")
     boxes = [
@@ -89,20 +88,9 @@ def stair_house(area):
              "tuong_voi", area, **front),
         span("tran_buong_thang", (HALL_X, STAIR_X2 + WALL), (HOUSE_TOP, HOUSE_TOP + SLAB),
              (-STAIR_Z - WALL, STAIR_Z + WALL), "tuong_voi", area),
-        span("cua_mai", (HALL_X + 0.07, HALL_X + 0.11), (ROOF, HOUSE_DOOR), BACK, "sat_son", area,
-             batch="cua_mai"),
         span("chan_cau_thang", (HALL_X, HALL_X + 0.1), (ROOF, ROOF + BARRIER_HEIGHT), UP,
              "sat_son", area, visible=False),
     ]
-    middle = sum(BACK) / 2
-    for k, (y, z) in enumerate((
-            ((0.08, 0.14), (-1.46, -0.14)), ((1.02, 1.08), (-1.46, -0.14)),
-            ((1.98, 2.04), (-1.46, -0.14)),                         # ba nẹp ngang
-            ((0.16, 1.00), (middle - 0.02, middle + 0.02)),         # khe giữa hai cánh
-            ((1.10, 1.96), (middle - 0.02, middle + 0.02)))):
-        boxes.append(span(f"cua_mai_nep_{k + 1}", (HALL_X + 0.11, HALL_X + 0.13),
-                          tuple(ROOF + v for v in y), z, "sat_son", area, collide=False,
-                          batch="cua_mai"))
     rail_x = HALL_X + 0.05
     return boxes + railing("lc_thang", (rail_x, SPINE_Z - 0.03), (rail_x, STAIR_Z + 0.03), ROOF, area,
                            corners=False, posts=(SPINE_Z + 0.025, (SPINE_Z + STAIR_Z) / 2,

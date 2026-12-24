@@ -30,21 +30,26 @@ DOOR_WIDTH, DOOR_HEIGHT, DOOR_PROUD = 0.9, 2.1, 0.06
 
 # Mặt trệt. Phòng bảo vệ ở sau tường nam, nhà xe ở sau tường tây; cả hai có mái riêng.
 FRONT_X, FRONT_HIGH = 1.2, 2.6              # ô cổng ra hẻm: nửa bề ngang, cao
-PORCH_Z = 7.0                               # tấm chắn tạm sau cổng, tới khi có hẻm
 GUARD_X, GUARD_Z, GUARD_HIGH = (2.7, 6.7), (6.2, 9.2), 2.8
 GUARD_DOOR = (2.9, 3.8)
 GUARD_WINDOW, GUARD_WINDOW_Y = (4.0, 6.4), (0.85, 2.15)
 GARAGE_X, GARAGE_HIGH = -17.0, 2.8          # nhà xe: x từ đây tới mặt ngoài tường tây
 GARAGE_DOOR, GARAGE_DOOR_HIGH = 1.0, 2.2    # nửa bề ngang lối vào, cao
 GARAGE_BEAMS = (-9.9, -12.9, -15.9)
-LINING = 0.05                               # lớp vữa riêng của nhà xe trên tường tây
+LINING = 0.05                               # lớp vữa riêng của một khối bake trên tường của khối khác
+
+# Hẻm: chạy từ mặt trước toà nhà về phía nam. Hai bên là nhà phố, cuối hẻm là rào công trường.
+ALLEY_X, ALLEY_END = 2.5, 46.0
+ALLEY_BACK = 48.0                           # nền còn chạy qua sau rào
+HOUSE_DEEP = 5.5
 
 # Khu (cũng là tên file cảnh) -> tên node gốc. build.py báo lỗi nếu có khối thuộc khu lạ.
 AREAS = {"san": "San", "tret": "Tret", "tang2": "Tang2", "tang3": "Tang3", "tang4": "Tang4",
-         "tang5": "Tang5", "nha_xe": "NhaXe"}
+         "tang5": "Tang5", "san_thuong": "SanThuong", "nha_xe": "NhaXe", "hem": "Hem"}
 # Mỗi khối bake một LightmapGI, chỉ thấy các node cùng nhánh với nó: khối -> các khu trong đó.
 # "KhuNha" là node trong main.tscn; khối khác có LightmapGI nằm trong cảnh của chính nó.
-BLOCKS = {"KhuNha": ("san", "tret", "tang2", "tang3", "tang4", "tang5"), "NhaXe": ("nha_xe",)}
+BLOCKS = {"KhuNha": ("san", "tret", "tang2", "tang3", "tang4", "tang5", "san_thuong"),
+          "NhaXe": ("nha_xe",), "Hem": ("hem",)}
 
 
 def block_of(area):

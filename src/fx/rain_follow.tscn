@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/rain_follow.gd" id="1_mua"]
+[ext_resource type="AudioStream" path="res://assets/audio/mua_lap.wav" id="2_tieng"]
+
+[sub_resource type="Gradient" id="mo_dan"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="anh_vet"]
+gradient = SubResource("mo_dan")
+width = 4
+height = 64
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat_vet"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.42, 0.5, 0.6, 0.16)
+albedo_texture = SubResource("anh_vet")
+
+[sub_resource type="QuadMesh" id="vet"]
+material = SubResource("mat_vet")
+size = Vector2(0.007, 0.42)
+
+[sub_resource type="ParticleProcessMaterial" id="roi"]
+emission_shape = 3
+resource_local_to_scene = true
+emission_box_extents = Vector3(6, 0, 6)
+direction = Vector3(0, -1, 0)
+spread = 0.4
+initial_velocity_min = 10.4
+initial_velocity_max = 11.0
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="Gradient" id="vong"]
+offsets = PackedFloat32Array(0, 0.62, 0.8, 0.97)
+colors = PackedColorArray(1, 1, 1, 0.12, 1, 1, 1, 0.05, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="anh_vong"]
+gradient = SubResource("vong")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="mat_vong"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.3, 0.35, 0.42, 0.3)
+albedo_texture = SubResource("anh_vong")
+
+[sub_resource type="PlaneMesh" id="vong_nuoc"]
+material = SubResource("mat_vong")
+size = Vector2(0.12, 0.12)
+
+[sub_resource type="Curve" id="lon_dan"]
+_data = [Vector2(0, 0.15), 0.0, 1.6, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="anh_lon_dan"]
+curve = SubResource("lon_dan")
+
+[sub_resource type="Gradient" id="tat_dan"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="anh_tat_dan"]
+gradient = SubResource("tat_dan")
+
+[sub_resource type="ParticleProcessMaterial" id="ban"]
+emission_shape = 3
+resource_local_to_scene = true
+emission_box_extents = Vector3(4, 0, 4)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.5
+scale_max = 1.2
+scale_curve = SubResource("anh_lon_dan")
+color_ramp = SubResource("anh_tat_dan")
+
+[node name="MuaTheoNguoi" type="Node3D"]
+script = ExtResource("1_mua")
+
+; Rơi 6,2 m trong 0,58 giây rồi tắt đúng ở mặt nền.
+[node name="Vet" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+amount = 800
+lifetime = 0.58
+preprocess = 0.6
+visibility_aabb = AABB(-8, -7, -8, 16, 8, 16)
+transform_align = 3
+process_material = SubResource("roi")
+draw_pass_1 = SubResource("vet")
+
+[node name="Ban" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+amount = 260
+lifetime = 0.34
+preprocess = 0.4
+visibility_aabb = AABB(-5, -0.05, -5, 10, 0.2, 10)
+process_material = SubResource("ban")
+draw_pass_1 = SubResource("vong_nuoc")
+
+; Tiếng mưa quanh người, không có hướng. Cùng bus với giếng trời nên vào nhà thì cũng đục lại.
+[node name="Tieng" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_tieng")
+volume_db = -60.0
+pitch_scale = 1.01
+autoplay = true
+bus = &"Mua"

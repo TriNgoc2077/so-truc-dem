@@ -151,6 +151,8 @@ class LayoutTest(unittest.TestCase):
             (0, -7, 7, -6, 6), (0, 7, 11.2, -1.5, 1.5),
         ]
         areas += [(round(y + up, 6), *rest) for up in (3.4, 6.8, 10.2) for y, *rest in areas[:6]]
+        areas += [(17, *rest) for y, *rest in areas[:5]]                # sân thượng, gồm mái căn 503
+        areas.append((0, -2.5, 2.5, 6, 46))                             # hẻm, gồm ngưỡng cổng
         for y, x0, x1, z0, z1 in areas:
             floors = [b for b in self.boxes if b.rot_z == 0 and abs(hi(b, 1) - y) < EPS]
             for x, z in itertools.product(frange(x0, x1), frange(z0, z1)):
@@ -186,7 +188,7 @@ class LayoutTest(unittest.TestCase):
         self.assertTrue(body_hits(self.boxes, x, feet, z), f"lọt qua tại {(x, feet, z)}")
 
     def test_drops_blocked(self):
-        for storey in layout.FLOORS:
+        for storey in (*layout.FLOORS, 6):
             base = layout.base_of(storey)
             for x in frange(-5, 5):
                 self.assertBlocked(x, base, -4)
@@ -230,20 +232,34 @@ class LayoutTest(unittest.TestCase):
         for z in frange(6.3, 9.2):
             self.assertBlocked(2.6, 0, z)
             self.assertBlocked(6.8, 0, z)
-        for x in frange(-1.2, 1.2):                     # sau cổng ra hẻm, tới khi có khu hẻm
-            self.assertBlocked(x, 0, layout.PORCH_Z - 0.04)
+        for z in frange(6.3, 46):                       # hẻm: hai dãy nhà và rào cuối
+            self.assertBlocked(-2.6, 0, z)
+            self.assertBlocked(2.6, 0, z)
+        for x in frange(-2.5, 2.5):
+            self.assertBlocked(x, 0, layout.ALLEY_END + 0.05)
+        top = layout.ROOF                               # sân thượng: tường chắn quanh mái và mái căn 503
+        for x in frange(-7, 7):
+            self.assertBlocked(x, top, 6.1)
+            if abs(x) > 3:
+                self.assertBlocked(x, top, -6.1)
+        for z in frange(-6, 6):
+            self.assertBlocked(-7.1, top, z)
+            if not -1.5 < z < 0.1:                      # ô cửa buồng thang
+                self.assertBlocked(7.1, top, z)
+        for z in frange(-13, -6.2):
+            self.assertBlocked(-3.1, top, z)
+            self.assertBlocked(3.1, top, z)
+        for x in frange(-3, 3):
+            self.assertBlocked(x, top, -13.1)
         for feet in frange(0, layout.ROOF, 1.7):
             for x in frange(7.5, 11.2):
                 self.assertBlocked(x, feet, -1.6)
                 self.assertBlocked(x, feet, 1.6)
             for z in frange(-1.5, 1.5):
                 self.assertBlocked(11.3, feet, z)
-        for z in frange(-1.5, 0.1):                     # cửa ra mái còn khoá
-            self.assertBlocked(7.1, layout.ROOF, z)
 
     def test_low_rooms_have_a_roof(self):
-        for (x0, x1), (z0, z1) in ((layout.GUARD_X, layout.GUARD_Z), ((layout.GARAGE_X, -7.2), (-6, 6)),
-                                   ((-1.2, 1.2), (6.2, layout.PORCH_Z))):
+        for (x0, x1), (z0, z1) in ((layout.GUARD_X, layout.GUARD_Z), ((layout.GARAGE_X, -7.2), (-6, 6))):
             for x in frange(x0 + 0.05, x1 - 0.05):
                 for z in frange(z0 + 0.05, z1 - 0.05):
                     self.assertTrue(any(b.visible and 2.5 < b.center[1] < 3.1 and lo(b, 0) <= x <= hi(b, 0)
@@ -266,7 +282,7 @@ class LayoutTest(unittest.TestCase):
 
     def test_bake_only_boxes_are_never_drawn(self):
         plugs = [b for b in self.boxes if b.bake_only]
-        self.assertEqual([b.name for b in plugs], ["che_troi_nha_xe"])
+        self.assertEqual([b.name for b in plugs], ["che_troi_nha_xe", "troi_gieng", "troi_gieng_lung"])
         made = {name: head for name, head in nodes(tscn.render("T", self.boxes))}
         for b in plugs:
             self.assertFalse(b.collide or b.visible)
@@ -275,7 +291,7 @@ class LayoutTest(unittest.TestCase):
 
     def test_closed_doors(self):
         # Mọi tầng dùng cửa thật (cua_go) đặt đúng chỗ của layout.doors(), không vẽ thêm cửa phẳng.
-        self.assertEqual(self.named("cua_") and {b.name[:7] for b in self.named("cua_")}, {"cua_mai"})
+        self.assertEqual(self.named("cua_"), [])
         for storey in (1, *layout.FLOORS):
             area = "tret" if storey == 1 else f"tang{storey}"
             real = {p.name: p for p in dressing.build()[area].props if p.model == "cua_go"}
@@ -286,6 +302,24 @@ class LayoutTest(unittest.TestCase):
             for name, box in plain.items():
                 self.assertLess(math.dist(box.center[::2], real[name].at[::2]), 0.1, name)
                 self.assertAlmostEqual(lo(box, 1), real[name].at[1], msg=name)
+
+    def test_the_parapet_is_chest_high_and_nothing_stands_on_it(self):
+        walls = self.named("tuong_chan_")
+        self.assertEqual(len(walls), 9)
+        caps = {b.name.removeprefix("nap_chan_"): b for b in self.named("nap_chan_")}
+        for b in walls:
+            cap = caps[b.name.removeprefix("tuong_chan_")]
+            self.assertAlmostEqual(hi(b, 1), lo(cap, 1))
+            self.assertAlmostEqual(hi(cap, 1), layout.ROOF + layout.RAIL_HEIGHT)
+
+    def test_the_sky_panel_covers_the_well_and_only_the_bake_sees_it(self):
+        panel, back = self.named("troi_gieng")
+        for b in (panel, back):
+            self.assertEqual((b.size[0], b.size[2]), (2 * layout.WELL_X, 2 * layout.WELL_Z))
+        self.assertAlmostEqual(lo(panel, 1), layout.ROOF)
+        self.assertAlmostEqual(lo(back, 1), hi(panel, 1))
+        # không vật liệu nào khác tự sáng lúc bake
+        self.assertEqual([b.name for b in self.boxes if b.material == "anh_troi"], ["troi_gieng"])
 
     def test_stair_guard_only_at_the_roof_and_well_built(self):
         self.assertEqual([lo(b, 1) for b in self.named("chan_cau_thang")], [layout.ROOF])
@@ -308,7 +342,7 @@ class LayoutTest(unittest.TestCase):
                     self.assertEqual(b.area, f"tang{min(level, 5)}", b.name)
 
     def test_storeys_repeat(self):
-        # tầng 3 đến 5 cùng kích thước; chỉ trần tầng 5 dày thêm vì phía trên là mái
+        # tầng 3 đến 5 cùng kích thước
         def shape(storey):
             return {(re.sub(r"_[3-5](03)?(?=_|$)|tang[3-5]", "", b.name).replace(f"{storey}03", ""),
                      round(lo(b, 1) - layout.base_of(storey), 6), b.center[0], b.center[2], b.size[0], b.size[2])
@@ -381,7 +415,7 @@ class TscnTest(unittest.TestCase):
                    for name, head in nodes(s) if "collision_layer" in head["props"]}
         self.assertEqual(layered, {"chan": "2"})
         barriers = {b.name for b in boxes if b.name.startswith("chan_")}
-        self.assertEqual(len(barriers), 4 * len(layout.FLOORS) + 1)
+        self.assertEqual(len(barriers), 4 * (len(layout.FLOORS) + 1) + 1)
         self.assertEqual({name for name, head in nodes(s) if head["parent"] == "chan"},
                          barriers)
 

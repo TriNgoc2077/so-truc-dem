@@ -106,12 +106,17 @@ thượng đêm 4, hẻm đêm 5. Bản này mới chơi tới đêm 1, nên mu�
 - **Tầng 4** bỏ hoang nửa phía nam: gạch vỡ, ba cửa đóng ván, không đèn nào cháy; phía bắc còn một ống đèn và bàn thờ
   đỏ. Căn 403 gần như trống, có vạch đo chiều cao trẻ con bằng bút chì trên tường bên trái cửa.
 - **Tầng 5** ngăn nắp và im. Căn 503 có hai mảng tường dán kín ảnh và một bàn trực giống bàn của bạn.
-- Cầu thang lên tiếp tới buồng thang trên mái; cửa sắt ra sân thượng đang khoá.
+- **Sân thượng** ở cuối cầu thang: ra khỏi buồng thang là thấy cả thành phố trong mưa. Mái có bồn nước, dây phơi đồ (một chiếc áo
+  dài treo riêng), ăng-ten, chậu cây, vũng nước, và một chiếc ghế bố bên tường chắn phía tây. **Chỗ ngắm đẹp nhất: đứng cạnh ghế bố,
+  nhìn về phía tây**, nơi có cụm nhà cao và đại lộ sáng đèn.
+- **Con hẻm** sau cổng phía nam (đêm 5, hoặc F5): dài 40 m, đường nhựa ướt, hai dãy nhà phố, dây điện chằng chịt, một cột đèn, xe hủ
+  tiếu bốc hơi, áo mưa phủ trên ghế, cuối hẻm là rào công trường. Quay đầu lại là thấy mặt trước chung cư.
 
-Ba căn này mới có vài món chính, và chưa có sai lệch nào ở tầng 3 đến 5. Cửa 503 cố ý chưa có biển số. Sau cổng ra hẻm mới có một tấm sắt chắn, hẻm làm sau.
+Ba căn 303, 403, 503 mới có vài món chính. Tầng 3 đến 5, sân thượng và hẻm chưa có sai lệch nào. Cửa 503 cố ý chưa có biển số.
 
 Hình phác ở `docs\xem-truoc\` (`tang2_*`, `tang3_*`, `tang4_*`, `tang5_*`, `gieng_troi_nhin_len.png`, `phong_bao_ve.png`, `tret_nam.png`,
-`nha_xe.png`) do một script vẽ gần đúng, **không phải hình của Godot**, chỉ để biết bố cục.
+`nha_xe.png`, `san_thuong*.png`, `hem.png`, `mat_truoc.png`) do một script vẽ gần đúng, **không phải hình của Godot**, chỉ để biết bố
+cục. Script không vẽ chữ, mưa, hơi nước; các ảnh cũ vẽ trước khi có thành phố nên nền trời khác bây giờ.
 
 **Trước khi bake** (mục 6, "Bake ánh sáng"): thấy đủ mọi thứ nhưng đèn đi xuyên tường, không có bóng, góc nào cũng
 hơi xanh đều; đồ vật có vẻ nổi. **Sau khi bake:** góc tối hẳn lại, đèn có bóng mềm, tường gần đèn đỏ và vàng hắt
@@ -128,22 +133,22 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 54`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 39`. Không thấy dòng này, hoặc số khác 39, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 71`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 46`. Không thấy dòng này, hoặc số khác 46, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, và giếng trời.
 - [ ] **Đo:** có dòng `BENCH`. Lần đầu là số trước bake.
 - [ ] **Cầu thang:** từ phòng bảo vệ đi cầu thang phía đông **lên tầng 2**, rồi xuống lại.
       Cả hai chiều không bị khựng.
-- [ ] **Lên hết toà nhà:** bấm F5 mở cổng, đi cầu thang từ sân lên tới cửa sắt trên mái rồi xuống lại, thử cả chạy: không khựng ở
-      chiếu nghỉ hay đầu thang, không cụng đầu, không chỗ nào hụt chân. Cửa sắt trên mái không mở, không lọt qua.
+- [ ] **Lên hết toà nhà:** bấm F5 mở cổng, đi cầu thang từ sân lên tới sân thượng rồi xuống lại, thử cả chạy: không khựng ở
+      chiếu nghỉ hay đầu thang, không cụng đầu (kể cả ở cửa buồng thang trên mái), không chỗ nào hụt chân.
 - [ ] **Lan can:** ở **mỗi tầng** cố lọt qua lan can quanh giếng trời: không rơi xuống.
 - [ ] **Căn 303, 403, 503:** cửa mở, vào được, đi quanh đồ đạc không bị kẹt.
 - [ ] **Căn 203:** lên tầng 2, vào được (cửa giữa hành lang bắc, đang mở).
 
 ### Bề mặt
 
-Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ảnh bề mặt.
+Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ảnh bề mặt và ảnh cửa sổ của thành phố.
 
 - [ ] Không chỗ nào màu trơn, hồng tím hay đen kịt. Hoa văn sàn gồm bông hoa trong vòng tròn, ghép kín từ bốn viên;
       mỗi viên rộng cỡ 20 cm (gần bằng chiều dài bàn chân), mạch gạch chạy thẳng sát chân tường.
@@ -155,7 +160,7 @@ Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ả
 - [ ] Ở góc tường và chỗ hai khối giáp nhau, bề mặt chạy liền, không có đường cắt ngang hoa văn.
 - [ ] Ván cửa chạy dọc, không nằm ngang.
 
-### Bake ánh sáng (hai cảnh, làm sau khi chạy xong lệnh kiểm tra lần đầu)
+### Bake ánh sáng (ba cảnh, làm sau khi chạy xong lệnh kiểm tra lần đầu)
 
 **Bản bake của mốc 1 không dùng được nữa**: khung nhà, đồ và đèn đã đổi. Nếu chép `main.lmbake` hay `main*.exr` cũ sang
 thì xóa đi. Mốc 2 còn thêm khu mới, nên bản bake để giữ lại là bản làm **sau khi xong cả mốc 2**, bake lại từ đầu;
@@ -176,8 +181,8 @@ Bake là để Godot tính sẵn ánh sáng và bóng rồi ghi vào file. Ướ
    Copy-Item ket-qua.txt ket-qua-truoc-bake.txt
    ```
 
-**Bake hai lần, ở hai cảnh khác nhau.** Lần một là toà nhà (`main.tscn`), lần hai là nhà xe (`nha_xe.tscn`). Mỗi cảnh có đúng
-một node LightmapGI, và nó chỉ bake phần của mình. Thiếu lần hai thì nhà xe vẫn như chưa bake.
+**Bake ba lần, ở ba cảnh khác nhau.** Lần một là toà nhà kể cả sân thượng (`main.tscn`), lần hai là nhà xe (`nha_xe.tscn`), lần ba là
+con hẻm (`hem.tscn`). Mỗi cảnh có đúng một node LightmapGI, và nó chỉ bake phần của mình. Thiếu lần nào thì khu đó vẫn như chưa bake.
 
 **Lần một, toà nhà:**
 
@@ -196,15 +201,20 @@ một node LightmapGI, và nó chỉ bake phần của mình. Thiếu lần hai 
 7. Khung **FileSystem**: mở `scenes`, `areas`, bấm đúp **`nha_xe.tscn`**. Khung **Scene**: kéo xuống cuối, bấm vào **LightmapGI**
    (mục cuối cùng trong `NhaXe`, dưới `PhanChieu`), rồi **Bake Lightmaps**. Để nguyên tên `nha_xe.lmbake` trong `scenes/areas`, bấm **Save**, chờ xong, **Ctrl+S**.
    Cảnh này mở riêng thì trời xám sáng quanh nó, đó là trời của trình soạn thảo, không phải lỗi.
-8. Đóng Godot. Chạy lại lệnh kiểm tra ở mục 3: bốn ảnh đối chiếu và số `BENCH` lần này mới là số dùng được.
+
+**Lần ba, con hẻm:**
+
+8. Cũng trong `scenes`, `areas`, bấm đúp **`hem.tscn`**. Khung **Scene**: bấm vào **LightmapGI** (mục cuối cùng trong `Hem`), rồi
+   **Bake Lightmaps**. Để nguyên tên `hem.lmbake` trong `scenes/areas`, bấm **Save**, chờ xong, **Ctrl+S**.
+9. Đóng Godot. Chạy lại lệnh kiểm tra ở mục 3: bốn ảnh đối chiếu và số `BENCH` lần này mới là số dùng được.
    Rồi đi dạo lại bằng `-Choi` và chụp đúng những chỗ đã chụp ở trên để so.
 
-Bake tạo `main.lmbake` và ảnh `main*.exr` trong `src\main\`, `nha_xe.lmbake` và ảnh `nha_xe*.exr` trong `scenes\areas\`, và sửa
-`main.tscn`, `nha_xe.tscn`: giữ lại hết, và mang cả
+Bake tạo `main.lmbake` và ảnh `main*.exr` trong `src\main\`, `nha_xe.lmbake`, `hem.lmbake` và ảnh `nha_xe*.exr`, `hem*.exr` trong `scenes\areas\`, và sửa
+`main.tscn`, `nha_xe.tscn`, `hem.tscn`: giữ lại hết, và mang cả
 thư mục dự án về máy làm việc (mục 8).
 Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 
-- [ ] Bake xong thật khi có **đủ ba điều**: có file `src\main\main.lmbake` (lần hai: `scenes\areas\nha_xe.lmbake`); không có hộp thoại cảnh báo nào hiện ra; và
+- [ ] Bake xong thật khi có **đủ ba điều**: có file `src\main\main.lmbake` (lần hai: `scenes\areas\nha_xe.lmbake`, lần ba: `scenes\areas\hem.lmbake`); không có hộp thoại cảnh báo nào hiện ra; và
       dòng `Done baking lightmaps in ...` **cuối cùng** trong khung Output ghi thời gian khác 0. Riêng dòng này chưa nói
       lên gì: Godot in nó cả khi hỏng, và in một dòng gần 0 giây ngay lúc mới hỏi chỗ lưu (bỏ qua dòng đầu đó).
       Có cảnh báo thì chụp lại, gửi kèm. Xong thì ghi lại thời gian của dòng cuối.
@@ -213,6 +223,9 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
       Chỗ nào sáng đều như chưa bake, đen kịt, hoặc lem vệt vuông là lưới gộp trong `assets\khung\` không có lightmap: ghi lại.
 - [ ] Chỗ nối hai bản bake, ở lối vào nhà xe: sàn, hai mép cửa và tường quanh cổng không có đường sáng gãy khúc; hành lang tây
       không có vệt trời xanh trên sàn trước cổng; từ trong nhà xe nhìn ra và từ ngoài nhìn vào đều hợp lý.
+- [ ] Chỗ nối ở cổng ra hẻm: nền và hai mép cổng không có đường sáng gãy khúc.
+- [ ] **Sân thượng sau khi bake phải tối như đêm**, chỉ sáng ấm quanh cửa buồng thang; giếng trời thì vẫn sáng như trước. Mái mà sáng
+      xanh đều như ban ngày, hoặc giếng trời tối đen, là tấm sáng `troi_gieng` không được bake đúng: chụp gửi lại.
 - [ ] Sau khi bake: không có vệt sáng lọt ở chân tường, không có đốm loang lổ hay đường nối lộ trên tường và sàn.
 - [ ] Dép, ghế nhựa, di ảnh, vỏ tivi, đồ thờ trên bàn thờ (những thứ không bake) không sáng hay tối lệch hẳn so với chỗ chúng đứng.
 
@@ -269,9 +282,35 @@ Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi tắt game
 - [ ] Vào căn 303, 403, 503: tiếng mưa nhỏ và đục lại, bước ra thì rõ lại, như căn 203.
 - [ ] Bậc thang: chân không lún hay lơ lửng rõ rệt; lan can trên cùng có trụ ở hai đầu.
 
+### Sân thượng (bấm F5 trước, tắt đèn pin mà đi)
+
+- [ ] Bước ra khỏi buồng thang: thành phố hiện ra đủ lớp gần xa, cửa sổ sáng lác đác, đèn đỏ trên nóc cao, ba bảng đèn chữ (KHÁCH SẠN,
+      RẠP HÁT, TIỆM MÌ). **Có muốn đứng lại ngắm không?** Chỗ nào trông giả, chỗ nào trống.
+- [ ] Trời đầy mây thấp ửng cam ở phía tây; không có đường nối dọc trên trời, không vỡ dải màu, không quá sáng.
+- [ ] Đi dọc cả vòng tường chắn, cúi nhìn xuống bốn phía: thấy mái nhà và đường, không thấy mép thế giới, không có nhà lơ lửng. Cửa sổ
+      ở xa không lấp lánh khi xoay chuột.
+- [ ] Cố leo qua tường chắn, lan can quanh giếng trời, cả ở mái căn 503: không rơi được.
+- [ ] Quần áo trên dây đung đưa nhẹ, cùng chiều, không giật, không rách ở vai áo. Đi xuyên qua được (cố ý).
+- [ ] Mưa rơi quanh bạn, không rơi trong buồng thang; vòng nước chỉ có trên nền, không lơ lửng trên miệng giếng. Đi nhanh có thấy
+      đám mưa chạy theo không.
+- [ ] Vũng nước và nền ướt có soi trời. Vũng nào trông như lỗ đen thì ghi lại.
+- [ ] Từ hành lang tầng 4 và 5 nhìn lên qua miệng giếng: thấy vài ngọn nhà cao và cột phát sóng.
+- [ ] **F3 trên sân thượng:** đứng cạnh ghế bố, rồi ở góc đông bắc nhìn chéo xuống giếng trời, xoay chậm một vòng; ghi FPS thấp nhất và VRAM.
+
+### Con hẻm (bấm F5 trước, tắt đèn pin mà đi)
+
+- [ ] Qua cổng, đi tới tận rào cuối hẻm và quay lại: không kẹt, không lọt qua rào, không trèo được tường. Đứng ở cổng không bị kẹt.
+- [ ] Mặt trước chung cư nhìn từ giữa hẻm: đủ bốn tầng cửa sổ, chuồng cọp, bảng "CHUNG CƯ SỐ 9" đọc rõ, không tràn khung.
+- [ ] Tên tiệm trên các tấm biển nằm gọn trong khung, đủ dấu; chữ "HỦ TIẾU" nằm trên xe.
+- [ ] Vũng sáng dưới cột đèn khớp với bóng đèn. Xe hủ tiếu có đèn ấm, có hơi bốc từ nồi, có bóng dưới chân.
+- [ ] Áo mưa phủ trên ghế: thoạt nhìn có giật mình không.
+- [ ] Mưa chỉ rơi giữa hẻm, không rơi xuyên mái hiên; tiếng mưa rõ, đi qua cổng vào sân thì liền mạch.
+- [ ] Trong lúc đi cầu thang từ tầng 3 lên 5, nhìn xuống sân: nhà xe và hẻm không biến mất trước mắt (chúng được ẩn khi khuất).
+- [ ] **F3 trong hẻm:** đứng ở cổng nhìn dọc hẻm, rồi ở xe hủ tiếu quay lại nhìn chung cư; ghi FPS thấp nhất và VRAM.
+
 ### Đồ vật
 
-39 món nằm trong `assets\models\`; 19 món đầu xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
+59 món nằm trong `assets\models\`; 19 món đầu xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
 Muốn xem riêng: mở dự án bằng Godot, bấm đúp một file `.glb` trong khung FileSystem.
 
 - [ ] Bước nhập tài nguyên không có dòng lỗi nào nhắc tới `assets/models` hay `assets/khung`.
@@ -424,6 +463,7 @@ Trong bản chép phải có:
 - thư mục ẩn `.git` (trong File Explorer: bật View > Hidden items để thấy);
 - `src\main\main.tscn` đã bake, `src\main\main.lmbake`, các ảnh `src\main\main*.exr` và file `main*.exr.import`;
 - `scenes\areas\nha_xe.tscn` đã bake, `nha_xe.lmbake`, các ảnh `nha_xe*.exr` và file `.exr.import` cạnh nó;
+- `scenes\areas\hem.tscn` đã bake, `hem.lmbake`, các ảnh `hem*.exr` và file `.exr.import` cạnh nó;
 - các file `assets\models\*.unwrap_cache` và `assets\khung\*.unwrap_cache`;
 - bốn ảnh `assets\reference\*.jpg` và file `.jpg.import` đi kèm;
 - các file `*.gd.uid` Godot tạo cạnh mỗi script, các file `.import` và `project.godot` (Godot có thể đã ghi lại);

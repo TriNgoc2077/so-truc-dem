@@ -1,0 +1,272 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/anh_troi.tres" id="mat_anh_troi"]
+[ext_resource type="Material" path="res://assets/materials/sat_son.tres" id="mat_sat_son"]
+[ext_resource type="Material" path="res://assets/materials/tuong_voi.tres" id="mat_tuong_voi"]
+[ext_resource type="Material" path="res://assets/materials/xi_mang.tres" id="mat_xi_mang"]
+[ext_resource type="Material" path="res://assets/materials/xi_mang_uot.tres" id="mat_xi_mang_uot"]
+[ext_resource type="PackedScene" path="res://assets/khung/khung_san_thuong.glb" id="gop"]
+
+[sub_resource type="BoxMesh" id="mesh_san_mai_bac"]
+material = ExtResource("mat_xi_mang_uot")
+add_uv2 = true
+size = Vector3(14, 0.05, 2)
+
+[sub_resource type="BoxShape3D" id="shape_san_mai_bac"]
+size = Vector3(14, 0.05, 2)
+
+[sub_resource type="BoxMesh" id="mesh_san_mai_nam"]
+material = ExtResource("mat_xi_mang_uot")
+add_uv2 = true
+size = Vector3(14, 0.05, 2)
+
+[sub_resource type="BoxShape3D" id="shape_san_mai_nam"]
+size = Vector3(14, 0.05, 2)
+
+[sub_resource type="BoxMesh" id="mesh_san_mai_tay"]
+material = ExtResource("mat_xi_mang_uot")
+add_uv2 = true
+size = Vector3(2, 0.05, 8)
+
+[sub_resource type="BoxShape3D" id="shape_san_mai_tay"]
+size = Vector3(2, 0.05, 8)
+
+[sub_resource type="BoxMesh" id="mesh_san_mai_dong"]
+material = ExtResource("mat_xi_mang_uot")
+add_uv2 = true
+size = Vector3(2, 0.05, 8)
+
+[sub_resource type="BoxShape3D" id="shape_san_mai_dong"]
+size = Vector3(2, 0.05, 8)
+
+[sub_resource type="BoxMesh" id="mesh_san_mai_503"]
+material = ExtResource("mat_xi_mang_uot")
+add_uv2 = true
+size = Vector3(6, 0.05, 7)
+
+[sub_resource type="BoxShape3D" id="shape_san_mai_503"]
+size = Vector3(6, 0.05, 7)
+
+[sub_resource type="BoxMesh" id="mesh_troi_gieng"]
+material = ExtResource("mat_anh_troi")
+add_uv2 = true
+size = Vector3(10, 0.02, 8)
+
+[sub_resource type="BoxMesh" id="mesh_troi_gieng_lung"]
+material = ExtResource("mat_xi_mang")
+add_uv2 = true
+size = Vector3(10, 0.02, 8)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_chan_nam"]
+size = Vector3(14.4, 1.04, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_chan_tay"]
+size = Vector3(0.2, 1.04, 12)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_chan_dong_bac"]
+size = Vector3(0.2, 1.04, 4.3)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_chan_dong_nam"]
+size = Vector3(0.2, 1.04, 4.3)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_chan_bac_trai"]
+size = Vector3(4.2, 1.09, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_chan_bac_phai"]
+size = Vector3(4.2, 1.09, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_chan_503_tay"]
+size = Vector3(0.2, 1.04, 6.8)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_chan_503_dong"]
+size = Vector3(0.2, 1.04, 6.8)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_chan_503_sau"]
+size = Vector3(6.4, 1.04, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape_chan_gieng_mai_bac"]
+size = Vector3(10, 1.4, 0.1)
+
+[sub_resource type="BoxShape3D" id="shape_chan_gieng_mai_nam"]
+size = Vector3(10, 1.4, 0.1)
+
+[sub_resource type="BoxShape3D" id="shape_chan_gieng_mai_tay"]
+size = Vector3(0.1, 1.4, 8)
+
+[sub_resource type="BoxShape3D" id="shape_chan_gieng_mai_dong"]
+size = Vector3(0.1, 1.4, 8)
+
+[node name="SanThuong" type="Node3D"]
+
+[node name="Gop" parent="." instance=ExtResource("gop")]
+
+[node name="tuong_chan_nam__tuong_voi" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_tuong_voi")
+
+[node name="tuong_chan_nam__xi_mang" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_xi_mang")
+
+[node name="tuong_chan_tay__tuong_voi" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_tuong_voi")
+
+[node name="tuong_chan_tay__xi_mang" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_xi_mang")
+
+[node name="tuong_chan_dong__tuong_voi" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_tuong_voi")
+
+[node name="tuong_chan_dong__xi_mang" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_xi_mang")
+
+[node name="tuong_chan_bac__tuong_voi" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_tuong_voi")
+
+[node name="tuong_chan_bac__xi_mang" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_xi_mang")
+
+[node name="tuong_chan_503__tuong_voi" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_tuong_voi")
+
+[node name="tuong_chan_503__xi_mang" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_xi_mang")
+
+[node name="lc_tang6_bac__sat_son" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_sat_son")
+
+[node name="lc_tang6_nam__sat_son" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_sat_son")
+
+[node name="lc_tang6_tay__sat_son" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_sat_son")
+
+[node name="lc_tang6_dong__sat_son" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_sat_son")
+
+[node name="san_mai_bac" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.975, -5)
+mesh = SubResource("mesh_san_mai_bac")
+
+[node name="san_mai_nam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.975, 5)
+mesh = SubResource("mesh_san_mai_nam")
+
+[node name="san_mai_tay" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 16.975, 0)
+mesh = SubResource("mesh_san_mai_tay")
+
+[node name="san_mai_dong" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 16.975, 0)
+mesh = SubResource("mesh_san_mai_dong")
+
+[node name="san_mai_503" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.975, -9.5)
+mesh = SubResource("mesh_san_mai_503")
+
+[node name="troi_gieng" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.01, 0)
+mesh = SubResource("mesh_troi_gieng")
+layers = 0
+cast_shadow = 0
+
+[node name="troi_gieng_lung" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.03, 0)
+mesh = SubResource("mesh_troi_gieng_lung")
+layers = 0
+cast_shadow = 0
+
+[node name="than" type="StaticBody3D" parent="."]
+
+[node name="san_mai_bac" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.975, -5)
+shape = SubResource("shape_san_mai_bac")
+metadata/vat_lieu = "xi_mang_uot"
+
+[node name="san_mai_nam" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.975, 5)
+shape = SubResource("shape_san_mai_nam")
+metadata/vat_lieu = "xi_mang_uot"
+
+[node name="san_mai_tay" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 16.975, 0)
+shape = SubResource("shape_san_mai_tay")
+metadata/vat_lieu = "xi_mang_uot"
+
+[node name="san_mai_dong" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 16.975, 0)
+shape = SubResource("shape_san_mai_dong")
+metadata/vat_lieu = "xi_mang_uot"
+
+[node name="san_mai_503" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.975, -9.5)
+shape = SubResource("shape_san_mai_503")
+metadata/vat_lieu = "xi_mang_uot"
+
+[node name="tuong_chan_nam" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.52, 6.1)
+shape = SubResource("shape_tuong_chan_nam")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="tuong_chan_tay" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 17.52, 0)
+shape = SubResource("shape_tuong_chan_tay")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="tuong_chan_dong_bac" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 17.52, -3.85)
+shape = SubResource("shape_tuong_chan_dong_bac")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="tuong_chan_dong_nam" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 17.52, 3.85)
+shape = SubResource("shape_tuong_chan_dong_nam")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="tuong_chan_bac_trai" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 17.495, -6.1)
+shape = SubResource("shape_tuong_chan_bac_trai")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="tuong_chan_bac_phai" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 17.495, -6.1)
+shape = SubResource("shape_tuong_chan_bac_phai")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="tuong_chan_503_tay" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 17.52, -9.6)
+shape = SubResource("shape_tuong_chan_503_tay")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="tuong_chan_503_dong" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 17.52, -9.6)
+shape = SubResource("shape_tuong_chan_503_dong")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="tuong_chan_503_sau" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.52, -13.1)
+shape = SubResource("shape_tuong_chan_503_sau")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="chan" type="StaticBody3D" parent="."]
+collision_layer = 2
+
+[node name="chan_gieng_mai_bac" type="CollisionShape3D" parent="chan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.7, -4)
+shape = SubResource("shape_chan_gieng_mai_bac")
+metadata/vat_lieu = "sat_son"
+
+[node name="chan_gieng_mai_nam" type="CollisionShape3D" parent="chan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.7, 4)
+shape = SubResource("shape_chan_gieng_mai_nam")
+metadata/vat_lieu = "sat_son"
+
+[node name="chan_gieng_mai_tay" type="CollisionShape3D" parent="chan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 17.7, 0)
+shape = SubResource("shape_chan_gieng_mai_tay")
+metadata/vat_lieu = "sat_son"
+
+[node name="chan_gieng_mai_dong" type="CollisionShape3D" parent="chan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 17.7, 0)
+shape = SubResource("shape_chan_gieng_mai_dong")
+metadata/vat_lieu = "sat_son"
+
+[editable path="Gop"]

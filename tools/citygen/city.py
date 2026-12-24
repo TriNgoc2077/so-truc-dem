@@ -17,6 +17,7 @@ STONE = Material("thanh_pho")
 # Chỗ của khu nhà và dãy nhà hai bên hẻm: thành phố chừa ra. (x0, x1, z0, z1)
 KEEP = ((-19.5, 14.0, -16.0, 11.0), (-11.5, 11.5, 6.0, ALLEY_BACK + 1.5))
 GROUND = -0.35
+ROAD, POOL = (0.016, 0.0095, 0.0073), (0.15, 0.072, 0.028)      # mặt đường tối, và ngay dưới đèn
 FLOOR = 3.3                         # một hàng cửa sổ cao chừng này
 LAMP, RED = (1.0, 0.55, 0.22), (1.0, 0.05, 0.03)
 FAR = 330.0                         # không gì đứng xa hơn
@@ -42,6 +43,7 @@ class City:
         self.shape = Shape(crease=1)
         self.rng = random.Random("thanh_pho")
         self.taken = []                                 # (x, z, bán kính) các nhà đã đặt
+        self.pools = []                                 # (x, z, bán kính) các vũng sáng trên mặt đường
 
     # --- Mảnh cơ bản ---
 
@@ -110,13 +112,36 @@ class City:
     def lamp(self, x, y, z, size, pool):
         """Đèn đường và vũng sáng dưới chân nó trên mặt đường ướt."""
         self.spark(x, y, z, size, LAMP)
+        # hai vũng cùng độ cao mà chồng lên nhau thì nhấp nháy: vũng sau co lại cho vừa chạm vũng trước
+        pool = min([pool, *(math.hypot(x - a, z - b) - radius for a, b, radius in self.pools)])
+        if pool < 1.5:
+            return
+        self.pools.append((x, z, pool))
         edge = [(x + pool * math.sin(math.tau * k / 8), GROUND + 0.12, z + pool * math.cos(math.tau * k / 8))
                 for k in range(8)]
-        dark, bright = (0.016, 0.0095, 0.0073), (0.21, 0.100, 0.038)
-        spot, tint = tuple(v / SIZE for v in WHITE), (bright, dark, dark)
+        spot, tint = tuple(v / SIZE for v in WHITE), (POOL, ROAD, ROAD)
         for k in range(8):
             for p, c in zip(((x, GROUND + 0.12, z), edge[k], edge[(k + 1) % 8]), tint):
                 self.shape.corners.append((p, spot, c))
+
+    def avenue(self):
+        """Đại lộ chạy về trung tâm, thẳng từ tường chắn phía tây: một dải đường, ánh các cột đèn cộng dồn vào màu đỉnh."""
+        lamps = [(-24.0 - 7.4 * k - (3.7 if z > -9 else 0), z) for k in range(9) for z in (-12.4, -6.6)]
+        for x, z in lamps:
+            self.spark(x, 5.4, z, 0.22, LAMP)
+        xs, zs = [-17.0 - 1.85 * k for k in range(44)], [-15.5 + 1.5 * k for k in range(9)]
+        self.pools += [(x, -9.5, 7.0) for x in xs]
+
+        def tint(x, z):
+            light = min(1.0, sum(math.exp(-((x - a) ** 2 + (z - b) ** 2) / 7.0) for a, b in lamps))
+            light *= min(1.0, (z - zs[0]) / 1.5, (zs[-1] - z) / 1.5, (xs[0] - x) / 3, (x - xs[-1]) / 3)
+            return tuple(a + (b - a) * light for a, b in zip(ROAD, POOL))
+        spot = tuple(v / SIZE for v in WHITE)
+        for x0, x1 in zip(xs[1:], xs):
+            for z0, z1 in zip(zs, zs[1:]):
+                a, b, c, d = ((x, GROUND + 0.12, z) for x, z in ((x0, z0), (x0, z1), (x1, z1), (x1, z0)))
+                for p in (a, b, c, a, c, d):
+                    self.shape.corners.append((p, spot, tint(p[0], p[2])))
 
     def pole(self, x, z, y0, y1, thick, colour):
         self.beam((x, z, y0), (x, z, y1), thick, colour)
@@ -188,14 +213,12 @@ class City:
                 self.tower(x, z, wide, deep, GROUND, high, turn, "gan", tint)
                 self.roof_top(x, z, wide, deep, high, turn, dark)
         # đèn đường trong các hẻm ngang, rồi dọc bốn con lộ chính
+        self.avenue()
         for i in range(-2, 3):
             for k in range(-9, 11):
                 x, z = (5 * i + 2) * 6.4 + rng.uniform(-1, 1), k * 8.3 + rng.uniform(-3, 3)
                 if math.hypot(x, z) < 80 and rng.random() < 0.55 and self.free(x, z, 1.0):
                     self.lamp(x, 4.4, z, 0.13, 4.0)
-        for k in range(0, 9):                               # đại lộ chạy về trung tâm, thẳng từ tường chắn phía tây
-            for z in (-12.4, -6.6):
-                self.lamp(-24.0 - 7.4 * k - (3.7 if z > -9 else 0), 5.4, z, 0.22, 5.5)
         for k in range(-9, 11):
             for x, z in ((k * 8.7, -38.5), (k * 8.7, 66.0), (-46.0, k * 8.7), (50.5, k * 8.7)):
                 if self.free(x, z, 1.0) and rng.random() < 0.72:

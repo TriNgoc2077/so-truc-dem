@@ -1,6 +1,7 @@
 """Vẽ gần đúng khu nhà đã bày đồ, để xem bố cục khi không có Godot.
 
 python3 -m tools.levelgen.preview                 -> các ảnh trong docs/xem-truoc/ (SHOWN)
+python3 -m tools.levelgen.preview --anh hem        -> chỉ vài ảnh trong số đó
 python3 -m tools.levelgen.preview /tmp hanh_lang   -> bản nhỏ của vài góc, bỏ tên là vẽ hết
 python3 -m tools.levelgen.preview /tmp hanh_lang --chua-bake
 
@@ -11,6 +12,7 @@ import math
 import multiprocessing
 import random
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 from ..assetgen.textures import png
@@ -56,14 +58,31 @@ VIEWS = {
     "thang_giua": ((10.5, 10.1, 0.8), (7.2, 11.6, -0.6), 78),
     "thang_mai": ((10.6, 16.9, -0.6), (6.0, 18.2, 0.2), 78),
     "gieng_len": ((-3.4, 1.6, 2.9), (1.4, 10.0, -3.0), 84),
+    # sân thượng: từ cửa buồng thang; góc ngắm đẹp nhất; mái căn 503; nhìn xuống hẻm
+    "mai_cua": ((6.6, 18.6, -0.8), (-6.0, 18.3, 0.6), 75),
+    "mai_tay": ((-6.4, 18.6, 0.2), (-40.0, 20.5, 5.0), 75),
+    "mai_ngam": ((-5.2, 18.6, 4.3), (-22.0, 18.5, -6.5), 75),
+    "mai_bac": ((-1.0, 18.6, -6.0), (0.4, 18.1, -13.0), 75),
+    "mai_nam": ((1.5, 18.6, 5.6), (-3.0, 11.0, 40.0), 75),
+    "mai_dong": ((5.6, 18.6, 4.6), (40.0, 20.0, 14.0), 75),
+    "mai_goc": ((-5.6, 18.6, -5.2), (5.0, 17.8, 4.0), 75),
+    "t5_troi": ((6.0, 15.2, 2.6), (-6.0, 18.6, 1.0), 75),
+    "t4_troi": ((6.0, 11.8, 1.0), (-6.0, 18.4, -0.6), 75),
+    "hem_vao": ((0.3, 1.6, 7.6), (0.0, 2.1, 30.0), 75),
+    "hem_giua": ((-0.6, 1.6, 25.0), (0.4, 1.7, 40.0), 75),
+    "hem_ve": ((0.4, 1.6, 27.0), (0.0, 5.6, 6.0), 75),
+    "hem_cuoi": ((0.2, 1.6, 36.0), (0.0, 1.9, 48.0), 75),
+    "mat_truoc": ((-0.8, 1.6, 17.5), (0.6, 7.2, 6.2), 80),
 }
 # {tên file trong docs/xem-truoc: góc nhìn}
 SHOWN = {"tang2_hanh_lang": "hanh_lang", "tang2_can_203": "can_203",
          "tret_nam": "tret_nam", "phong_bao_ve": "phong_truc", "nha_xe": "nha_xe",
          "tang3_hanh_lang": "t3_nam", "tang4_hanh_lang": "t4_nam", "tang5_can_503": "t5_can",
-         "gieng_troi_nhin_len": "gieng_len"}
+         "gieng_troi_nhin_len": "gieng_len",
+         "san_thuong_nhin_ra": "mai_ngam", "san_thuong": "mai_goc", "hem": "hem_giua", "mat_truoc": "hem_ve"}
 FOG, FOG_DENSITY = (0.0045, 0.0070, 0.0152), 0.012
-ROUGH = {"gach_bong": 0.42, "xi_mang_uot": 0.24, "sat_son": 0.55, "go_cua": 0.6}
+WET = ("xi_mang_uot", "nhua_duong")
+ROUGH = {"nhua_duong": 0.3, "gach_bong": 0.42, "xi_mang_uot": 0.24, "sat_son": 0.55, "go_cua": 0.6}
 
 
 # --- Lưới -------------------------------------------------------------------------------
@@ -85,6 +104,25 @@ def tube(shape):
             a, b = j * count + i, j * count + (i + 1) % count
             faces += [(a, b, a + count), (b, b + count, a + count)]
     return spots, faces
+
+
+@lru_cache(maxsize=None)
+def faces_of(source):
+    """{tên phần: số tam giác} của một .glb."""
+    surfaces, _ = models.load(flatten.glb_info.path_of(source))
+    at, made = 0, {}
+    for name, part in flatten.glb_info.parts(source).items():
+        made[name] = sum(len(s[4]) // 3 for s in surfaces[at:at + part.surfaces])
+        at += part.surfaces
+    return made
+
+
+def face_count(item):
+    """Số tam giác của một node nhìn thấy được."""
+    if item.kind == "glb":
+        return faces_of(item.source)[item.path.rpartition("/")[2]]
+    kind = item.props["@mesh"].kind
+    return {"BoxMesh": 12, "PlaneMesh": 2}.get(kind) or len(tube(item.props["@mesh"])[1])
 
 
 def triangles(items):
@@ -119,7 +157,12 @@ def triangles(items):
                 painted = item.props.get(f"@surface_material_override/{k}")
                 if painted:
                     made["glow"] = (0, 0, 0)
-                    if painted.path:                    # khung gộp: vật liệu là file .tres
+                    flat = unlit(painted.path) if painted.path else None
+                    if flat:
+                        made |= flat
+                    elif painted.path.endswith("vai_phoi.tres"):    # shader: màu ở đỉnh, đứng yên
+                        made |= {"base": (1, 1, 1), "rough": 0.92}
+                    elif painted.path:                  # khung gộp: vật liệu là file .tres
                         name = painted.path.rpartition("/")[2].removesuffix(".tres")
                         made |= {"tile": name, "rough": ROUGH.get(name, 0.85)}
                     else:
@@ -177,6 +220,43 @@ def triangles(items):
     return found
 
 
+@lru_cache(maxsize=None)
+def unlit(path):
+    """Vật liệu không ánh sáng và không sương (thành phố xa), None nếu là loại khác."""
+    _, _, parts = flatten.read(flatten.local(path))
+    props = parts[""].props
+    if props.get("shading_mode") != "0":
+        return None
+    assert props["disable_fog"] == props["vertex_color_use_as_albedo"] == "true", path
+    image = flatten.local(flatten.link(props["albedo_texture"], parts).path)
+    return {"unlit": True, "base": (1, 1, 1), "image": models.unpack(image.read_bytes())}
+
+
+def night_sky():
+    """(ảnh toàn cảnh, độ sáng nhân thêm, phần trời bị sương lấp) theo main.tscn."""
+    world = flatten.scene(flatten.ROOT / "src" / "main" / "main.tscn")["MoiTruong"].props["@environment"]
+    paint = flatten.link(flatten.link(world.props["sky"], world.items).props["sky_material"], world.items)
+    image = flatten.local(flatten.link(paint.props["panorama"], paint.items).path)
+    return (models.unpack(image.read_bytes()), float(paint.props["energy_multiplier"]),
+            float(world.props["fog_sky_affect"]))
+
+
+def heaven(ray):
+    """Màu trời theo hướng nhìn, đọc ảnh như SKY_COORDS của Godot."""
+    (width, height, rows), power, haze = STATE["sky"]
+    x = math.atan2(ray[0], -ray[2]) / math.tau % 1 * width - 0.5
+    y = math.acos(max(-1.0, min(1.0, ray[1]))) / math.pi * height - 0.5
+    i, j = math.floor(x), math.floor(y)
+    a, b = x - i, y - j
+    top, low = rows[max(0, j)], rows[min(height - 1, j + 1)]
+    out = []
+    for k in range(3):
+        v = (top[i % width][k] * (1 - a) + top[(i + 1) % width][k] * a) * (1 - b) \
+            + (low[i % width][k] * (1 - a) + low[(i + 1) % width][k] * a) * b
+        out.append(v * power * (1 - haze) + FOG[k] * haze)
+    return tuple(out)
+
+
 def colour_of(resource, key):
     return tuple(light.linear(float(v)) for v in
                  resource.props[key].partition("(")[2].rstrip(")").split(",")[:3])
@@ -192,6 +272,8 @@ def rooms():
     from .layout import STOREY as h
     return [*(((-3, k * h, -13), (3, (k + 1) * h - 0.2, -6.2)) for k in range(1, 5)),
             ((7, 0, -1.5), (11.2, 19.6, 1.5)),
+            ((-7, 17, -6), (7, 20, 6)), ((-3, 17, -13), (3, 20, -6)),
+            ((-2.45, 0, 6.25), (2.45, 9, 46)),
             ((2.7, 0, 6.2), (6.7, 2.8, 9.2)), ((-17, 0, -6), (-7.25, 2.8, 6)),
             *((( -7, k * h, -6), (7, (k + 1) * h - 0.2, 6)) for k in range(5))]
 
@@ -376,19 +458,21 @@ def lit(p, n, made):
             if room.holds(away):
                 total = [a + b for a, b in zip(total, room.look(away, n))]
                 break
+        else:                               # tường ngoài, mái nhà bên hẻm: giữa trời
+            total = [a + b * (0.55 + 0.45 * n[1]) for a, b in zip(total, STATE["skies"][block])]
     else:
         total = [a + b for a, b in zip(total, STATE["ambient"])]
     return total, spark
 
 
 def paint(ray, z, found, shade):
-    sky = tuple(a + (b - a) * max(0.0, 1 - abs(ray[1]) * 2.2) for a, b in
-                zip((0.0008, 0.0012, 0.0035), (0.0055, 0.0068, 0.017)))
     if not found:
-        return sky
+        return heaven(ray)
     index, mix = found
     points, ways, uvs, colours, made = STATE["triangles"][index]
     p = tuple(sum(s * q[k] for s, q in zip(mix, points)) for k in range(3))
+    if made.get("unlit"):
+        return surface(p, None, made, mix, uvs, colours)
     n = models.unit(tuple(sum(s * q[k] for s, q in zip(mix, ways)) for k in range(3)))
     if sum(a * b for a, b in zip(n, ray)) > 0:
         n = tuple(-v for v in n)
@@ -406,7 +490,7 @@ def paint(ray, z, found, shade):
                 a * b for a, b in zip(n, half))) ** power
             for k in range(3):
                 colour[k] += min(1.5, gleam) * amount * tone[k] * (base[k] * 2 if metal > 0.5 else 1)
-        if made.get("tile") == "xi_mang_uot" and n[1] > 0.9:        # sân ướt soi tường và đèn
+        if (made.get("tile") in WET or rough < 0.1) and n[1] > 0.9:        # sân ướt soi tường và đèn
             bounce = models.unit((ray[0] + 0.07 * (noise(p[0], p[2]) - 0.5), -ray[1],
                                   ray[2] + 0.07 * (noise(p[2], p[0]) - 0.5)))
             mirror = 0.05 + 0.75 * (1 + ray[1]) ** 4
@@ -415,7 +499,7 @@ def paint(ray, z, found, shade):
                 spot = tuple(a + other[0] * b for a, b in zip(p, bounce))
                 shine = [a * b for a, b in zip(other[1][2], lit(spot, other[2], {"owner": None})[0])]
             else:
-                shine = (0.0055, 0.0068, 0.017)
+                shine = heaven(bounce)
             colour = [a + mirror * b for a, b in zip(colour, shine)]
         colour = [v * shade for v in colour]
     haze = 1 - math.exp(-z * FOG_DENSITY)
@@ -448,20 +532,20 @@ def blur(field, w, h, r):
 def prepare(baked=True):
     """Đọc cảnh và dò ánh sáng gián tiếp một lần, dùng chung cho mọi góc nhìn."""
     items = flatten.building()
-    ambient, sky, _ = light.settings()
-    STATE.update(baked=baked, ambient=ambient, triangles=triangles(items))
+    ambient, _ = light.settings()
+    STATE.update(baked=baked, ambient=ambient, sky=night_sky(), skies=light.skies(),
+                 triangles=triangles(items | flatten.backdrop()))
     STATE["tiles"] = {}
     for tile in light.ALBEDO:
-        source = tile.removesuffix("_uot")
         text = (flatten.ROOT / "assets" / "materials" / f"{tile}.tres").read_text(encoding="utf-8")
         _, _, parts = flatten.read(flatten.ROOT / "assets" / "materials" / f"{tile}.tres")
         props = parts[""].props
         scale = [float(v) for v in props["uv1_scale"][8:-1].split(",")]
         tint = colour_of(parts[""], "albedo_color") if "albedo_color" in text else (1, 1, 1)
-        image = models.unpack((flatten.ROOT / "assets" / "textures" / f"{source}_mau.png").read_bytes())
+        image = models.unpack(flatten.local(props["@albedo_texture"].path if "@albedo_texture" in props else
+                                            flatten.link(props["albedo_texture"], parts).path).read_bytes())
         STATE["tiles"][tile] = (*image, (scale[0], scale[1], tint))
-    bakes = {block: light.Bake(light.block_items(items, block), sky if block == "KhuNha" else (0, 0, 0))
-             for block in layout.BLOCKS}
+    bakes = light.bakes(items)
     STATE.update(bakes=bakes, walls=[box for bake in bakes.values() for box in bake.boxes])
     # bóng: mọi hộp của khung nhà kể cả lan can, và hộp chắn của đồ vật
     casters = []
@@ -528,12 +612,15 @@ def draw(name, width, height, fine=1):
 def main(arguments):
     prepare("--chua-bake" not in arguments)
     names = [a for a in arguments if not a.startswith("--")]
+    shown = {file: name for file, name in SHOWN.items() if "--anh" not in arguments or file in names}
+    if "--anh" in arguments:
+        names = []
     if names:
         folder = Path(names.pop(0))
         for name in names or VIEWS:
             (folder / f"{name}.png").write_bytes(draw(name, 640, 360))
         return
-    for file, name in SHOWN.items():
+    for file, name in shown.items():
         path = OUT / f"{file}.png"
         path.write_bytes(draw(name, 960, 540, fine=2))
         print(f"{path.relative_to(flatten.ROOT)}: {path.stat().st_size / 1e6:.2f} MB")

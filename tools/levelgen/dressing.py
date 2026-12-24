@@ -1,9 +1,10 @@
 """Bày đồ và đèn bake cho từng khu, ghi ra scenes/generated/do_<khu>.tscn.
 
 Ở đây chỉ có thứ đứng yên và không có luật chơi. Sai lệch, bàn trực, và đèn hay
-quạt có script nằm trong scenes/areas/*.tscn. Mặt trệt ở lower.py, tầng 3 đến 5 ở upper.py.
+quạt có script nằm trong scenes/areas/*.tscn. Mặt trệt ở lower.py, tầng 3 đến 5 ở upper.py,
+sân thượng và hẻm ở outside.py.
 """
-from . import lower, upper
+from . import lower, outside, upper
 from .dress_tscn import render  # noqa: F401  (build.py và test lấy từ đây)
 from .lower import DESK  # noqa: F401
 from .layout import APARTMENT_X, APARTMENT_Z, FLOOR_2, FLOOR_3, HALL_X, HALL_Z, SLAB, WALL
@@ -151,4 +152,5 @@ def build():
         "tang2": Dressing("DoTang2", door_props(2) + corridor() + home_203(),
                           joinery_203() + [b for b, _ in GLOWS + BULBS], lamps_2()),
         **upper.build(),
+        **outside.build(),
     }

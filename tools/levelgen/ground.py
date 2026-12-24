@@ -1,7 +1,7 @@
 """Khung của mặt trệt: sân, tường trệt, phòng bảo vệ sau tường nam, nhà xe sau tường tây."""
 from .geometry import (APARTMENT_X, DOOR_HEIGHT, FLOOR_2, FRONT_HIGH, FRONT_X, GARAGE_BEAMS, GARAGE_DOOR,
                        GARAGE_DOOR_HIGH, GARAGE_HIGH, GARAGE_X, GUARD_DOOR, GUARD_HIGH, GUARD_WINDOW,
-                       GUARD_WINDOW_Y, GUARD_X, GUARD_Z, HALL_X, HALL_Z, LINING, PORCH_Z, RISE, SLAB,
+                       GUARD_WINDOW_Y, GUARD_X, GUARD_Z, HALL_X, HALL_Z, LINING, RISE, SLAB,
                        SPINE_Z, STAIR_Z, STEP_DEPTH, WALL, WELL_X, WELL_Z, ring, span)
 
 FULL, UNDER = (0, FLOOR_2), (-SLAB, 0)
@@ -63,18 +63,6 @@ def guard_room():
         *pieces("tuong_truc", "san", (
             ("tay", (x0 - WALL, x0), high, GUARD_Z), ("dong", (x1, x1 + WALL), high, GUARD_Z),
             ("sau", (x0 - WALL, x1 + WALL), high, (z1, z1 + WALL)))),
-    ]
-
-
-def front_porch():
-    """Khoảng lùi sau cổng, bịt kín bằng tấm sắt `cong`. Tạm thời: khu hẻm (2C) thay cả nhóm."""
-    x, z = FRONT_X, HALL_Z + WALL
-    return [
-        span("cong_nen", (-x, x), UNDER, (HALL_Z, PORCH_Z), "xi_mang", "san"),
-        span("cong", (-x, x), (0, FRONT_HIGH), (PORCH_Z - 0.08, PORCH_Z), "sat_son", "san"),
-        span("cong_mai", (-x - WALL, x + WALL), (FRONT_HIGH, FRONT_HIGH + SLAB), (z, PORCH_Z), "xi_mang", "san"),
-        *(span(f"cong_{name}", ends, (0, FRONT_HIGH), (z, PORCH_Z), "tuong_voi", "san")
-          for name, ends in (("tay", (-x - WALL, -x)), ("dong", (x, x + WALL)))),
     ]
 
 

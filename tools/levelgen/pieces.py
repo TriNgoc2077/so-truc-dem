@@ -51,7 +51,8 @@ class Prop:
     under: tuple = ()               # các món nó được phép nằm trong khung bao (để dưới, để trên)
     # Món mà một sai lệch sẽ giấu cả cụm: node riêng gồm lưới `Canh`, thân `Than`, bóng, biển số
     apart: bool = False
-    shadow: bool = True             # đồ động treo tường thì không có bóng giả trên sàn
+    shadow: bool = True             # đồ động treo tường hay treo dây thì không có bóng giả trên sàn
+    skin: str = ""                  # vật liệu trong assets/materials thay cho mọi mặt của món
 
 
 @dataclass
@@ -101,6 +102,7 @@ class Note:
     high: float
     colour: str = "ffffff"
     see: float = 0.0
+    owner: str = ""                 # món `apart` mà chữ thuộc về: đi theo món đó, toạ độ theo món
 
 
 @dataclass

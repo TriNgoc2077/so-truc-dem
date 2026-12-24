@@ -8,20 +8,58 @@ from tests.test_anomaly_scene import STANDS
 from tests.test_levelgen import walk
 from tests.test_walk import spawn
 from tools.levelgen import build, dressing, flatten, glb_info, layout, light, lower, upper
-from tools.propgen import street
+from tools.propgen import preview as models, street
 
 F = layout.FLOOR_2
-BASES = [layout.base_of(k) for k in layout.FLOORS]
+BASES = [layout.base_of(k) for k in (*layout.FLOORS, 6)]        # 6 là sân thượng
 TOUCH = 0.012                       # được lún vào nhau chừng này (m)
 BODY, HEAD = 0.3, 1.75              # thân người chơi
 # Khối vỏ nhà mà đồ được phép cắm vào: khung cửa các căn x03 nằm trong ô cửa.
 IN_WALL = {"khung_203", "khung_303", "khung_403", "khung_503", "khung_truc", "khung_kinh"}
 ON_WALL = ("cua_go", "chuong_cop", "ban_tho", "den_ong", "van_cua", "tuong_anh", "hop_thu", "cua_cuon",
-           "cua_thang_may", "bang_nut", "bang_tin", "lich_treo", "bang_chia_khoa")
+           "cua_so", "cua_thang_may", "bang_nut", "bang_tin", "lich_treo", "bang_chia_khoa")
 ON_FLOOR = ("cua_go", "chuong_cop", "ban_tho", "dep", "chau_cay", "ban_tron", "ghe_nhua", "ghe_go",
             "ghe_phu_khan", "tham_chan", "khung_cua", "canh_cua",
             "van_cua", "gach_vo", "ma_no_canh", "may_khau", "ban_truc", "cua_cuon", "cua_thang_may",
-            "xe_may", "xe_may_phu_bat", "lop_xe")
+            "xe_may", "xe_may_phu_bat", "lop_xe", "bon_nuoc", "ghe_xep", "xe_hu_tieu", "ghe_ao_mua", "ong_cong",
+            "gian_phoi", "cot_den")
+
+
+# Mặt tiền gộp nhiều căn: hộp bao của nó trùm cả hẻm, nên xét từng mảnh rời.
+WIDE = ("day_nha_tay_1", "day_nha_tay_2", "day_nha_dong_1", "day_nha_dong_2", "mat_tien", "day_dien")
+
+
+def pieces(item):
+    """Khung bao của từng mảnh rời (các tam giác chung đỉnh) trong một lưới .glb."""
+    key = item.path
+    if key not in pieces.cache:
+        spots, corners = [], []
+        start = 0
+        surfaces, _ = models.load(glb_info.path_of(item.source))
+        for name, part in glb_info.parts(item.source).items():
+            if name == item.path.rpartition("/")[2]:
+                for points, _, _, _, ids, _ in surfaces[start:start + part.surfaces]:
+                    corners += [i + len(spots) for i in ids]
+                    spots += [tuple(round(v, 4) for v in p) for p in points]
+            start += part.surfaces
+        parent = {p: p for p in spots}
+
+        def root(p):
+            while parent[p] != p:
+                parent[p] = p = parent[parent[p]]
+            return p
+        for k in range(0, len(corners), 3):
+            a, b, c = (root(spots[i]) for i in corners[k:k + 3])
+            parent[a] = parent[b] = c
+        groups = {}
+        for p in parent:
+            groups.setdefault(root(p), []).append(flatten.move(item.frame, p))
+        pieces.cache[key] = [tuple(tuple(f(p[k] for p in g) for k in range(3)) for f in (min, max))
+                             for g in groups.values()]
+    return pieces.cache[key]
+
+
+pieces.cache = {}
 
 
 def emits(material):
@@ -48,8 +86,12 @@ def glow_state(item):
 
 
 def overlap(a, b):
-    """Độ lún nhỏ nhất theo ba trục của hai khung bao; âm hoặc 0 là không chạm."""
-    return min(min(a[1][k], b[1][k]) - max(a[0][k], b[0][k]) for k in range(3))
+    """Độ lún của hai hộp vào nhau theo trục nông nhất; âm là rời nhau."""
+    (ax, ay, az), (bx, by, bz) = a
+    (cx, cy, cz), (dx, dy, dz) = b
+    if az >= dz or cz >= bz:                    # đa số cặp rời nhau dọc hẻm: trả lời ngay, chỉ cần dấu đúng
+        return min(bz, dz) - max(az, cz)
+    return min(min(bx, dx) - max(ax, cx), min(by, dy) - max(ay, cy), min(bz, dz) - max(az, cz))
 
 
 def shell():
@@ -67,7 +109,9 @@ class DressingTest(unittest.TestCase):
         cls.shell = shell()
         cls.props = [p for a in cls.areas.values() for p in a.props]
         # mỗi món một khung bao: đồ .glb, nhóm khối, và các món có script trong cảnh khu
-        cls.things = {p.name: dressing.prop_bounds(p) for p in cls.props}
+        cls.things = {p.name: dressing.prop_bounds(p) for p in cls.props if p.model not in WIDE}
+        cls.wide = {p.name: [box for path, i in cls.items.items() if i.kind == "glb" and i.source == p.model
+                             for box in pieces(i)] for p in cls.props if p.model in WIDE}
         for area in cls.areas.values():
             for block in area.blocks:
                 name, box = block.group or block.name, dressing.block_bounds(block)
@@ -112,6 +156,59 @@ class DressingTest(unittest.TestCase):
             if frozenset((a, b)) not in allowed:
                 self.assertLessEqual(overlap(box, other), TOUCH, f"{a} và {b}")
 
+    # --- Mưa đi theo người (src/fx/rain_follow.gd) ---
+
+    def test_rain_falls_only_in_the_open_and_rings_lie_on_a_floor(self):
+        script = (flatten.ROOT / "src/fx/rain_follow.gd").read_text(encoding="utf-8")
+        block = script[script.index("const PLACES"):script.index("const HEIGHT")]
+        places = re.findall(r"sky = Rect2\(([^)]*)\),\s*ground = ([\d.]+),\s*floors = \[(.*?)\]", block, re.S)
+        self.assertEqual(len(places), 2)
+        rect = lambda text: (lambda x, z, w, d: (x, z, x + w, z + d))(*(float(v) for v in text.split(",")))
+        shell = [box for _, box in self.shell]
+        covers = [*shell, *(b for name, boxes in self.wide.items() if name != "day_dien" for b in boxes)]
+        for sky, ground, floors in places:
+            sky, ground = rect(sky), float(ground)
+            for low, high in covers:                        # không mái, không mái hiên nào che trên vùng mưa
+                if low[1] < ground + 1.8:
+                    continue
+                inside = min(min(high[0], sky[2]) - max(low[0], sky[0]), min(high[2], sky[3]) - max(low[2], sky[1]))
+                self.assertLessEqual(inside, 0.02, (low, high))
+            for text in re.findall(r"Rect2\(([^)]*)\)", floors):
+                x0, z0, x1, z1 = rect(text)
+                for i, j in itertools.product(range(9), repeat=2):
+                    x, z = x0 + (x1 - x0) * (i + 0.5) / 9, z0 + (z1 - z0) * (j + 0.5) / 9
+                    tops = [h[1] for l, h in shell if l[0] <= x <= h[0] and l[2] <= z <= h[2]
+                            and abs(h[1] - ground) < 0.03]
+                    self.assertTrue(tops, f"vòng nước lơ lửng ở {x:.2f}, {z:.2f}")
+
+    def test_facades_stay_clear_of_walls_and_props(self):
+        # Mặt tiền, dây điện: từng mảnh rời không lún vào tường, vào đồ, hay vào mặt tiền khác.
+        wires = {"day_dien"}                            # dây câu vào nhà thì chạm nhà
+        out = [(n, b) for n, b in [*self.things.items(), *self.shell] if b[1][2] > 6.1]
+        self.assertGreater(len(out), 40)
+        for name, boxes in self.wide.items():
+            self.assertGreater(len(boxes), 20, name)
+            for other, box in out:
+                # trụ giáp hai nhà dính thành một mảnh, hộp bao trùm cả gờ mái căn thấp bên cạnh
+                if name in wires and other == "cot_den" or other.endswith("_go"):
+                    continue
+                for piece in boxes:
+                    self.assertLessEqual(overlap(piece, box), TOUCH, f"{name} và {other}: {piece}")
+        for a, b in itertools.combinations(set(self.wide) - wires, 2):
+            for piece in self.wide[a]:
+                for other in self.wide[b]:
+                    self.assertLessEqual(overlap(piece, other), TOUCH, f"{a} và {b}")
+
+    def test_nothing_hangs_at_head_height_outside(self):
+        # Mái hiên, ban công, dây điện: trên lối đi giữa hẻm không gì thấp hơn 2,2 m nhô ra quá 40 cm.
+        for name, boxes in self.wide.items():
+            for low, high in boxes:
+                if low[1] < 2.2 and high[2] > layout.HALL_Z + 0.5:
+                    if name == "mat_tien":
+                        self.assertLess(high[2] - layout.HALL_Z, 0.5, (name, low, high))
+                    else:
+                        self.assertGreater(min(abs(low[0]), abs(high[0])), layout.ALLEY_X - 0.41, (name, low, high))
+
     def test_wall_props_touch_their_wall(self):
         for prop in self.props:
             if prop.model not in ON_WALL:
@@ -127,7 +224,7 @@ class DressingTest(unittest.TestCase):
 
     def test_floor_props_stand_on_the_floor(self):
         for prop in self.props:
-            if prop.model not in ON_FLOOR:
+            if prop.model not in ON_FLOOR or prop.name == "chuong_cop_bac":     # cơi ngoài cửa sổ, không có sàn
                 continue
             low, high = dressing.prop_bounds(prop)
             floor = prop.at[1]
@@ -167,6 +264,14 @@ class DressingTest(unittest.TestCase):
             "trong 203, ra sau bàn": [(-0.75, F, -10.0), (-0.3, F, -11.0)],
             "sân từ cổng tới cầu thang": [(0, 0, 5.4), (0, 0, 3.2), (4.0, 0, 3.0), (6.4, 0, 0.8)],
             "từ sân tới cửa phòng bảo vệ": [(4.0, 0, 3.0), (3.35, 0, 5.2)],
+            "vòng sân thượng": [(x, layout.ROOF, z) for x, _, z in ring],
+            "mái căn 503, vòng qua đồ phơi": [(0, layout.ROOF, -5.4), (-2.42, layout.ROOF, -7.0),
+                                               (-2.42, layout.ROOF, -11.2), (0.4, layout.ROOF, -12.0)],
+            "từ buồng thang ra tường chắn phía tây": [(7.6, layout.ROOF, -0.8), (5.55, layout.ROOF, -0.8),
+                                                       (5.55, layout.ROOF, 4.55), (-5.55, layout.ROOF, 4.55),
+                                                       (-5.55, layout.ROOF, 0), (-6.4, layout.ROOF, 0),
+                                                       (-6.4, layout.ROOF, -1.2)],
+            "dọc hẻm": [(0, 0, 5.4), (0, 0, 8.0), (0.42, 0, 12.0), (0.42, 0, 43.0)],
             "giữa nhà xe": [(-7.9, 0, 0), (-16.4, 0, 0)],
             "dọc hai dãy xe": [(-8.4, 0, 0), (-8.4, 0, -3.35), (-9.3, 0, -3.35), (-9.3, 0, 1.0), (-9.3, 0, 3.35),
                               (-14.6, 0, 3.35), (-14.6, 0, -3.35), (-9.3, 0, -3.35)],
@@ -193,7 +298,8 @@ class DressingTest(unittest.TestCase):
             low, high = dressing.prop_bounds(prop)
             tall = high[1] - low[1] > 0.4 and prop.at[1] in (0, *BASES)
             # cửa và ván đóng cửa mỏng, áp sát tường có va chạm; cửa mang va chạm riêng thì `apart`
-            flat = prop.model in ("cua_go", "van_cua") and not prop.apart
+            # mặt tiền áp sát tường, dây điện trên cao, quần áo phơi vạch ra mà đi
+            flat = prop.model in ("cua_go", "van_cua", *WIDE, "do_phoi", "ao_dai") and not prop.apart
             juts = prop.model in ("hop_thu", "lop_xe")  # nhô ra ngang tầm người; thấp nhưng vướng chân
             self.assertEqual(bool(prop.solid), tall and not flat or juts, prop.name)
 
@@ -333,10 +439,13 @@ class DressingTest(unittest.TestCase):
 
     def test_unbaked_props_have_a_fake_shadow(self):
         plain = [p for p in self.props if p.dynamic and p.shadow]
-        self.assertEqual([p.name for p in self.props if not p.shadow], ["bang_nut"])   # treo tường
+        # treo tường, treo dây, hoặc dẹt trên nền
+        self.assertEqual({p.model for p in self.props if not p.shadow},
+                         {"bang_nut", "do_phoi", "ao_dai", "day_dien", "vung_nuoc"})
         self.assertGreaterEqual(len(plain), 8)          # nhiều hơn hẳn ba sai lệch
         for path, item in self.items.items():
-            if item.kind == "glb" and "/Do/" in path and item.source in light.UNBAKED_MODELS:
+            if item.kind == "glb" and "/Do/" in path and item.source in light.UNBAKED_MODELS \
+                    and not glow_state(item)[0]:
                 self.assertEqual(item.props["gi_mode"], "2", path)
         for prop in plain:
             inside = f"{prop.name}/" if prop.apart else ""
@@ -379,8 +488,9 @@ class DressingTest(unittest.TestCase):
         # Đèn nằm trong lưới được bake thì chính lưới đó che mất nó.
         baked = [(p, box) for p, i in self.items.items()
                  if i.kind in ("glb", "MeshInstance3D") and i.shown and i.props.get("gi_mode", "1") == "1"
-                 and i.source not in ("chuong_cop", "ban_truc", "ban_tho")
-                 for box in (flatten.shell_boxes(i) or (0, [flatten.bounds(i)]))[1]]
+                 and i.source not in ("chuong_cop", "ban_truc", "ban_tho", "cot_den")   # chụp đèn che từ trên
+                 for box in (pieces(i) if i.source in WIDE else
+                             (flatten.shell_boxes(i) or (0, [flatten.bounds(i)]))[1])]
         for path, item in self.items.items():
             if item.kind not in ("OmniLight3D", "SpotLight3D"):
                 continue
@@ -391,7 +501,7 @@ class DressingTest(unittest.TestCase):
     def test_glowing_parts_are_not_baked_twice(self):
         glowing = {}
         for path, item in self.items.items():
-            if item.kind in ("glb", "MeshInstance3D"):
+            if item.kind in ("glb", "MeshInstance3D") and item.props.get("layers") != "0":
                 lit, surfaces = glow_state(item)
                 if lit:
                     glowing[path] = lit == surfaces
@@ -438,10 +548,9 @@ class DressingTest(unittest.TestCase):
 
     def test_every_place_has_light_before_and_after_baking(self):
         import random
-        ambient, sky, _ = light.settings()
+        ambient, _ = light.settings()
         self.assertGreater(max(ambient), 0.05)          # chưa bake cũng không đen kịt
-        bakes = {block: light.Bake(light.block_items(self.items, block), sky if block == "KhuNha" else (0, 0, 0))
-                 for block in layout.BLOCKS}
+        bakes = light.bakes(self.items)
         rng = random.Random(3)
         for name, p, n in light.SPOTS:
             bake = bakes[light.block_at(p)]
@@ -454,6 +563,8 @@ class DressingTest(unittest.TestCase):
             for label, value in (("trước", before), ("sau", after)):
                 self.assertGreater(max(value), 0.03, f"{name}: {label} bake quá tối")
                 self.assertLess(max(value), 4.0, f"{name}: {label} bake cháy sáng")
+            if name.startswith("mái") and "buồng thang" not in name:
+                self.assertLess(max(after), 0.4, f"{name}: đêm mà mái sáng như ban ngày")
 
     def test_desk_stands_in_the_guard_room(self):
         low, high = self.things["san/BanTruc"]

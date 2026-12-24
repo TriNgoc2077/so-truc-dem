@@ -1,0 +1,61 @@
+class_name AreaCull
+extends Node
+## Ẩn cả một khu khi từ chỗ camera đứng chắc chắn không thấy nó: rẻ hơn để GPU vẽ rồi bị tường che.
+## Ẩn khung nhà và đồ đạc (`Khung`, `Do`) cùng lúc. Đèn nằm trong `Do` nên cũng tắt theo: vì thế không
+## ẩn riêng `Do` khi còn thấy khung. Va chạm, tiếng động và lightmap không đổi.
+##
+## Mỗi luật dựa vào hình khối khu nhà; tests/test_rooms.py bắn tia trên khung nhà để soát
+## từng luật, nên đổi khung mà luật thành sai thì test báo.
+
+## Khu -> node của nó trong main.tscn.
+const PLACES := {
+	&"nha_xe": ^"NhaXe",
+	&"hem": ^"Hem",
+	&"tang3": ^"KhuNha/Tang3",
+	&"tang4": ^"KhuNha/Tang4",
+}
+const PARTS: Array[NodePath] = [^"Khung", ^"Do"]
+## Từ tầng 5, sàn hành lang tầng 2 che hết những gì ở sau cổng hẻm. Thấp hơn thì còn thấy một dải nền.
+const ABOVE_GATE := 15.0
+## Từ độ cao này là sân thượng: nhìn qua tường chắn mái thì thấy hẻm, còn nhà xe thì khuất hẳn.
+const ROOF_EYE := 16.5
+## Trong hẻm, xa cổng hơn mức này thì qua cổng chỉ còn thấy sân, tầng trệt và
+## tầng 2. Tầng 5 không có trong danh sách: mái buồng thang của nó nhô lên khỏi tường chắn mái.
+const ALLEY_FAR := 12.0
+const ALLEY_HIGH := 3.4
+
+var _state := {}
+
+
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	for area: StringName in PLACES:
+		var on := can_see(area, camera.global_position)
+		for part in PARTS:
+			_show(area, part, on)
+
+
+func _show(area: StringName, part: NodePath, on: bool) -> void:
+	var key := "%s/%s" % [PLACES[area], part]
+	if _state.get(key) == on:
+		return
+	_state[key] = on
+	var node: Node3D = get_parent().get_node_or_null(key)
+	if node == null:
+		push_error("AreaCull: không có %s" % key)
+	else:
+		node.visible = on
+
+
+## Đứng ở `eye` thì có thể thấy khu này không. Không chắc thì trả lời có.
+static func can_see(area: StringName, eye: Vector3) -> bool:
+	match area:
+		&"nha_xe":
+			return eye.y < ROOF_EYE
+		&"hem":
+			return eye.y < ABOVE_GATE or eye.y > ROOF_EYE
+		&"tang3", &"tang4":
+			return eye.z < ALLEY_FAR or eye.y > ALLEY_HIGH
+	return true

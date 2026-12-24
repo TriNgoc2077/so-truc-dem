@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/generated/hem.tscn" id="1_khung"]
+[ext_resource type="PackedScene" path="res://scenes/generated/do_hem.tscn" id="2_do"]
+
+[sub_resource type="Gradient" id="mo_dan"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="anh_hoi"]
+gradient = SubResource("mo_dan")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="mat_hoi"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.72, 0.6, 0.46, 0.14)
+albedo_texture = SubResource("anh_hoi")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="lan_hoi"]
+material = SubResource("mat_hoi")
+size = Vector2(0.34, 0.34)
+
+[sub_resource type="Gradient" id="hien_tan"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="anh_hien_tan"]
+gradient = SubResource("hien_tan")
+
+[sub_resource type="Curve" id="no_dan"]
+_data = [Vector2(0, 0.35), 0.0, 1.0, 0, 0, Vector2(1, 1.0), 0.4, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="anh_no_dan"]
+curve = SubResource("no_dan")
+
+[sub_resource type="ParticleProcessMaterial" id="bay_len"]
+emission_shape = 3
+emission_box_extents = Vector3(0.12, 0, 0.12)
+direction = Vector3(0, 1, 0)
+spread = 9.0
+initial_velocity_min = 0.22
+initial_velocity_max = 0.38
+gravity = Vector3(0.05, 0.06, 0.02)
+scale_min = 0.8
+scale_max = 1.6
+scale_curve = SubResource("anh_no_dan")
+color_ramp = SubResource("anh_hien_tan")
+
+[node name="Hem" type="Node3D"]
+
+[node name="Khung" parent="." instance=ExtResource("1_khung")]
+
+[node name="Do" parent="." instance=ExtResource("2_do")]
+
+; Hơi nồi nước lèo, ngay trên nồi của Do/xe_hu_tieu (tools/levelgen/outside.py).
+[node name="Hoi" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.84, 1.36, 30.1)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 26.0
+amount = 14
+lifetime = 2.2
+preprocess = 2.2
+visibility_aabb = AABB(-0.8, -0.2, -0.8, 1.6, 2, 1.6)
+process_material = SubResource("bay_len")
+draw_pass_1 = SubResource("lan_hoi")
+
+[node name="PhanChieu" type="ReflectionProbe" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 24)
+blend_distance = 1.0
+max_distance = 60.0
+size = Vector3(6, 8, 46)
+ambient_mode = 0
+
+; Hẻm bake riêng: node này chỉ thấy các node trong cảnh hẻm, KhuNha/LightmapGI không thấy hẻm.
+; Ở ngoài trời nên có ánh trời đêm, cùng màu với LightmapGI của KhuNha trong main.tscn.
+[node name="LightmapGI" type="LightmapGI" parent="."]
+quality = 1
+bounces = 3
+directional = true
+specular_intensity = 0.6
+max_texture_size = 4096
+environment_mode = 3
+environment_custom_color = Color(0.1, 0.1, 0.135, 1)
+environment_custom_energy = 1.0
+generate_probes_subdiv = 3

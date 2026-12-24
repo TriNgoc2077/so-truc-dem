@@ -4,15 +4,17 @@ build() trả từng khối rời: test, ước lượng ánh sáng và vật ch
 các khối nhìn thấy thành ít lưới chỉ làm lúc ghi file, theo Box.batch.
 """
 # Các file khác lấy mọi kích thước qua layout.
-from .geometry import (APARTMENT_X, APARTMENT_Z, AREAS, BARRIER_HEIGHT, BLOCKS, DOOR_HEIGHT,  # noqa: F401
+from .geometry import (ALLEY_BACK, ALLEY_END, ALLEY_X, APARTMENT_X, APARTMENT_Z, AREAS, BARRIER_HEIGHT, BLOCKS, DOOR_HEIGHT,  # noqa: F401
                        DOOR_PROUD, DOOR_WIDTH, FINISH, FLOOR_2, FLOOR_3, FLOOR_4, FLOOR_5, FLOORS,
                        FRONT_HIGH, FRONT_X, GARAGE_BEAMS, GARAGE_DOOR, GARAGE_DOOR_HIGH, GARAGE_HIGH,
                        GARAGE_X, GATE_BAR, GATE_FOLDED, GATE_THICK, GUARD_DOOR, GUARD_HIGH, GUARD_WINDOW,
-                       GUARD_WINDOW_Y, GUARD_X, GUARD_Z, HALL_X, HALL_Z, LINING, PORCH_Z, RAIL_HEIGHT,
+                       GUARD_WINDOW_Y, GUARD_X, GUARD_Z, HALL_X, HALL_Z, LINING, RAIL_HEIGHT,
                        RISE, ROOF, RUN, SLAB, SPINE_Z, STAIR_X0, STAIR_X1, STAIR_X2, STAIR_Z, STEP_DEPTH,
                        STOREY, WALL, WELL_X, WELL_Z, Box, Gate, base_of, block_of, outer_walls, railing,
                        ring, span, tag)
-from .ground import front_porch, garage, ground, guard_room
+from .alley import alley
+from .ground import garage, ground, guard_room
+from .roof import roof
 from .stairs import stair_house, stairs
 
 # Mỗi khu chưa mở có đúng một cổng, ở chân vế thang đi lên nó: lên tầng nào cũng phải qua đó.
@@ -75,8 +77,7 @@ def floor(storey):
     def merged(side):                   # tầng 2 giữ từng khối tường một node như từ đầu
         return dict(batch="" if storey == 2 else f"{name}_{side}")
 
-    # Trần chừa chỗ cho lớp gạch của tầng trên; trên tầng 5 là mái nên đủ dày.
-    ceiling = (top - SLAB, top if top == ROOF else top - FINISH)
+    ceiling = (top - SLAB, top - FINISH)            # chừa chỗ cho lớp mặt sàn của tầng trên
     boxes = ring(f"san_tang{storey}", (base - FINISH, base), "gach_bong", area)
     if storey == 2:
         boxes += ring("tran_tret", (base - SLAB, base - FINISH), "tuong_voi", area)
@@ -88,6 +89,8 @@ def floor(storey):
     for part, x, height in (
             ("trai", (-HALL_X - WALL, -half), y), ("phai", (half, HALL_X + WALL), y),
             ("tren_cua", (-half, half), (base + DOOR_HEIGHT, top))):
+        if top == ROOF:                 # lớp mặt mái phủ qua đỉnh tường này, vì mái căn 503 cũng đi được
+            height = (height[0], top - FINISH)
         boxes.append(span(f"{name}_bac_{part}", x, height, z, "tuong_voi", area, **merged("bac")))
     x = (HALL_X, HALL_X + WALL)
     for part, z in (("bac", (-HALL_Z, -STAIR_Z)), ("nam", (STAIR_Z, HALL_Z))):
@@ -106,7 +109,7 @@ def apartment(storey):
     floor_y, floor_end = ((base - SLAB, base), -HALL_Z) if storey == 2 else ((base - FINISH, base), front)
     return [
         span(f"san_{room}", (-x, x), floor_y, (back, floor_end), "gach_bong", area),
-        span(f"tran_{room}", (-x, x), (top - SLAB, top if top == ROOF else top - FINISH),
+        span(f"tran_{room}", (-x, x), (top - SLAB, top - FINISH),
              (back, front), wall, area),
         span(f"tuong_{room}_tay", (-x - WALL, -x), y, (back, front), wall, area, **shell),
         span(f"tuong_{room}_dong", (x, x + WALL), y, (back, front), wall, area, **shell),
@@ -115,7 +118,8 @@ def apartment(storey):
 
 
 def build():
-    boxes = ground() + guard_room() + front_porch() + garage()
+    boxes = ground() + guard_room() + garage() + alley()
     for storey in FLOORS:
         boxes += floor(storey) + apartment(storey) + stairs(storey, f"tang{storey}")
-    return boxes + stairs(6, "tang5") + stair_house("tang5")
+    boxes += stairs(6, "tang5") + stair_house("tang5")
+    return boxes + roof() + well_railing(6, "san_thuong") + well_barriers(6, "san_thuong")

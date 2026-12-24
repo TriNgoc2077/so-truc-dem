@@ -215,7 +215,7 @@ class RepoTest(unittest.TestCase):
                      if p.attrs.get("type") == "LightmapGI"]
         self.assertEqual(lightmaps, [("LightmapGI", "KhuNha")])
         # LightmapGI bake mọi node dưới cha của nó: khối riêng phải nằm ngoài KhuNha
-        self.assertEqual(set(BLOCKS) - {"KhuNha"}, {AREAS["nha_xe"]})
+        self.assertEqual(set(BLOCKS) - {"KhuNha"}, {AREAS["nha_xe"], AREAS["hem"]})
         paths = {p.attrs["id"]: p.attrs["path"] for p in parts if p.kind == "ext_resource"}
         for area, name in AREAS.items():
             child, = [p for p in nodes if p.attrs["name"] == name

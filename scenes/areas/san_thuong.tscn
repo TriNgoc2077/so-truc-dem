@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/generated/san_thuong.tscn" id="1_khung"]
+[ext_resource type="PackedScene" path="res://scenes/generated/do_san_thuong.tscn" id="2_do"]
+
+[node name="SanThuong" type="Node3D"]
+
+[node name="Khung" parent="." instance=ExtResource("1_khung")]
+
+[node name="Do" parent="." instance=ExtResource("2_do")]
+
+; Vũng nước và nền ướt trên mái soi được đèn thành phố ở xa, nên max_distance phải lớn.
+[node name="PhanChieuMai" type="ReflectionProbe" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.4, -3.5)
+blend_distance = 1.0
+max_distance = 600.0
+size = Vector3(15, 6, 21)
+ambient_mode = 0

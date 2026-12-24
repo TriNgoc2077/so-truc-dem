@@ -14,12 +14,16 @@
 [ext_resource type="PackedScene" path="res://scenes/areas/tret.tscn" id="12_tret"]
 [ext_resource type="PackedScene" path="res://scenes/areas/nha_xe.tscn" id="13_nha_xe"]
 [ext_resource type="Script" path="res://src/fx/rain_muffle.gd" id="14_tieng_mua"]
+[ext_resource type="PackedScene" path="res://scenes/areas/san_thuong.tscn" id="15_san_thuong"]
+[ext_resource type="PackedScene" path="res://scenes/areas/hem.tscn" id="16_hem"]
+[ext_resource type="PackedScene" path="res://scenes/thanh_pho.tscn" id="17_thanh_pho"]
+[ext_resource type="Texture2D" path="res://assets/thanh_pho/may_dem.png" id="18_may"]
+[ext_resource type="PackedScene" path="res://src/fx/rain_follow.tscn" id="19_mua"]
+[ext_resource type="Script" path="res://src/world/area_cull.gd" id="20_an_khu"]
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
-sky_top_color = Color(0.01, 0.015, 0.045, 1)
-sky_horizon_color = Color(0.07, 0.08, 0.14, 1)
-ground_horizon_color = Color(0.07, 0.08, 0.14, 1)
-ground_bottom_color = Color(0.01, 0.01, 0.015, 1)
+[sub_resource type="PanoramaSkyMaterial" id="sky_material"]
+panorama = ExtResource("18_may")
+energy_multiplier = 0.45
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_material")
@@ -60,6 +64,10 @@ environment = SubResource("environment")
 
 [node name="Tang5" parent="KhuNha" instance=ExtResource("11_tang5")]
 
+[node name="SanThuong" parent="KhuNha" instance=ExtResource("15_san_thuong")]
+
+; Màu trời ở đây là đêm tối, cho mái và tường ngoài. Giếng trời không dùng nó: miệng giếng có tấm sáng
+; troi_gieng (tools/levelgen/roof.py, assets/materials/anh_troi.tres) chỉ bộ bake thấy.
 [node name="LightmapGI" type="LightmapGI" parent="KhuNha"]
 quality = 1
 bounces = 3
@@ -67,12 +75,18 @@ directional = true
 specular_intensity = 0.6
 max_texture_size = 4096
 environment_mode = 3
-environment_custom_color = Color(0.2, 0.33, 0.62, 1)
-environment_custom_energy = 3.5
+environment_custom_color = Color(0.1, 0.1, 0.135, 1)
+environment_custom_energy = 1.0
 generate_probes_subdiv = 3
 
 ; Ngoài KhuNha để LightmapGI ở trên không bake nó: nhà xe có LightmapGI riêng trong cảnh của nó.
 [node name="NhaXe" parent="." instance=ExtResource("13_nha_xe")]
+
+; Hẻm cũng vậy.
+[node name="Hem" parent="." instance=ExtResource("16_hem")]
+
+; Ngoài KhuNha để không bake; vật liệu không ánh sáng nên không cần đèn nào.
+[node name="ThanhPho" parent="." instance=ExtResource("17_thanh_pho")]
 
 ; Trong phòng bảo vệ, nhìn thẳng vào bàn trực, đứng ngoài BanTruc/Vung để bước tới bàn thì được báo.
 [node name="Player" parent="." instance=ExtResource("4_player")]
@@ -80,6 +94,11 @@ transform = Transform3D(0.6, 0, -0.8, 0, 1, 0, 0.8, 0, 0.6, 3.3, 0.1, 8.3)
 
 [node name="TiengMua" type="Node" parent="."]
 script = ExtResource("14_tieng_mua")
+
+[node name="MuaTheoNguoi" parent="." instance=ExtResource("19_mua")]
+
+[node name="AnKhu" type="Node" parent="."]
+script = ExtResource("20_an_khu")
 
 [node name="Bench" type="Node" parent="."]
 script = ExtResource("5_bench")

@@ -15,7 +15,11 @@ from ..propgen.build import UNBAKED as UNBAKED_MODELS
 # Màu trung bình (tuyến tính) của các bề mặt lớn, lấy gần đúng từ assets/textures.
 ALBEDO = {"tuong_voi": (0.47, 0.37, 0.18), "gach_bong": (0.30, 0.24, 0.17),
           "xi_mang": (0.13, 0.12, 0.12), "xi_mang_uot": (0.05, 0.05, 0.06),
-          "sat_son": (0.07, 0.14, 0.10), "go_cua": (0.10, 0.045, 0.03)}
+          "sat_son": (0.07, 0.14, 0.10), "go_cua": (0.10, 0.045, 0.03),
+          "nhua_duong": (0.02, 0.02, 0.024), "vua_vang": (0.40, 0.22, 0.06), "vua_xanh": (0.16, 0.22, 0.11),
+          "vua_hong": (0.42, 0.18, 0.06)}
+# Tấm sáng ở miệng giếng trời, chỉ có lúc bake. Nhận ra bằng chính đối tượng này, không bằng giá trị.
+SKY_PANEL = (0.0, 0.0, 0.0)
 
 
 @dataclass
@@ -76,6 +80,17 @@ def material_name(resource):
     return target.path.rpartition("/")[2].removesuffix(".tres") if target else ""
 
 
+def colour(name):
+    return SKY_PANEL if name == "anh_troi" else ALBEDO.get(name, (0.3, 0.3, 0.3))
+
+
+def panel():
+    """Độ sáng (tuyến tính) của tấm sáng miệng giếng, đọc từ anh_troi.tres."""
+    props = flatten.read(flatten.ROOT / "assets" / "materials" / "anh_troi.tres")[2][""].props
+    return tuple(linear(float(v)) * float(props["emission_energy_multiplier"])
+                 for v in props["emission"].partition("(")[2].rstrip(")").split(",")[:3])
+
+
 def solid_boxes(items, thin=0.09):
     """[(góc nhỏ, góc lớn, màu)] của các hộp lớn được bake, để chặn và dội ánh sáng."""
     found = []
@@ -84,11 +99,11 @@ def solid_boxes(items, thin=0.09):
         shell = flatten.shell_boxes(item)
         if shell:
             name, boxes = shell
-            found += [(low, high, ALBEDO.get(name, (0.3, 0.3, 0.3))) for low, high in boxes
+            found += [(low, high, colour(name)) for low, high in boxes
                       if sorted(b - a for a, b in zip(low, high))[1] > thin]
         if item.kind == "MeshInstance3D" and item.shown and mesh and mesh.kind == "BoxMesh" \
                 and item.props.get("gi_mode", "1") == "1" and sorted(flatten.size_of(mesh))[1] > thin:
-            found.append((*flatten.bounds(item), ALBEDO.get(material_name(mesh), (0.3, 0.3, 0.3))))
+            found.append((*flatten.bounds(item), colour(material_name(mesh))))
     return found
 
 
@@ -163,7 +178,7 @@ class Bake:
     def __init__(self, items, sky, bounces=3):
         self.boxes = solid_boxes(items)
         self.lights = [light for light in lights(items) if light.baked]
-        self.sky, self.bounces = sky, bounces
+        self.sky, self.bounces, self.panel = sky, bounces, panel()
         self.near = [[b for b in self.boxes if all(
             b[0][k] - light.reach < light.at[k] < b[1][k] + light.reach for k in range(3))]
             for light in self.lights]
@@ -191,6 +206,10 @@ class Bake:
                         total[k] += weight[k] * self.sky[k]
                     break
                 far, box, normal = found
+                if box[2] is SKY_PANEL:
+                    for k in range(3):
+                        total[k] += weight[k] * self.panel[k]
+                    break
                 at = tuple(a + far * b for a, b in zip(start, way))
                 weight = tuple(a * b for a, b in zip(weight, box[2]))
                 light = self.direct(at, normal)
@@ -217,22 +236,53 @@ def block_items(items, block):
 
 
 def block_at(p):
-    """Khối bake của mặt nhìn thấy ở điểm p: nhà xe là phần phía tây tường tây."""
-    return "NhaXe" if p[0] < -layout.HALL_X - layout.WALL - 1e-6 else "KhuNha"
+    """Khối bake của mặt nhìn thấy ở điểm p: nhà xe ở sau tường tây, hẻm ở trước tường nam trừ phòng bảo vệ."""
+    x, y, z = p
+    front, out = layout.HALL_Z + layout.WALL, layout.WALL + 1e-6
+    if z > front + 1e-6:
+        room = layout.GUARD_X[0] - layout.WALL < x < layout.GUARD_X[1] + out \
+            and z < layout.GUARD_Z[1] + out and y < layout.GUARD_HIGH + layout.SLAB
+        return "KhuNha" if room else "Hem"
+    low = y < layout.GARAGE_HIGH + layout.SLAB
+    return "NhaXe" if x < -layout.HALL_X - out and low else "KhuNha"
+
+
+def lightmaps():
+    """{khối: thuộc tính LightmapGI của nó}. KhuNha ở main.tscn, khối khác ở trong cảnh của chính nó."""
+    made = {}
+    for block, areas in layout.BLOCKS.items():
+        if block == "KhuNha":
+            path, node = "src/main/main.tscn", "KhuNha/LightmapGI"
+        else:
+            path, node = f"scenes/areas/{areas[0]}.tscn", "LightmapGI"
+        made[block] = flatten.scene(flatten.ROOT / path)[node].props
+    return made
+
+
+def skies():
+    """{khối: màu trời khi bake}. Chế độ Custom Color không đổi sRGB sang tuyến tính (lightmap_gi.cpp)."""
+    made = {}
+    for block, gi in lightmaps().items():
+        assert gi.get("environment_mode") in ("0", "3"), (block, "chế độ trời chưa mô phỏng được")
+        made[block] = (0.0, 0.0, 0.0) if gi["environment_mode"] == "0" else tuple(
+            float(c) * float(gi["environment_custom_energy"])
+            for c in gi["environment_custom_color"].partition("(")[2].rstrip(")").split(",")[:3])
+    return made
+
+
+def bakes(items):
+    sky = skies()
+    return {block: Bake(block_items(items, block), sky[block]) for block in layout.BLOCKS}
 
 
 def settings():
-    """(màu nền trước bake, màu trời khi bake, {thuộc tính LightmapGI}) đọc từ main.tscn."""
+    """(màu nền trước bake, {thuộc tính LightmapGI của KhuNha}) đọc từ main.tscn."""
     items = flatten.scene(flatten.ROOT / "src" / "main" / "main.tscn")
     world = items["MoiTruong"].props["@environment"].props
     numbers = lambda text: [float(v) for v in text.partition("(")[2].rstrip(")").split(",")][:3]
     ambient = tuple(linear(c) * float(world["ambient_light_energy"])
                     for c in numbers(world["ambient_light_color"]))
-    gi = items["KhuNha/LightmapGI"].props
-    # Chế độ Custom Color không đổi sRGB sang tuyến tính (lightmap_gi.cpp)
-    sky = tuple(c * float(gi["environment_custom_energy"])
-                for c in numbers(gi["environment_custom_color"]))
-    return ambient, sky, gi
+    return ambient, items["KhuNha/LightmapGI"].props
 
 
 def lightmap_texels(items):
@@ -302,6 +352,11 @@ SPOTS = [
     *((f"tầng {k}: {name}", (x, (k - 1) * 3.4, z), UP) for k in (3, 4, 5) for name, x, z in (
         ("sàn bắc", 0, -4.8), ("sàn tây", -5.6, 0.4), ("sàn nam", 1.0, 4.7), ("sàn đông", 6, 3),
         ("giữa căn", -0.4, -9.0), ("góc sau căn", 0.4, -12.4), ("đầu thang", 6.4, -0.8))),
+    ("mái trước buồng thang", (6, 17, -0.8), UP), ("mái góc tây nam", (-6.4, 17, 5.4), UP),
+    ("mái giữa phía bắc", (0, 17, -5), UP), ("mái 503, chỗ phơi đồ", (-0.5, 17, -9.5), UP),
+    ("hẻm trước cổng", (0, 0, 7.5), UP), ("hẻm khúc tối", (0, 0, 15), UP), ("hẻm dưới đèn đường", (0.6, 0, 22), UP),
+    ("hẻm trước xe hủ tiếu", (0, 0, 30.5), UP), ("hẻm cuối, trước rào", (0, 0, 44), UP),
+    ("mặt trước toà nhà", (-1.8, 5, 6.25), NORTH_FACE),
     *((f"chiếu nghỉ lên tầng {k}", (10.5, (k - 1.5) * 3.4, 0.5), UP) for k in (3, 4, 5, 6)),
 ]
 
@@ -317,21 +372,20 @@ def budget(items):
         surfaces = sum(glb_info.parts(i.source)[i.path.rpartition("/")[2]].surfaces
                        if i.kind == "glb" else 1 for i in drawn)
         surfaces += sum(i.shown and i.kind == "Label3D" for i in own.values())
-        made[area] = (len(preview.triangles(own)), surfaces, len(lights(own)))
+        made[area] = (sum(preview.face_count(i) for i in drawn), surfaces, len(lights(own)))
     return made
 
 
 def main():
     items = flatten.building()
-    ambient, sky, _ = settings()
-    bakes = {block: Bake(block_items(items, block), sky if block == "KhuNha" else (0, 0, 0))
-             for block in layout.BLOCKS}
+    ambient, _ = settings()
+    baked = bakes(items)
     every = lights(items)
     rng = random.Random(1)
     show = lambda rgb: " ".join(f"{v:5.2f}" for v in rgb)
     print(f"{'chỗ':28}{'trước bake (R G B)':22}{'sau bake: trực tiếp':22}{'dội và trời':22}")
     for name, p, n in SPOTS:
-        bake = bakes[block_at(p)]
+        bake = baked[block_at(p)]
         before = list(ambient)
         for light in every:
             power, _, _ = light.reaches(p, n)

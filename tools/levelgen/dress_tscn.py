@@ -128,6 +128,9 @@ def render(area):
                 ident = f"son_{colour}"
                 lines.append(f"surface_material_override/{surface} = " + inside(
                     ident, material_text(ident, (colour, 0.65, 0.0, None, 0))))
+            if prop.skin:
+                skin = outside("Material", MATERIAL_PATH.format(prop.skin))
+                lines += [f"surface_material_override/{k} = {skin}" for k in range(part.surfaces)]
             nodes.append("\n".join([f'[node name="{child}" parent="{mesh_at}"]', *lines]))
         editable.append(f'[editable path="{mesh_at}"]')
         if prop.dynamic and prop.shadow:
@@ -162,7 +165,7 @@ def render(area):
 
     for note in area.notes:
         # chữ hoa của phông mặc định cao chừng 0,72 cỡ chữ
-        nodes.append(node(note.name, "Label3D", ".", place_line(note.at, note.turn), "gi_mode = 2",
+        nodes.append(node(note.name, "Label3D", note.owner or ".", place_line(note.at, note.turn), "gi_mode = 2",
                           f"pixel_size = {number(note.high / 0.72 / 64)}", "shaded = true",
                           "double_sided = false", f"modulate = Color({rgb(note.colour)}, 1)",
                           f'text = "{note.text}"', "font_size = 64", "outline_size = 0",

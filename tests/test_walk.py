@@ -188,7 +188,7 @@ def area_at(spot):
     if x < -layout.HALL_X - layout.WALL:
         return "nha_xe"
     if z > layout.HALL_Z + layout.WALL:
-        return "hem" if abs(x) < layout.FRONT_X else "phong_truc" if x > layout.GUARD_X[0] else ""
+        return "hem" if abs(x) < layout.ALLEY_X else "phong_truc" if x > layout.GUARD_X[0] else ""
     return ""
 
 
@@ -222,13 +222,22 @@ class WalkTest(unittest.TestCase):
             for x, z in ((0, -7), (-0.6, -10), (0.3, -11.6), (2.5, -7)):
                 self.assertTrue(self.reached(x, base, z), f"căn {storey}03: {(x, z)}")
 
-    def test_stairs_lead_to_the_roof_door(self):
+    def test_stairs_lead_to_the_roof(self):
         for storey in range(2, 7):
             top = layout.base_of(storey)
             for x, y, z in ((8.4, top - 2.55, 0.8), (10.5, top - 1.7, 0), (8.4, top - 0.85, -0.8)):
                 self.assertTrue(self.reached(x, y + 0.05, z), f"lên mức {storey}: {(x, y, z)}")
-        self.assertTrue(self.reached(7.5, layout.ROOF - 0.2, -0.8))     # chân cửa ra mái
-        self.assertLess(max(y for ys in self.seen.values() for y in ys), layout.ROOF)
+        self.assertTrue(self.reached(7.1, layout.ROOF, -0.8))           # ô cửa ra mái
+
+    def test_the_whole_roof_is_walkable(self):
+        for x, z in ((6, -0.8), (6, -5), (0, -5), (-6, -5), (-6, 0), (-6, 5), (0, 5), (4.6, 5),     # một vòng
+                     (0, -6.5), (-2.4, -9), (-2.4, -12.4), (0.2, -11.5)):                           # mái căn 503
+            self.assertTrue(self.reached(x, layout.ROOF, z), f"sân thượng: {(x, z)}")
+
+    def test_the_whole_alley_is_walkable(self):
+        for x, z in ((0, 6.1), (0, 8), (0, 15), (0, 22), (0, 30), (0, 38), (0, 45), (-1.6, 12), (1.6, 40)):
+            self.assertTrue(self.reached(x, 0, z), f"hẻm: {(x, z)}")
+        self.assertFalse(any(j * CELL > layout.ALLEY_END for _, j in self.seen))
 
     def test_nothing_to_fall_into(self):
         self.assertEqual(self.falls[:5], [])
@@ -240,8 +249,10 @@ class WalkTest(unittest.TestCase):
             home = abs(x) < layout.APARTMENT_X and layout.APARTMENT_Z < z < 0
             stair = 0 < x < layout.STAIR_X2 and abs(z) < layout.STAIR_Z
             low_room = area_at((i, j, 0)) != "" or 5.9 < z < 6.3 or -7.3 < x < -6.9    # và ba ô cửa
+            alley = abs(x) < layout.ALLEY_X and layout.HALL_Z < z < layout.ALLEY_END
             for y in heights:
-                self.assertTrue(hall or stair or home and y > 3 or low_room and y < 0.1, (x, y, z))
+                self.assertTrue(hall or stair or home and y > 3 or (low_room or alley) and y < 0.1, (x, y, z))
+                self.assertLess(y, layout.ROOF + 0.05, (x, y, z))       # không leo lên tường chắn hay bồn nước
                 over_well = abs(x) < layout.WELL_X and abs(z) < layout.WELL_Z
                 self.assertFalse(over_well and y > 1, (x, y, z))
 
@@ -286,6 +297,7 @@ class WalkTest(unittest.TestCase):
         for spot in ((0, 0, 0), (0, 0, 5), (-6, 0, 0), (0, 0, -5), (5.1, 0, 8.4), (3.35, 0, 6.1),
                      (6, f, 0), (0, f, -5), (0, f, 5), (-0.6, f, -10), (10.5, 1.7, 0)):
             self.assertTrue(near(*spot), spot)
+        self.assertFalse([s for s in left if s[1] * CELL > layout.HALL_Z + layout.WALL and area_at(s) != "phong_truc"])
         self.assertLess(max(y for _, _, y in left), f + 0.1)
         self.assertEqual({area_at(s) for s in left} & {"nha_xe", "hem"}, set())
 
@@ -314,6 +326,10 @@ class WalkTest(unittest.TestCase):
         # thiếu một tấm chắn thì hụt chân, có gờ 17 cm ở cửa thì không vào được căn đó
         _, falls = Player(solids({"chan_gieng_4_bac"})).explore(0, layout.FLOOR_4, -5)
         self.assertTrue(falls)
+        _, falls = Player(solids({"chan_gieng_mai_nam"})).explore(5.6, layout.ROOF, -5)
+        self.assertTrue(falls)
+        seen, _ = Player(solids({"tuong_chan_tay"})).explore(5.6, layout.ROOF, -5)
+        self.assertTrue([1 for i, _ in seen if i * CELL < -7.1])
         lip = Solid("gờ", (1, 0, 0, 0, 1, 0, 0, 0, 1, 0, layout.FLOOR_4 + 0.085, -6.1), (0.9, 0.17, 0.2))
         seen, _ = Player(self.solids + [lip]).explore(0, layout.FLOOR_4, -5)
         self.assertFalse([1 for (_, j), ys in seen.items() if j * CELL < -6.6 and 10 < max(ys) < 11])

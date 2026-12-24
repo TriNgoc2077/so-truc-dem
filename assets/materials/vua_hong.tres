@@ -1,0 +1,27 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/tuong_voi_mau.png" id="1_mau"]
+[ext_resource type="Texture2D" path="res://assets/textures/tuong_voi_normal.png" id="2_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/tuong_voi_nham.png" id="3_nham"]
+[ext_resource type="Texture2D" path="res://assets/textures/loang.png" id="4_loang"]
+
+[resource]
+albedo_texture = ExtResource("1_mau")
+albedo_color = Color(0.86, 0.76, 0.76, 1)
+roughness = 1.0
+roughness_texture = ExtResource("3_nham")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 1.15
+normal_texture = ExtResource("2_normal")
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("4_loang")
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv2_scale = Vector3(0.15, 0.11, 0.15)
+uv2_triplanar = true
+uv2_world_triplanar = true
+texture_filter = 5

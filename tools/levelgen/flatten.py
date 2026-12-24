@@ -176,6 +176,15 @@ def size_of(shape):
     raise ValueError(shape.kind)
 
 
+def backdrop():
+    """Thành phố xa: chỉ để nhìn, không thuộc khu hay khối bake nào."""
+    made = {}
+    for path, item in scene(ROOT / "scenes" / "thanh_pho.tscn").items():
+        item.path = f"thanh_pho/{path}"
+        made[item.path] = item
+    return made
+
+
 def building():
     """Cả khu nhà: mọi cảnh khu, đúng chỗ như trong main.tscn (không dời, không xoay)."""
     made = {}
