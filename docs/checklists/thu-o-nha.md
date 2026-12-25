@@ -61,7 +61,7 @@ Chạy sau bước kiểm tra:
 powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 ```
 
-(Thêm `-Godot "..."` như trên nếu cần.) Chuột bị giữ trong cửa sổ và thanh tiêu đề có thể nằm ngoài màn hình:
+(Thêm `-Godot "..."` như trên nếu cần.) Cửa sổ mở ở cỡ 1600x900. Chuột bị giữ trong cửa sổ:
 **Alt+F4 để thoát, Esc để mở menu**. `-Choi` vào thẳng game, không qua menu đầu. Thoát game xong, chữ lỗi (nếu có) được ghi thêm vào cuối `ket-qua.txt`.
 
 ## 4. Điều khiển
@@ -277,6 +277,8 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 - [ ] Bóng dưới dép và ghế nhựa mềm, không nhấp nháy, không lộ viền vuông.
 - [ ] Đi lại gần rồi lùi xa các món nhỏ (dép từ 18 m, thảm 14 m, biển số cửa 22 m): có thấy chúng hiện ra, biến mất đột ngột không.
       Đèn, cửa và bàn thờ nhìn chéo qua giếng trời thì không bao giờ được mất.
+- [ ] Màn hình trên 60 Hz: đi thẳng và đi ngang nhìn vào tường, hình lướt đều, không giật; xoay chuột không thấy trễ.
+- [ ] Vùng tối và quầng đèn: chuyển màu mịn, không thành từng sọc.
 - [ ] **Vật che khuất** (thứ sau tường đặc không được vẽ): đi sát mép cửa, mép tường, đầu cầu thang, và cúi nhìn qua lan can, quay
       chuột nhanh. Không món nào, mảng tường nào biến mất khi đáng ra phải thấy. Có thì chụp lại, ghi chỗ đứng; để chắc là do nó,
       mở `project.godot` bằng Notepad, đổi `use_occlusion_culling=true` thành `false`, xem lại chỗ đó, rồi đổi về như cũ.
@@ -536,6 +538,9 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.
 - [ ] Đêm 5: chụp người đó từ sân qua kính thì `PHOTO` có `bong_nguoi_ban_truc`; chụp cái ghế khi đứng trong phòng thì không.
 - [ ] Đêm 5: rọi đèn pin vào xe hủ tiếu: xe không có bóng, còn ghế nhựa quanh đó có. Hơi nồi vẫn bốc như thường.
 - [ ] Đêm 5: góc tây bắc sân chỉ còn nền lành và miếu, đi qua chỗ cũ của cây không vướng gì vô hình.
+- [ ] Đêm 5: chụp góc tây bắc trống (thấy cả nền chỗ gốc cây cũ) thì `PHOTO` có `cay_bang_doi_cho`; chụp tán cây ở chỗ mới từ hành lang tầng 2 cũng có.
+- [ ] Đêm 5: đứng sát góc trống, chụp thẳng hàng hộp thư ở phía sau, không để lọt nền góc đó: `PHOTO ids=[]`.
+- [ ] Đêm 5: ra hẻm quá 12 m rồi quay vào cổng vài lần: có khựng lúc tầng 3, 4 hiện lại không?
 - [ ] Bốn chỗ của đêm 4 đã bình thường từ đêm 5. Chốt đêm 5, bấm "Đợi trời sáng": cả hai mươi chỗ bình thường.
 
 **Ghi chú và đồng hồ** (mở lại game)
@@ -547,6 +552,8 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.
       Đi đi lại lại không tăng thêm; chụp một tấm tăng 7 phút. Ảnh chụp không dính đồng hồ.
 - [ ] Đi một vòng cả chín khu (đêm sau hoặc bấm F5): giờ chỉ tăng khi tới khu mới, cầu thang không tính.
 - [ ] Đầu mỗi đêm đi nhìn sàn sân ướt, sàn hành lang các tầng và hẻm: ảnh phản chiếu có thiếu cả một mảng khu nào không.
+- [ ] Bật đèn pin ngay lúc đêm bắt đầu, đi vài bước rồi tắt: sàn ướt không còn giữ vệt sáng của đèn.
+- [ ] Sang đêm mới (được đưa về phòng bảo vệ): tới nơi ngay, hình không trượt qua khu nhà.
 
 **Các trường hợp khó**
 
@@ -623,6 +630,8 @@ Menu đầu chỉ có khi mở không kèm `--choi`: `& "C:\Godot\Godot_v4.8-sta
       có thêm lời báo về file lưu. Trong hai kết thúc thì không có ba dòng đó, vì điện thoại đã cất.
 - [ ] Chỉ dùng mũi tên, Enter và Esc cũng đi hết được menu và trang tùy chọn; nút đang chọn luôn thấy rõ.
 - [ ] Đổi từng tùy chọn: thấy hoặc nghe được ngay, không khựng. Thoát, mở lại: vẫn còn. "Đặt lại mặc định" đưa hết về như đầu.
+- [ ] Trang tùy chọn có 13 mục, thấy hết mà không phải cuộn, cả khi thu cửa sổ còn 1280x720.
+- [ ] "Khử răng cưa": Tắt thì mép lan can, dây điện có răng cưa; SMAA thì mượt hơn mà số nhà và bảng chữ vẫn đọc rõ; MSAA 2x thì mượt nhất. Ghi FPS (F3) của từng mức.
 - [ ] "Mưa và ngoài trời" 0%: im cả trong nhà lẫn ngoài sân, tiếng bước chân vẫn còn. "Tiếng động" 0% thì ngược lại.
 - [ ] "Góc nhìn" 60: giơ rồi hạ điện thoại, góc nhìn vẫn là 60; ảnh chụp như ở góc 75.
 - [ ] Chữ và nút to nhỏ theo cửa sổ: thử cửa sổ nhỏ, phóng to, "Toàn màn hình", và màn hình 2K hay 4K nếu có. Chữ vẫn nét, không tràn khung.
@@ -685,7 +694,8 @@ Tấm ảnh mới nhất được lưu ở đường dẫn in sau dòng `DEBUG �
       phòng giữa tường có cửa và tường bên phải (chỗ x=2.6, z=-6.6, cách mỗi tường chừng nửa mét). Quay mặt ra
       phía hành lang, rồi xoay sang trái gần một góc vuông, tức là nhìn gần dọc theo tường có cửa, hơi chếch ra
       hành lang. Biển cửa bên phải căn 203 nằm ở mặt ngoài, sau góc tường đó, cách khoảng 3 m, cao ngang tầm
-      mắt. Chụp: dòng của `so_phong_trung` phải ghi `trong khung=true` và `bị che=true`, và `PHOTO ids=[]`.
+      mắt. Chụp: dòng `so_phong_trung/Diem` phải ghi `trong khung=true` và `bị che=true`, và `PHOTO ids=[]`.
+      Cây bàng, xe trên trần và xe hủ tiếu in nhiều dòng, mỗi điểm ngắm một dòng: một dòng đạt cả ba điều kiện là được tính.
       Ghi `trong khung=false` nghĩa là ngắm chưa trúng, chưa thử được gì: ngắm lại.
 - [ ] Đứng xa hơn mức trong bảng, hoặc để sai lệch lọt dưới viền đen của khung: không được tính.
 - [ ] Bấm chuột trái thật nhanh: không lỗi; máy nháy trắng mỗi tấm chụp được.
@@ -720,9 +730,10 @@ Bốn bản bake ước lượng chiếm thêm dưới 300 MB VRAM: tăng quá 6
 ### Nếu dưới 60 FPS
 
 F3 khi đang chơi bị VSync chặn ở tần số màn hình (màn hình 60 Hz thì không bao giờ hơn 60): thấy 60 nghĩa là
-"ít nhất 60". Số `BENCH` thì tắt VSync nên không bị chặn.
+"ít nhất 60". Số `BENCH` thì tắt VSync nên không bị chặn. F3 đo ở cỡ đang chơi: cửa sổ mặc định chỉ 1600x900 nên
+chọn "Toàn màn hình" trước khi đọc. `BENCH` luôn đo ở 1920x1080.
 
-Thử ba cách dưới đây **theo đúng thứ tự**, sau khi đã bake. Đóng cửa sổ Godot trước khi sửa file. Để đo lại, dùng
+Thử bốn cách dưới đây **theo đúng thứ tự**, sau khi đã bake. Đóng cửa sổ Godot trước khi sửa file. Để đo lại, dùng
 lệnh này (**sửa đường dẫn** cho đúng chỗ bạn giải nén Godot; đừng dùng `kiem_tra.ps1`: nó ghi đè `ket-qua.txt` và chụp lại ảnh đối chiếu), rồi đọc dòng `BENCH` in
 ra trong PowerShell:
 
@@ -738,6 +749,8 @@ ra trong PowerShell:
 3. **Lớp loang trên bề mặt** (chỉ làm khi cách 2 tăng mạnh). Trong `assets\materials\`, mở bốn file
    `gach_bong.tres`, `tuong_voi.tres`, `xi_mang.tres`, `xi_mang_uot.tres` bằng Notepad, đổi `detail_enabled = true`
    thành `detail_enabled = false`, lưu, rồi đo (lúc này không còn dòng thêm ở cách 2). Đo xong **đổi lại `true`**.
+4. **Khử răng cưa.** Trong `project.godot` đổi `anti_aliasing/quality/screen_space_aa=2` thành `0`, lưu, rồi đo.
+   Đo xong **đổi lại `2`**.
 
 Ghi lại số của từng lần vào mẫu ở mục 8. Đừng giữ lại chỗ sửa nào.
 
@@ -776,7 +789,7 @@ Gửi kèm (ngoài thư mục dự án ở trên) ảnh màn hình trước và 
    Khu có low1_fps thấp nhất trong chín dòng BENCH_KHU, trước và sau bake:
 
 Bake: xong / lỗi, mất bao lâu:
-Nếu dưới 60 FPS, ba cách thử (tắt đèn pin / scale 0.5 / tắt lớp loang) cho ra:
+Nếu dưới 60 FPS, bốn cách thử (tắt đèn pin / scale 0.5 / tắt lớp loang / tắt khử răng cưa) cho ra:
 Trước và sau bake: đẹp hơn / xấu hơn ở chỗ nào:
 Đèn chớp: ổn / khó chịu
 Có món hay mảng tường nào tự biến mất không, đứng ở đâu:

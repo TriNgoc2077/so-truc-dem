@@ -8,7 +8,7 @@ Người dùng yêu cầu (2026-12-25): rà soát, sửa và review liên tục 
 
 | Mục | Đã có từ mốc 4 | Làm ở đây | Chờ máy nhà |
 |---|---|---|---|
-| 5A menu, tùy chọn | Menu, 12 tùy chọn | Thêm khử răng cưa; dòng chỉ phím trong game | Thử mọi mục |
+| 5A menu, tùy chọn | Menu, 12 tùy chọn (giờ là 13) | Thêm khử răng cưa; dòng chỉ phím trong game | Thử mọi mục |
 | 5B xuất bản | `export_presets.cfg`, `xuat_ban.ps1` | Soát lại, sửa bước sai trong `phat-hanh.md` | Xuất và chạy thử hai bản |
 | 5C tối ưu, trang giới thiệu, `CREDITS.md` | Bản nháp trang, `CREDITS.md` | Ảnh phản chiếu: 64 chỗ xuống 16, bớt chừng 300 MB VRAM (tính từ mã Godot 4.8); chống sọc màu | Đo FPS, VRAM, bake, chụp ảnh cho trang |
 
