@@ -1,0 +1,190 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/menu/game_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://src/menu/settings_page.tscn" id="2_tuy_chon"]
+
+[sub_resource type="StyleBoxFlat" id="giay"]
+bg_color = Color(0.86, 0.79, 0.62, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.36, 0.23, 0.12, 1)
+content_margin_left = 24.0
+content_margin_top = 24.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxFlat" id="nut"]
+bg_color = Color(0.78, 0.68, 0.48, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.23, 0.12, 1)
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="nut_re"]
+bg_color = Color(0.93, 0.87, 0.7, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.23, 0.12, 1)
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="nut_bam"]
+bg_color = Color(0.66, 0.55, 0.36, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.23, 0.12, 1)
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="nut_chon"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.55, 0.1, 0.05, 1)
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="Theme" id="chu"]
+default_font_size = 26
+Label/colors/font_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_hover_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_focus_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_pressed_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_hover_pressed_color = Color(0.17, 0.1, 0.06, 1)
+Button/styles/normal = SubResource("nut")
+Button/styles/hover = SubResource("nut_re")
+Button/styles/pressed = SubResource("nut_bam")
+Button/styles/hover_pressed = SubResource("nut_bam")
+Button/styles/focus = SubResource("nut_chon")
+
+[node name="GameMenu" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("chu")
+script = ExtResource("1_menu")
+
+; Cảnh phía sau vẫn chạy, chỉ tối lại cho dễ đọc.
+[node name="Nen" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.035, 0.045, 0.7)
+
+[node name="Trang" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.28
+anchor_top = 0.05
+anchor_right = 0.72
+anchor_bottom = 0.95
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("giay")
+
+[node name="Cot" type="VBoxContainer" parent="Trang"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="TenGame" type="Label" parent="Trang/Cot"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "Sổ Trực Đêm"
+horizontal_alignment = 1
+
+[node name="Chinh" type="VBoxContainer" parent="Trang/Cot"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="ChoiTiep" type="Button" parent="Trang/Cot/Chinh"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Chơi tiếp"
+
+[node name="CaMoi" type="Button" parent="Trang/Cot/Chinh"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Ca mới"
+
+[node name="TuyChon" type="Button" parent="Trang/Cot/Chinh"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Tùy chọn"
+
+[node name="Thoat" type="Button" parent="Trang/Cot/Chinh"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Thoát"
+
+[node name="LoiBao" type="Label" parent="Trang/Cot/Chinh"]
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="XacNhan" type="VBoxContainer" parent="Trang/Cot"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="CauHoi" type="Label" parent="Trang/Cot/XacNhan"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Nut" type="HBoxContainer" parent="Trang/Cot/XacNhan"]
+layout_mode = 2
+theme_override_constants/separation = 48
+alignment = 1
+
+[node name="QuayLai" type="Button" parent="Trang/Cot/XacNhan/Nut"]
+layout_mode = 2
+text = "Quay lại"
+
+[node name="BatDau" type="Button" parent="Trang/Cot/XacNhan/Nut"]
+layout_mode = 2
+text = "Bắt đầu ca mới"
+
+[node name="TrangTuyChon" parent="Trang/Cot" instance=ExtResource("2_tuy_chon")]
+visible = false
+layout_mode = 2
