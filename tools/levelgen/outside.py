@@ -8,6 +8,7 @@ from .stairs import HOUSE_TOP
 
 DEN_DUONG = (1.0, 0.62, 0.30)       # bóng tròn đèn đường cũ, ngả cam
 CHAU = (((-0.17, 0.17), (0, 0.6), (-0.17, 0.17)),)
+COOP = (((-0.60, 0.60), (0, 1.50), (-0.51, 0.16)),)    # trừ cánh cửa lưới đang mở
 POT = (((-0.81, -0.43), (0, 0.38), (0.02, 0.40)),)      # chỉ chậu của giàn bông giấy
 POLE_Z = 23.2                       # cột đèn đứng giữa hai căn, dây điện (propgen/alley.day_dien) chụm về đây
 
@@ -43,8 +44,8 @@ def roof():
                                  ("vung_nuoc_503", (-1.9, f + 0.003, -11.1), 180))),
         # đồ của mấy nhà trên cùng: vườn rau, chuồng bồ câu bỏ không, tôn cũ; đều nép vào tường chắn
         Prop("vuon_rau", "vuon_thung_xop", (-0.75, f, 5.665), SOUTH, solid=whole("vuon_thung_xop"), feel="xi_mang", detail=0.5),
-        Prop("chuong_bo_cau", "chuong_bo_cau", (4.75, f, -5.485), 0, solid=whole("chuong_bo_cau"), detail=0.5),
-        Prop("ton_gach", "ton_gach", (6.52, f, 4.75), EAST, solid=whole("ton_gach"), feel="sat_son", detail=0.5),
+        Prop("chuong_bo_cau", "chuong_bo_cau", (4.75, f, -5.40), 0, solid=COOP, detail=0.5),
+        Prop("ton_gach", "ton_gach", (6.48, f, 4.75), EAST, solid=whole("ton_gach"), feel="sat_son", detail=0.5),
         # tường ngoài phía bắc: thấy được khi cúi qua tường chắn mái căn 503
         Prop("cua_so_tay_5", "cua_so", (-out, FLOOR_5 + 0.78, -9.4), EAST, detail=0.5),
         Prop("cua_so_tay_4", "cua_so", (-out, FLOOR_4 + 0.78, -9.4), EAST, detail=0.5),
