@@ -22,6 +22,12 @@ class MenuWiringTest(unittest.TestCase):
         self.assertIn("'--path . -- --choi'", read("tools/kiem_tra.ps1"))
         self.assertIn('args.has("--choi")', read("src/main/main.gd"))
 
+    def test_interface_scales_but_tools_keep_their_size(self):
+        self.assertIn('window/stretch/mode="canvas_items"\nwindow/stretch/aspect="expand"\n', read("project.godot"))
+        # chụp đối chiếu và đo phải đúng 1920x1080 dù cửa sổ có hình dạng nào
+        for tool in ("bench", "capture_reference"):
+            self.assertIn("content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP\n", read(f"src/debug/{tool}.gd"))
+
     def test_menu_is_drawn_last_and_hidden_in_photos(self):
         nodes = re.findall(r'^\[node name="(\w+)".* parent="GiaoDien"', read("src/main/main.tscn"), re.M)
         self.assertEqual(nodes[-1], "GameMenu")

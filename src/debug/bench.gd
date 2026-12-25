@@ -96,6 +96,7 @@ func start(flashlight: SpotLight3D) -> void:
 	var window := get_window()
 	window.content_scale_size = Vector2i(1920, 1080)
 	window.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	_camera = Camera3D.new()
 	add_child(_camera)
 	var light: SpotLight3D = flashlight.duplicate()
