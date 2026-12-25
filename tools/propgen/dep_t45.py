@@ -9,9 +9,11 @@ Mọi màu nằm ở đỉnh, chung một vật liệu: cả cụm đồ vặt c
 import math
 import random
 
-from .common import dyed, rust
+from .common import dyed
+from .glb import linear
 from .mesh import (Material, Mesh, Shape, box, cross, curve, dot, extrude, lathe, rod, sub, triangulate, tube,
                    unit)
+from .pictures import ramp
 
 DO_VAT = Material("do_vat", rough=0.82)
 NUOC = Material("nuoc_thau", "2a302d", 0.06)
@@ -337,16 +339,21 @@ def hoa_sat():
         ((-wide, -wide + 0.024), (0, tall)), ((wide - 0.024, wide), (0, tall)),
         ((-wide + 0.024, wide - 0.024), (0.0, 0.024)), ((-wide + 0.024, wide - 0.024), (tall - 0.024, tall)),
         ((-wide + 0.024, wide - 0.024), (0.60, 0.618)))]
-    bar = lambda *points: dyed(tube([(x, y, 0) for x, y in points], 0.0060, 6), paint)
+    bar = lambda x: tube([(x, 0.012 + (tall - 0.024) * n / 8, 0) for n in range(9)], 0.0060, 6)
     for k in range(-2, 3):
         if k != 1:                                                    # một song đã mất
-            made.append(bar((0.145 * k, 0.012), (0.145 * k, tall - 0.012)))
+            made.append(bar(0.145 * k))
     made.append(dyed(tube([(0.145, 0.012, 0), (0.150, 0.22, 0.004), (0.185, 0.36, 0.045)], 0.0060, 6), paint))
     for y in (0.31, 0.91):
         made += [dyed(tube([(0.145 * math.sin(a) * k, y + 0.20 * math.cos(a) * k, 0.007) for a in (math.tau * n / 4 for n in range(4))],
                            0.0055, 6, loop=True), paint) for k in (1.0, 0.55)]
-    old = rust("hoa_sat", 0.75)
-    made = [Shape([(p, uv, tuple(a * b for a, b in zip(c, old(p)))) for p, uv, c in s.corners], s.crease) for s in made]
+    sound, gone = linear(paint), linear("6e3a1f")
+
+    def eaten(p):
+        """Sơn còn ở trên, gỉ ăn từ chân lên và thành từng đốm."""
+        t = ramp(0.75, 0.10, p[1]) + 0.75 * max(0, math.sin(9 * p[0] + 7 * p[1]) * math.sin(13 * p[1] + 1))
+        return tuple(a + (b - a) * min(1, t) for a, b in zip(sound, gone))
+    made = [s.paint(eaten) for s in made]
     return done([s.turn("x", -11) for s in made], wall=True)
 
 
