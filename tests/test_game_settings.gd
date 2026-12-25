@@ -100,6 +100,19 @@ func test_round_trip() -> void:
 	_finish(path)
 
 
+func test_unfinished_rename_keeps_the_settings() -> void:
+	var path := _start()
+	var settings := GameSettings.new()
+	settings.put(&"fov", 65.0)
+	eq(settings.save_file(path), OK, "saved")
+	eq(DirAccess.rename_absolute(path, path + ".tmp"), OK, "only the temporary file is left")
+	_same(GameSettings.load_file(path), settings, "loaded")
+	settings.put(&"fov", 70.0)
+	eq(settings.save_file(path), OK, "saved again")
+	eq(GameSettings.load_file(path).number(&"fov"), 70.0, "the real file wins")
+	_finish(path)
+
+
 # Không thử file sai cú pháp ở đây: có thể Godot in lỗi ra console, mà bộ test coi mọi lỗi là hỏng.
 func test_missing_or_bad_file_gives_defaults() -> void:
 	var path := _start()

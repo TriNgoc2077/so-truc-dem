@@ -104,10 +104,12 @@ static func volume_db(amount: float) -> float:
 ## Chưa có file, hay file hỏng, thì mục nào không đọc được là mặc định.
 static func load_file(path := PATH) -> GameSettings:
 	var settings := GameSettings.new()
-	if not FileAccess.file_exists(path):
+	# Trên Windows, đổi tên đè lên file cũ là xóa rồi mới dời: hỏng giữa chừng thì chỉ còn file tạm.
+	var source := path if FileAccess.file_exists(path) else path + ".tmp"
+	if not FileAccess.file_exists(source):
 		return settings
 	var config := ConfigFile.new()
-	if config.load(path) != OK:
+	if config.load(source) != OK:
 		return settings
 	for key: StringName in ITEMS:
 		if config.has_section_key(SECTION, key):
@@ -115,7 +117,8 @@ static func load_file(path := PATH) -> GameSettings:
 	return settings
 
 
-## Ghi ra file tạm trước như file lưu: lỗi giữa chừng thì tùy chọn cũ còn nguyên.
+## Ghi ra file tạm trước như file lưu: lỗi giữa chừng thì còn file cũ, hoặc file tạm đã ghi đủ
+## mà `load_file` đọc thay.
 func save_file(path := PATH) -> Error:
 	var config := ConfigFile.new()
 	for key: StringName in ITEMS:

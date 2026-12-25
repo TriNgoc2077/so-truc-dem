@@ -151,7 +151,7 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
 - [ ] **Nạp file:** có dòng `LOAD OK 101`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 136`. Không thấy dòng này, hoặc số khác 136, là **không đạt**.
+- [ ] **Test:** có dòng `PASS 137`. Không thấy dòng này, hoặc số khác 137, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 14`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
       (số 1 đến 5), xe phủ bạt ở ô số 7, cửa 304 cùng tấm thảm, chậu cây cạnh cửa 306, trần tầng 4, hai ghế nhỏ trong căn 403,
@@ -614,6 +614,8 @@ Menu đầu chỉ có khi mở không kèm `--choi`: `& "C:\Godot\Godot_v4.8-sta
 - [ ] Đổi từng tùy chọn: thấy hoặc nghe được ngay, không khựng. Thoát, mở lại: vẫn còn. "Đặt lại mặc định" đưa hết về như đầu.
 - [ ] "Mưa và ngoài trời" 0%: im cả trong nhà lẫn ngoài sân, tiếng bước chân vẫn còn. "Tiếng động" 0% thì ngược lại.
 - [ ] "Góc nhìn" 60: giơ rồi hạ điện thoại, góc nhìn vẫn là 60; ảnh chụp như ở góc 75.
+- [ ] Chữ và nút to nhỏ theo cửa sổ: thử cửa sổ nhỏ, phóng to, "Toàn màn hình", và màn hình 2K hay 4K nếu có. Chữ vẫn nét, không tràn khung.
+      Ở cỡ nào, thứ nằm sát trong viền điện thoại cũng có trong ảnh, và tên trong dòng `PHOTO` vẫn đúng.
 - [ ] "Độ nét khung cảnh" 60%: mắt trong di ảnh và số nhà trên cửa còn nhìn ra được.
 - [ ] Màn hình cuối: "Tùy chọn" mở trang tùy chọn; "Quay lại" hay Esc về màn hình cuối, vẫn chưa sang ca mới.
 - [ ] Sửa `cai_dat.cfg` (cạnh `luu.json`) thành chữ lung tung rồi mở game: tùy chọn về mặc định, game vẫn chạy.
