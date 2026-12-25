@@ -1,4 +1,5 @@
 """Sai lệch và biển số trong scenes/areas: đúng id, nối đúng node, hai trạng thái khác nhau, chụp tới được."""
+import itertools
 import json
 import math
 import re
@@ -248,14 +249,28 @@ class AnomalySceneTest(unittest.TestCase):
             else:
                 self.assertTrue(blockers(boxes, eye, point) or math.dist(eye, point) > self.data[ident]["max_distance"], path)
 
-    def test_a_photo_of_the_empty_corner_shows_the_bare_ground(self):
-        """Ngắm thẳng vào góc cũ từ bất cứ đâu trong tầm đều thấy cả nền chỗ gốc cây, không phải chỉ khoảng không."""
-        point = self.items["san/cay_bang_doi_cho/DiemGocCu"].frame[9:]
-        for x in range(-6, 7, 2):
-            for z in range(-3, 4, 2):
-                eye = (x + 0.1, 1.6, z + 0.1)
-                if 2.5 < math.dist(eye, point) <= self.data["cay_bang_doi_cho"]["max_distance"]:
-                    self.assertTrue(in_frame(eye, point, FRAME[1], (point[0], 0.0, point[2])), eye)
+    def test_the_empty_corner_only_counts_when_its_bare_ground_shows(self):
+        """Ảnh chụp thứ khác mà chỉ lọt khoảng không phía trên góc cũ thì không tính là thấy thiếu cây."""
+        point, ground = self.items["san/cay_bang_doi_cho/DiemGocCu"].frame[9:], (-4.45, 0.02, -3.38)
+        far, own = self.data["cay_bang_doi_cho"]["max_distance"], self.found["cay_bang_doi_cho"]
+        boxes = solids(self.odd["cay_bang_doi_cho"], (own.path, own.normal, own.odd))
+        others = {"hộp thư": (-4.6, 1.2, -5.8), "bảng tin": (-2.35, 1.53, 5.9), "kính phòng bảo vệ": (5.12, 1.2, 6.0),
+                  "thang máy": (1.6, 1.3, -5.9), "cửa 201": (-6.9, 4.5, -2.0), "cửa 203": (0.0, 4.5, -6.0)}
+        counted = 0
+        for floor in (0, layout.FLOOR_2):
+            for x, z in itertools.product([k * 0.5 for k in range(-13, 14)], [k * 0.5 for k in range(-11, 12)]):
+                if floor and abs(x) < layout.WELL_X and abs(z) < layout.WELL_Z:
+                    continue                            # giếng trời
+                eye = (x + 0.05, floor + 1.6, z + 0.05)
+                if math.dist(eye, point) > far or blockers(boxes, eye, eye) or blockers(boxes, eye, point):
+                    continue
+                for name, look in others.items():
+                    if in_frame(eye, look, FRAME[1], point):
+                        counted += 1
+                        self.assertTrue(in_frame(eye, look, FRAME[1], ground, 1.0), (name, eye))
+        self.assertGreater(counted, 100)
+        # đứng trong sân sát góc cũ, chụp thẳng hộp thư ở phía sau nó
+        self.assertFalse(in_frame((-4.5, 1.6, -1.0), others["hộp thư"], FRAME[1], point))
 
     def test_player_can_still_walk_with_everything_odd(self):
         from tests import test_walk as walk
