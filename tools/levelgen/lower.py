@@ -113,8 +113,9 @@ def yard_things():
 def yard_corners():
     """Góc tây nam: chỗ giặt. Góc đông bắc: chậu cảnh thấp. Nửa bắc sân: nắp cống. Góc đông nam để trống cho cây."""
     return [
+        # khối chắn của thau cao hơn thau: thấp đúng bằng thau thì người chơi bước lên miệng thau được
         Prop("cho_giat", "cho_giat", (-4.92, 0, 3.24), WEST, detail=0.5, feel="xi_mang",
-             solid=(((-0.52, -0.38), (0, 0.70), (0, 0.14)), ((-0.58, -0.18), (0, 0.14), (0.24, 0.64)),
+             solid=(((-0.52, -0.38), (0, 0.70), (0, 0.14)), ((-0.58, -0.18), (0, 0.32), (0.24, 0.64)),
                     ((0.10, 0.32), (0, 0.25), (0.48, 0.70)))),
         Prop("chau_hoa_giay", "chau_hoa_giay", (4.27, 0, -3.94), NORTH, detail=0.5, feel="xi_mang",
              solid=(((-0.59, -0.29), (0, 0.70), (0.08, 0.38)), ((-0.04, 0.20), (0, 0.55), (0.15, 0.39)),
