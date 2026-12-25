@@ -38,15 +38,27 @@ static func parse(path: String) -> Dictionary:
 			"viewpoint": StringName(parts.get_string(3))}
 
 
-## Cất các ảnh chốt "Album" và các ảnh góc ngắm đẹp không dính sai lệch của đêm `night`. Trả {"saved": int, "full": true nếu có ảnh bị bỏ
-## lại vì album đã đủ, "failed": true nếu có ảnh không ghi được}. Ảnh cũ không bao giờ bị xóa.
+## Cất các ảnh chốt "Album", rồi mỗi góc ngắm đẹp chưa có trong album thì tự cất một tấm không dính
+## sai lệch. Trả {"saved": int, "full": true nếu có ảnh bị bỏ lại vì album đã đủ, "failed": true nếu
+## có ảnh không ghi được}. Ảnh cũ không bao giờ bị xóa.
 static func save(photos: Array[PhotoRecord], night: int, dir := DIR) -> Dictionary:
 	var outcome := {"saved": 0, "full": false, "failed": false}
 	var kept: Array[PhotoRecord] = []
+	# Góc đã có ảnh, trong album hoặc trong lần cất này.
+	var taken := {}
+	for path in list(dir):
+		taken[parse(path)["viewpoint"]] = true
 	for photo in photos:
-		var scenic := photo.viewpoint != &"" and photo.anomaly_ids.is_empty()
-		if (photo.verdict == PhotoRecord.Verdict.ALBUM or scenic) and photo.image != null:
+		if photo.verdict == PhotoRecord.Verdict.ALBUM and photo.image != null:
 			kept.append(photo)
+			taken[photo.viewpoint] = true
+	# Ảnh tự cất đứng sau, để không chiếm chỗ của ảnh người chơi tự đánh dấu.
+	for photo in photos:
+		if photo.verdict != PhotoRecord.Verdict.ALBUM and photo.image != null \
+				and photo.viewpoint != &"" and photo.anomaly_ids.is_empty() \
+				and not taken.has(photo.viewpoint):
+			kept.append(photo)
+			taken[photo.viewpoint] = true
 	if kept.is_empty():
 		return outcome
 	if DirAccess.make_dir_recursive_absolute(dir) != OK:

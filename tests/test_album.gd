@@ -58,6 +58,29 @@ func test_saves_only_album_photos() -> void:
 	_finish()
 
 
+func test_one_automatic_photo_per_viewpoint_after_the_marked_ones() -> void:
+	var dir := _start()
+	var photos := _photos([PhotoRecord.Verdict.PENDING, PhotoRecord.Verdict.PENDING,
+			PhotoRecord.Verdict.ALBUM])
+	photos[0].viewpoint = &"hop_thu"
+	photos[1].viewpoint = &"hop_thu"
+	eq(AlbumFiles.save(photos, 1, dir)["saved"], 2, "marked one and one view")
+	eq(_names(dir), ["dem1_1.jpg", "dem1_2_hop_thu.jpg"], "marked first")
+	eq(AlbumFiles.save(photos.slice(0, 2), 2, dir)["saved"], 0, "view already in the album")
+	_finish()
+
+
+func test_view_photos_never_push_out_marked_ones() -> void:
+	var dir := _start()
+	for i in AlbumFiles.MAX_PHOTOS - 1:
+		_touch("dem1_%d.jpg" % (i + 1))
+	var photos := _photos([PhotoRecord.Verdict.PENDING, PhotoRecord.Verdict.ALBUM])
+	photos[0].viewpoint = &"hop_thu"
+	eq(AlbumFiles.save(photos, 2, dir), {"saved": 1, "full": true, "failed": false}, "one fits")
+	eq(_names(dir).has("dem2_1.jpg"), true, "the marked one")
+	_finish()
+
+
 func test_numbering_continues_and_never_overwrites() -> void:
 	var dir := _start()
 	_touch("dem1_2.jpg")
