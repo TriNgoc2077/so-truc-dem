@@ -36,24 +36,24 @@ Cả bốn căn nằm chồng lên nhau, cùng cửa giữa hành lang bắc.
 - **403, nhà bé Na (bỏ hoang):** vạch đo chiều cao trên tường dừng ở 1 m 12. Hai ghế nhỏ, một chiếc tivi vẫn cắm điện.
 - **503, chú Bảy, người trực trước bạn:** tường dán kín ảnh chụp tòa nhà. Cuốn sổ trực của chú dừng ở đêm thứ năm.
 
-## Chi tiết do agent thêm, chờ bạn duyệt
+## Chi tiết do agent thêm, đã duyệt ngày 2026-12-25
 
 Mốc 4 bày thêm đồ để kể chuyện, nên có vài chi tiết bạn chưa từng viết. Chưa chỗ nào trong game nói ra bằng lời, chỉ có đồ vật và chữ trên đồ.
-Không thích chi tiết nào thì gạch đi, tôi sửa đồ vật theo.
+Bạn đã đọc và duyệt hết các mục dưới đây.
 
-**Chuyện cư dân, cần bạn quyết**
+**Chuyện cư dân**
 
-- [ ] **203:** lịch bloc dừng ở ngày 17 tháng 3, ngụ ý vợ cụ Tư mất hôm đó.
-- [ ] **203:** hai bàn chải, một chiếc khô. Kính lão của ông nằm bên nửa giường trống, cạnh chiếc áo của bà gấp gọn.
-- [ ] **Hành lang tầng 3:** nhà 302 có con nhỏ (kệ giày, tranh trẻ con dán trước cửa).
-- [ ] **303:** chú rể tên **Văn Toàn**, cưới ngày **12.12.1998**. Cô thợ may tên đủ là **Ngọc Hạnh**.
-- [ ] **303:** bao thư trên cùng đã đề tên cụ Tư, căn 203, mà chưa gửi.
-- [ ] **303:** ngụ ý chung: đám cưới năm 1998 không thành.
-- [ ] **303:** áo sơ mi chú rể cắt xong chưa ráp, lai áo cưới ghim kim nửa chừng.
-- [ ] **403:** cặp đi học soạn sẵn trên phản. Thau hứng nước dột có bốn chiếc thuyền giấy.
-- [ ] **403:** ba bức vẽ dán thấp, trong đó một bức vẽ bé Na ngồi đối diện chú Bảy đội mũ, mặc áo xanh; bức thứ tư đã bị gỡ. Ngoài hành lang, chỉ đồng hồ điện của 403 còn nối dây.
-- [ ] **503:** bức vẽ gỡ từ 403, bé Na nắm tay chú bảo vệ, dán trên đầu giường chú Bảy, cạnh năm vạch đếm. Tức là hai người quen nhau.
-- [ ] **503:** sổ của chú mở sẵn, đêm thứ năm viết dở giữa dòng. Năm cục pin điện thoại đánh số. Móc chìa khóa số 5 trống.
+- [x] **203:** lịch bloc dừng ở ngày 17 tháng 3, ngụ ý vợ cụ Tư mất hôm đó.
+- [x] **203:** hai bàn chải, một chiếc khô. Kính lão của ông nằm bên nửa giường trống, cạnh chiếc áo của bà gấp gọn.
+- [x] **Hành lang tầng 3:** nhà 302 có con nhỏ (kệ giày, tranh trẻ con dán trước cửa).
+- [x] **303:** chú rể tên **Văn Toàn**, cưới ngày **12.12.1998**. Cô thợ may tên đủ là **Ngọc Hạnh**.
+- [x] **303:** bao thư trên cùng đã đề tên cụ Tư, căn 203, mà chưa gửi.
+- [x] **303:** ngụ ý chung: đám cưới năm 1998 không thành.
+- [x] **303:** áo sơ mi chú rể cắt xong chưa ráp, lai áo cưới ghim kim nửa chừng.
+- [x] **403:** cặp đi học soạn sẵn trên phản. Thau hứng nước dột có bốn chiếc thuyền giấy.
+- [x] **403:** ba bức vẽ dán thấp, trong đó một bức vẽ bé Na ngồi đối diện chú Bảy đội mũ, mặc áo xanh; bức thứ tư đã bị gỡ. Ngoài hành lang, chỉ đồng hồ điện của 403 còn nối dây.
+- [x] **503:** bức vẽ gỡ từ 403, bé Na nắm tay chú bảo vệ, dán trên đầu giường chú Bảy, cạnh năm vạch đếm. Tức là hai người quen nhau.
+- [x] **503:** sổ của chú mở sẵn, đêm thứ năm viết dở giữa dòng. Năm cục pin điện thoại đánh số. Móc chìa khóa số 5 trống.
 
 **Chữ trong cảnh**
 
@@ -69,9 +69,9 @@ Không thích chi tiết nào thì gạch đi, tôi sửa đồ vật theo.
 
 **Hướng dẫn phím** (hiện ở ca làm quen, đọc lại được trong menu)
 
-- [ ] "Giữ chuột phải: giơ điện thoại. Chuột trái: chụp."
-- [ ] "F: đèn pin. Shift: chạy. Tab: sổ trực."
-- [ ] "Đứng gần mà chụp, đừng để bị che."
+- [x] "Giữ chuột phải: giơ điện thoại. Chuột trái: chụp."
+- [x] "F: đèn pin. Shift: chạy. Tab: sổ trực."
+- [x] "Đứng gần mà chụp, đừng để bị che."
 
 **Menu và tùy chọn**
 

@@ -112,7 +112,7 @@ class HelpTest(unittest.TestCase):
         self.assertIn('[node name="HuongDan" type="Label" parent="Trang/Cot/Chinh"]', read("src/menu/game_menu.tscn"))
 
     def test_wording_is_listed_for_the_owner(self):
-        waiting = read("docs/noi-dung.md").partition("## Chi tiết do agent thêm, chờ bạn duyệt")[2].partition("\n## ")[0]
+        waiting = read("docs/noi-dung.md").partition("## Chi tiết do agent thêm")[2].partition("\n## ")[0]
         for line in self.text.split("\\n"):
             self.assertIn(line, waiting)
 
