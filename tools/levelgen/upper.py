@@ -1,7 +1,7 @@
 """Đồ và đèn của tầng 3 đến 5. Càng lên cao càng vắng.
 
-Tầng 3 còn đông người ở; tầng 4 bỏ hoang nửa phía nam; tầng 5 ngăn nắp và im. Mỗi căn x03 mới có
-vài món đủ để nhận ra là nhà ai, truyện đầy đủ tới ở mốc 4.
+Tầng 3 còn đông người ở; tầng 4 bỏ hoang nửa phía nam; tầng 5 ngăn nắp và im. Mỗi căn x03
+kể chuyện người ở bằng đồ vật (docs/noi-dung.md).
 
 Chỗ của các sai lệch trong data/anomalies.json, đừng bày thêm gì vào đó:
 - 304: cửa có node riêng `cua_304` gồm cửa, biển, bóng và va chạm; tấm thảm ở ngoài.

@@ -54,7 +54,7 @@ bình thường.
 | Chuột trái khi đang giơ | Chụp |
 | Tab | Mở, đóng sổ trực |
 | E ở bàn trực | Mở sổ để chốt |
-| Esc | Đóng sổ; đang chơi thì mở menu tạm dừng (chơi tiếp, tùy chọn, thoát) |
+| Esc | Đóng sổ; đang chơi thì mở menu tạm dừng (chơi tiếp, ca mới, tùy chọn, thoát) |
 | Alt+F4 | Thoát |
 
 **Cấu hình:**

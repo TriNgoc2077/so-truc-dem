@@ -375,8 +375,7 @@ Món nào làm bạn tưởng là sai lệch phải chụp thì ghi lại.
 - [ ] **Mặt trệt và sân:** kệ đồ trong phòng bảo vệ, bảng phấn và két nước trước tiệm tạp hoá, góc thư không người nhận, bảng đồng hồ điện, chổi và xô,
       góc giặt, chậu hoa giấy, nắp cống có lá.
 - [ ] **Nhà xe:** bàn giữ xe, kệ đồ nghề, xe đạp cũ. Hai vết dầu không chớp khi nhìn từ xa.
-- [ ] **Tầng 2:** đồng hồ điện, xe đạp nhỏ, giàn cây treo ở góc đông nam. Nhìn từ xa và từ khoảng 2 m, có bật đèn pin: thấy ra chậu, dây và sào,
-      hay tưởng là cây mọc từ trần (giống chậu cây lạ của đêm 2)?
+- [ ] **Tầng 2:** đồng hồ điện và xe đạp nhỏ có đứng sát tường, không vướng lối đi không.
 - [ ] **Căn 203:** tờ lịch bloc, kệ rửa mặt, nửa giường trống. Chỗ tối có cần đèn pin mới thấy không.
 - [ ] **Tầng 3:** ván cờ tướng đang dở, kệ giày và tranh trẻ con trước nhà 302.
 - [ ] **Căn 303:** đọc được chữ trên thiệp cưới và bao thư, chữ không tràn mép, không chìm. Áo sơ mi cắt dở, lai áo ghim kim.

@@ -50,14 +50,14 @@ Không thích chi tiết nào thì gạch đi, tôi sửa đồ vật theo.
 - [ ] **303:** bao thư trên cùng đã đề tên cụ Tư, căn 203, mà chưa gửi.
 - [ ] **303:** ngụ ý chung: đám cưới năm 1998 không thành.
 - [ ] **303:** áo sơ mi chú rể cắt xong chưa ráp, lai áo cưới ghim kim nửa chừng.
-- [ ] **403:** cặp đi học soạn sẵn trên phản. Thau hứng nước dột có bốn chiếc thuyền giấy, một chiếc trắng hơn, như mới gấp.
-- [ ] **403:** ba bức vẽ dán thấp, trong đó một bức có hai đứa trẻ trên ghế; bức thứ tư đã bị gỡ. Ngoài hành lang, chỉ đồng hồ điện của 403 còn nối dây.
+- [ ] **403:** cặp đi học soạn sẵn trên phản. Thau hứng nước dột có bốn chiếc thuyền giấy.
+- [ ] **403:** ba bức vẽ dán thấp, trong đó một bức vẽ bé Na ngồi đối diện chú Bảy đội mũ, mặc áo xanh; bức thứ tư đã bị gỡ. Ngoài hành lang, chỉ đồng hồ điện của 403 còn nối dây.
 - [ ] **503:** bức vẽ gỡ từ 403, bé Na nắm tay chú bảo vệ, dán trên đầu giường chú Bảy, cạnh năm vạch đếm. Tức là hai người quen nhau.
 - [ ] **503:** sổ của chú mở sẵn, đêm thứ năm viết dở giữa dòng. Năm cục pin điện thoại đánh số. Móc chìa khóa số 5 trống.
 
 **Chữ trong cảnh**
 
-- 303, thiệp: "Lễ thành hôn / Ngọc Hạnh & Văn Toàn / 12.12.1998". Nếu là thiệp nhà gái thì thường ghi "Lễ vu quy": bạn chọn.
+- 303, thiệp: "Lễ vu quy / Ngọc Hạnh & Văn Toàn / 12.12.1998"
 - 303, bao thư: "Kính mời / Cụ Tư, căn 203"
 - 403, cạnh vạch cao nhất: "Na: 1 m 12"
 - Hẻm, chữ sơn trên vách phòng bảo vệ: "KHOAN CẮT BÊ TÔNG", "CẤM ĐỔ RÁC"
@@ -143,4 +143,5 @@ Ghi chú cho người tiếp theo ở kết thúc **Ở lại**: "Đêm nay yên
 - Màn hình cuối, tên game: "Sổ Trực Đêm"
 - Màn hình cuối, số sai lệch: "Đã tìm được %d trên %d sai lệch"
 - Màn hình cuối, nút chơi lượt mới: "Ca mới"
+- Màn hình cuối, nút tùy chọn: "Tùy chọn"
 - Màn hình cuối, nút thoát: "Thoát"
