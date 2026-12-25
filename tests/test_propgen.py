@@ -68,6 +68,13 @@ SIZES = {
     "xe_may": ((0.62, 0.75), (1.0, 1.2), (1.8, 1.95)),
     "xe_may_phu_bat": ((0.8, 0.95), (0.95, 1.15), (1.9, 2.15)),
     "lop_xe": ((0.55, 0.62), (0.24, 0.28), (0.55, 0.62)),
+    "do_tap_hoa": ((1.34, 1.49), (0.71, 0.8), (0.31, 0.36)), "bang_gia": ((0.45, 0.51), (0.68, 0.76), (0.17, 0.2)),
+    "ke_truc": ((0.76, 0.86), (1.03, 1.15), (0.3, 0.34)), "ban_giu_xe": ((0.57, 0.64), (0.82, 0.92), (0.39, 0.44)),
+    "ke_do_nghe": ((1.04, 1.16), (1.47, 1.63), (0.32, 0.36)), "cho_giat": ((1.26, 1.4), (0.67, 0.75), (0.9, 1.0)),
+    "chau_hoa_giay": ((1.16, 1.3), (0.82, 0.92), (0.55, 0.62)), "cong_thoat_nuoc": ((1.46, 1.62), (0.0, 0.03), (0.98, 1.09)),
+    "goc_thu": ((0.73, 0.82), (0.8, 0.9), (0.4, 0.46)), "dong_ho_dien": ((0.87, 0.97), (1.8, 1.99), (0.11, 0.13)),
+    "choi_xo": ((0.82, 0.92), (1.17, 1.31), (0.32, 0.36)), "xe_dap": ((0.57, 0.64), (0.95, 1.06), (1.67, 1.85)),
+    "vet_dau": ((0.54, 0.61), (0.0, 0.03), (1.07, 1.19)),
     "vach_xe": ((8.9, 9.2), (0.0, 0.01), (11.0, 12.0)),
     "hop_thu": ((1.8, 1.9), (0.8, 0.95), (0.15, 0.3)),
     "hop_thu_bao_ve": ((0.25, 0.27), (0.17, 0.19), (0.15, 0.2)),
@@ -82,7 +89,10 @@ SIZES = {
 WALL_MOUNTED = {"cua_go", "khung_cua", "chuong_cop", "ban_tho", "di_anh_thang",
                 "di_anh_liec", "den_ong", "tuong_anh", "van_cua",
                 *FACADES, "cua_so",
-                "hop_thu", "hop_thu_bao_ve", "cua_cuon", "cua_thang_may", "bang_nut", "bang_nut_sau", "bang_tin", "lich_treo", "bang_chia_khoa"}
+                "hop_thu", "hop_thu_bao_ve", "cua_cuon", "cua_thang_may", "bang_nut", "bang_nut_sau", "bang_tin", "lich_treo", "bang_chia_khoa",
+                # cụm của mặt trệt: lưng cụm ở z = 0 dù món đứng trên sàn
+                "do_tap_hoa", "bang_gia", "ke_truc", "ban_giu_xe", "ke_do_nghe", "cho_giat", "chau_hoa_giay", "goc_thu",
+                "dong_ho_dien", "choi_xo"}
 PARTS = {"quat_tran": {"canh"}, **{name: {"man_hinh"} for name in ("tivi", "tivi_nhieu", "tivi_hanh_lang")}, "bang_nut_sau": {"nut", "nut_sang"}, "ban_tho": {"den_do"},
          "mam_com": {"bat_1", "bat_2"}, "mam_mot_bat": {"bat_1"}, "den_ong": {"ong_sang"},
          "ghe_phu_khan": {"khan"}, "ban_truc": {"so_truc", "den_ban", "bong_den"},

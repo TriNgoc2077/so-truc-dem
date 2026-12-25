@@ -3,6 +3,7 @@
 Mỗi cụm là một lưới, một vật liệu, màu nằm ở đỉnh: cả cụm chỉ tốn một lượt vẽ. Cụm nào cũng gọn trong hộp bao
 của nó, vì chỗ đứng được soát theo hộp bao. Gốc ở giữa mép lưng, sát sàn; mặt trước nhìn về +Z.
 """
+import functools
 import math
 import random
 
@@ -436,7 +437,7 @@ def xe_dap():
     back, front, hub = (0, 0.33, -0.52), (0, 0.33, 0.52), 0.33
     for z in (-0.52, 0.52):
         ring = lambda r, n: [(0, hub + r * math.sin(t), z + r * math.cos(t)) for t in (math.tau * k / n for k in range(n))]
-        add(dyed(tube(ring(0.312, 26), 0.018, 6, loop=True), rubber), worn(tube(ring(0.288, 26), 0.009, 5, loop=True), chrome, z, -1),
+        add(dyed(tube(ring(0.312, 26), 0.0206, 6, loop=True), rubber), worn(tube(ring(0.288, 26), 0.009, 5, loop=True), chrome, z, -1),
             dyed(rod((-0.045, hub, z), (0.045, hub, z), 0.018, 8), chrome))
         for k in range(14):
             t = math.tau * k / 14
@@ -508,6 +509,24 @@ def vet_dau():
     return out
 
 
-ALL = {f.__name__: f for f in (
+CENTRED = (cong_thoat_nuoc, xe_dap, vet_dau)            # gốc ở giữa; các cụm khác gốc ở giữa mép lưng
+
+
+def settled(make):
+    """Dời cả cụm cho gốc nằm đúng giữa bề ngang, và giữa bề sâu hoặc đúng mép lưng."""
+    @functools.wraps(make)
+    def build():
+        out = make()
+        points = [p for part in out.parts.values() for surface in part.surfaces.values() for p in surface.points]
+        ends = lambda k: (min(p[k] for p in points), max(p[k] for p in points))
+        x, z = sum(ends(0)) / 2, sum(ends(2)) / 2 if make in CENTRED else ends(2)[0]
+        for part in out.parts.values():
+            for surface in part.surfaces.values():
+                surface.points = [(round(p[0] - x, 6), p[1], round(p[2] - z, 6)) for p in surface.points]
+        return out
+    return build
+
+
+ALL = {f.__name__: settled(f) for f in (
     do_tap_hoa, bang_gia, ke_truc, ban_giu_xe, ke_do_nghe, cho_giat, chau_hoa_giay, cong_thoat_nuoc, goc_thu, dong_ho_dien,
     choi_xo, xe_dap, vet_dau)}

@@ -319,14 +319,14 @@ shape = SubResource("khoi_cay_bang_2")
 metadata/vat_lieu = "xi_mang"
 
 [node name="cho_giat" parent="." instance=ExtResource("r13")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.95, 0, 3.2)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.92, 0, 3.24)
 
 [node name="than" parent="cho_giat"]
 gi_mode = 1
 gi_lightmap_texel_scale = 0.5
 
 [node name="chau_hoa_giay" parent="." instance=ExtResource("r14")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 0, -3.97)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.27, 0, -3.94)
 
 [node name="than" parent="chau_hoa_giay"]
 gi_mode = 1

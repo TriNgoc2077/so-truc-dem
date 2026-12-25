@@ -113,12 +113,12 @@ def yard_things():
 def yard_corners():
     """Góc tây nam: chỗ giặt. Góc đông bắc: chậu cảnh thấp. Nửa bắc sân: nắp cống. Góc đông nam để trống cho cây."""
     return [
-        Prop("cho_giat", "cho_giat", (-4.95, 0, 3.20), WEST, detail=0.5, feel="xi_mang",
-             solid=(((-0.56, -0.42), (0, 0.70), (0.03, 0.17)), ((-0.62, -0.22), (0, 0.14), (0.27, 0.67)),
-                    ((0.06, 0.28), (0, 0.25), (0.51, 0.73)))),
-        Prop("chau_hoa_giay", "chau_hoa_giay", (4.25, 0, -3.97), NORTH, detail=0.5, feel="xi_mang",
-             solid=(((-0.57, -0.27), (0, 0.70), (0.11, 0.41)), ((-0.02, 0.22), (0, 0.55), (0.18, 0.42)),
-                    ((0.40, 0.60), (0, 0.45), (0.14, 0.34)))),
+        Prop("cho_giat", "cho_giat", (-4.92, 0, 3.24), WEST, detail=0.5, feel="xi_mang",
+             solid=(((-0.52, -0.38), (0, 0.70), (0, 0.14)), ((-0.58, -0.18), (0, 0.14), (0.24, 0.64)),
+                    ((0.10, 0.32), (0, 0.25), (0.48, 0.70)))),
+        Prop("chau_hoa_giay", "chau_hoa_giay", (4.27, 0, -3.94), NORTH, detail=0.5, feel="xi_mang",
+             solid=(((-0.59, -0.29), (0, 0.70), (0.08, 0.38)), ((-0.04, 0.20), (0, 0.55), (0.15, 0.39)),
+                    ((0.38, 0.58), (0, 0.45), (0.11, 0.31)))),
         Prop("cong_thoat_nuoc", "cong_thoat_nuoc", (0.95, 0, -2.30), detail=0.5)]
 
 
@@ -186,15 +186,15 @@ def hall():
          Prop("chau_104", "chau_cay", (6.70, 0, -5.70), 200, True, solid=POT),
          Prop("ghe_106", "ghe_nhua", (6.62, 0, 2.90), 80, True, solid=whole("ghe_nhua")),
          Prop("ghe_tap_hoa", "ghe_nhua", (-6.62, 0, 5.62), 30, True, solid=whole("ghe_nhua")),
-         Prop("do_tap_hoa", "do_tap_hoa", (-4.85, 0, 5.72), SOUTH, detail=0.5,
-              solid=(((-0.72, -0.28), (0, 0.76), (0.03, 0.37)), ((-0.24, 0.34), (0, 0.47), (0.05, 0.34)))),
+         Prop("do_tap_hoa", "do_tap_hoa", (-4.85, 0, 5.69), SOUTH, detail=0.5,
+              solid=(((-0.71, -0.27), (0, 0.75), (0, 0.33)), ((-0.23, 0.34), (0, 0.46), (0.02, 0.31)))),
          Prop("bang_gia", "bang_gia", (-3.73, 0, 5.935), SOUTH, detail=0.5, solid=whole("bang_gia"),
               under=("cua_cuon",)),
-         Prop("goc_thu", "goc_thu", (-6.02, 0, -HALL_Z + 0.005), NORTH, detail=0.5,
-              solid=(((-0.36, 0.02), (0, 0.26), (0.04, 0.34)), ((0.06, 0.34), (0, 0.16), (0.06, 0.28)),
-                     ((0.36, 0.41), (0, 0.84), (0.03, 0.25)))),
+         Prop("goc_thu", "goc_thu", (-5.99, 0, -HALL_Z + 0.02), NORTH, detail=0.5,
+              solid=(((-0.38, -0.01), (0, 0.26), (0.02, 0.31)), ((0.03, 0.31), (0, 0.15), (0.04, 0.25)),
+                     ((0.33, 0.38), (0, 0.84), (0, 0.22)))),
          Prop("dong_ho_dien", "dong_ho_dien", on_wall(NORTH, -0.25, 1.30), NORTH, detail=0.5),
-         Prop("choi_xo", "choi_xo", (HALL_X - 0.006, 0, 5.15), EAST, detail=0.5, solid=whole("choi_xo")),
+         Prop("choi_xo", "choi_xo", (HALL_X - 0.002, 0, 5.15), EAST, detail=0.5, solid=whole("choi_xo")),
          Prop("ghe_thang_may", "ghe_nhua", (3.25, 0, -5.74), 12, True, solid=whole("ghe_nhua")),
          Prop("ong_tret_bac", "den_ong", on_wall(NORTH, -2.9, TUBE_HIGH), NORTH, detail=0.5),
          Prop("ong_tret_dong", "den_ong", on_wall(NORTH, 4.1, TUBE_HIGH), NORTH, detail=0.5, paint=CHET),

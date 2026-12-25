@@ -67,25 +67,25 @@ size = Vector3(0.41052, 0.45, 0.41052)
 size = Vector3(0.484076, 0.45, 0.484076)
 
 [sub_resource type="BoxShape3D" id="khoi_do_tap_hoa"]
-size = Vector3(0.44, 0.76, 0.34)
+size = Vector3(0.44, 0.75, 0.33)
 
 [sub_resource type="BoxShape3D" id="khoi_do_tap_hoa_2"]
-size = Vector3(0.58, 0.47, 0.29)
+size = Vector3(0.57, 0.46, 0.29)
 
 [sub_resource type="BoxShape3D" id="khoi_bang_gia"]
 size = Vector3(0.48, 0.719761, 0.185425)
 
 [sub_resource type="BoxShape3D" id="khoi_goc_thu"]
-size = Vector3(0.38, 0.26, 0.3)
+size = Vector3(0.37, 0.26, 0.29)
 
 [sub_resource type="BoxShape3D" id="khoi_goc_thu_2"]
-size = Vector3(0.28, 0.16, 0.22)
+size = Vector3(0.28, 0.15, 0.21)
 
 [sub_resource type="BoxShape3D" id="khoi_goc_thu_3"]
 size = Vector3(0.05, 0.84, 0.22)
 
 [sub_resource type="BoxShape3D" id="khoi_choi_xo"]
-size = Vector3(0.341924, 1.24196, 0.871055)
+size = Vector3(0.341924, 1.24196, 0.871056)
 
 [sub_resource type="BoxShape3D" id="khoi_ghe_thang_may"]
 size = Vector3(0.420301, 0.45, 0.420301)
@@ -315,7 +315,7 @@ visibility_range_end = 24
 visibility_range_end_margin = 1.0
 
 [node name="do_tap_hoa" parent="." instance=ExtResource("r11")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.85, 0, 5.72)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.85, 0, 5.69)
 
 [node name="than" parent="do_tap_hoa"]
 gi_mode = 1
@@ -329,7 +329,7 @@ gi_mode = 1
 gi_lightmap_texel_scale = 0.5
 
 [node name="goc_thu" parent="." instance=ExtResource("r13")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.02, 0, -5.995)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.99, 0, -5.98)
 
 [node name="than" parent="goc_thu"]
 gi_mode = 1
@@ -343,7 +343,7 @@ gi_mode = 1
 gi_lightmap_texel_scale = 0.5
 
 [node name="choi_xo" parent="." instance=ExtResource("r15")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.994, 0, 5.15)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.998, 0, 5.15)
 
 [node name="than" parent="choi_xo"]
 gi_mode = 1
@@ -859,37 +859,37 @@ shape = SubResource("khoi_ghe_tap_hoa")
 metadata/vat_lieu = "go_cua"
 
 [node name="do_tap_hoa" type="CollisionShape3D" parent="than"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.35, 0.38, 5.52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.36, 0.375, 5.525)
 shape = SubResource("khoi_do_tap_hoa")
 metadata/vat_lieu = "go_cua"
 
 [node name="do_tap_hoa_2" type="CollisionShape3D" parent="than"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 0.235, 5.525)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.905, 0.23, 5.525)
 shape = SubResource("khoi_do_tap_hoa_2")
 metadata/vat_lieu = "go_cua"
 
 [node name="bang_gia" type="CollisionShape3D" parent="than"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.73, 0.360056, 5.834951)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.73, 0.360056, 5.842288)
 shape = SubResource("khoi_bang_gia")
 metadata/vat_lieu = "go_cua"
 
 [node name="goc_thu" type="CollisionShape3D" parent="than"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.19, 0.13, -5.805)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.185, 0.13, -5.815)
 shape = SubResource("khoi_goc_thu")
 metadata/vat_lieu = "go_cua"
 
 [node name="goc_thu_2" type="CollisionShape3D" parent="than"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.82, 0.08, -5.825)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.82, 0.075, -5.835)
 shape = SubResource("khoi_goc_thu_2")
 metadata/vat_lieu = "go_cua"
 
 [node name="goc_thu_3" type="CollisionShape3D" parent="than"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.635, 0.42, -5.855)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.635, 0.42, -5.87)
 shape = SubResource("khoi_goc_thu_3")
 metadata/vat_lieu = "go_cua"
 
 [node name="choi_xo" type="CollisionShape3D" parent="than"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.826897, 0.62098, 5.190527)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.827038, 0.62098, 5.15)
 shape = SubResource("khoi_choi_xo")
 metadata/vat_lieu = "go_cua"
 
