@@ -157,6 +157,10 @@ metadata/vat_lieu = "go_cua"
 [node name="Diem" type="Marker3D" parent="hu_tieu_khong_bong"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.53)
 
+; Nền sát đầu nam xe, đúng chỗ đáng ra có bóng: từ phía nam thì ghe_mi_3 che mất Diem.
+[node name="DiemNen" type="Marker3D" parent="hu_tieu_khong_bong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 0.1, 0.18)
+
 ; Áo mưa của Do/ghe_ao_mua ngồi dậy, quay mặt về phía cổng chung cư.
 [node name="ao_mua_ngoi" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
 transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, 1.86, 0, 14)

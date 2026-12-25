@@ -3,7 +3,7 @@ import math
 import random
 import unittest
 
-from tests.test_anomaly_scene import STANDS, eye_of
+from tests.test_anomaly_scene import STANDS, sights
 from tests.test_encroachment import BASE
 from tools.levelgen import flatten, layout, light
 
@@ -24,8 +24,8 @@ class EncroachmentLightTest(unittest.TestCase):
     def test_every_aim_point_is_bright_enough_at_every_level(self):
         bakes, found = light.bakes(self.items), flatten.anomalies(self.items)
         self.assertEqual((len(found), set(found)), (20, set(STANDS)))
-        for ident, own in found.items():
-            p, eye = self.items[own.target].frame[9:], eye_of(ident, own.area)
+        for ident, eye, p in sights(self.items):
+            own = found[ident]
             far = math.dist(p, eye)
             n = tuple((b - a) / far for a, b in zip(p, eye))
             bake = bakes[layout.block_of(own.area)]         # đã bake nên giống nhau ở mọi mức

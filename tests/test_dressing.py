@@ -6,7 +6,7 @@ import re
 import unittest
 from dataclasses import replace
 
-from tests.test_anomaly_scene import STANDS, blockers as ray, eye_of, photos
+from tests.test_anomaly_scene import STANDS, blockers as ray, photos, sights
 from tests.test_levelgen import walk
 from tests.test_walk import spawn
 from tools.levelgen import build, changes, dressing, flatten, glb_info, layout, light, lower, roof, upper
@@ -388,10 +388,12 @@ class DressingTest(unittest.TestCase):
         placed = flatten.anomalies(self.items)
         self.assertEqual(set(placed), set(STANDS))
         for ident, own in placed.items():
-            found = self.blockers(eye_of(ident, own.area), self.items[own.target].frame[9:])
             # kính phòng bảo vệ ở lớp 2, tia chụp ảnh đi xuyên qua
             glass = ["san/KinhPhong/Khoi"] if ident == "bong_nguoi_ban_truc" else []
-            self.assertEqual(found, glass, ident)
+            for name, eye, point in sights(self.items):
+                if name == ident:
+                    found = [n for n in self.blockers(eye, point) if not n.startswith(own.normal + "/")]
+                    self.assertEqual(found, glass, ident)       # lúc lạ thì vật thường đã mất
         # nhìn từ nhiều chỗ khác nữa: từng sai lệch tầng 2 không bị khuất ở phần lớn chỗ đứng gần
         for name, spots in {
                 "di_anh_nhin": [(-1, -8.4), (-0.5, -9), (-0.3, -10.6), (-1.5, -11.2), (-0.05, -7.3)],

@@ -326,6 +326,14 @@ metadata/vat_lieu = "xi_mang"
 [node name="Diem" type="Marker3D" parent="cay_bang_doi_cho"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.30, 1.5, 0.30)
 
+; Tán cây: từ hành lang tầng 2 thì gốc cây quá xa hoặc khuất sau lan can.
+[node name="DiemTan" type="Marker3D" parent="cay_bang_doi_cho"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 3.9, 0.98)
+
+; Góc tây bắc bỏ trống, ngang thân cây cũ: chụp chỗ thiếu cây cũng là thấy sai lệch. Thấp để ảnh có cả nền chỗ đó.
+[node name="DiemGocCu" type="Marker3D" parent="cay_bang_doi_cho"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 1, 6.76)
+
 ; Bóng người ngồi ở Do/ghe_truc, nhìn ra cửa kính. Không có khối chắn, và chỉ thấy được khi đứng ngoài phòng bảo vệ:
 ; NgoaiPhong giấu cả node này lúc người chơi ở trong phòng, nên ảnh chụp trong đó cũng không tính.
 [node name="bong_nguoi_ban_truc" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]

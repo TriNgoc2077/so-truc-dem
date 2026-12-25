@@ -154,13 +154,13 @@ class AreaSoundTest(unittest.TestCase):
 
     def test_keeps_away_from_anomalies(self):
         items = flatten.building()
-        aims = {path.split("/")[-2]: item.frame[9:] for path, item in items.items() if path.endswith("/Diem")}
+        aims = {ident: [items[path].frame[9:] for path in own.targets] for ident, own in flatten.anomalies(items).items()}
         self.assertEqual(len(aims), 20)
         for name, (_, _, points) in players().items():
             for point in points:
                 for anomaly, at in aims.items():
                     if (name, anomaly) not in NEAR_ANOMALY_OK:
-                        self.assertGreater(math.dist(point, at), 3.0, f"{name} {point} {anomaly}")
+                        self.assertGreater(min(math.dist(point, p) for p in at), 3.0, f"{name} {point} {anomaly}")
 
     def test_main_has_one_instance(self):
         text = (flatten.ROOT / "src/main/main.tscn").read_text(encoding="utf-8")

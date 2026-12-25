@@ -1,15 +1,17 @@
 """Tám góc ngắm trong data/viewpoints.json: đứng được, nhìn thấy đích, không chồng nhau, không dính sai lệch."""
+import itertools
 import json
 import math
 import unittest
 
-from test_anomaly_scene import blockers, solids
+from test_anomaly_scene import FRAME, LOOKS, blockers, in_frame, seen, solids
 from test_walk import CELL, Player, solids as walk_solids, spawn
 from tools.levelgen import flatten, layout, zones
 
 ROOT = flatten.ROOT
 EYE = 1.6                       # như src/world/viewpoints.gd
 SLACK = 0.6
+FOV = FRAME[1]
 
 
 def eye_of(view):
@@ -21,7 +23,8 @@ class ViewpointTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.views = json.loads((ROOT / "data" / "viewpoints.json").read_text(encoding="utf-8"))["viewpoints"]
-        cls.areas = json.loads((ROOT / "data" / "anomalies.json").read_text(encoding="utf-8"))["areas"]
+        data = json.loads((ROOT / "data" / "anomalies.json").read_text(encoding="utf-8"))
+        cls.areas, cls.data = data["areas"], {a["id"]: a for a in data["anomalies"]}
         cls.items = flatten.building()
         cls.found = flatten.anomalies(cls.items)
         x, _, z = spawn()[9:]
@@ -66,8 +69,31 @@ class ViewpointTest(unittest.TestCase):
     def test_no_view_is_about_an_anomaly(self):
         for view in self.views:
             for ident, own in self.found.items():
-                point = self.items[own.target].frame[9:]
-                self.assertGreater(math.dist(point, view["look_at"]), 1.5, (view["id"], ident))
+                for path in own.targets:
+                    self.assertGreater(math.dist(self.items[path].frame[9:], view["look_at"]), 1.5, (view["id"], ident))
+
+    def test_an_anomaly_plain_in_a_view_counts(self):
+        """Ảnh chụp đúng góc ngắm mà thấy rõ một sai lệch thì phải tính: người chơi thấy nó, máy cũng phải thấy."""
+        checked = set()
+        for ident, own in self.found.items():
+            tonight = [i for i in self.found if self.data[i]["night"] == self.data[ident]["night"]]
+            items = flatten.with_odd(self.items, *tonight)
+            boxes = solids(items, (own.path, own.normal, own.odd))
+            root, items = (own.odd, items) if seen(items, own.odd) else (own.normal, self.items)
+            things = [flatten.bounds(i) or (i.frame[9:],) * 2 for path, i in flatten.under(items, root).items()
+                      if i.shown and i.kind in LOOKS and "BongGia" not in path]
+            low, high = ([f(b[side][k] for b in things) for k in range(3)] for side, f in ((0, min), (1, max)))
+            spots = [tuple(a + (b - a) * (k + 0.5) / 4 for a, b, k in zip(low, high, cell))
+                     for cell in itertools.product(range(4), repeat=3)]
+            middle, far = [(a + b) / 2 for a, b in zip(low, high)], self.data[ident]["max_distance"]
+            for view in self.views:
+                eye = eye_of(view)
+                clear = lambda p: in_frame(eye, view["look_at"], FOV, p) and not blockers(boxes, eye, p)
+                if math.dist(eye, middle) <= far and sum(map(clear, spots)) > len(spots) / 2:
+                    checked.add((view["id"], ident))
+                    points = [self.items[path].frame[9:] for path in own.targets]
+                    self.assertTrue(any(clear(p) and math.dist(eye, p) <= far for p in points), (view["id"], ident))
+        self.assertIn(("nha_xe", "xe_tren_tran"), checked)
 
 
 if __name__ == "__main__":

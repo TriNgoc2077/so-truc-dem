@@ -130,5 +130,9 @@ metadata/vat_lieu = "sat_son"
 [node name="Diem" type="Marker3D" parent="xe_tren_tran"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.62, 1.05)
 
+; Bên hông phía cửa: từ góc ngắm nha_xe thì cột cot_nha_xe_2a che mất Diem.
+[node name="DiemHong" type="Marker3D" parent="xe_tren_tran"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.547568, -0.6, 0.079159)
+
 [editable path="DenChapChon/Den"]
 [editable path="xe_tren_tran/Lech/Xe"]
