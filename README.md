@@ -42,7 +42,7 @@ Các bài test Python đã đạt, nhưng phần chạy trong Godot chưa đư�
 2. Lấy mã nguồn về:
 
    ```bash
-   git clone https://github.com/TriNgoc2077/so-truc-dem.git
+   git clone -b hoan-thien https://github.com/TriNgoc2077/so-truc-dem.git
    ```
 
 3. Mở Godot, chọn **Import**, trỏ tới file `project.godot`, chờ nhập tài nguyên xong rồi bấm F5 để chạy.

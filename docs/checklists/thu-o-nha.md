@@ -170,7 +170,7 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 ### Bề mặt
 
-Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ảnh bề mặt và ảnh cửa sổ của thành phố.
+Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 17 ảnh bề mặt và ảnh cửa sổ của thành phố.
 
 - [ ] Không chỗ nào màu trơn, hồng tím hay đen kịt. Hoa văn sàn gồm bông hoa trong vòng tròn, ghép kín từ bốn viên;
       mỗi viên rộng cỡ 20 cm (gần bằng chiều dài bàn chân), mạch gạch chạy thẳng sát chân tường.
@@ -623,6 +623,7 @@ dòng dưới đây rồi lưu (không để Notepad thêm `.txt`), mở lại g
 
 Menu đầu chỉ có khi mở không kèm `--choi`: `& "C:\Godot\Godot_v4.8-stable_win64_console.exe" --path .`
 
+- [ ] **Chữ tiếng Việt:** nhìn menu và một trang sổ: đủ dấu, không chữ nào thành ô vuông hay khác kiểu chữ bên cạnh.
 - [ ] Chưa có file lưu: menu chỉ có các nút "Ca mới", "Tùy chọn", "Thoát". Thoát ngay thì không có file `luu.json`.
 - [ ] Có file lưu: "Chơi tiếp (Đêm ...)" ghi đúng đêm, bấm vào mới hiện tin đầu đêm. "Ca mới" hỏi lại, nút đang chọn là "Quay lại".
 - [ ] Đang chơi bấm Esc: menu hiện, chuột hiện, chữ đọc rõ. "Chơi tiếp" hoặc Esc lần nữa thì chơi tiếp, chuột bị giữ lại.
@@ -631,7 +632,7 @@ Menu đầu chỉ có khi mở không kèm `--choi`: `& "C:\Godot\Godot_v4.8-sta
 - [ ] Chỉ dùng mũi tên, Enter và Esc cũng đi hết được menu và trang tùy chọn; nút đang chọn luôn thấy rõ.
 - [ ] Đổi từng tùy chọn: thấy hoặc nghe được ngay, không khựng. Thoát, mở lại: vẫn còn. "Đặt lại mặc định" đưa hết về như đầu.
 - [ ] Trang tùy chọn có 13 mục, thấy hết mà không phải cuộn, cả khi thu cửa sổ còn 1280x720.
-- [ ] "Khử răng cưa": Tắt thì mép lan can, dây điện có răng cưa; SMAA thì mượt hơn mà số nhà và bảng chữ vẫn đọc rõ; MSAA 2x thì mượt nhất. Ghi FPS (F3) của từng mức.
+- [ ] "Khử răng cưa": Tắt thì mép lan can, dây điện có răng cưa; SMAA thì mượt hơn mà số nhà và bảng chữ vẫn đọc rõ; MSAA 2x thì mượt nhất. Tắt VSync và chọn "Toàn màn hình" rồi ghi FPS (F3) của từng mức; xong bật lại.
 - [ ] "Mưa và ngoài trời" 0%: im cả trong nhà lẫn ngoài sân, tiếng bước chân vẫn còn. "Tiếng động" 0% thì ngược lại.
 - [ ] "Góc nhìn" 60: giơ rồi hạ điện thoại, góc nhìn vẫn là 60; ảnh chụp như ở góc 75.
 - [ ] Chữ và nút to nhỏ theo cửa sổ: thử cửa sổ nhỏ, phóng to, "Toàn màn hình", và màn hình 2K hay 4K nếu có. Chữ vẫn nét, không tràn khung.
