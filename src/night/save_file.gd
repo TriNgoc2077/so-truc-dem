@@ -12,21 +12,28 @@ const VERSION := 1
 const NEWER_NOTICE := "File lưu là của bản game mới hơn nên được giữ nguyên, lượt chơi này sẽ không được lưu."
 const BROKEN_NOTICE := "File lưu bị hỏng nên phải chơi lại từ đầu, file cũ vẫn được giữ với tên \"luu-hong\"."
 const BACKUP_NOTICE := "File lưu mới nhất bị lỗi, đang chơi tiếp từ bản lưu trước."
+const UNREADABLE_NOTICE := "Không mở được file lưu nên file được giữ nguyên, lượt chơi này sẽ không được lưu."
 const FAILED_NOTICE := "Không ghi được file lưu, thoát game bây giờ có thể mất đêm vừa chơi."
 
 
-## ERR_UNAVAILABLE nếu trên đĩa là file của bản game mới hơn: khi đó không đụng gì.
-## Lỗi ở bất cứ bước nào thì bản lưu cũ còn nguyên.
+## ERR_UNAVAILABLE nếu trên đĩa là file của bản game mới hơn, ERR_LOCKED nếu có file không mở
+## được: khi đó không đụng gì. File đang chứa đúng nội dung này thì cũng không đụng, để .bak
+## còn là bản của lần trước. Lỗi ở bất cứ bước nào thì bản lưu cũ còn nguyên.
 static func write(state: RunState, path := PATH) -> Error:
 	var bak := path + ".bak"
 	var old: StringName = _inspect(path)["kind"]
 	var spare: StringName = _inspect(bak)["kind"]
 	if old == &"newer" or spare == &"newer":
 		return ERR_UNAVAILABLE
+	if old == &"unreadable" or spare == &"unreadable":
+		return ERR_LOCKED
 	var data := state.to_dict()
 	data["version"] = VERSION
+	var bytes := JSON.stringify(data).to_utf8_buffer()
+	if old == &"ok" and FileAccess.get_file_as_bytes(path) == bytes:
+		return OK
 	var tmp := path + ".tmp"
-	var error := write_checked(tmp, JSON.stringify(data).to_utf8_buffer())
+	var error := write_checked(tmp, bytes)
 	if error != OK:
 		return error
 	if _inspect(tmp)["kind"] != &"ok":
@@ -44,20 +51,28 @@ static func write(state: RunState, path := PATH) -> Error:
 	return DirAccess.rename_absolute(tmp, path)
 
 
-## {"status": &"ok" | &"none" | &"broken" | &"newer", "state": RunState (null nếu không ok),
-## "from_backup": true nếu phải lấy bản .bak}.
+## {"status": &"ok" | &"none" | &"broken" | &"newer" | &"unreadable", "state": RunState hoặc null,
+## "from_backup": true nếu phải lấy bản .bak}. `state` luôn có khi "ok", và có khi "newer" hay
+## "unreadable" mà file chính vẫn tốt (chỉ .bak có vấn đề).
 static func read(path := PATH) -> Dictionary:
 	var bak := path + ".bak"
 	var main := _inspect(path)
+	var spare := _inspect(bak)
+	# Giống `write`: một trong hai file không được đụng tới thì không đụng gì cả.
+	for status: StringName in [&"newer", &"unreadable"]:
+		if main["kind"] == status or spare["kind"] == status:
+			return _answer(status, main["state"])
 	if main["kind"] == &"ok":
 		return _answer(&"ok", main["state"])
-	if main["kind"] == &"newer":
-		return _answer(&"newer")
-	var spare := _inspect(bak)
-	if spare["kind"] == &"newer":
-		return _answer(&"newer")
 	if main["kind"] == &"broken":
 		_set_aside(path, path)
+	else:
+		# Mất điện giữa hai lần đổi tên: file tạm đã đầy đủ là bản mới nhất.
+		var tmp := path + ".tmp"
+		var unfinished := _inspect(tmp)
+		if unfinished["kind"] == &"ok":
+			DirAccess.rename_absolute(tmp, path)
+			return _answer(&"ok", unfinished["state"])
 	if spare["kind"] == &"ok":
 		return _answer(&"ok", spare["state"], true)
 	if spare["kind"] == &"broken":
@@ -72,9 +87,24 @@ static func notice(loaded: Dictionary) -> String:
 	match loaded["status"]:
 		&"newer":
 			return NEWER_NOTICE
+		&"unreadable":
+			return UNREADABLE_NOTICE
 		&"broken":
 			return BROKEN_NOTICE
 	return BACKUP_NOTICE if loaded["from_backup"] else ""
+
+
+## true nếu cả lần chơi này không được ghi file lưu: file không mở được lúc đầu có thể mở lại
+## được sau đó, và lượt mới không được đè lên nó.
+static func blocks_saving(loaded: Dictionary) -> bool:
+	return loaded["status"] in [&"newer", &"unreadable"]
+
+
+## Câu cần nói sau một lần ghi trả về `error`; "" nếu ghi được.
+static func write_notice(error: Error) -> String:
+	if error == OK:
+		return ""
+	return NEWER_NOTICE if error == ERR_UNAVAILABLE else FAILED_NOTICE
 
 
 ## Ghi cả file, đẩy xuống, đóng rồi đọc lại so từng byte. Dùng cho cả ảnh trong album.
@@ -95,16 +125,25 @@ static func _answer(status: StringName, state: RunState = null, from_backup := f
 	return {"status": status, "state": state, "from_backup": from_backup}
 
 
-## {"kind": &"missing" | &"ok" | &"broken" | &"newer", "state": RunState hoặc null}
+## {"kind": &"missing" | &"ok" | &"broken" | &"newer" | &"unreadable", "state": RunState hoặc null}
 static func _inspect(path: String) -> Dictionary:
+	var unreadable := {"kind": &"unreadable", "state": null}
+	# Thư mục nằm đúng chỗ của file cũng là thứ không mở được.
+	if DirAccess.dir_exists_absolute(path):
+		return unreadable
 	if not FileAccess.file_exists(path):
 		return {"kind": &"missing", "state": null}
 	var broken := {"kind": &"broken", "state": null}
 	var file := FileAccess.open(path, FileAccess.READ)
+	# Không mở hay không đọc hết được thì chưa biết nó có hỏng không.
 	if file == null:
-		return broken
-	var text := file.get_buffer(file.get_length()).get_string_from_utf8()
+		return unreadable
+	var length := file.get_length()
+	var bytes := file.get_buffer(length)
 	file.close()
+	if bytes.size() != length:
+		return unreadable
+	var text := bytes.get_string_from_utf8()
 	# JSON.parse_string báo lỗi ra console khi file cụt; cách này thì không.
 	var json := JSON.new()
 	if json.parse(text) != OK or not json.data is Dictionary:

@@ -133,7 +133,7 @@ Game **tự lưu** khi chốt sổ và khi đóng cửa sổ; mở lại thì v�
 xem ở trang "Album" trong sổ (tối đa 200 tấm), lượt chơi mới không xoá.
 
 File lưu nằm ở `%APPDATA%\Godot\app_userdata\Sổ Trực Đêm\` (dán dòng này vào thanh địa chỉ của File Explorer): `luu.json`,
-`luu.json.bak` và thư mục `album`. Muốn chơi lại từ đầu thì đóng game rồi đổi tên `luu.json` và `luu.json.bak`.
+`luu.json.bak` và thư mục `album`. Muốn chơi lại từ đầu thì đóng game rồi đổi tên `luu.json`, `luu.json.bak` (và `luu.json.tmp` nếu có).
 
 Trên bàn trực, giữa đèn bàn và cuốn sổ, có **tờ ghi chú nhận ca** của đêm đó; đọc lại được ở trang "Ghi chú nhận ca" trong sổ.
 **Đồng hồ** bắt đầu 22:00, chỉ nhích khi vào một khu lần đầu trong đêm (25 phút) hoặc chụp ảnh (7 phút), dừng ở 04:50.
@@ -147,7 +147,7 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
 - [ ] **Nạp file:** có dòng `LOAD OK 82`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 85`. Không thấy dòng này, hoặc số khác 85, là **không đạt**.
+- [ ] **Test:** có dòng `PASS 91`. Không thấy dòng này, hoặc số khác 91, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 14`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
       (số 1 đến 5), xe phủ bạt ở ô số 7, cửa 304 cùng tấm thảm, chậu cây cạnh cửa 306, trần tầng 4, hai ghế nhỏ trong căn 403,

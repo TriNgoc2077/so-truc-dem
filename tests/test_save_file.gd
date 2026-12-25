@@ -70,6 +70,83 @@ func test_round_trip() -> void:
 	_finish()
 
 
+func test_writing_the_same_state_keeps_the_older_bak() -> void:
+	var path := _start()
+	SaveFile.write(_run_at(1), path)
+	SaveFile.write(_run_at(2), path)
+	eq(SaveFile.write(_run_at(2), path), OK, "nothing to do")
+	eq(_night_of(path), 2, "main")
+	eq(_night_of(path + ".bak"), 1, "bak still the previous night")
+	_finish()
+
+
+# Thư mục đặt đúng chỗ của file là cách duy nhất làm "không mở được" mà Windows cũng chạy.
+func test_unreadable_main_is_left_alone() -> void:
+	var path := _start()
+	SaveFile.write(_run_at(1), path + ".bak")
+	DirAccess.make_dir_recursive_absolute(path)
+	var loaded := SaveFile.read(path)
+	eq(loaded["status"], &"unreadable", "status")
+	eq(loaded["state"] == null, true, "no fallback to bak")
+	eq(SaveFile.notice(loaded), SaveFile.UNREADABLE_NOTICE, "told")
+	eq(SaveFile.blocks_saving(loaded), true, "no saving this time")
+	eq(SaveFile.write(_run_at(2), path), ERR_LOCKED, "write refuses")
+	eq(DirAccess.dir_exists_absolute(path), true, "still there")
+	eq(_night_of(path + ".bak"), 1, "bak untouched")
+	eq(_set_aside(), [], "nothing set aside")
+	_finish()
+
+
+func test_unreadable_bak_keeps_the_good_main() -> void:
+	var path := _start()
+	SaveFile.write(_run_at(2), path)
+	var before := FileAccess.get_file_as_bytes(path)
+	DirAccess.make_dir_recursive_absolute(path + ".bak")
+	var loaded := SaveFile.read(path)
+	eq(loaded["status"], &"unreadable", "status")
+	eq((loaded["state"] as RunState).night, 2, "plays on from main")
+	eq(SaveFile.write(_run_at(3), path), ERR_LOCKED, "write refuses")
+	eq(FileAccess.get_file_as_bytes(path), before, "main untouched")
+	_finish()
+
+
+func test_newer_bak_beside_a_good_main() -> void:
+	var path := _start()
+	SaveFile.write(_run_at(2), path)
+	_put(path + ".bak", "{\"version\":2}")
+	var loaded := SaveFile.read(path)
+	eq(loaded["status"], &"newer", "read agrees with write")
+	eq((loaded["state"] as RunState).night, 2, "plays on from main")
+	eq(SaveFile.blocks_saving(loaded), true, "no saving this time")
+	eq(SaveFile.write(_run_at(3), path), ERR_UNAVAILABLE, "write refuses")
+	eq(FileAccess.get_file_as_string(path + ".bak"), "{\"version\":2}", "untouched")
+	_finish()
+
+
+# Mất điện sau khi main đã đổi thành .bak, trước khi file tạm đổi thành main.
+func test_complete_tmp_is_used_when_main_is_missing() -> void:
+	var path := _start()
+	SaveFile.write(_run_at(1), path + ".bak")
+	SaveFile.write(_run_at(2), path + ".tmp")
+	var loaded := SaveFile.read(path)
+	eq(loaded["status"], &"ok", "status")
+	eq((loaded["state"] as RunState).night, 2, "newest save")
+	eq(loaded["from_backup"], false, "not from bak")
+	eq(FileAccess.file_exists(path + ".tmp"), false, "tmp became main")
+	eq(_night_of(path), 2, "main")
+	eq(_night_of(path + ".bak"), 1, "bak untouched")
+	_finish()
+
+
+func test_write_notices_and_blocking() -> void:
+	eq(SaveFile.write_notice(OK), "", "saved")
+	eq(SaveFile.write_notice(ERR_UNAVAILABLE), SaveFile.NEWER_NOTICE, "newer")
+	eq(SaveFile.write_notice(ERR_LOCKED), SaveFile.FAILED_NOTICE, "locked during the run")
+	eq(SaveFile.write_notice(ERR_FILE_CANT_WRITE), SaveFile.FAILED_NOTICE, "disk full")
+	for status: StringName in [&"ok", &"none", &"broken"]:
+		eq(SaveFile.blocks_saving({"status": status}), false, status)
+
+
 func test_nothing_saved_yet() -> void:
 	var path := _start()
 	var loaded := SaveFile.read(path)

@@ -60,6 +60,13 @@ Cả bốn căn nằm chồng lên nhau, cùng cửa giữa hành lang bắc.
 - Không ghi được ảnh: "Không ghi được ảnh vào album."
 - Album trống: "Album chưa có ảnh nào. Ảnh đánh dấu "Album" được cất vào đây khi chốt sổ."
 - Trên nút của ảnh không đọc được: "Ảnh hỏng"
+- Không mở được file lưu: "Không mở được file lưu nên file được giữ nguyên, lượt chơi này sẽ không được lưu."
+- Chú thích ảnh đang xem, gồm tên ca và số thứ tự: "%s, tấm %d"
+- Tên ca làm quen trong chú thích: "Ca làm quen"
+- Tên một đêm trong chú thích: "Đêm %d"
+- Vị trí trang trong album: "Trang %d/%d · %d/%d ảnh"
+- Nút về trang trước: "Trước"
+- Nút sang trang sau: "Sau"
 
 ## Chữ trên cáo phó (đêm 2)
 

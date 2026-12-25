@@ -84,7 +84,7 @@ class SaveTextTest(unittest.TestCase):
     def test_save_and_album_lines_are_in_the_code(self):
         part = CONTENT.read_text(encoding="utf-8").partition("## Câu chữ khi lưu game và trong album")[2]
         written = re.findall(r'^- .+?: "(.+)"$', part.partition("\n## ")[0], re.M)
-        self.assertEqual(len(written), 9)
+        self.assertEqual(len(written), 16)
         src = DATA.parent.parent / "src"
         code = "".join((src / name).read_text(encoding="utf-8") for name in
                        ("night/save_file.gd", "main/main.gd", "ui/album.gd", "ui/album.tscn"))

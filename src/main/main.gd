@@ -28,6 +28,8 @@ var _flow: NightFlow
 var _run: RunState
 ## Lời báo về file lưu, nói một lần ở đầu đêm đầu tiên.
 var _load_notice := ""
+## Khác "" thì lần chơi này không ghi file lưu, và đây là câu giải thích.
+var _save_block := ""
 var _log: NightLog
 var _clock: ShiftClock
 var _note := ""
@@ -170,6 +172,8 @@ func _is_playing() -> bool:
 func _load_run() -> void:
 	var loaded := SaveFile.read()
 	_load_notice = SaveFile.notice(loaded)
+	if SaveFile.blocks_saving(loaded):
+		_save_block = _load_notice
 	var state: RunState = loaded["state"]
 	if state == null or state.is_over():
 		_start_new_run()
@@ -189,7 +193,7 @@ func _continue_run(state: RunState) -> void:
 
 # Công cụ (--bench, --capture-reference) không có lượt nào nên không ghi gì.
 func _save_on_quit() -> void:
-	if _tool_mode or _run == null:
+	if _tool_mode or _run == null or _save_block != "":
 		return
 	var error := SaveFile.write(_run)
 	if error != OK:
@@ -248,11 +252,9 @@ func _on_submitted() -> void:
 # Trả về lời cần nói ở trang kết quả, "" nếu mọi thứ ổn.
 func _keep(result: NightResult) -> String:
 	var lines: Array[String] = []
-	var error := SaveFile.write(_run)
-	if error == ERR_UNAVAILABLE:
-		lines.append(SaveFile.NEWER_NOTICE)
-	elif error != OK:
-		lines.append(SaveFile.FAILED_NOTICE)
+	var problem := _save_block if _save_block != "" else SaveFile.write_notice(SaveFile.write(_run))
+	if problem != "":
+		lines.append(problem)
 	var album := AlbumFiles.save(_log.photos, result.night)
 	if album["full"]:
 		lines.append(ALBUM_FULL_NOTICE)
