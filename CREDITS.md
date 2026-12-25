@@ -8,3 +8,5 @@ chân dung trong khung ảnh là nhân vật hư cấu, vẽ bằng công thức
 Sinh lại: `python3 -m tools.assetgen.build` và `python3 -m tools.propgen.build`. So với file đang có: thêm `--check`.
 
 Game chạy trên Godot Engine, giấy phép MIT: <https://godotengine.org/license>.
+
+Giấy phép của chính dự án này: xem [LICENSE.md](LICENSE.md).

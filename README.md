@@ -88,4 +88,9 @@ python3 -m unittest discover -s tests
 
 Hình ảnh, âm thanh và mô hình đều do script của dự án sinh ra, xem [CREDITS.md](CREDITS.md).
 
-Dự án chưa chọn giấy phép. Bạn có thể xem mã nguồn, nhưng hiện chưa có quyền dùng lại hay phân phối.
+Mã nguồn công khai, **không dùng cho mục đích thương mại**:
+
+- **Mã nguồn:** [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.md)
+- **Hình ảnh, âm thanh, mô hình, cảnh, nội dung và tài liệu:** [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt)
+
+Phạm vi cụ thể của từng giấy phép và cách ghi nguồn: xem [LICENSE.md](LICENSE.md).
