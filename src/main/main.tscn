@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://scenes/areas/tang4_dai.tscn" id="23_tang4_dai"]
 [ext_resource type="PackedScene" path="res://src/ending/ending.tscn" id="24_ket_thuc"]
 [ext_resource type="PackedScene" path="res://src/ending/end_screen.tscn" id="25_cuoi"]
+[ext_resource type="PackedScene" path="res://scenes/areas/hieu_ung.tscn" id="26_hieu_ung"]
 
 [sub_resource type="PanoramaSkyMaterial" id="sky_material"]
 panorama = ExtResource("18_may")
@@ -111,6 +112,9 @@ transform = Transform3D(0.6, 0, -0.8, 0, 1, 0, 0.8, 0, 0.6, 3.3, 0.1, 8.3)
 script = ExtResource("14_tieng_mua")
 
 [node name="MuaTheoNguoi" parent="." instance=ExtResource("19_mua")]
+
+; Nước nhỏ giọt, côn trùng quanh đèn, sương thấp. Ngoài KhuNha để không bake.
+[node name="HieuUng" parent="." instance=ExtResource("26_hieu_ung")]
 
 [node name="AnKhu" type="Node" parent="."]
 script = ExtResource("20_an_khu")

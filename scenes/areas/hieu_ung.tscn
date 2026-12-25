@@ -1,0 +1,150 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/living_effects.gd" id="1_hieu_ung"]
+[ext_resource type="Shader" path="res://assets/materials/con_trung.gdshader" id="2_con_trung"]
+[ext_resource type="Shader" path="res://assets/materials/suong_thap.gdshader" id="3_suong"]
+
+[sub_resource type="Gradient" id="mo_dan"]
+offsets = PackedFloat32Array(0, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="anh_giot"]
+gradient = SubResource("mo_dan")
+width = 4
+height = 32
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat_giot"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.5, 0.58, 0.68, 0.34)
+albedo_texture = SubResource("anh_giot")
+billboard_mode = 2
+
+[sub_resource type="QuadMesh" id="giot"]
+material = SubResource("mat_giot")
+size = Vector2(0.009, 0.13)
+
+[sub_resource type="ShaderMaterial" id="mat_con_trung"]
+shader = ExtResource("2_con_trung")
+
+[sub_resource type="PlaneMesh" id="con_trung"]
+material = SubResource("mat_con_trung")
+size = Vector2(0.024, 0.013)
+subdivide_width = 1
+
+[sub_resource type="MultiMesh" id="dan_cong"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("con_trung")
+buffer = PackedFloat32Array(1, 0, 0, -0.16, 0, 1, 0, -0.02, 0, 0, 1, 0.03, 1, 0, 0, 0.13, 0, 1, 0, 0.09, 0, 0, 1, -0.05, 1, 0, 0, 0.04, 0, 1, 0, -0.13, 0, 0, 1, 0.06, 1, 0, 0, 0.22, 0, 1, 0, 0, 0, 0, 1, 0.02)
+
+[sub_resource type="MultiMesh" id="dan_tang5"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("con_trung")
+buffer = PackedFloat32Array(1, 0, 0, -0.45, 0, 1, 0, 0, 0, 0, 1, 0.04, 1, 0, 0, 0.1, 0, 1, 0, 0.07, 0, 0, 1, -0.04, 1, 0, 0, 0.38, 0, 1, 0, -0.06, 0, 0, 1, 0.05, 1, 0, 0, -0.12, 0, 1, 0, -0.11, 0, 0, 1, 0)
+
+[sub_resource type="FastNoiseLite" id="nhieu"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="anh_nhieu"]
+width = 128
+height = 128
+seamless = true
+generate_mipmaps = true
+noise = SubResource("nhieu")
+
+[sub_resource type="ShaderMaterial" id="mat_suong"]
+shader = ExtResource("3_suong")
+shader_parameter/dam_nhat = SubResource("anh_nhieu")
+
+[sub_resource type="PlaneMesh" id="tam_suong_hem"]
+material = SubResource("mat_suong")
+size = Vector2(4.4, 10.5)
+
+[sub_resource type="PlaneMesh" id="tam_suong_mai"]
+material = SubResource("mat_suong")
+size = Vector2(1.8, 11)
+
+; Đêm nào cũng như nhau, không có đèn, không va chạm. Cả cảnh 7 lượt vẽ; tests/test_effects.py soát chỗ đặt.
+[node name="HieuUng" type="Node3D"]
+script = ExtResource("1_hieu_ung")
+
+[node name="GiengTroi" type="Node3D" parent="."]
+
+; Nước đọng ở mép dưới sàn mái và sàn các tầng quanh giếng. Mỗi điểm phát là một chỗ nhỏ giọt cố định; giọt rơi
+; tự do, từ mái xuống sân mất 1,85 giây. Giọt ở tầng thấp chạm sân sớm hơn, phần thừa nằm dưới mặt sân.
+[node name="Giot" type="CPUParticles3D" parent="GiengTroi"]
+cast_shadow = 0
+gi_mode = 0
+amount = 50
+lifetime = 1.87
+preprocess = 1.9
+randomness = 0.6
+visibility_aabb = AABB(-5, -1, -4, 10, 18, 8)
+mesh = SubResource("giot")
+emission_shape = 4
+emission_points = PackedVector3Array(-0.36, 16.79, -3.95, -2.24, 16.79, 3.95, 3.52, 16.79, -3.95, -1.55, 16.79, 3.95, 3.82, 16.79, -3.95, 4.95, 16.79, -1.26, -4.95, 16.79, 1.52, -4.95, 16.79, -0.92, -4.95, 16.79, 3.39, -0.74, 16.79, 3.95, -2.52, 16.79, -3.95, 4.95, 16.79, -2.79, -2.83, 16.79, 3.95, 2.17, 16.79, 3.95, 3.95, 16.79, 3.95, -2.1, 16.79, -3.95, -2.88, 16.79, -3.95, -3.46, 16.79, 3.95, -0.72, 16.79, -3.95, 4.45, 16.79, -3.95, -1.63, 16.79, -3.95, -3.52, 16.79, -3.95, 4.95, 13.39, 0.01, -0.03, 13.39, 3.95, 1.93, 13.39, 3.95, 4.95, 13.39, -2.49, 2.11, 13.39, -3.95, 4.95, 13.39, -3.39, -4.95, 13.39, 1.86, 4.75, 9.99, -3.95, -4.39, 9.99, -3.95, 4.95, 9.99, 2.63, -4.95, 9.99, 0.69, -3.97, 9.99, -3.95, -1.29, 9.99, 3.95, 4.95, 9.99, -0.74, 2.87, 6.59, -3.95, -4.79, 6.59, -3.95, -1.85, 6.59, -3.95, 4.95, 6.59, -3.61, 2.95, 6.59, 3.95, 0.63, 6.59, -3.95, -3.88, 6.59, 3.95, 3.3, 3.19, -3.95, -4.52, 3.19, 3.95, 4.95, 3.19, 3.69, -4.22, 3.19, 3.95, 1.07, 3.19, -3.95, 0.59, 3.19, 3.95, -4.95, 3.19, 0.43)
+spread = 0.0
+gravity = Vector3(0, -9.8, 0)
+
+; Quanh bóng đèn cổng phía sân (tools/levelgen/lower.py, GATE_BULB), dưới sàn tầng 2 nên không ướt mưa.
+[node name="ConTrungCong" type="MultiMeshInstance3D" parent="GiengTroi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.93, 2.62, 5.6)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 12.0
+custom_aabb = AABB(-0.7, -0.4, -0.4, 1.4, 0.8, 0.8)
+multimesh = SubResource("dan_cong")
+
+; Quanh ống đèn hành lang nam tầng 5, đèn này không chớp và không đổi theo mức lấn.
+[node name="ConTrungTang5" type="MultiMeshInstance3D" parent="GiengTroi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 16.16, 5.55)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 12.0
+custom_aabb = AABB(-0.7, -0.4, -0.4, 1.4, 0.8, 0.8)
+multimesh = SubResource("dan_tang5")
+
+[node name="Hem" type="Node3D" parent="."]
+
+; Từ mép ngoài các mái hiên. Chừa quanh ghế áo mưa và xe hủ tiếu, hai chỗ có sai lệch.
+[node name="Giot" type="CPUParticles3D" parent="Hem"]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 32.0
+amount = 61
+lifetime = 0.75
+preprocess = 0.8
+randomness = 0.6
+visibility_aabb = AABB(-1.7, -0.5, 9, 3.4, 3.4, 37)
+mesh = SubResource("giot")
+emission_shape = 4
+emission_points = PackedVector3Array(-1.51, 2.51, 10.91, -1.51, 2.51, 11.97, -1.51, 2.51, 12.47, -1.51, 2.51, 13.28, -1.51, 2.71, 17.06, -1.51, 2.71, 17.81, -1.51, 2.71, 17.32, -1.51, 2.71, 15.96, -1.51, 2.51, 21.71, -1.51, 2.51, 22.92, -1.51, 2.51, 22.45, -1.51, 2.51, 24.43, -1.51, 2.51, 26.48, -1.51, 2.51, 25.73, -1.51, 2.51, 25.28, -1.51, 2.71, 32.03, -1.51, 2.71, 32.33, -1.51, 2.71, 28.94, -1.51, 2.51, 36.97, -1.51, 2.51, 35.56, -1.51, 2.51, 35.29, -1.51, 2.51, 34.38, -1.51, 2.71, 40.22, -1.51, 2.71, 38.39, -1.51, 2.71, 39.49, -1.51, 2.71, 40.66, -1.51, 2.51, 42.92, -1.51, 2.51, 42.65, -1.51, 2.51, 44.87, -1.51, 2.51, 44.11, 1.51, 2.71, 11.57, 1.51, 2.71, 10.43, 1.51, 2.71, 11.29, 1.51, 2.71, 12.32, 1.51, 2.71, 16.13, 1.51, 2.71, 17.99, 1.51, 2.71, 16.82, 1.51, 2.71, 15.22, 1.51, 2.51, 22.25, 1.51, 2.51, 19.39, 1.51, 2.51, 19.12, 1.51, 2.51, 21.85, 1.51, 2.71, 26.16, 1.51, 2.71, 23.76, 1.51, 2.71, 24.61, 1.51, 2.71, 25.9, 1.51, 2.51, 31.95, 1.51, 2.51, 30.27, 1.51, 2.51, 29.89, 1.51, 2.51, 29.5, 1.51, 2.71, 36.25, 1.51, 2.71, 35.4, 1.51, 2.71, 33.58, 1.51, 2.71, 33.24, 1.51, 2.71, 38.37, 1.51, 2.71, 38.97, 1.51, 2.71, 41.23, 1.51, 2.71, 37.73, 1.51, 2.51, 42.45, 1.51, 2.51, 42.71, 1.51, 2.51, 43.4)
+spread = 0.0
+gravity = Vector3(0, -9.8, 0)
+
+; Hai khoảng sương, chừa quãng xe hủ tiếu: sai lệch ở đó là cái bóng dưới đất.
+[node name="SuongGan" type="MeshInstance3D" parent="Hem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 21.75)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("tam_suong_hem")
+
+[node name="SuongXa" type="MeshInstance3D" parent="Hem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 38.75)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("tam_suong_hem")
+
+[node name="Mai" type="Node3D" parent="."]
+
+; Dải mái phía tây, chỗ tựa ngắm thành phố; xa bồn nước và đồ phơi.
+[node name="Suong" type="MeshInstance3D" parent="Mai"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 17.2, 0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("tam_suong_mai")
