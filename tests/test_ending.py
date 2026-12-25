@@ -25,7 +25,7 @@ class EndingTextTest(unittest.TestCase):
     def test_lines_are_in_the_code(self):
         part = read("docs/noi-dung.md").partition("## Câu chữ lúc kết thúc")[2].partition("\n## ")[0]
         written = re.findall(r'^- .+?: "(.+)"$', part, re.M)
-        self.assertEqual(len(written), 11)
+        self.assertEqual(len(written), 12)
         code = "".join(read(f"src/{name}") for name in ("main/main.gd", "ending/ending_progress.gd",
                                                         "ending/end_screen.gd", "ending/end_screen.tscn"))
         for line in written:
