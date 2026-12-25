@@ -9,7 +9,7 @@ import random
 import re
 from dataclasses import dataclass
 
-from . import batch, flatten, glb_info, layout
+from . import batch, changes, flatten, glb_info, layout
 from ..propgen.build import UNBAKED as UNBAKED_MODELS
 
 # Màu trung bình (tuyến tính) của các bề mặt lớn, lấy gần đúng từ assets/textures.
@@ -247,6 +247,31 @@ def block_at(p):
     return "NhaXe" if x < -layout.HALL_X - out and low else "KhuNha"
 
 
+def in_extension(p):
+    """Mặt nhìn thấy ở p thuộc đoạn hành lang nối thêm (mức lấn 3), khối bake riêng Tang4Dai."""
+    x, y, z = p
+    base = layout.base_of(changes.STOREY)
+    return x > layout.HALL_X + 1e-6 and base - 0.1 < y < base + layout.STOREY \
+        and -layout.HALL_Z - 0.01 < z < -layout.WELL_Z + 0.01
+
+
+def sky_of(gi):
+    """Màu trời của một LightmapGI. Chế độ Custom Color không đổi sRGB sang tuyến tính (lightmap_gi.cpp)."""
+    assert gi.get("environment_mode") in ("0", "3"), "chế độ trời chưa mô phỏng được"
+    return (0.0, 0.0, 0.0) if gi["environment_mode"] == "0" else tuple(
+        float(c) * float(gi["environment_custom_energy"])
+        for c in gi["environment_custom_color"].partition("(")[2].rstrip(")").split(",")[:3])
+
+
+def extension_sky():
+    return sky_of(flatten.extension()[f"{flatten.EXTENSION}/LightmapGI"].props)
+
+
+def extension_bake():
+    """LightmapGI của đoạn nối thêm chỉ thấy cảnh của nó."""
+    return Bake(flatten.extension(), extension_sky())
+
+
 def lightmaps():
     """{khối: thuộc tính LightmapGI của nó}. KhuNha ở main.tscn, khối khác ở trong cảnh của chính nó."""
     made = {}
@@ -260,14 +285,8 @@ def lightmaps():
 
 
 def skies():
-    """{khối: màu trời khi bake}. Chế độ Custom Color không đổi sRGB sang tuyến tính (lightmap_gi.cpp)."""
-    made = {}
-    for block, gi in lightmaps().items():
-        assert gi.get("environment_mode") in ("0", "3"), (block, "chế độ trời chưa mô phỏng được")
-        made[block] = (0.0, 0.0, 0.0) if gi["environment_mode"] == "0" else tuple(
-            float(c) * float(gi["environment_custom_energy"])
-            for c in gi["environment_custom_color"].partition("(")[2].rstrip(")").split(",")[:3])
-    return made
+    """{khối: màu trời khi bake}."""
+    return {block: sky_of(gi) for block, gi in lightmaps().items()}
 
 
 def bakes(items):

@@ -13,6 +13,7 @@ from .geometry import (ALLEY_BACK, ALLEY_END, ALLEY_X, APARTMENT_X, APARTMENT_Z,
                        STOREY, WALL, WELL_X, WELL_Z, Box, Gate, base_of, block_of, outer_walls, railing,
                        ring, span, tag)
 from .alley import alley
+from .changes import cut
 from .ground import garage, ground, guard_room
 from .roof import roof
 from .stairs import stair_house, stairs
@@ -122,4 +123,4 @@ def build():
     for storey in FLOORS:
         boxes += floor(storey) + apartment(storey) + stairs(storey, f"tang{storey}")
     boxes += stairs(6, "tang5") + stair_house("tang5")
-    return boxes + roof() + well_railing(6, "san_thuong") + well_barriers(6, "san_thuong")
+    return cut(boxes) + roof() + well_railing(6, "san_thuong") + well_barriers(6, "san_thuong")

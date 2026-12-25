@@ -10,7 +10,7 @@ GAP = 0.02                          # lùi vào mỗi phía
 THIN = 0.1                          # mỏng hơn mức này (sau khi lùi) thì bỏ: lớp gạch, lớp vữa
 SHORT = 1.2                         # cạnh thứ hai ngắn hơn mức này thì bỏ
 FRESH = 4.0                         # m2: phần chưa hộp nào che phải lớn chừng này mới đáng thêm một hộp
-SKIP = ("lc_", "bac_", "nap_", "chan_")     # lan can, bậc thang, nắp tường, tấm chắn ẩn
+SKIP = ("lc_", "bac_", "nap_", "chan_", "tuong_mo_")    # lan can, bậc thang, nắp tường, chắn ẩn, tường mở được
 
 
 def solid(box):

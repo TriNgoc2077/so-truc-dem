@@ -9,7 +9,7 @@ from dataclasses import replace
 from tests.test_anomaly_scene import STANDS, blockers as ray, eye_of, photos
 from tests.test_levelgen import walk
 from tests.test_walk import spawn
-from tools.levelgen import build, dressing, flatten, glb_info, layout, light, lower, roof, upper
+from tools.levelgen import build, changes, dressing, flatten, glb_info, layout, light, lower, roof, upper
 from tools.levelgen.pieces import SEE, SEE_MARGIN, SIGN_SEE, solids
 from tools.propgen import preview as models, street
 
@@ -245,6 +245,8 @@ class DressingTest(unittest.TestCase):
             back = dressing.turned((0, 0, -1), prop.turn)
             spot = tuple(a + 0.02 * b for a, b in zip(prop.at, back))
             spot = (spot[0], spot[1] + 0.05, spot[2])
+            if prop.name in {f"cua_{n}" for n in changes.AJAR}:         # che ô cửa hé: tường ở hai mép ô
+                spot = (spot[0] + 0.47, *spot[1:])
             self.assertTrue(any(all(lo <= v <= hi for lo, v, hi in zip(box[0], spot, box[1]))
                                 for _, box in self.shell), f"{prop.name} không có tường sau lưng")
             axis = 0 if abs(back[0]) > 0.5 else 2
@@ -822,7 +824,11 @@ class DressingTest(unittest.TestCase):
                  and not p.rpartition("/")[2].startswith("doc_")]       # mặt dốc nằm dưới các bậc thang
         missing = []
         for path, (low, high) in [*solid, *extra]:
-            if "/chan/" in path:                        # tấm chắn cao hơn lan can nó bọc
+            if "/chan_cua_" in path:                    # ô cửa hé: cánh cửa đóng áp ngay trước nó
+                (x0, y0, _), (x1, y1, z1) = self.things[path.rpartition("/")[2].removeprefix("chan_")]
+                fine = max(abs(a - b) for a, b in zip((x0, y0, x1, y1), (*low[:2], *high[:2]))) < 0.02 \
+                    and abs(z1 - high[2]) < 0.1
+            elif "/chan/" in path:                      # tấm chắn cao hơn lan can nó bọc
                 along = 0 if high[0] - low[0] > high[2] - low[2] else 2
                 other = 2 - along
                 fine = any(b[0][along] < low[along] + 0.2 and b[1][along] > high[along] - 0.2

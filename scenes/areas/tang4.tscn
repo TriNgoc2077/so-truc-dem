@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/dau_chan_uot.glb" id="dau_chan_uot"]
 [ext_resource type="Material" path="res://assets/materials/bong_gia.tres" id="bong_gia"]
 [ext_resource type="Texture2D" path="res://assets/textures/bong_gia.png" id="vet_mem"]
+[ext_resource type="PackedScene" path="res://assets/models/khung_cua.glb" id="khung_cua"]
+[ext_resource type="PackedScene" path="res://assets/models/canh_cua.glb" id="canh_cua"]
 
 [sub_resource type="BoxShape3D" id="shape_can"]
 size = Vector3(6, 3.2, 6.6)
@@ -263,6 +265,25 @@ mesh = SubResource("mesh_o")
 [node name="Diem" type="Marker3D" parent="dau_chan_tran"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, -0.05, 0)
 
+; Từ mức lấn 2 (src/world/encroachment.gd) khung này hiện thay cho Do/cua_404: cánh hé vào hốc tối.
+; Không phải sai lệch. Có lúc ẩn nên không bake.
+[node name="CuaHe404" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 10.2, -6.215)
+visible = false
+
+[node name="KhungCua" parent="CuaHe404" instance=ExtResource("khung_cua")]
+
+[node name="than" parent="CuaHe404/KhungCua"]
+gi_mode = 2
+
+[node name="Canh" parent="CuaHe404" instance=ExtResource("canh_cua")]
+transform = Transform3D(-0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, -0.819152, 0.385, 0, -0.047)
+
+[node name="than" parent="CuaHe404/Canh"]
+gi_mode = 2
+
+[editable path="CuaHe404/KhungCua"]
+[editable path="CuaHe404/Canh"]
 [editable path="ghe_quay_tuong/Thuong/Ghe1"]
 [editable path="ghe_quay_tuong/Thuong/Ghe2"]
 [editable path="ghe_quay_tuong/Lech/Ghe1"]

@@ -161,7 +161,7 @@ def floor_3():
 def floor_4():
     f = FLOOR_4
     wall = lambda side, along: on_wall(side, along, f)
-    props = door_props(4, dynamic={402}) + [
+    props = door_props(4, dynamic={402, 404}) + [
         # nam: ván đóng ba cửa, gạch vỡ, không đèn nào còn cháy; gạch vỡ thấp nên không va chạm
         *(Prop(f"van_{number}", "van_cua", wall(SOUTH, x), SOUTH, under=(f"cua_{number}",))
           for number, x in ((405, -4.0), (406, 0.0), (407, 4.0))),
@@ -216,7 +216,7 @@ def floor_5():
     f = FLOOR_5
     wall = lambda side, along, y=0.0: on_wall(side, along, f + y)
     x, y, z = TABLE_503
-    props = door_props(5, dynamic={505}) + [
+    props = door_props(5, dynamic={504, 505}) + [
         # mọi thứ thẳng hàng: năm tấm thảm, ba chậu cây giữa tường tây, hai chậu hai bên cửa 503
         *(Prop(f"tham_{number}", "tham_chan", at, turn) for number, at, turn in (
             (501, (-6.72, f, -2.0), 90), (502, (-6.72, f, 2.0), 90), (504, (5.0, f, -5.72), 0),

@@ -21,6 +21,8 @@
 [ext_resource type="PackedScene" path="res://src/fx/rain_follow.tscn" id="19_mua"]
 [ext_resource type="Script" path="res://src/world/area_cull.gd" id="20_an_khu"]
 [ext_resource type="PackedScene" path="res://src/world/area_zones.tscn" id="21_vung_khu"]
+[ext_resource type="Script" path="res://src/world/encroachment.gd" id="22_do_lan"]
+[ext_resource type="PackedScene" path="res://scenes/areas/tang4_dai.tscn" id="23_tang4_dai"]
 
 [sub_resource type="PanoramaSkyMaterial" id="sky_material"]
 panorama = ExtResource("18_may")
@@ -89,6 +91,10 @@ generate_probes_subdiv = 3
 ; Hẻm cũng vậy.
 [node name="Hem" parent="." instance=ExtResource("16_hem")]
 
+; Cũng vậy: đoạn hành lang tầng 4 chỉ có ở mức lấn 3, node DoLan bật nó.
+[node name="Tang4Dai" parent="." instance=ExtResource("23_tang4_dai")]
+visible = false
+
 ; Ngoài KhuNha để không bake; vật liệu không ánh sáng nên không cần đèn nào.
 [node name="ThanhPho" parent="." instance=ExtResource("17_thanh_pho")]
 
@@ -106,6 +112,15 @@ script = ExtResource("14_tieng_mua")
 
 [node name="AnKhu" type="Node" parent="."]
 script = ExtResource("20_an_khu")
+
+; Đổi tòa nhà theo mức lấn đầu mỗi đêm. Tiếng ở xa chỉ có từ mức 2.
+[node name="DoLan" type="Node" parent="."]
+script = ExtResource("22_do_lan")
+
+[node name="TiengXa" type="AudioStreamPlayer3D" parent="DoLan"]
+volume_db = -14.0
+unit_size = 6.0
+max_distance = 45.0
 
 [node name="Bench" type="Node" parent="."]
 script = ExtResource("5_bench")

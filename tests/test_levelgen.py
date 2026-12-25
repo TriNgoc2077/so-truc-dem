@@ -4,7 +4,7 @@ import re
 import unittest
 from unittest import mock
 
-from tools.levelgen import batch, build, dressing, glb_info, layout, tscn
+from tools.levelgen import batch, build, changes, dressing, glb_info, layout, tscn
 from tools.levelgen.layout import Box
 
 EPS = 1e-6
@@ -282,7 +282,8 @@ class LayoutTest(unittest.TestCase):
 
     def test_bake_only_boxes_are_never_drawn(self):
         plugs = [b for b in self.boxes if b.bake_only]
-        self.assertEqual([b.name for b in plugs], ["che_troi_nha_xe", "troi_gieng", "troi_gieng_lung"])
+        self.assertEqual([b.name for b in plugs], ["che_troi_nha_xe", "che_cua_404", "che_cua_504",
+                                                   "troi_gieng", "troi_gieng_lung"])
         made = {name: head for name, head in nodes(tscn.render("T", self.boxes))}
         for b in plugs:
             self.assertFalse(b.collide or b.visible)
@@ -415,7 +416,7 @@ class TscnTest(unittest.TestCase):
                    for name, head in nodes(s) if "collision_layer" in head["props"]}
         self.assertEqual(layered, {"chan": "2"})
         barriers = {b.name for b in boxes if b.name.startswith("chan_")}
-        self.assertEqual(len(barriers), 4 * (len(layout.FLOORS) + 1) + 1)
+        self.assertEqual(len(barriers), 4 * (len(layout.FLOORS) + 1) + 1 + len(changes.AJAR))
         self.assertEqual({name for name, head in nodes(s) if head["parent"] == "chan"},
                          barriers)
 

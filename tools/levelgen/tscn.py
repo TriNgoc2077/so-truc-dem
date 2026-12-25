@@ -55,12 +55,12 @@ def gate_nodes(gate, ext, sub):
     return made
 
 
-def render(root_name, boxes, area="", gates=()):
+def render(root_name, boxes, area="", gates=(), hides=True):
     """Mỗi cảnh: các mesh, rồi tối đa một thân `than` (lớp 1) và một `chan` (lớp 2).
 
     Khối có `batch` nằm trong khung_<khu>.glb, đặt ở node `Gop`; ở đây chỉ gắn vật liệu cho nó.
 
-    Vật che khuất nằm dưới `CheKhuat` (occlude.py).
+    Vật che khuất nằm dưới `CheKhuat` (occlude.py); cảnh có lúc bị ẩn thì `hides=False`, không có.
 
     Mỗi khối va chạm là một shape con mang tên khối; metadata `vat_lieu` để sau
     này biết người chơi đang giẫm lên mặt gì.
@@ -107,7 +107,7 @@ def render(root_name, boxes, area="", gates=()):
         if shapes:
             layer = ["collision_layer = 2"] if name == "chan" else []
             nodes += [node(name, "StaticBody3D", ".", *layer), *shapes]
-    shades, hiding = occlude.nodes(boxes)
+    shades, hiding = occlude.nodes(boxes) if hides else ([], [])
     sub += shades
     nodes += hiding
     used = {}

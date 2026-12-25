@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/generated/tang4_dai.tscn" id="1_khung"]
+[ext_resource type="PackedScene" path="res://assets/models/den_ong.glb" id="2_den_ong"]
+[ext_resource type="PackedScene" path="res://assets/models/gach_vo.glb" id="3_gach_vo"]
+
+[sub_resource type="StandardMaterial3D" id="ong_chet"]
+albedo_color = Color(0.560784, 0.568627, 0.541176, 1)
+metallic = 0.0
+roughness = 0.65
+
+; Đoạn nối thêm vào hành lang bắc tầng 4, chỉ có ở mức lấn 3 (src/world/encroachment.gd). Ở mức khác nó bị
+; ẩn trong main.tscn và mọi khối va chạm bị tắt; trong cảnh này thì luôn hiện, để bake được.
+[node name="Tang4Dai" type="Node3D"]
+
+[node name="Khung" parent="." instance=ExtResource("1_khung")]
+
+; Hai ống đèn: ống gần đã chết, ống ở cuối còn sáng yếu. Không có tiếng ù: node này ẩn thì tiếng vẫn kêu.
+[node name="OngGan" parent="." instance=ExtResource("2_den_ong")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 12.82, -6)
+
+[node name="ong_sang" parent="OngGan"]
+surface_material_override/0 = SubResource("ong_chet")
+
+[node name="OngCuoi" parent="." instance=ExtResource("2_den_ong")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 12.82, -6)
+
+[node name="ong_sang" parent="OngCuoi"]
+gi_mode = 0
+cast_shadow = 0
+
+[node name="SangCuoi" type="SpotLight3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.500011, 0.866019, 0, 0.866019, -0.500011, 11.1, 12.76, -5.7)
+light_color = Color(0.8, 1, 0.87, 1)
+light_energy = 1.5
+light_size = 0.35
+light_bake_mode = 1
+spot_range = 6.5
+spot_attenuation = 1.2
+spot_angle = 84.0
+
+[node name="GachVo" parent="." instance=ExtResource("3_gach_vo")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 9.7, 10.2, -4.55)
+
+; Bake riêng: node này chỉ thấy các node trong cảnh này. Cùng màu trời với KhuNha, vì từ mái căn 503 nhìn
+; xuống thấy mặt ngoài của đoạn này; ô hở phía hành lang có tấm dai_che bịt lúc bake.
+[node name="LightmapGI" type="LightmapGI" parent="."]
+quality = 1
+bounces = 3
+directional = true
+specular_intensity = 0.6
+max_texture_size = 4096
+environment_mode = 3
+environment_custom_color = Color(0.1, 0.1, 0.135, 1)
+environment_custom_energy = 1.0
+generate_probes_subdiv = 3
+
+[editable path="OngGan"]
+[editable path="OngCuoi"]

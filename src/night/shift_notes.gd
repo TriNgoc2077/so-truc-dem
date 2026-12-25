@@ -3,6 +3,7 @@ extends RefCounted
 ## Ghi chú nhận ca của từng đêm, đọc từ data/shift_notes.json (chữ lấy từ docs/noi-dung.md).
 
 const PATH := "res://data/shift_notes.json"
+const SIGNED := "Bảy."
 
 
 ## Ghi chú của đêm này; "" (và báo lỗi) nếu file thiếu, sai dạng hoặc không có đêm đó.
@@ -24,6 +25,25 @@ static func aside(night: int, path := PATH) -> String:
 		if line is String:
 			return line
 	return ""
+
+
+## Câu của Bảy về những thứ tòa nhà tự đổi ở mức lấn này, không phải sai lệch; "" ở mức 0.
+static func level_line(level: int, path := PATH) -> String:
+	var data: Variant = _load(path)
+	if data is Dictionary and data.get("levels") is Dictionary:
+		var line: Variant = data["levels"].get(str(level))
+		if line is String:
+			return line
+	return ""
+
+
+## Ghi chú có thêm `line`, đặt trước chữ ký.
+static func with_line(note: String, line: String) -> String:
+	if line == "":
+		return note
+	if not note.ends_with(SIGNED):
+		return (note + " " + line).strip_edges()
+	return note.trim_suffix(SIGNED) + line + " " + SIGNED
 
 
 static func _load(path: String) -> Variant:

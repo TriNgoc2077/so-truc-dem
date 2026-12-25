@@ -1,7 +1,7 @@
 """Sinh scenes/generated/*.tscn và lưới gộp assets/khung/*.glb. Chạy: python3 -m tools.levelgen.build"""
 from pathlib import Path
 
-from . import batch, dressing, layout, tscn, zones
+from . import batch, changes, dressing, layout, tscn, zones
 
 ROOT = Path(__file__).resolve().parents[2]
 SCENES = layout.AREAS               # khu (cũng là tên file) -> node gốc
@@ -23,6 +23,8 @@ def generate():
             made[f"{batch.FOLDER}/{name}"] = data
     for area, content in dressed.items():
         made[f"scenes/generated/do_{area}.tscn"] = dressing.render(content).encode()
+    made[f"scenes/generated/{changes.EXTENSION}.tscn"] = tscn.render(
+        changes.ROOT, changes.extension(), hides=False).encode()
     made[zones.SCENE] = zones.render().encode()
     return made
 

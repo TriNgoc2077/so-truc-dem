@@ -48,6 +48,7 @@ var _message_left := 0.0
 @onready var _desk: Area3D = $KhuNha/San/BanTruc/Vung
 @onready var _ui: CanvasLayer = $GiaoDien
 @onready var _cull: AreaCull = $AnKhu
+@onready var _encroachment: Encroachment = $DoLan
 @onready var _desk_note: Label3D = $KhuNha/San/BanTruc/GhiChu/Chu
 @onready var _time: Label = $GiaoDien/DongHo
 @onready var _count: Label = $GiaoDien/DemAnh
@@ -204,7 +205,8 @@ func _start_night() -> void:
 	var ids := _flow.active_ids()
 	_log = _flow.start_night()
 	_clock = ShiftClock.new(START_AREA)
-	_note = ShiftNotes.text(_flow.night)
+	var level := _run.level()
+	_note = ShiftNotes.with_line(ShiftNotes.text(_flow.night), ShiftNotes.level_line(level))
 	_note_shown = false
 	_aside = ShiftNotes.aside(_flow.night)
 	_desk_note.text = _note if _aside == "" else _note + "\n\n" + _aside
@@ -213,6 +215,8 @@ func _start_night() -> void:
 		anomaly.set_odd(anomaly.id in ids)
 	# Về chỗ xuất phát trước rồi mới đóng mở cổng: không ai đứng trong ô cổng đang đóng.
 	_player.respawn()
+	# Cũng sau khi đưa người về: đoạn hành lang dài thêm không đóng lại quanh ai.
+	_encroachment.set_level(level)
 	for gate: AreaGate in get_tree().get_nodes_in_group("area_gate"):
 		var state := AreaGate.night_state(_db.opens(gate.area), _flow.night)
 		gate.set_open(state["open"], state["quiet"])

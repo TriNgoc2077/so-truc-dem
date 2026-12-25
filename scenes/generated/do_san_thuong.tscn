@@ -241,7 +241,7 @@ gi_mode = 1
 gi_lightmap_texel_scale = 0.5
 
 [node name="cua_so_bac_5" parent="." instance=ExtResource("r11")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.1, 14.38, -6.2)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5, 14.38, -7.6)
 
 [node name="than" parent="cua_so_bac_5"]
 gi_mode = 1

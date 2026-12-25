@@ -45,6 +45,14 @@ Cả bốn căn nằm chồng lên nhau, cùng cửa giữa hành lang bắc.
 - **Đêm 4:** "Tầng 5 là nhà tôi, cứ vào. Trên sân thượng đồ của ai quên lấy. Bảy."
 - **Đêm 5:** "Ngoài hẻm có người đợi. Đừng nhìn vào phòng bảo vệ từ ngoài sân. Bảy." Nét chữ đêm này giống chữ của bạn.
 
+## Câu thêm theo mức lấn
+
+Từ mức lấn 1, ghi chú của đêm có thêm đúng một câu này, ngay trước chữ ký "Bảy."
+
+- **Mức 1:** "Đèn mờ đi thì kệ, khỏi chụp."
+- **Mức 2:** "Đèn mờ, cửa nào tự hé thì kệ, khỏi chụp."
+- **Mức 3:** "Đèn mờ, cửa hé, hành lang tầng 4 dài ra thì cũng kệ, khỏi chụp."
+
 ## Câu chữ trong sổ
 
 - Chốt sổ khi chưa chụp tấm nào: "Chưa có ảnh nào. Chốt sổ trống?"

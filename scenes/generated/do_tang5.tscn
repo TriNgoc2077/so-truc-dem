@@ -177,7 +177,13 @@ gi_mode = 1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 13.6, -6)
 
 [node name="than" parent="cua_504"]
-gi_mode = 1
+gi_mode = 2
+
+[node name="bong_cua_504" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.22, 0, 0, 0, 1, 0, 0, 0, 0.1475, 5, 13.604, -5.9625)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
 
 [node name="cua_505" parent="." instance=ExtResource("r1")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 13.6, 6)

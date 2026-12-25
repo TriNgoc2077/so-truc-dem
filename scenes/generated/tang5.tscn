@@ -1,9 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Material" path="res://assets/materials/gach_bong.tres" id="mat_gach_bong"]
+[ext_resource type="Material" path="res://assets/materials/go_cua.tres" id="mat_go_cua"]
 [ext_resource type="Material" path="res://assets/materials/sat_son.tres" id="mat_sat_son"]
 [ext_resource type="Material" path="res://assets/materials/tuong_voi.tres" id="mat_tuong_voi"]
 [ext_resource type="Material" path="res://assets/materials/xi_mang.tres" id="mat_xi_mang"]
+[ext_resource type="Material" path="res://assets/materials/xi_mang_uot.tres" id="mat_xi_mang_uot"]
 [ext_resource type="PackedScene" path="res://assets/khung/khung_tang5.glb" id="gop"]
 [ext_resource type="PackedScene" path="res://src/world/area_gate.tscn" id="cong"]
 [ext_resource type="PackedScene" path="res://assets/models/cong_xep_140.glb" id="cong_xep_140"]
@@ -92,7 +94,21 @@ size = Vector3(0.2, 3.4, 12)
 size = Vector3(6.75, 3.35, 0.2)
 
 [sub_resource type="BoxShape3D" id="shape_tuong_tang5_bac_phai"]
-size = Vector3(6.75, 3.35, 0.2)
+size = Vector3(4.1, 3.35, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_tang5_bac_goc"]
+size = Vector3(1.75, 3.35, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape_tuong_tang5_bac_tren_504"]
+size = Vector3(0.9, 1.25, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape_chan_cua_504"]
+size = Vector3(0.9, 2.1, 0.2)
+
+[sub_resource type="BoxMesh" id="mesh_che_cua_504"]
+material = ExtResource("mat_go_cua")
+add_uv2 = true
+size = Vector3(0.9, 2.1, 0.02)
 
 [sub_resource type="BoxShape3D" id="shape_tuong_tang5_bac_tren_cua"]
 size = Vector3(0.9, 1.25, 0.2)
@@ -252,16 +268,16 @@ size = Vector3(0.16, 3.36, 6.96)
 size = Vector3(6.71, 3.31, 0.16)
 
 [sub_resource type="BoxOccluder3D" id="che_13"]
-size = Vector3(6.71, 3.31, 0.16)
-
-[sub_resource type="BoxOccluder3D" id="che_14"]
 size = Vector3(6.36, 3.36, 0.16)
 
-[sub_resource type="BoxOccluder3D" id="che_15"]
+[sub_resource type="BoxOccluder3D" id="che_14"]
 size = Vector3(0.16, 6.16, 3.36)
 
-[sub_resource type="BoxOccluder3D" id="che_16"]
+[sub_resource type="BoxOccluder3D" id="che_15"]
 size = Vector3(2.76, 6.76, 0.16)
+
+[sub_resource type="BoxOccluder3D" id="che_16"]
+size = Vector3(14.36, 1.21, 0.16)
 
 [sub_resource type="BoxOccluder3D" id="che_17"]
 size = Vector3(0.16, 3.36, 4.66)
@@ -273,9 +289,12 @@ size = Vector3(0.16, 3.36, 4.46)
 size = Vector3(4.36, 0.16, 3.36)
 
 [sub_resource type="BoxOccluder3D" id="che_20"]
-size = Vector3(1.56, 0.16, 3.36)
+size = Vector3(4.06, 3.31, 0.16)
 
 [sub_resource type="BoxOccluder3D" id="che_21"]
+size = Vector3(1.56, 0.16, 3.36)
+
+[sub_resource type="BoxOccluder3D" id="che_22"]
 size = Vector3(1.36, 0.16, 2.96)
 
 [sub_resource type="BoxShape3D" id="shape_cong_san_thuong_Chan"]
@@ -290,6 +309,9 @@ size = Vector3(0.224, 2.1, 0.1)
 
 [node name="tuong_tang5_bac__tuong_voi" parent="Gop"]
 surface_material_override/0 = ExtResource("mat_tuong_voi")
+
+[node name="hoc_504__xi_mang_uot" parent="Gop"]
+surface_material_override/0 = ExtResource("mat_xi_mang_uot")
 
 [node name="tuong_tang5_dong__tuong_voi" parent="Gop"]
 surface_material_override/0 = ExtResource("mat_tuong_voi")
@@ -366,6 +388,12 @@ mesh = SubResource("mesh_tuong_tang5_nam")
 [node name="tuong_tang5_tay" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 15.3, 0)
 mesh = SubResource("mesh_tuong_tang5_tay")
+
+[node name="che_cua_504" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 14.65, -6.01)
+mesh = SubResource("mesh_che_cua_504")
+layers = 0
+cast_shadow = 0
 
 [node name="san_503" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.575, -9.6)
@@ -445,8 +473,18 @@ shape = SubResource("shape_tuong_tang5_bac_trai")
 metadata/vat_lieu = "tuong_voi"
 
 [node name="tuong_tang5_bac_phai" type="CollisionShape3D" parent="than"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.825, 15.275, -6.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 15.275, -6.1)
 shape = SubResource("shape_tuong_tang5_bac_phai")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="tuong_tang5_bac_goc" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.325, 15.275, -6.1)
+shape = SubResource("shape_tuong_tang5_bac_goc")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="tuong_tang5_bac_tren_504" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 16.325, -6.1)
+shape = SubResource("shape_tuong_tang5_bac_tren_504")
 metadata/vat_lieu = "tuong_voi"
 
 [node name="tuong_tang5_bac_tren_cua" type="CollisionShape3D" parent="than"]
@@ -587,6 +625,11 @@ metadata/vat_lieu = "tuong_voi"
 [node name="chan" type="StaticBody3D" parent="."]
 collision_layer = 2
 
+[node name="chan_cua_504" type="CollisionShape3D" parent="chan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 14.65, -6.1)
+shape = SubResource("shape_chan_cua_504")
+metadata/vat_lieu = "go_cua"
+
 [node name="chan_gieng_5_bac" type="CollisionShape3D" parent="chan"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.3, -4)
 shape = SubResource("shape_chan_gieng_5_bac")
@@ -663,19 +706,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.825, 15.275, -6.1)
 occluder = SubResource("che_12")
 
 [node name="che_13" type="OccluderInstance3D" parent="CheKhuat"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.825, 15.275, -6.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.3, -13.1)
 occluder = SubResource("che_13")
 
 [node name="che_14" type="OccluderInstance3D" parent="CheKhuat"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.3, -13.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 16.7, 0)
 occluder = SubResource("che_14")
 
 [node name="che_15" type="OccluderInstance3D" parent="CheKhuat"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 16.7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 14.7, 0)
 occluder = SubResource("che_15")
 
 [node name="che_16" type="OccluderInstance3D" parent="CheKhuat"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 14.7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.325, -6.1)
 occluder = SubResource("che_16")
 
 [node name="che_17" type="OccluderInstance3D" parent="CheKhuat"]
@@ -691,12 +734,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 19.7, 0)
 occluder = SubResource("che_19")
 
 [node name="che_20" type="OccluderInstance3D" parent="CheKhuat"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 15.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 15.275, -6.1)
 occluder = SubResource("che_20")
 
 [node name="che_21" type="OccluderInstance3D" parent="CheKhuat"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 11.8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 15.2, 0)
 occluder = SubResource("che_21")
+
+[node name="che_22" type="OccluderInstance3D" parent="CheKhuat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 11.8, 0)
+occluder = SubResource("che_22")
 
 [node name="cong_san_thuong" parent="." instance=ExtResource("cong")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.1, 13.6, 0.8)

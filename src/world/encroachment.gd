@@ -1,0 +1,111 @@
+class_name Encroachment
+extends Node
+## Tòa nhà lấn dần: đổi cảnh theo mức lấn 0 đến 3, đặt một lần ở đầu mỗi đêm. Mức sau gồm cả mức trước.
+##   1: tối hơn, nhạt màu, sương dày hơn, hai cây đèn chập chờn yếu đi hoặc tắt
+##   2: vài cửa đóng hé ra một khoảng tối, thỉnh thoảng có tiếng ở xa
+##   3: hành lang bắc tầng 4 dài thêm một đoạn về phía đông (scenes/areas/tang4_dai.tscn)
+##
+## Ánh sáng đã bake thì không tự tối đi được, nên mức 1 chỉnh ở Environment. Không thứ nào ở đây là
+## sai lệch: không ảnh đối chiếu nào chụp cánh cửa hay đầu hành lang này, và ghi chú của Bảy nói rõ.
+## tests/test_encroachment.py đọc các bảng dưới đây để soát độ sáng ở mọi điểm ngắm.
+
+const TOP := 3
+const AJAR := 2
+const LONGER := 3
+
+## Theo mức 0 đến 3. Phơi sáng và màu nhân vào giá trị trong main.tscn; sương là mật độ.
+const EXPOSURE: Array[float] = [1.0, 0.93, 0.88, 0.83]
+const SATURATION: Array[float] = [1.0, 0.82, 0.68, 0.55]
+const FOG: Array[float] = [0.012, 0.015, 0.018, 0.021]
+## Phần sáng còn lại của hai đèn chập chờn. Đèn tầng 2 có trong ảnh đối chiếu nên không tắt hẳn.
+const LAMP_FLOOR_2: Array[float] = [1.0, 0.7, 0.55, 0.45]
+const LAMP_GARAGE: Array[float] = [1.0, 0.0, 0.0, 0.0]
+
+## Cửa đóng -> khung có cánh hé thay cho nó. Phía sau là hốc tối thật (tools/levelgen/changes.py).
+const DOORS := {
+	^"../KhuNha/Tang4/Do/cua_404": ^"../KhuNha/Tang4/CuaHe404",
+	^"../KhuNha/Tang5/Do/cua_504": ^"../KhuNha/Tang5/CuaHe504",
+}
+## Mảng tường đông của hành lang bắc tầng 4, mở ra ở mức 3.
+const WALL_MESH := ^"../KhuNha/Tang4/Khung/tuong_mo_tang4"
+const WALL_SHAPE := ^"../KhuNha/Tang4/Khung/than/tuong_mo_tang4"
+const EXTENSION := ^"../Tang4Dai"
+## Trong đoạn dài thêm, kể cả ô tường mở ra; rộng hơn một chút mỗi phía.
+const EXTENSION_SPACE := AABB(Vector3(6.6, 9.9, -6.4), Vector3(6.2, 3.8, 2.8))
+
+## Tiếng ở xa: thưa, nhỏ, phát từ những chỗ không ai tới được.
+const QUIET_MIN := 45.0
+const QUIET_MAX := 110.0
+const FAR_SOUNDS: Array[AudioStream] = [
+	preload("res://assets/audio/cua_ken_xa.wav"), preload("res://assets/audio/dong_xa.wav"),
+]
+const FAR_POINTS: Array[Vector3] = [
+	Vector3(-10.0, 12.0, -9.0), Vector3(12.0, 15.5, 7.0), Vector3(-9.0, 15.0, 8.0), Vector3(5.0, 11.5, -9.0),
+]
+
+var level := 0
+
+var _rng := RandomNumberGenerator.new()
+var _wait := QUIET_MAX
+var _exposure := 1.0
+var _saturation := 1.0
+
+@onready var _air: Environment = ($"../MoiTruong" as WorldEnvironment).environment
+@onready var _lamp_floor_2: Flicker = $"../KhuNha/Tang2/DenChapChon"
+@onready var _lamp_garage: Flicker = $"../NhaXe/DenChapChon"
+@onready var _wall_mesh: Node3D = get_node(WALL_MESH)
+@onready var _wall_shape: CollisionShape3D = get_node(WALL_SHAPE)
+@onready var _extension: Node3D = get_node(EXTENSION)
+@onready var _far: AudioStreamPlayer3D = $TiengXa
+
+
+func _ready() -> void:
+	_rng.randomize()
+	_exposure = _air.tonemap_exposure
+	_saturation = _air.adjustment_saturation
+	set_level(0)
+
+
+func _process(delta: float) -> void:
+	_wait -= delta
+	if _wait > 0.0:
+		return
+	_wait = next_wait(_rng)
+	_far.global_position = FAR_POINTS[_rng.randi_range(0, FAR_POINTS.size() - 1)]
+	_far.stream = FAR_SOUNDS[_rng.randi_range(0, FAR_SOUNDS.size() - 1)]
+	_far.play()
+
+
+## Gọi lại bao nhiêu lần, lên hay xuống, kết quả chỉ tùy `to`. Gọi sau khi đã đưa người chơi về
+## chỗ xuất phát: đoạn hành lang mức 3 vừa hiện ra vừa có va chạm.
+func set_level(to: int) -> void:
+	level = clampi(to, 0, TOP)
+	_air.tonemap_exposure = _exposure * EXPOSURE[level]
+	_air.adjustment_enabled = level > 0
+	_air.adjustment_saturation = _saturation * SATURATION[level]
+	_air.fog_density = FOG[level]
+	_lamp_floor_2.strength = LAMP_FLOOR_2[level]
+	_lamp_garage.strength = LAMP_GARAGE[level]
+	for closed: NodePath in DOORS:
+		(get_node(closed) as Node3D).visible = level < AJAR
+		(get_node(DOORS[closed]) as Node3D).visible = level >= AJAR
+	_far.stop()
+	_wait = next_wait(_rng)
+	set_process(level >= AJAR)
+	_open_extension(level >= LONGER)
+
+
+func _open_extension(open: bool) -> void:
+	_wall_mesh.visible = not open
+	_wall_shape.set_deferred("disabled", open)
+	_extension.visible = open
+	for shape: Node in _extension.find_children("*", "CollisionShape3D", true, false):
+		shape.set_deferred("disabled", not open)
+
+
+static func next_wait(rng: RandomNumberGenerator) -> float:
+	return rng.randf_range(QUIET_MIN, QUIET_MAX)
+
+
+static func in_extension(at: Vector3) -> bool:
+	return EXTENSION_SPACE.has_point(at)

@@ -1,5 +1,6 @@
 """Bày đồ và đèn cho hai khu ngoài trời: sân thượng và con hẻm."""
 from ..propgen.houses import HOUSES, row
+from .changes import AJAR, RECESS_BACK
 from .geometry import ALLEY_END, ALLEY_X, APARTMENT_X, FLOOR_4, FLOOR_5, HALL_X, HALL_Z, LINING, WALL
 from .layout import ROOF
 from .pieces import EAST, NORTH, SOUTH, VANG_AM, WEST, XANH_HUYNH_QUANG, Dressing, Lamp, Note, Prop, bulb, whole
@@ -45,7 +46,7 @@ def roof():
         Prop("cua_so_dong_5", "cua_so", (out, FLOOR_5 + 0.78, -9.4), WEST, detail=0.5),
         Prop("chuong_cop_bac", "chuong_cop", (-5.1, FLOOR_5 + 0.3, -HALL_Z - WALL), SOUTH, detail=0.4),
         Prop("cua_so_bac_4", "cua_so", (-5.1, FLOOR_4 + 0.78, -HALL_Z - WALL), SOUTH, detail=0.5),
-        Prop("cua_so_bac_5", "cua_so", (5.1, FLOOR_5 + 0.78, -HALL_Z - WALL), SOUTH, detail=0.5),
+        Prop("cua_so_bac_5", "cua_so", (AJAR[504], FLOOR_5 + 0.78, RECESS_BACK), SOUTH, detail=0.5),
     ]
     return Dressing("DoSanThuong", props, [door[0]], [door[1]])
 

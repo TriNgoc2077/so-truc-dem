@@ -18,7 +18,7 @@ Chọn một cách:
 - Repo **riêng tư** của bạn: đẩy nhánh `hoan-thien` lên, rồi ở nhà clone và chuyển sang nhánh đó.
 
 **Đã bake ở nhà rồi thì đừng chép đè** bản mới từ máy làm việc lên thư mục đó: `main.tscn` đã bake sẽ mất. Cũng **đừng
-`git pull` trong thư mục đã bake**: Git báo xung đột ở `main.tscn`, `nha_xe.tscn` và `hem.tscn`, hoặc trộn khung nhà mới với ánh sáng
+`git pull` trong thư mục đã bake**: Git báo xung đột ở `main.tscn`, `nha_xe.tscn`, `hem.tscn` và `tang4_dai.tscn`, hoặc trộn khung nhà mới với ánh sáng
 cũ. Chép hay clone bản mới vào một thư mục khác.
 
 ## 3. Chạy
@@ -78,6 +78,7 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | E | đứng cạnh bàn trực trong phòng bảo vệ: mở sổ để chốt |
 | F4 | (chỉ để thử) đổi mọi sai lệch giữa bình thường và lạ |
 | F5 | (chỉ để thử) mở mọi cổng khu cho tới khi sang đêm mới |
+| F6 | (chỉ để thử) chuyển mức lấn 0, 1, 2, 3 rồi về 0, cho tới khi sang đêm mới |
 | F3 | hiện FPS và VRAM |
 | Esc | đang mở sổ: đóng sổ; đang chơi: nhả chuột; ở trang kết quả: không làm gì |
 | Chuột trái sau khi Esc hay Alt+Tab | giữ chuột lại |
@@ -146,8 +147,8 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 82`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 91`. Không thấy dòng này, hoặc số khác 91, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 85`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 96`. Không thấy dòng này, hoặc số khác 96, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 14`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
       (số 1 đến 5), xe phủ bạt ở ô số 7, cửa 304 cùng tấm thảm, chậu cây cạnh cửa 306, trần tầng 4, hai ghế nhỏ trong căn 403,
@@ -178,10 +179,10 @@ Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ả
 - [ ] Ở góc tường và chỗ hai khối giáp nhau, bề mặt chạy liền, không có đường cắt ngang hoa văn.
 - [ ] Ván cửa chạy dọc, không nằm ngang.
 
-### Bake ánh sáng (ba cảnh, làm sau khi chạy xong lệnh kiểm tra lần đầu)
+### Bake ánh sáng (bốn cảnh, làm sau khi chạy xong lệnh kiểm tra lần đầu)
 
 **Bản bake của mốc 1 không dùng được nữa**: khung nhà, đồ và đèn đã đổi. Nếu chép `main.lmbake` hay `main*.exr` cũ sang
-thì xóa đi. Đây là bản đã xong mốc 2, nên **bản bake lần này là bản để giữ**: bake đủ cả ba cảnh dưới đây, rồi mang kết quả
+thì xóa đi. Đây là bản đã xong mốc 2, nên **bản bake lần này là bản để giữ**: bake đủ cả bốn cảnh dưới đây, rồi mang kết quả
 về máy làm việc (mục 8).
 
 Bake là để Godot tính sẵn ánh sáng và bóng rồi ghi vào file. Ước chừng vài phút tới nửa giờ trên GTX 1650 (chưa đo).
@@ -199,8 +200,8 @@ Bake là để Godot tính sẵn ánh sáng và bóng rồi ghi vào file. Ướ
    Copy-Item ket-qua.txt ket-qua-truoc-bake.txt
    ```
 
-**Bake ba lần, ở ba cảnh khác nhau.** Lần một là toà nhà kể cả sân thượng (`main.tscn`), lần hai là nhà xe (`nha_xe.tscn`), lần ba là
-con hẻm (`hem.tscn`). Mỗi cảnh có đúng một node LightmapGI, và nó chỉ bake phần của mình. Thiếu lần nào thì khu đó vẫn như chưa bake.
+**Bake bốn lần, ở bốn cảnh khác nhau.** Lần một là toà nhà kể cả sân thượng (`main.tscn`), lần hai là nhà xe (`nha_xe.tscn`), lần ba là
+con hẻm (`hem.tscn`), lần bốn là đoạn hành lang tầng 4 dài thêm (`tang4_dai.tscn`). Mỗi cảnh có đúng một node LightmapGI, và nó chỉ bake phần của mình. Thiếu lần nào thì khu đó vẫn như chưa bake.
 
 **Lần một, toà nhà:**
 
@@ -227,12 +228,16 @@ con hẻm (`hem.tscn`). Mỗi cảnh có đúng một node LightmapGI, và nó c
 9. Đóng Godot. Chạy lại lệnh kiểm tra ở mục 3: các ảnh đối chiếu và số `BENCH` lần này mới là số dùng được.
    Rồi đi dạo lại bằng `-Choi` và chụp đúng những chỗ đã chụp ở trên để so.
 
-Bake tạo `main.lmbake` và ảnh `main*.exr` trong `src\main\`, `nha_xe.lmbake`, `hem.lmbake` và ảnh `nha_xe*.exr`, `hem*.exr` trong `scenes\areas\`, và sửa
-`main.tscn`, `nha_xe.tscn`, `hem.tscn`: giữ lại hết, và mang cả
+9. Cũng trong `scenes`, `areas`, bấm đúp **`tang4_dai.tscn`**. Khung **Scene**: bấm vào **LightmapGI** (mục cuối cùng trong `Tang4Dai`),
+   rồi **Bake Lightmaps**. Để nguyên tên `tang4_dai.lmbake` trong `scenes/areas`, bấm **Save**, chờ xong, **Ctrl+S**. Đoạn này nhỏ nên nhanh.
+   Trong `main.tscn` nó bị ẩn sẵn (chỉ hiện ở mức lấn 3): để nguyên như vậy.
+
+Bake tạo `main.lmbake` và ảnh `main*.exr` trong `src\main\`, `nha_xe.lmbake`, `hem.lmbake`, `tang4_dai.lmbake` và ảnh `nha_xe*.exr`, `hem*.exr`, `tang4_dai*.exr` trong `scenes\areas\`, và sửa
+`main.tscn`, `nha_xe.tscn`, `hem.tscn`, `tang4_dai.tscn`: giữ lại hết, và mang cả
 thư mục dự án về máy làm việc (mục 8).
 Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 
-- [ ] Bake xong thật khi có **đủ ba điều**: có file `src\main\main.lmbake` (lần hai: `scenes\areas\nha_xe.lmbake`, lần ba: `scenes\areas\hem.lmbake`); không có hộp thoại cảnh báo nào hiện ra; và
+- [ ] Bake xong thật khi có **đủ ba điều**: có file `src\main\main.lmbake` (lần hai: `scenes\areas\nha_xe.lmbake`, lần ba: `scenes\areas\hem.lmbake`, lần bốn: `scenes\areas\tang4_dai.lmbake`); không có hộp thoại cảnh báo nào hiện ra; và
       dòng `Done baking lightmaps in ...` **cuối cùng** trong khung Output ghi thời gian khác 0. Riêng dòng này chưa nói
       lên gì: Godot in nó cả khi hỏng, và in một dòng gần 0 giây ngay lúc mới hỏi chỗ lưu (bỏ qua dòng đầu đó).
       Có cảnh báo thì chụp lại, gửi kèm. Xong thì ghi lại thời gian của dòng cuối.
@@ -387,6 +392,25 @@ sang chỗ khác nếu muốn giữ lượt đang chơi.
       bấm một tấm thì hiện lớn kèm "Đêm N, tấm M". Đi được tới nút trong trang bằng mũi tên và Enter. Thư mục `album` có
       `demN_M.jpg`. Thoát game, mở lại: ảnh vẫn còn. Khi có trên 12 tấm, nút "Trước", "Sau" lật trang và không khựng lâu.
 
+### Tòa nhà lấn dần (F6)
+
+Từ đêm 2 trở đi, bỏ sót hay chụp nhầm nhiều thì đầu đêm sau tòa nhà đổi, và ghi chú của Bảy có thêm **đúng một câu** nói rõ là khỏi chụp.
+Muốn xem ngay: vào chơi, bấm **F5** mở cổng, rồi bấm **F6** để lên từng mức (cửa sổ dòng lệnh in `DEBUG mức lấn: N`). F6 không đổi ghi chú.
+
+- [ ] **Mức 1:** cả tòa nhà tối hơn, nhạt màu, sương dày hơn một chút. Đèn chập chờn góc tầng 2 yếu đi, đèn chập chờn giữa nhà xe tắt hẳn và
+      im tiếng ù. Tắt đèn pin vẫn nhìn ra đường đi và đồ vật. Sang mức kế mà không thấy khác gì, hoặc tối tới mức không đọc được biển số
+      phòng: ghi lại, số chỉnh nằm ở đầu `src\world\encroachment.gd`.
+- [ ] **Mức 2:** cửa **404** và **504** (hành lang bắc, gần cầu thang) hé vào trong, khe hở là một khoảng tối; rọi đèn pin vào thì thấy vách
+      hốc, không thấy trời hay phòng khác, và không chui vào được. Đứng yên một hai phút thì nghe tiếng bản lề kẹt hoặc tiếng động trầm ở
+      xa: nhỏ, không giật mình. To quá hoặc không nghe thấy gì thì ghi lại.
+- [ ] **Mức 3:** đầu phía đông của hành lang bắc tầng 4 (cạnh cửa 404) không còn tường, dài thêm 5 m, cuối có một ống đèn. Đi vào hết đoạn rồi
+      quay ra: không vấp, không khựng ở chỗ nối, không lọt xuống. Chỗ nối không có vạch đen hay vạch sáng.
+- [ ] Từ mái căn 503 cúi qua tường chắn phía đông: thấy mặt ngoài của đoạn đó như một khối tường, không đen kịt và không sáng bừng.
+- [ ] Đang **đứng trong đoạn dài thêm** mà bấm F6 về mức 0: bạn được đưa về phòng bảo vệ, không kẹt trong tường. Lên lại: tường đã liền như cũ,
+      mảng tường ấy liền màu với phần bên cạnh, cửa 404 và 504 đóng kín, đèn và màu trở lại y như đầu.
+- [ ] Ở mức 3, chụp cửa hé và đoạn hành lang: dòng `PHOTO ids=[]`. Nhìn chúng, bạn có tưởng là sai lệch phải chụp không, dù đã đọc ghi chú?
+- [ ] Bật F3 ở mức 3, đứng ở hành lang bắc tầng 4 nhìn vào đoạn mới: FPS so với mức 0.
+
 ### Một lượt chơi trọn (đừng bấm F4)
 
 F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới. Làm phần này trước phần "Chụp ảnh".
@@ -536,7 +560,7 @@ Nếu là Intel thì số đo vô nghĩa: làm bước chọn card ở đầu m�
 
 Đọc số `BENCH` của lần chạy **sau khi bake**. Đích là **60 FPS** ở 1080p và dưới 3 GB VRAM. Số trước bake nằm trong
 `ket-qua-truoc-bake.txt`. Đích cho từng dòng `BENCH_KHU` cũng là `avg_fps` từ 60 trở lên; `low1_fps` thấp hơn nhiều nghĩa là có khựng.
-Ba bản bake ước lượng chiếm thêm dưới 300 MB VRAM: tăng quá 600 MB so với trước bake thì ghi lại.
+Bốn bản bake ước lượng chiếm thêm dưới 300 MB VRAM: tăng quá 600 MB so với trước bake thì ghi lại.
 
 ### Nếu dưới 60 FPS
 
@@ -576,6 +600,7 @@ Trong bản chép phải có:
 - `src\main\main.tscn` đã bake, `src\main\main.lmbake`, các ảnh `src\main\main*.exr` và file `main*.exr.import`;
 - `scenes\areas\nha_xe.tscn` đã bake, `nha_xe.lmbake`, các ảnh `nha_xe*.exr` và file `.exr.import` cạnh nó;
 - `scenes\areas\hem.tscn` đã bake, `hem.lmbake`, các ảnh `hem*.exr` và file `.exr.import` cạnh nó;
+- `scenes\areas\tang4_dai.tscn` đã bake, `tang4_dai.lmbake`, các ảnh `tang4_dai*.exr` và file `.exr.import` cạnh nó;
 - các file `assets\models\*.unwrap_cache` và `assets\khung\*.unwrap_cache`;
 - 14 ảnh `assets\reference\*.jpg` và file `.jpg.import` đi kèm;
 - các file `*.gd.uid` Godot tạo cạnh mỗi script, các file `.import` và `project.godot` (Godot có thể đã ghi lại);

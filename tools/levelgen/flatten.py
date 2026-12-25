@@ -6,6 +6,7 @@ các file cảnh mà Godot sẽ mở, không phải dữ liệu của bộ sinh.
 import posixpath
 import re
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from pathlib import Path
 
 from ..check import project_check
@@ -245,4 +246,65 @@ def with_odd(items, *ids):
                 if item.kind == "CollisionShape3D":
                     props = props | {"disabled": "false" if on else "true"}
                 made[path] = replace(item, shown=shown, props=props)
+    return made
+
+
+# --- Mức lấn ------------------------------------------------------------------------------
+
+EXTENSION = "tang4_dai"             # không thuộc AREAS: building() là khu nhà ở mức 0
+
+
+@lru_cache(maxsize=None)
+def encroachment():
+    """Các bảng và đường dẫn trong src/world/encroachment.gd."""
+    text = (ROOT / "src/world/encroachment.gd").read_text(encoding="utf-8")
+    made = {name: [float(v) for v in row.split(",")]
+            for name, row in re.findall(r"^const (\w+): Array\[float\] = \[(.*)\]$", text, re.M)}
+    made |= {name: int(value) for name, value in re.findall(r"^const (\w+) := (\d+)$", text, re.M)}
+    areas = {f"KhuNha/{node}" if area not in ("nha_xe", "hem") else node: area for area, node in AREAS.items()}
+
+    def place(path):
+        """../KhuNha/Tang4/x -> tang4/x"""
+        path = path.removeprefix("../")
+        node = next(n for n in areas if path.startswith(n + "/"))
+        return areas[node] + path[len(node):]
+    made["doors"] = {place(a): place(b) for a, b in re.findall(r'^\t\^"(.+?)": \^"(.+?)",$', text, re.M)}
+    for key in ("WALL_MESH", "WALL_SHAPE"):
+        made[key] = place(re.search(rf'^const {key} := \^"(.+)"$', text, re.M).group(1))
+    made["lamps"] = {place(path): made[table] for path, table in (
+        (re.search(rf'^@onready var {var}: Flicker = \$"(.+)"$', text, re.M).group(1), table)
+        for var, table in (("_lamp_floor_2", "LAMP_FLOOR_2"), ("_lamp_garage", "LAMP_GARAGE")))}
+    return made
+
+
+def extension():
+    """Đoạn hành lang nối thêm, đứng ngay ở toạ độ của khu nhà."""
+    made = {}
+    for path, item in scene(ROOT / "scenes" / "areas" / f"{EXTENSION}.tscn").items():
+        item.path = f"{EXTENSION}/{path}"
+        made[item.path] = item
+    return made
+
+
+def at_level(items, level):
+    """Bản sao của building() sau Encroachment.set_level(level)."""
+    known, made = encroachment(), dict(items)
+
+    def show(root, on):
+        found = under(made, root)
+        assert found, root
+        for path, item in found.items():
+            made[path] = replace(item, shown=on)
+    for closed, ajar in known["doors"].items():
+        show(closed, level < known["AJAR"])
+        show(ajar, level >= known["AJAR"])
+    for root, strength in known["lamps"].items():
+        lamp = made[f"{root}/Sang"]
+        energy = lamp.number("light_energy", 1) * strength[level]
+        made[lamp.path] = replace(lamp, props=lamp.props | {"light_energy": str(energy)}, shown=energy > 0)
+    if level >= known["LONGER"]:
+        show(known["WALL_MESH"], False)
+        wall = made[known["WALL_SHAPE"]]
+        made[wall.path] = replace(wall, props=wall.props | {"disabled": "true"})
+        made |= extension()
     return made

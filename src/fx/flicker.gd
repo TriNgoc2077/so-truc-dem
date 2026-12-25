@@ -13,6 +13,14 @@ const MAX_DIPS := 5
 const SPEED := 22.0
 const SILENT := 0.03
 
+## Phần sáng còn lại của cả cây đèn (0 đến 1), do Encroachment đặt theo mức lấn; nhịp chớp không đổi.
+## 0 là hỏng hẳn: tắt đèn, tắt ống, im tiếng ù.
+var strength := 1.0:
+	set(value):
+		strength = clampf(value, 0.0, 1.0)
+		if is_node_ready():
+			_apply(_level)
+
 var _rng := RandomNumberGenerator.new()
 ## Các đoạn sắp tới: x là mức sáng (0 đến 1), y là số giây.
 var _plan: Array[Vector2] = []
@@ -37,6 +45,7 @@ func _ready() -> void:
 	_material = _tube.get_active_material(0).duplicate() as BaseMaterial3D
 	_tube.set_surface_override_material(0, _material)
 	_glow = _material.emission_energy_multiplier
+	_apply(_level)
 
 
 func _process(delta: float) -> void:
@@ -72,6 +81,9 @@ static func make_plan(rng: RandomNumberGenerator) -> Array[Vector2]:
 
 func _apply(level: float) -> void:
 	_level = level
-	_light.light_energy = _energy * level
-	_material.emission_energy_multiplier = _glow * level
-	_hum.volume_db = _volume + linear_to_db(maxf(level, SILENT))
+	var power := level * strength
+	_light.visible = strength > 0.0
+	_light.light_energy = _energy * power
+	_material.emission_energy_multiplier = _glow * power
+	_hum.stream_paused = strength <= 0.0
+	_hum.volume_db = _volume + linear_to_db(maxf(power, SILENT))

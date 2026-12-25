@@ -6,6 +6,7 @@ python3 -m tools.levelgen.preview /tmp hanh_lang   -> bản nhỏ của vài gó
 python3 -m tools.levelgen.preview /tmp hanh_lang --chua-bake
 python3 -m tools.levelgen.preview /tmp hanh_lang --nho   -> ảnh 320 x 180, vẽ nhanh hơn
 python3 -m tools.levelgen.preview /tmp mieu --lech=mieu_lua_xanh   -> /tmp/mieu_lech.png, các sai lệch đó đang bật
+python3 -m tools.levelgen.preview /tmp t4_noi_dai --muc=3 --nho    -> /tmp/t4_noi_dai_muc3.png, tòa nhà ở mức lấn đó
 
 Đọc các cảnh trong scenes/areas, dùng công thức đèn của Godot và bóng đổ của các khối
 hộp. KHÔNG phải hình của Godot: thiếu bóng của chi tiết nhỏ, phản chiếu, vết loang.
@@ -21,7 +22,7 @@ from pathlib import Path
 from ..assetgen.textures import png
 from ..propgen import preview as models
 from ..workers import workers
-from . import flatten, layout, light
+from . import changes, flatten, layout, light
 
 FORK = multiprocessing.get_context("fork")
 OUT = flatten.ROOT / "docs" / "xem-truoc"
@@ -97,6 +98,12 @@ VIEWS = {
     "nguoi_truc": ((4.6, 1.6, 2.4), (5.1, 1.2, 7.8), 45),
     "nguoi_truc_gan": ((4.7, 1.6, 5.4), (5.12, 1.1, 7.8), 60),
     "cay_bang": ((3.4, 1.6, 2.4), (-3.4, 2.4, -2.6), 75),
+    # mức lấn, xem bằng --muc=N
+    "t4_noi_dai": ((3.2, 11.8, -4.9), (12.0, 11.3, -5.1), 70),
+    "t4_noi_trong": ((11.0, 11.8, -4.8), (4.0, 11.4, -5.2), 75),
+    "cua_he_404": ((4.0, 11.8, -4.4), (5.0, 11.2, -6.4), 65),
+    "cua_he_504": ((6.4, 15.2, -4.3), (5.1, 14.5, -6.4), 65),
+    "mai_nhin_dong": ((2.65, 18.6, -9.0), (9.5, 12.8, -5.2), 75),
     "mat_truoc": ((-0.8, 1.6, 17.5), (0.6, 7.2, 6.2), 80),
 }
 # {tên file trong docs/xem-truoc: góc nhìn}
@@ -105,7 +112,7 @@ SHOWN = {"tang2_hanh_lang": "hanh_lang", "tang2_can_203": "can_203",
          "tang3_hanh_lang": "t3_nam", "tang4_hanh_lang": "t4_nam", "tang5_can_503": "t5_can",
          "gieng_troi_nhin_len": "gieng_len",
          "san_thuong_nhin_ra": "mai_ngam", "san_thuong": "mai_goc", "hem": "hem_giua", "mat_truoc": "hem_ve"}
-FOG, FOG_DENSITY = (0.0045, 0.0070, 0.0152), 0.012
+FOG = (0.0045, 0.0070, 0.0152)
 WET = ("xi_mang_uot", "nhua_duong")
 ROUGH = {"nhua_duong": 0.3, "gach_bong": 0.42, "xi_mang_uot": 0.24, "sat_son": 0.55, "go_cua": 0.6}
 
@@ -356,13 +363,18 @@ class Volume:
 def gather(job):
     seed, p = job
     rng = random.Random(seed)
-    bake = STATE["bakes"][light.block_at(p)]
+    bake = STATE["bakes"][home_of(p)]
     return [bake.indirect(p, n, 40, rng) for n in SIDES]
 
 
 # --- Vẽ ---------------------------------------------------------------------------------
 
 STATE = {}
+
+
+def home_of(p):
+    """Khối bake của mặt nhìn thấy ở p, kể cả đoạn hành lang chỉ có ở mức lấn 3."""
+    return changes.ROOT if changes.ROOT in STATE["bakes"] and light.in_extension(p) else light.block_at(p)
 
 
 def noise(a, b):
@@ -477,7 +489,7 @@ def lit(p, n, made):
     """Ánh sáng khuếch tán tới một điểm."""
     total = [0.0, 0.0, 0.0]
     spark = []
-    block = light.block_at(tuple(a + 0.03 * b for a, b in zip(p, n)))
+    block = home_of(tuple(a + 0.03 * b for a, b in zip(p, n)))
     for lamp, near, home in STATE["lamps"]:
         if STATE["baked"] and lamp.baked and home != block:
             continue                        # đèn đã bake của khối kia không còn chiếu lúc chơi
@@ -542,7 +554,7 @@ def paint(ray, z, found, shade):
                 shine = heaven(bounce)
             colour = [a + mirror * b for a, b in zip(colour, shine)]
         colour = [v * shade for v in colour]
-    haze = 1 - math.exp(-z * FOG_DENSITY)
+    haze = 1 - math.exp(-z * STATE["air"][2])
     return tuple(a + (b - a) * haze for a, b in zip(colour, FOG))
 
 
@@ -569,11 +581,15 @@ def blur(field, w, h, r):
     return field
 
 
-def prepare(baked=True, odd=()):
+def prepare(baked=True, odd=(), level=0, eyes=()):
     """Đọc cảnh và dò ánh sáng gián tiếp một lần, dùng chung cho mọi góc nhìn."""
-    items = flatten.with_odd(flatten.building(), *odd)
+    still = flatten.building()                          # khu nhà lúc bake: mức 0
+    items = flatten.at_level(flatten.with_odd(still, *odd), level)
+    known = flatten.encroachment()
     ambient, _ = light.settings()
-    STATE.update(baked=baked, ambient=ambient, sky=night_sky(), skies=light.skies(),
+    STATE.update(baked=baked, ambient=ambient, sky=night_sky(),
+                 skies=light.skies() | {changes.ROOT: light.extension_sky()}, bakes={},
+                 air=[known[k][level] for k in ("EXPOSURE", "SATURATION", "FOG")],
                  triangles=triangles(items | flatten.backdrop()))
     STATE["tiles"] = {}
     for tile in light.ALBEDO:
@@ -586,6 +602,8 @@ def prepare(baked=True, odd=()):
                                             flatten.link(props["albedo_texture"], parts).path).read_bytes())
         STATE["tiles"][tile] = (*image, (scale[0], scale[1], tint))
     bakes = light.bakes(items)
+    if level >= known["LONGER"]:
+        bakes[changes.ROOT] = light.extension_bake()
     STATE.update(bakes=bakes, walls=[box for bake in bakes.values() for box in bake.boxes])
     # bóng: mọi hộp của khung nhà kể cả lan can, và hộp chắn của đồ vật
     casters = []
@@ -604,9 +622,11 @@ def prepare(baked=True, odd=()):
             casters.append((*flatten.bounds(item), owner.rstrip("_123") if owner[-2:] in ("_2", "_3") else owner))
     STATE["lamps"] = [(lamp, [c for c in casters if all(
         c[0][k] - lamp.reach < lamp.at[k] < c[1][k] + lamp.reach for k in range(3))],
-        layout.block_of(lamp.name.partition("/")[0]))
+        changes.ROOT if lamp.name.startswith(flatten.EXTENSION) else layout.block_of(lamp.name.partition("/")[0]))
         for lamp in light.lights(items)]
-    volumes = [Volume(room) for room in rooms()]
+    more = [((7.05, 10.2, -6), (12.2, 13.4, -4))] if level >= known["LONGER"] else []
+    gap = lambda room, eye: math.dist(eye, [min(max(a, v), b) for a, v, b in zip(room[0], eye, room[1])])
+    volumes = [Volume(room) for room in more + rooms() if not eyes or min(gap(room, eye) for eye in eyes) < 3]
     with FORK.Pool(workers()) as pool:
         if baked:
             jobs = [(n, p) for n, p in enumerate(p for v in volumes for p in v.points())]
@@ -643,8 +663,11 @@ def draw(name, width, height, fine=1):
         halo.append([0.35 * a + 0.35 * b for a, b in zip(soft, wide)])
     out = bytearray()
     for i, pixel in enumerate(image):
-        for k in range(3):
-            v = min(1.0, filmic(pixel[k] + halo[k][i]))
+        exposure, saturation, _ = STATE["air"]
+        tone = [min(1.0, filmic((pixel[k] + halo[k][i]) * exposure)) for k in range(3)]
+        grey = sum(tone) / 3
+        for v in tone:
+            v = grey + (v - grey) * saturation
             out.append(round(255 * (v * 12.92 if v < 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055)))
     return png(width, height, 3, bytes(out))
 
@@ -653,8 +676,13 @@ def main(arguments):
     odd = [ident for a in arguments if a.startswith("--lech=") for ident in a[7:].split(",")]
     if odd and all(a.startswith("--") for a in arguments):
         raise SystemExit("--lech chỉ vẽ vào thư mục riêng, không vào docs/xem-truoc")
-    prepare("--chua-bake" not in arguments, odd)
+    level = next((int(a[6:]) for a in arguments if a.startswith("--muc=")), 0)
+    if level and all(a.startswith("--") for a in arguments):
+        raise SystemExit("--muc chỉ vẽ vào thư mục riêng, không vào docs/xem-truoc")
     names = [a for a in arguments if not a.startswith("--")]
+    # bản nhỏ của vài góc: chỉ dò ánh sáng ở các phòng quanh mắt; phòng xa hơn vẽ như giữa trời
+    eyes = [VIEWS[name][0] for name in names[1:]] if "--nho" in arguments and "--anh" not in arguments else ()
+    prepare("--chua-bake" not in arguments, odd, level, eyes)
     shown = {file: name for file, name in SHOWN.items() if "--anh" not in arguments or file in names}
     if "--anh" in arguments:
         names = []
@@ -662,7 +690,7 @@ def main(arguments):
         folder = Path(names.pop(0))
         for name in names or VIEWS:
             size = (320, 180) if "--nho" in arguments else (640, 360)
-            (folder / f"{name}{'_lech' if odd else ''}.png").write_bytes(draw(name, *size))
+            (folder / f"{name}{'_lech' if odd else ''}{f'_muc{level}' if level else ''}.png").write_bytes(draw(name, *size))
         return
     for file, name in shown.items():
         path = OUT / f"{file}.png"
