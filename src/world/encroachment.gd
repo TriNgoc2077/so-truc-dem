@@ -9,7 +9,7 @@ extends Node
 ## sai lệch: không ảnh đối chiếu nào chụp cánh cửa hay đầu hành lang này, và ghi chú của Bảy nói rõ.
 ##
 ## Đây là chỗ duy nhất đổi Environment lúc chơi, nên trời sáng ở hai kết thúc (`set_dawn`) cũng nằm ở đây.
-## tests/test_encroachment.py và test_ending.py đọc các bảng dưới đây để soát độ sáng ở mọi điểm ngắm.
+## tests/test_encroachment_light.py và test_ending.py đọc các bảng dưới đây để soát độ sáng ở mọi điểm ngắm.
 
 const TOP := 3
 const AJAR := 2
@@ -37,9 +37,18 @@ const DAWN_AMBIENT_ENERGY := 0.6
 
 ## Cửa đóng -> khung có cánh hé thay cho nó. Phía sau là hốc tối thật (tools/levelgen/changes.py).
 const DOORS := {
-	^"../KhuNha/Tang4/Do/cua_404": ^"../KhuNha/Tang4/CuaHe404",
-	^"../KhuNha/Tang5/Do/cua_504": ^"../KhuNha/Tang5/CuaHe504",
+	^"../KhuNha/Tang4/Do/cua_404": ^"../KhuNha/Tang4/Do/CuaHe404",
+	^"../KhuNha/Tang5/Do/cua_504": ^"../KhuNha/Tang5/Do/CuaHe504",
 }
+## Bóng giả dưới chân hai cánh đóng: cánh hé không còn đứng ở đó.
+const DOOR_SHADOWS: Array[NodePath] = [
+	^"../KhuNha/Tang4/Do/bong_cua_404", ^"../KhuNha/Tang5/Do/bong_cua_504",
+]
+## Các ReflectionProbe thấy những thứ đổi theo mức.
+const PROBES: Array[NodePath] = [
+	^"../KhuNha/Tang2/PhanChieuBac", ^"../KhuNha/Tang4/PhanChieuBac", ^"../KhuNha/Tang5/PhanChieuBac",
+	^"../NhaXe/PhanChieu",
+]
 ## Mảng tường đông của hành lang bắc tầng 4, mở ra ở mức 3.
 const WALL_MESH := ^"../KhuNha/Tang4/Khung/tuong_mo_tang4"
 const WALL_SHAPE := ^"../KhuNha/Tang4/Khung/than/tuong_mo_tang4"
@@ -63,6 +72,8 @@ var dawn := 0.0
 
 var _rng := RandomNumberGenerator.new()
 var _wait := QUIET_MAX
+## Lần chụp lại sau dời probe về phía nào, mét.
+var _nudge := 0.001
 ## Các giá trị trong main.tscn, đọc một lần lúc đầu.
 var _exposure := 1.0
 var _saturation := 1.0
@@ -106,6 +117,7 @@ func _process(delta: float) -> void:
 ## Gọi lại bao nhiêu lần, lên hay xuống, kết quả chỉ tùy `to`. Gọi sau khi đã đưa người chơi về
 ## chỗ xuất phát: đoạn hành lang mức 3 vừa hiện ra vừa có va chạm. Trời thì về lại đêm.
 func set_level(to: int) -> void:
+	var before := level
 	level = clampi(to, 0, TOP)
 	set_dawn(0.0)
 	_lamp_floor_2.strength = LAMP_FLOOR_2[level]
@@ -113,10 +125,14 @@ func set_level(to: int) -> void:
 	for closed: NodePath in DOORS:
 		(get_node(closed) as Node3D).visible = level < AJAR
 		(get_node(DOORS[closed]) as Node3D).visible = level >= AJAR
+	for shadow: NodePath in DOOR_SHADOWS:
+		(get_node(shadow) as Node3D).visible = level < AJAR
 	_far.stop()
 	_wait = next_wait(_rng)
 	set_process(level >= AJAR)
 	_open_extension(level >= LONGER)
+	if level != before:
+		_recapture()
 
 
 ## Trời sáng tới đâu, 0 đến 1, trên nền của mức lấn đang có.
@@ -139,6 +155,14 @@ func _open_extension(open: bool) -> void:
 	_extension.visible = open
 	for shape: Node in _extension.find_children("*", "CollisionShape3D", true, false):
 		shape.set_deferred("disabled", not open)
+
+
+## Probe chỉ chụp một lần, và chụp lại khi nó đổi chỗ: dời 1 mm, lần sau dời về. Đầu đêm người chơi ở
+## phòng bảo vệ và AreaCull đang hiện mọi khu, nên ảnh mới có đủ mọi thứ.
+func _recapture() -> void:
+	for path: NodePath in PROBES:
+		(get_node(path) as ReflectionProbe).position.y += _nudge
+	_nudge = -_nudge
 
 
 static func next_wait(rng: RandomNumberGenerator) -> float:

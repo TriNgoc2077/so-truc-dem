@@ -181,6 +181,8 @@ def hall():
         [tube("sang_tret_bac", NORTH, -2.9, TUBE_HIGH, 2.6, -21, color=LANH),
          tube("sang_tret_tay", WEST, 2.2, TUBE_HIGH, 1.5, -22, color=LANH),
          Lamp("hat_hop_thu", (-4.6, 2.3, -4.7), LANH, 0.45, 3.6, 1.0, size=0.3),       # để đọc được tên
+         # ánh ống đèn bắc loang tới cửa thang máy: đủ thấy mặt bảng nút ở mọi mức lấn, vẫn là khúc tối của dãy bắc
+         Lamp("hat_thang_may", (1.9, 2.35, -4.6), LANH, 0.16, 3.2, 1.0, size=0.3),
          Lamp("hat_thang", (6.0, 2.45, -4.6), LANH, 0.35, 5.0, 1.0, size=0.3)],
         door_signs(1),
         [Note("chu_tap_hoa", "TẠP HÓA CÔ BA", (-4.7, 2.64, HALL_Z - 0.0585), SOUTH, 0.26, "f0e6c4"),

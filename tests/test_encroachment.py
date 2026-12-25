@@ -1,5 +1,7 @@
 """Tòa nhà ở bốn mức lấn (src/world/encroachment.gd): đi lại được, đủ sáng, không gì giống một sai lệch.
 
+Độ sáng ở test_encroachment_light.py, để hai phần chạy song song.
+
 flatten.at_level() dựng cảnh đúng như Encroachment.set_level(): các bảng số đọc thẳng từ script đó.
 """
 import itertools
@@ -8,14 +10,13 @@ import math
 import random
 import re
 import unittest
+from functools import lru_cache
 
-from tests.test_anomaly_scene import STANDS, blockers, eye_of, in_frame, photos, solids as walls
+from tests.test_anomaly_scene import blockers, in_frame, photos, solids as walls
 from tests.test_walk import CELL, Player, Solid, spawn
-from tools.levelgen import changes, flatten, glb_info, layout, light
-from tools.propgen import preview as models
+from tools.levelgen import changes, flatten, layout, light
 
 ROOT = flatten.ROOT
-DARK = 0.03                             # cùng ngưỡng với test_dressing: tối hơn thì không nhìn ra vật
 BASE = layout.base_of(changes.STOREY)
 TOP_Y = BASE + layout.STOREY
 END_X = layout.HALL_X + layout.WALL + changes.LENGTH
@@ -24,11 +25,27 @@ DOORS = {n: ((x - layout.DOOR_WIDTH / 2, layout.base_of(n // 100), -layout.HALL_
          for n, x in changes.AJAR.items()}
 
 
+def blocks(items):
+    """(tên, chỗ đứng, cỡ) của các khối chặn người khi mọi cổng đang mở."""
+    return tuple(
+        (path, item.frame, flatten.size_of(item.props["@shape"])) for path, item in items.items()
+        if item.kind == "CollisionShape3D" and not any(k in path for k in ("/Vung/", "/TrongNha/"))
+        and item.props.get("disabled") != "true" and not path.endswith("/Than/Chan"))
+
+
 def body(items):
-    """Khối chặn người khi mọi cổng đang mở."""
-    return [Solid(path, item.frame, flatten.size_of(item.props["@shape"])) for path, item in items.items()
-            if item.kind == "CollisionShape3D" and not any(k in path for k in ("/Vung/", "/TrongNha/"))
-            and item.props.get("disabled") != "true" and not path.endswith("/Than/Chan")]
+    return [Solid(*row) for row in blocks(items)]
+
+
+@lru_cache(maxsize=None)
+def paths(solid):
+    x, _, z = spawn()[9:]
+    return Player([Solid(*row) for row in solid]).explore(x, 0, z)
+
+
+def explore(items):
+    """(chỗ đi tới được, chỗ hụt chân) từ chỗ xuất phát. Hai mức có đúng một bộ khối chắn thì chỉ đi một lần."""
+    return paths(blocks(items))
 
 
 def corners(low, high, count=5):
@@ -70,60 +87,13 @@ class EncroachmentTest(unittest.TestCase):
                 self.assertGreater(min(strength), 0.3, (root, shot))
         self.assertEqual([k for k, v in self.known["lamps"].items() if min(v) == 0], ["nha_xe/DenChapChon"])
 
-    # --- Độ sáng ---
-
-    def seen_light(self, received, far, level):
-        """Độ sáng tới mắt: sau phơi sáng và phần sương che mất ở khoảng cách này."""
-        return max(received) * self.known["EXPOSURE"][level] * math.exp(-far * self.known["FOG"][level])
-
-    def test_every_aim_point_is_bright_enough_at_every_level(self):
-        bakes, found = light.bakes(self.items), flatten.anomalies(self.items)
-        self.assertEqual((len(found), set(found)), (20, set(STANDS)))
-        glowing = set()
-        for ident, own in found.items():
-            p, eye = self.items[own.target].frame[9:], eye_of(ident, own.area)
-            far = math.dist(p, eye)
-            n = tuple((b - a) / far for a, b in zip(p, eye))
-            bake = bakes[layout.block_of(own.area)]         # đã bake nên giống nhau ở mọi mức
-            baked = [a + b for a, b in zip(bake.direct(p, n), bake.indirect(p, n, 1200, random.Random(5)))]
-            for level in range(4):
-                live = [l for l in light.lights(self.levels[level]) if not l.baked and l.name.startswith(own.area + "/")]
-                got = self.seen_light([v + sum(l.reaches(p, n)[0] * l.color[k] for l in live)
-                                       for k, v in enumerate(baked)], far, level)
-                if got <= DARK:             # vật nằm chỗ tối thì chính nó phải tự sáng hơn ngưỡng
-                    self.assertGreater(self.seen_light(self.glow_of(own.odd), far, level), 10 * DARK, (ident, level, got))
-                    glowing.add(ident)
-        self.assertEqual(glowing, {"thang_may_tang_6"})     # nút số 6 đang sáng
-
-    def glow_of(self, root):
-        """Màu tự phát sáng mạnh nhất (tuyến tính, đã nhân độ mạnh) của các mặt .glb dưới node này."""
-        best = (0.0, 0.0, 0.0)
-        for source in {i.source for i in flatten.under(self.items, root).values() if i.kind == "glb"}:
-            for *_, raw in models.load(glb_info.path_of(source))[0]:
-                power = raw.get("extensions", {}).get("KHR_materials_emissive_strength", {}).get("emissiveStrength", 1)
-                best = max(best, tuple(v * power for v in raw.get("emissiveFactor", (0, 0, 0))), key=max)
-        return best
-
-    def test_the_longer_hall_is_dim_but_not_black(self):
-        bake, rng = light.extension_bake(), random.Random(3)
-        near = light.bakes(self.items)["KhuNha"]
-        spot, up = lambda x: (x, BASE + 0.013, -5.0), (0, 1, 0)
-        value = lambda own, x: self.seen_light([a + b for a, b in zip(
-            own.direct(spot(x), up), own.indirect(spot(x), up, 1200, rng))], 3.0, 3)
-        inside = [value(bake, x) for x in (7.4, 8.5, 9.7, 11.0, 12.0)]
-        self.assertGreater(min(inside), DARK)
-        self.assertLess(max(inside), 1.0)
-        self.assertTrue(0.3 < inside[0] / value(near, 6.7) < 3, (inside[0], value(near, 6.7)))     # không thấy vạch ở ô mở
-        self.assertFalse([l for l in light.lights(flatten.extension()) if not l.baked])
-
     # --- Đi lại ---
 
     def test_every_level_is_walkable_without_a_gap(self):
-        x, _, z = spawn()[9:]
         far = (round((END_X - 0.5) / CELL), round(-5 / CELL))
         before = None
         for level, items in enumerate(self.levels):
-            seen, falls = Player(body(items)).explore(x, 0, z)
+            seen, falls = explore(items)
             self.assertEqual(falls, [], level)
             inside = {(i, j) for (i, j), feet in seen.items() for y in feet
                       if i * CELL > layout.HALL_X and j * CELL < -layout.WELL_Z and abs(y - BASE) < 0.5}
@@ -177,6 +147,7 @@ class EncroachmentTest(unittest.TestCase):
             for level, items in enumerate(self.levels):
                 shown = [any(i.shown for i in flatten.under(items, root).values()) for root in (closed, ajar)]
                 self.assertEqual(shown, [level < 2, level >= 2], (closed, level))
+            self.assertTrue(ajar.partition("/")[2].startswith("Do/"))   # AreaCull ẩn cả Do
             for root in (closed, ajar):             # có lúc ẩn thì không được để lại bóng trong lightmap
                 parts = [i for i in flatten.under(self.items, root).values() if i.kind == "glb"]
                 self.assertTrue(parts and all(i.props["gi_mode"] == "2" for i in parts), root)
@@ -193,6 +164,17 @@ class EncroachmentTest(unittest.TestCase):
                     far, box, _ = light.hit([b for b in solid if b[1][2] - b[0][2] > 0.03], eye, [v / size for v in way])
                     self.assertTrue(-layout.HALL_Z - layout.WALL - changes.RECESS_DEEP - changes.SHELL - 0.01 <= box[0][2]
                                     and far < 6, (number, eye, box))
+
+    def test_closed_door_shadows_go_with_their_doors(self):
+        want = {re.sub("cua_", "bong_cua_", closed) for closed in self.known["doors"]}
+        self.assertEqual(set(self.known["DOOR_SHADOWS"]), want)
+        for path in want:
+            self.assertEqual([items[path].shown for items in self.levels], [True, True, False, False], path)
+
+    def test_probes_that_see_a_change_are_taken_again(self):
+        self.assertEqual({self.items[path].kind for path in self.known["PROBES"]}, {"ReflectionProbe"})
+        areas = {path.partition("/")[0] for path in (*self.known["doors"], *self.known["lamps"], self.known["WALL_MESH"])}
+        self.assertEqual({path.partition("/")[0] for path in self.known["PROBES"]}, areas)
 
     def test_the_longer_hall_is_hidden_from_the_yard_alley_and_roof(self):
         """Từ sân nhỏ, hẻm, mái chính: không tia nào tới được mặt ngoài của nó. Chỉ cúi qua tường chắn mái
@@ -278,8 +260,7 @@ class EncroachmentTest(unittest.TestCase):
         points = [tuple(map(float, p.split(","))) for p in
                   re.findall(r"Vector3\(([^)]*)\)", self.script.partition("const FAR_POINTS")[2].partition("]\n\n")[0])]
         self.assertGreaterEqual(len(points), 3)
-        x, _, z = spawn()[9:]
-        seen, _ = Player(body(self.levels[3])).explore(x, 0, z)
+        seen, _ = explore(self.levels[3])
         for p in points:
             near = min(math.dist(p, (i * CELL, y + 1.6, j * CELL)) for (i, j), feet in seen.items() for y in feet)
             self.assertGreater(near, 1.5, p)

@@ -6,7 +6,8 @@ import re
 import unittest
 
 from tests.test_anomaly_scene import blockers, solids
-from tests.test_encroachment import DARK, body
+from tests.test_encroachment import body
+from tests.test_encroachment_light import DARK
 from tests.test_walk import CELL, Player, gate_solids, spawn
 from tools.levelgen import flatten, layout, light, lower
 from tools.propgen import street

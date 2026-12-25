@@ -85,5 +85,9 @@ func _apply(level: float) -> void:
 	_light.visible = strength > 0.0
 	_light.light_energy = _energy * power
 	_material.emission_energy_multiplier = _glow * power
-	_hum.stream_paused = strength <= 0.0
+	# Dừng hẳn chứ không stream_paused: tạm dừng một tiếng autoplay chưa kịp phát thì có thể không ăn.
+	if strength <= 0.0:
+		_hum.stop()
+	elif not _hum.playing:
+		_hum.play()
 	_hum.volume_db = _volume + linear_to_db(maxf(power, SILENT))

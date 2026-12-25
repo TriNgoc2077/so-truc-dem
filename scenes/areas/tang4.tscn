@@ -266,24 +266,24 @@ mesh = SubResource("mesh_o")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, -0.05, 0)
 
 ; Từ mức lấn 2 (src/world/encroachment.gd) khung này hiện thay cho Do/cua_404: cánh hé vào hốc tối.
-; Không phải sai lệch. Có lúc ẩn nên không bake.
-[node name="CuaHe404" type="Node3D" parent="."]
+; Không phải sai lệch. Có lúc ẩn nên không bake. Nằm trong Do để AreaCull ẩn nó cùng cả khu.
+[node name="CuaHe404" type="Node3D" parent="Do"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 10.2, -6.215)
 visible = false
 
-[node name="KhungCua" parent="CuaHe404" instance=ExtResource("khung_cua")]
+[node name="KhungCua" parent="Do/CuaHe404" instance=ExtResource("khung_cua")]
 
-[node name="than" parent="CuaHe404/KhungCua"]
+[node name="than" parent="Do/CuaHe404/KhungCua"]
 gi_mode = 2
 
-[node name="Canh" parent="CuaHe404" instance=ExtResource("canh_cua")]
+[node name="Canh" parent="Do/CuaHe404" instance=ExtResource("canh_cua")]
 transform = Transform3D(-0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, -0.819152, 0.385, 0, -0.047)
 
-[node name="than" parent="CuaHe404/Canh"]
+[node name="than" parent="Do/CuaHe404/Canh"]
 gi_mode = 2
 
-[editable path="CuaHe404/KhungCua"]
-[editable path="CuaHe404/Canh"]
+[editable path="Do/CuaHe404/KhungCua"]
+[editable path="Do/CuaHe404/Canh"]
 [editable path="ghe_quay_tuong/Thuong/Ghe1"]
 [editable path="ghe_quay_tuong/Thuong/Ghe2"]
 [editable path="ghe_quay_tuong/Lech/Ghe1"]

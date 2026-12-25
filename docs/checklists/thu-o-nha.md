@@ -412,6 +412,11 @@ Muốn xem ngay: vào chơi, bấm **F5** mở cổng, rồi bấm **F6** để 
 - [ ] Đang **đứng trong đoạn dài thêm** mà bấm F6 về mức 0: bạn được đưa về phòng bảo vệ, không kẹt trong tường. Lên lại: tường đã liền như cũ,
       mảng tường ấy liền màu với phần bên cạnh, cửa 404 và 504 đóng kín, đèn và màu trở lại y như đầu.
 - [ ] Ở mức 3, chụp cửa hé và đoạn hành lang: dòng `PHOTO ids=[]`. Nhìn chúng, bạn có tưởng là sai lệch phải chụp không, dù đã đọc ghi chú?
+- [ ] **Sau khi bake, ở mức 0:** cửa 404 so với 405 đến 407, và 504 so với 506, 507: cùng độ sáng, cùng màu gỗ, bóng dưới chân giống nhau. Hai cửa
+      này không bake (để còn hé ra được); lệch hẳn thì chụp cả hai bên gửi lại.
+- [ ] Bóng phản chiếu trên sàn gạch hành lang bắc tầng 4: chơi sang đêm mới có mức lấn khác (hoặc F6 lúc đứng ở phòng bảo vệ) rồi lên xem, sàn trước cửa
+      404 không còn soi hình cánh cửa đóng, và ở mức 3 phản chiếu không gãy khúc ngay chỗ nối vào đoạn mới.
+- [ ] Mức 3, xem vết ố trên trần hành lang bắc tầng 4 (`dau_chan_tran`): đây là chỗ có ít ánh sáng dư nhất, vẫn phải thấy được khi tắt đèn pin.
 - [ ] Bật F3 ở mức 3, đứng ở hành lang bắc tầng 4 nhìn vào đoạn mới: FPS so với mức 0.
 
 ### Một lượt chơi trọn (đừng bấm F4)

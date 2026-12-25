@@ -270,6 +270,9 @@ def encroachment():
         node = next(n for n in areas if path.startswith(n + "/"))
         return areas[node] + path[len(node):]
     made["doors"] = {place(a): place(b) for a, b in re.findall(r'^\t\^"(.+?)": \^"(.+?)",$', text, re.M)}
+    for key in ("DOOR_SHADOWS", "PROBES"):
+        rows = re.search(rf"^const {key}: Array\[NodePath\] = \[(.*?)^\]$", text, re.M | re.S).group(1)
+        made[key] = [place(path) for path in re.findall(r'\^"(.+?)"', rows)]
     for key in ("WALL_MESH", "WALL_SHAPE"):
         made[key] = place(re.search(rf'^const {key} := \^"(.+)"$', text, re.M).group(1))
     made["lamps"] = {place(path): made[table] for path, table in (
@@ -312,6 +315,8 @@ def at_level(items, level):
     for closed, ajar in known["doors"].items():
         show(closed, level < known["AJAR"])
         show(ajar, level >= known["AJAR"])
+    for shadow in known["DOOR_SHADOWS"]:
+        show(shadow, level < known["AJAR"])
     for root, strength in known["lamps"].items():
         lamp = made[f"{root}/Sang"]
         energy = lamp.number("light_energy", 1) * strength[level]
