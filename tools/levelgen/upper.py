@@ -278,7 +278,7 @@ def floor_5():
         # 503, chú Bảy: ảnh toà nhà dán kín hai mảng tường, bàn trực y như bàn của bạn dưới sân
         Prop("anh_dong", "tuong_anh", (APARTMENT_X, f + 1.17, DESK_503[2]), EAST),
         Prop("anh_sau", "tuong_anh", (0.12, f + 0.95, APARTMENT_Z), NORTH),
-        Prop("ban_truc_503", "ban_truc", DESK_503, EAST, solid=(((-0.6, 0.6), (0, 0.775), (-0.3, 0.3)),)),
+        Prop("ban_truc_503", "ban_truc_bay", DESK_503, EAST, solid=(((-0.6, 0.6), (0, 0.775), (-0.3, 0.3)),)),
         Prop("ghe_truc_503", "ghe_go", (2.10, f, -9.62), 97, solid=whole("ghe_go"),
              under=("ban_truc_503",)),
         # sổ mở ở đêm thứ năm; vạch đếm và bức vẽ gỡ từ 403 trên đầu giường; áo treo sau cánh cửa, quay ra mới thấy

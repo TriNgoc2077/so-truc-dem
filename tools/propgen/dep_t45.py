@@ -157,7 +157,7 @@ def boat(length, colour, stripe):
 
 
 def thau_thuyen():
-    """Thau nhôm hứng chỗ dột, bốn chiếc thuyền gấp bằng giấy vở. Một chiếc trắng hơn hẳn: mới gấp."""
+    """Thau nhôm hứng chỗ dột, bốn chiếc thuyền gấp bằng giấy vở."""
     out, level = Mesh(), 0.072
     basin = dyed(lathe([(0, 0), (0.150, 0), (0.160, 0.006), (0.205, 0.108), (0.222, 0.112), (0.222, 0.117), (0.202, 0.115),
                         (0.156, 0.012), (0, 0.010)], 32), "8d9290")
@@ -167,7 +167,7 @@ def thau_thuyen():
                                      (0.045, -0.075, 100, 0.13, "c4bda4")):
         shapes.append(boat(size, colour, "d6d0ba").turn("y", turn).move(x, level - 0.010, z))
     out.add("than", DO_VAT, *shapes)
-    out.add("than", DO_VAT, boat(0.13, "ddd8c6", "ebe7d8").turn("y", 80).move(-0.12, 0.0, -0.05)
+    out.add("than", DO_VAT, boat(0.13, "c2bca3", "d6d0ba").turn("y", 80).move(-0.12, 0.0, -0.05)
             .move(0, level - 0.006, 0))
     return out
 
@@ -221,13 +221,13 @@ def tranh_be_na():
             lit = (i, j) == (1, 3)
             house.append(sheet(-0.052 + 0.040 * i, -0.028 + 0.040 * i, -0.108 + 0.039 * j, -0.084 + 0.039 * j, z + LAYER,
                                "f0c02c" if lit else "46586a"))
-    stools = paper(0.29, 0.21)                                      # hai đứa trên hai ghế nhỏ quay vào nhau
-    for x, body, skin in ((-0.065, "c0392f", "c99b78"), (0.065, "4d7ea6", "c99b78")):
+    stools = paper(0.29, 0.21)                                      # Na và chú Bảy đội nón, trên hai ghế nhỏ quay vào nhau
+    for x, body, high, cap in ((-0.065, "c0392f", 0.108, None), (0.065, "3d587c", 0.158, "3d587c")):
         side = -1 if x < 0 else 1
         stools += [line([(x + side * 0.030, -0.015), (x + side * 0.030, -0.085)], 0.005, z, "8a5a34"),
                    line([(x - side * 0.022, -0.050), (x - side * 0.022, -0.085)], 0.005, z, "8a5a34"),
                    line([(x - side * 0.026, -0.050), (x + side * 0.032, -0.050)], 0.006, z, "8a5a34"),
-                   *person(x, -0.066, 0.115, body, skin)]
+                   *person(x, -0.066, high, body, cap=cap)]
     stools.append(line([(-0.125, -0.086), (0.125, -0.086)], 0.004, z, "6d6a62"))
     rain = paper(0.29, 0.21)                                        # mưa, nước ngập, thuyền giấy
     rain += [line([(-0.13 + 0.026 * k, -0.045 + 0.008 * (k % 2)) for k in range(11)], 0.007, z, "3f73a0"),
@@ -420,6 +420,14 @@ def goc_ao_bay():
     return done(made, wall=True)
 
 
+def ban_truc_bay():
+    """Bàn y như bàn trực dưới sân, bỏ quyển sổ đóng: trên bàn chú Bảy chỉ có một quyển, đang mở (so_ca_bay)."""
+    from .props import ban_truc             # props.py nhập file này
+    out = ban_truc()
+    del out.parts["so_truc"]
+    return out
+
+
 def so_ca_bay():
     """Sổ của chú Bảy mở trên bàn: năm đêm đầu có chữ, đêm năm dở dòng, còn lại là dòng kẻ trống. Năm viên pin
     điện thoại đánh số xếp hàng ở mép trong. Toạ độ theo ban_truc, `done` dời về giữa (SO_BAY ở upper.py)."""
@@ -526,5 +534,5 @@ def choi_xo_t5():
 
 
 ALL = {f.__name__: f for f in (
-    cap_di_hoc, thau_thuyen, tranh_be_na, day_tivi, dong_ho_dien_t4, vua_rot, hoa_sat, goc_ao_bay, so_ca_bay,
+    cap_di_hoc, thau_thuyen, tranh_be_na, day_tivi, dong_ho_dien_t4, vua_rot, hoa_sat, goc_ao_bay, ban_truc_bay, so_ca_bay,
     dau_giuong_bay, choi_xo_t5)}

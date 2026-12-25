@@ -26,7 +26,7 @@ ON_WALL = ("gia_rua_mat", "lich_ngay_17", "dong_ho_dien_tang", "tranh_tre_con",
 ON_FLOOR = ("gau_ghim", "xe_dap_dung", "ke_giay",
             "cua_go", "chuong_cop", "ban_tho", "dep", "chau_cay", "ban_tron", "ghe_nhua", "ghe_go",
             "ghe_phu_khan", "tham_chan", "khung_cua", "canh_cua",
-            "van_cua", "gach_vo", "ma_no_canh", "may_khau", "ban_truc", "cua_cuon", "cua_thang_may",
+            "van_cua", "gach_vo", "ma_no_canh", "may_khau", "ban_truc", "ban_truc_bay", "cua_cuon", "cua_thang_may",
             "xe_may", "xe_may_phu_bat", "lop_xe", "bon_nuoc", "ghe_xep", "xe_hu_tieu", "ghe_ao_mua", "ong_cong",
             "gian_phoi", "cot_den", "mieu",
             "vuon_thung_xop", "chuong_bo_cau", "ton_gach", "hoa_giay", "chong_ghe")
@@ -605,7 +605,7 @@ class DressingTest(unittest.TestCase):
         # Đèn nằm trong lưới được bake thì chính lưới đó che mất nó.
         baked = [(p, box) for p, i in self.items.items()
                  if i.kind in ("glb", "MeshInstance3D") and i.shown and i.props.get("gi_mode", "1") == "1"
-                 and i.source not in ("chuong_cop", "ban_truc", "ban_tho", "cot_den")   # chụp đèn che từ trên
+                 and i.source not in ("chuong_cop", "ban_truc", "ban_truc_bay", "ban_tho", "cot_den")   # chụp đèn che từ trên
                  for box in (pieces(i) if i.source in WIDE else
                              (flatten.shell_boxes(i) or (0, [flatten.bounds(i)]))[1])]
         for path, item in self.items.items():

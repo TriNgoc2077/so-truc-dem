@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/khung_cua.glb" id="r9"]
 [ext_resource type="PackedScene" path="res://assets/models/canh_cua.glb" id="r10"]
 [ext_resource type="PackedScene" path="res://assets/models/tuong_anh.glb" id="r11"]
-[ext_resource type="PackedScene" path="res://assets/models/ban_truc.glb" id="r12"]
+[ext_resource type="PackedScene" path="res://assets/models/ban_truc_bay.glb" id="r12"]
 [ext_resource type="PackedScene" path="res://assets/models/so_ca_bay.glb" id="r13"]
 [ext_resource type="PackedScene" path="res://assets/models/dau_giuong_bay.glb" id="r14"]
 [ext_resource type="PackedScene" path="res://assets/models/goc_ao_bay.glb" id="r15"]
@@ -420,9 +420,6 @@ gi_mode = 1
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.68, 13.6, -9.5)
 
 [node name="than" parent="ban_truc_503"]
-gi_mode = 1
-
-[node name="so_truc" parent="ban_truc_503"]
 gi_mode = 1
 
 [node name="den_ban" parent="ban_truc_503"]
