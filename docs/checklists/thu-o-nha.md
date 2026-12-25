@@ -86,6 +86,7 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | Alt+F4 | thoát (game tự lưu; giữa ca thì lần sau chơi lại từ đầu ca đó) |
 
 Ở trang kết quả sau khi chốt, Tab và Esc không làm gì: chỉ nút "Đêm tiếp theo" (bấm chuột, hoặc Enter, Space) sang đêm kế.
+Sau đêm 5 nút đó ghi "Đợi trời sáng" và dẫn tới kết thúc.
 
 ## 5. Bạn sẽ thấy gì
 
@@ -128,7 +129,9 @@ Có tiếng mưa quanh giếng trời, đèn ù khi lại gần, quạt trần t
 
 Game mở đầu bằng **ca làm quen** (không có gì sai). Chốt sổ xong thì sang **đêm 1** (bốn sai lệch: ba ở
 tầng 2, một ở nhà xe), **đêm 2** (hai ở sân, hai ở tầng 3), **đêm 3** (một ở tầng trệt, ba ở tầng 4), **đêm 4**
-(hai ở tầng 5, hai ở sân thượng) và **đêm 5** (hai ở hẻm, hai ở sân). Đủ hai mươi sai lệch. Chốt đêm 5 xong thì (chưa có kết thúc) quay lại ca làm quen với lượt mới.
+(hai ở tầng 5, hai ở sân thượng) và **đêm 5** (hai ở hẻm, hai ở sân). Đủ hai mươi sai lệch. Chốt đêm 5 xong thì trời sáng, và là một trong **hai kết thúc**:
+bỏ sót và báo nhầm ít thì "Rời ca" (tòa nhà bình thường trở lại, đi ra cổng hẻm là hết), nhiều thì "Ở lại". Hết thì hiện tên game,
+số sai lệch đã tìm được trên 20, nút "Ca mới" và "Thoát".
 Game **tự lưu** khi chốt sổ và khi đóng cửa sổ; mở lại thì vào đầu đêm đang dở. Thoát giữa ca thì lần sau chơi lại từ đầu ca
 đó và ảnh đang chụp mất; game nói trước điều này lúc vào đêm và khi nhả chuột. Ảnh đánh dấu "Album" được cất khi chốt sổ,
 xem ở trang "Album" trong sổ (tối đa 200 tấm), lượt chơi mới không xoá.
@@ -147,8 +150,8 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 85`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 96`. Không thấy dòng này, hoặc số khác 96, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 90`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 107`. Không thấy dòng này, hoặc số khác 107, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 14`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
       (số 1 đến 5), xe phủ bạt ở ô số 7, cửa 304 cùng tấm thảm, chậu cây cạnh cửa 306, trần tầng 4, hai ghế nhỏ trong căn 403,
@@ -294,7 +297,7 @@ lại từ ca làm quen, mở lại, chưa bấm F5, sau đó mới làm phần 
 - [ ] **Đêm 1:** hiện "Đêm nay mở thêm: Nhà xe" và nghe tiếng sắt kéo từ phía tây. Cổng nhà xe đã xếp gọn về một bên, đi qua
       được. Mở sổ: dòng đó ở chân trang.
 - [ ] **Đêm 2 đến 5** (chốt liên tiếp ở bàn trực): mỗi đêm chỉ cổng mới mở của đêm đó có tiếng sắt kéo (đêm 4 là
-      cổng tầng 5 và sân thượng). Chốt đêm 5 xong quay lại ca làm quen: các cổng đóng lại, không tiếng.
+      cổng tầng 5 và sân thượng). Chơi hết kết thúc rồi bấm "Ca mới": về ca làm quen, các cổng đóng lại, không tiếng.
 - [ ] Đang đứng **trong nhà xe** mở sổ thì không chốt được, nên không ai bị nhốt sau cổng. Chốt ở bàn trực xong bạn luôn
       về phòng bảo vệ.
 - [ ] Bấm F5: mọi cổng mở. Phần sắt xếp lại nhìn có ra một xấp song sắt không, hay bẹp dúm khó coi.
@@ -345,7 +348,7 @@ lại từ ca làm quen, mở lại, chưa bấm F5, sau đó mới làm phần 
 
 ### Đồ vật
 
-72 món nằm trong `assets\models\`; xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
+73 món nằm trong `assets\models\`; xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
 Muốn xem riêng: mở dự án bằng Godot, bấm đúp một file `.glb` trong khung FileSystem.
 
 - [ ] Bước nhập tài nguyên không có dòng lỗi nào nhắc tới `assets/models` hay `assets/khung`.
@@ -460,7 +463,7 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json` và `luu.js
 - [ ] Đêm 5: chụp người đó từ sân qua kính thì `PHOTO` có `bong_nguoi_ban_truc`; chụp cái ghế khi đứng trong phòng thì không.
 - [ ] Đêm 5: rọi đèn pin vào xe hủ tiếu: xe không có bóng, còn ghế nhựa quanh đó có. Hơi nồi vẫn bốc như thường.
 - [ ] Đêm 5: góc tây bắc sân chỉ còn nền lành và miếu, đi qua chỗ cũ của cây không vướng gì vô hình.
-- [ ] Chốt đêm 5, về ca làm quen: cả hai mươi chỗ bình thường, bốn chỗ của đêm 4 cũng đã bình thường từ đêm 5.
+- [ ] Bốn chỗ của đêm 4 đã bình thường từ đêm 5. Chốt đêm 5, bấm "Đợi trời sáng": cả hai mươi chỗ bình thường.
 
 **Ghi chú và đồng hồ** (mở lại game)
 
@@ -484,6 +487,51 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json` và `luu.js
 - [ ] Trong sổ chỉ dùng bàn phím (mũi tên, Enter) vẫn chọn được ảnh và bấm được nút.
 - [ ] Đổi tên thư mục `assets\reference` rồi mở game: trang "Lúc bình thường" ghi "Chưa có ảnh khu này",
       không lỗi. Đổi tên lại sau khi thử.
+
+### Hai kết thúc
+
+Không cần chơi cả lượt: đóng game, chép thư mục lưu ra chỗ khác nếu muốn giữ, mở `luu.json` bằng Notepad, thay hết bằng một trong hai
+dòng dưới đây rồi lưu (không để Notepad thêm `.txt`), mở lại game. Vào thẳng lúc trời bắt đầu sáng. Muốn thử lại thì thay lại dòng đó.
+
+**Rời ca**
+
+```json
+{"version":1,"night":6,"encroachment":0,"found":["di_anh_nhin","ghe_quay_tuong","ao_mua_ngoi"]}
+```
+
+- [ ] Hiện "Trời sáng dần. Hết ca rồi, điện thoại đã cất đi.", nghe **một** tiếng sắt kéo từ cổng hẻm. Mọi cổng mở, không có sai lệch nào.
+- [ ] Tờ giấy trên bàn, và sổ (E ở bàn, hoặc Tab ở bất cứ đâu), ghi "Cảm ơn đã nhìn kỹ. Bảy." Đầu sổ ghi 05:00. Sổ không có trang ảnh, không có nút
+      "Chốt sổ", không có dòng "Về bàn trực"; "Lúc bình thường" và "Album" vẫn xem được.
+- [ ] Giữ chuột phải: điện thoại không giơ lên. Đèn pin và chạy vẫn dùng được.
+- [ ] Trong khoảng 40 giây trời sáng dần, **không có bước nhảy**: cả cảnh sáng hơn, nhạt màu hơn, sương ngả trắng, trời thành xám nhạt. Đèn trong nhà
+      vẫn cháy, mưa vẫn rơi, thành phố xa là bóng đen còn vài cửa sổ sáng, vũng nước vẫn phản chiếu cảnh đêm: có chướng không? Lên mái và ra hẻm xem.
+      Quá sáng, quá tối, hay sương che mất đường: ghi lại, số chỉnh là các dòng `DAWN_` ở đầu `src\world\encroachment.gd`.
+- [ ] Mở sổ hoặc bấm Esc thì trời ngừng sáng thêm; quay lại thì sáng tiếp. Câu khi bấm Esc không còn nói tới "chơi lại từ đầu ca này".
+- [ ] Bước qua cổng một hai bước rồi quay vào: chưa hết. Đi hẳn vào hẻm (khoảng 4 m sau cổng) khi trời đã sáng: hiện màn hình cuối. Đi ra ngay từ đầu,
+      lúc trời còn tối: đứng ngoài đó vài giây trời sáng nhanh rồi mới hết.
+- [ ] Đứng yên trong phòng một phút: hiện "Cổng ra hẻm đang mở, về được rồi.", không có gì khác xảy ra.
+- [ ] Màn hình cuối: "Sổ Trực Đêm", "Đã tìm được 3 trên 20 sai lệch", nút "Ca mới" đang được chọn. Mũi tên và Enter dùng được, chuột hiện ra; Esc không làm gì.
+
+**Ở lại**
+
+```json
+{"version":1,"night":6,"encroachment":9,"found":["di_anh_nhin","ghe_quay_tuong","ao_mua_ngoi"]}
+```
+
+- [ ] Trời cũng sáng dần nhưng tòa nhà vẫn ở mức 2: tối và nhạt hơn Rời ca, cửa 404 và 504 vẫn hé. Đổi số 9 thành 14 thì là mức 3, hành lang tầng 4 vẫn dài.
+- [ ] Tờ giấy trên bàn là lời nhắn cho người trực sau, bên dưới có "Đây là chữ của bạn." Chữ không tràn giấy. Mở sổ đọc lại được.
+- [ ] Dãy hộp thư ở hành lang bắc tầng trệt có thêm một ô ở trên cùng, bên phải, thẻ ghi "Bảo vệ ca đêm": đọc rõ, liền với dãy, cùng màu, không chớp,
+      không hở. Ở mọi đêm khác và ở Rời ca, chỗ đó chỉ có tường và hai lỗ vít.
+- [ ] Đọc ghi chú (mở sổ) **và** nhìn thẳng ô thư từ gần khoảng một giây, thứ tự nào cũng được, rồi về bàn trực: dòng "E: mở sổ trực" đổi thành
+      "E: ngồi vào ghế trực". Bấm E: hiện màn hình cuối. Thiếu một trong hai thì E chỉ mở sổ.
+- [ ] Đi ra hẻm: không hết game, hiện ngay một câu gợi ý về việc còn lại.
+
+**Lưu**
+
+- [ ] Alt+F4 giữa kết thúc rồi mở lại: vẫn vào kết thúc đó, trời sáng lại từ đầu.
+- [ ] Ở màn hình cuối bấm "Thoát", mở lại: hiện ngay màn hình cuối, đúng số cũ. Bấm "Ca mới": ca làm quen, trời đêm, màu và sương như cũ, điện thoại giơ
+      được, cổng đóng, ô thư biến mất, album còn nguyên ảnh.
+- [ ] Từ đêm 5 thật: chốt sổ, nút ở trang kết quả ghi "Đợi trời sáng". Alt+F4 ngay ở trang đó rồi mở lại: vào kết thúc.
 
 ### Chụp ảnh
 
@@ -632,6 +680,8 @@ Căn 203: đạt / không, vì ...
 Lên tới mái và xuống lại: đạt / không, vì ...
 Tầng 3 / 4 / 5: thích / chán chỗ nào:
 Một lượt chơi trọn (ca làm quen tới đêm 5): đạt / không, vì ...
+Rời ca: trời sáng có thấy nhẹ người không, đi ra cổng có hiểu là hết không:
+Ở lại: có tự tìm ra ô thư không, có hiểu mình là ai không:
 Ghi chú và đồng hồ: đạt / không, vì ...
 Các trường hợp khó của sổ: đạt / không, vì ...
 Ảnh đối chiếu (gửi kèm 4 file): rõ / không rõ, vì ...

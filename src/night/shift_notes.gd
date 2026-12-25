@@ -37,6 +37,17 @@ static func level_line(level: int, path := PATH) -> String:
 	return ""
 
 
+## Tờ giấy trên bàn ở một kết thúc (RunState.ending()): `part` là "note" hoặc "aside".
+static func ending_text(kind: StringName, part: String, path := PATH) -> String:
+	var data: Variant = _load(path)
+	if data is Dictionary and data.get("endings") is Dictionary:
+		var own: Variant = data["endings"].get(String(kind))
+		if own is Dictionary and own.get(part) is String:
+			return own[part]
+	push_error("ShiftNotes: %s không có %s của kết thúc %s" % [path, part, kind])
+	return ""
+
+
 ## Ghi chú có thêm `line`, đặt trước chữ ký.
 static func with_line(note: String, line: String) -> String:
 	if line == "":

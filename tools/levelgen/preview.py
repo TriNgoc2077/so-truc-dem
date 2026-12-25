@@ -7,6 +7,7 @@ python3 -m tools.levelgen.preview /tmp hanh_lang --chua-bake
 python3 -m tools.levelgen.preview /tmp hanh_lang --nho   -> ảnh 320 x 180, vẽ nhanh hơn
 python3 -m tools.levelgen.preview /tmp mieu --lech=mieu_lua_xanh   -> /tmp/mieu_lech.png, các sai lệch đó đang bật
 python3 -m tools.levelgen.preview /tmp t4_noi_dai --muc=3 --nho    -> /tmp/t4_noi_dai_muc3.png, tòa nhà ở mức lấn đó
+python3 -m tools.levelgen.preview /tmp hop_thu --muc=2 --sang --nho -> /tmp/hop_thu_muc2_sang.png, trời đã sáng và có ô thư mới
 
 Đọc các cảnh trong scenes/areas, dùng công thức đèn của Godot và bóng đổ của các khối
 hộp. KHÔNG phải hình của Godot: thiếu bóng của chi tiết nhỏ, phản chiếu, vết loang.
@@ -298,7 +299,7 @@ def heaven(ray):
     for k in range(3):
         v = (top[i % width][k] * (1 - a) + top[(i + 1) % width][k] * a) * (1 - b) \
             + (low[i % width][k] * (1 - a) + low[(i + 1) % width][k] * a) * b
-        out.append(v * power * (1 - haze) + FOG[k] * haze)
+        out.append(v * power * (1 - haze) + STATE["fog"][k] * haze)
     return tuple(out)
 
 
@@ -555,7 +556,7 @@ def paint(ray, z, found, shade):
             colour = [a + mirror * b for a, b in zip(colour, shine)]
         colour = [v * shade for v in colour]
     haze = 1 - math.exp(-z * STATE["air"][2])
-    return tuple(a + (b - a) * haze for a, b in zip(colour, FOG))
+    return tuple(a + (b - a) * haze for a, b in zip(colour, STATE["fog"]))
 
 
 def filmic(x):
@@ -581,15 +582,21 @@ def blur(field, w, h, r):
     return field
 
 
-def prepare(baked=True, odd=(), level=0, eyes=()):
+def prepare(baked=True, odd=(), level=0, eyes=(), dawn=False):
     """Đọc cảnh và dò ánh sáng gián tiếp một lần, dùng chung cho mọi góc nhìn."""
     still = flatten.building()                          # khu nhà lúc bake: mức 0
     items = flatten.at_level(flatten.with_odd(still, *odd), level)
     known = flatten.encroachment()
     ambient, _ = light.settings()
-    STATE.update(baked=baked, ambient=ambient, sky=night_sky(),
+    air, fog, sky = [known[k][level] for k in ("EXPOSURE", "SATURATION", "FOG")], FOG, night_sky()
+    if dawn:                                            # như Encroachment.set_dawn(1); ánh sáng đã bake giữ nguyên
+        to, items = flatten.dawn(), flatten.with_mailbox(items)
+        air = [air[0] * to["EXPOSURE"], air[1] * to["SATURATION"], air[2] * to["FOG"]]
+        fog = tuple(((v + 0.055) / 1.055) ** 2.4 for v in to["FOG_COLOR"])
+        sky = (sky[0], sky[1] * to["SKY_ENERGY"], to["FOG_ON_SKY"])
+    STATE.update(baked=baked, ambient=ambient, sky=sky, fog=fog,
                  skies=light.skies() | {changes.ROOT: light.extension_sky()}, bakes={},
-                 air=[known[k][level] for k in ("EXPOSURE", "SATURATION", "FOG")],
+                 air=air,
                  triangles=triangles(items | flatten.backdrop()))
     STATE["tiles"] = {}
     for tile in light.ALBEDO:
@@ -679,10 +686,13 @@ def main(arguments):
     level = next((int(a[6:]) for a in arguments if a.startswith("--muc=")), 0)
     if level and all(a.startswith("--") for a in arguments):
         raise SystemExit("--muc chỉ vẽ vào thư mục riêng, không vào docs/xem-truoc")
+    dawn = "--sang" in arguments
+    if dawn and all(a.startswith("--") for a in arguments):
+        raise SystemExit("--sang chỉ vẽ vào thư mục riêng, không vào docs/xem-truoc")
     names = [a for a in arguments if not a.startswith("--")]
     # bản nhỏ của vài góc: chỉ dò ánh sáng ở các phòng quanh mắt; phòng xa hơn vẽ như giữa trời
     eyes = [VIEWS[name][0] for name in names[1:]] if "--nho" in arguments and "--anh" not in arguments else ()
-    prepare("--chua-bake" not in arguments, odd, level, eyes)
+    prepare("--chua-bake" not in arguments, odd, level, eyes, dawn)
     shown = {file: name for file, name in SHOWN.items() if "--anh" not in arguments or file in names}
     if "--anh" in arguments:
         names = []
@@ -690,7 +700,7 @@ def main(arguments):
         folder = Path(names.pop(0))
         for name in names or VIEWS:
             size = (320, 180) if "--nho" in arguments else (640, 360)
-            (folder / f"{name}{'_lech' if odd else ''}{f'_muc{level}' if level else ''}.png").write_bytes(draw(name, *size))
+            (folder / f"{name}{'_lech' if odd else ''}{f'_muc{level}' if level else ''}{'_sang' if dawn else ''}.png").write_bytes(draw(name, *size))
         return
     for file, name in shown.items():
         path = OUT / f"{file}.png"

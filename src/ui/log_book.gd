@@ -16,10 +16,13 @@ const VERDICT_TEXT := {
 	PhotoRecord.Verdict.ALBUM: "Album",
 }
 const THUMB_SIZE := Vector2(320.0, 180.0)
+const NEXT_NIGHT := "Đêm tiếp theo"
 
 var _log: NightLog
 var _can_submit := false
 var _news := ""
+## Đã hết các ca: chỉ còn đọc lại ghi chú, ảnh lúc bình thường và album.
+var finished := false
 ## id ảnh -> ImageTexture, chỉ giữ trong lúc sổ đang mở.
 var _textures := {}
 ## id ảnh -> {"card": Control, "thumb": Button, "status": Label}
@@ -103,7 +106,7 @@ func open(night_log: NightLog, can_submit: bool, news := "", note := "", clock :
 	_close_button.visible = true
 	_result_page.visible = false
 	_build_cards()
-	_show_page(Page.NOTE if on_note else Page.PHOTOS)
+	_show_page(Page.NOTE if on_note or finished else Page.PHOTOS)
 	# Cuộn tới ảnh đang chọn sau khi các thẻ đã được xếp chỗ. Việc xếp chạy lúc xả
 	# hàng đợi hoãn, mà process_frame phát TRƯỚC lần xả đó trong cùng khung: chỉ lần
 	# phát thứ hai mới chắc chắn nằm sau một lần xả.
@@ -127,7 +130,9 @@ func close() -> void:
 
 
 ## Gọi sau `open`: ảnh báo nhầm lấy từ sổ đã mở. `notice` là lời báo lỗi ghi file, nếu có.
-func show_result(result: NightResult, db: AnomalyDB, notice := "") -> void:
+## `next_text` là chữ trên nút đi tiếp.
+func show_result(result: NightResult, db: AnomalyDB, notice := "",
+		next_text := NEXT_NIGHT) -> void:
 	_clear_cards()
 	_clear_children(_wrong_grid)
 	_tabs.visible = false
@@ -145,14 +150,15 @@ func show_result(result: NightResult, db: AnomalyDB, notice := "") -> void:
 	for photo in _log.photos:
 		if photo.id in result.wrong_photo_ids:
 			_wrong_grid.add_child(_picture(_texture_of(photo)))
+	_next_button.text = next_text
 	_next_button.grab_focus()
 
 
-static func footer_text(can_submit: bool, news: String) -> String:
+static func footer_text(can_submit: bool, news: String, over := false) -> String:
 	var lines: Array[String] = []
 	if news != "":
 		lines.append(news)
-	if not can_submit:
+	if not can_submit and not over:
 		lines.append("Về bàn trực để chốt sổ")
 	return "\n".join(lines)
 
@@ -209,13 +215,14 @@ func _show_page(page: Page) -> void:
 	_footer.visible = true
 	_confirm_panel.visible = false
 	_tabs.visible = true
+	_photos_tab.visible = not finished
 	_submit_button.visible = _can_submit
 	_zoom_reference(null)
 	if page == Page.ALBUM:
 		_album.show_album()
 	else:
 		_album.release()
-	_note.text = footer_text(_can_submit, _news)
+	_note.text = footer_text(_can_submit, _news, finished)
 	if page == Page.NORMAL:
 		_normal_tab.grab_focus()
 	elif page == Page.NOTE:

@@ -31,7 +31,7 @@ UNBAKED = {"dep", "di_anh_thang", "di_anh_liec", "quat_tran", "quat_ban", "bang_
            "cong_xep_140", "cong_xep_200", "cong_xep_240",
            "xe_hu_tieu", "ghe_ao_mua", "day_dien", "do_phoi", "ao_dai", "vung_nuoc", "cay_bang", "lua_mieu", "lua_mieu_xanh",
            "bang_nut_sau", "tivi_nhieu", "tivi_hanh_lang", "ghe_be", "dau_chan_uot",
-           "dau_tay_bon", "ao_mua_ngoi", "bong_nguoi", "mam_mot_bat"}
+           "dau_tay_bon", "ao_mua_ngoi", "bong_nguoi", "mam_mot_bat", "hop_thu_bao_ve"}
 # Lưới do bộ sinh khác giữ (tools/citygen).
 OTHERS = {"thanh_pho"}
 

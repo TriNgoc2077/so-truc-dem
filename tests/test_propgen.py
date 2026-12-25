@@ -70,6 +70,7 @@ SIZES = {
     "lop_xe": ((0.55, 0.62), (0.24, 0.28), (0.55, 0.62)),
     "vach_xe": ((8.9, 9.2), (0.0, 0.01), (11.0, 12.0)),
     "hop_thu": ((1.8, 1.9), (0.8, 0.95), (0.15, 0.3)),
+    "hop_thu_bao_ve": ((0.25, 0.27), (0.17, 0.19), (0.15, 0.2)),
     "cua_cuon": ((2.55, 2.65), (2.7, 3.0), (0.2, 0.3)),
     "cua_thang_may": ((1.3, 1.4), (2.3, 2.6), (0.08, 0.15)),
     **{name: ((0.12, 0.14), (0.45, 0.47), (0.01, 0.03)) for name in ("bang_nut", "bang_nut_sau")},
@@ -81,7 +82,7 @@ SIZES = {
 WALL_MOUNTED = {"cua_go", "khung_cua", "chuong_cop", "ban_tho", "di_anh_thang",
                 "di_anh_liec", "den_ong", "tuong_anh", "van_cua",
                 *FACADES, "cua_so",
-                "hop_thu", "cua_cuon", "cua_thang_may", "bang_nut", "bang_nut_sau", "bang_tin", "lich_treo", "bang_chia_khoa"}
+                "hop_thu", "hop_thu_bao_ve", "cua_cuon", "cua_thang_may", "bang_nut", "bang_nut_sau", "bang_tin", "lich_treo", "bang_chia_khoa"}
 PARTS = {"quat_tran": {"canh"}, **{name: {"man_hinh"} for name in ("tivi", "tivi_nhieu", "tivi_hanh_lang")}, "bang_nut_sau": {"nut", "nut_sang"}, "ban_tho": {"den_do"},
          "mam_com": {"bat_1", "bat_2"}, "mam_mot_bat": {"bat_1"}, "den_ong": {"ong_sang"},
          "ghe_phu_khan": {"khan"}, "ban_truc": {"so_truc", "den_ban", "bong_den"},

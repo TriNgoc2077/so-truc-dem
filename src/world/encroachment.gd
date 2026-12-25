@@ -7,7 +7,9 @@ extends Node
 ##
 ## Ánh sáng đã bake thì không tự tối đi được, nên mức 1 chỉnh ở Environment. Không thứ nào ở đây là
 ## sai lệch: không ảnh đối chiếu nào chụp cánh cửa hay đầu hành lang này, và ghi chú của Bảy nói rõ.
-## tests/test_encroachment.py đọc các bảng dưới đây để soát độ sáng ở mọi điểm ngắm.
+##
+## Đây là chỗ duy nhất đổi Environment lúc chơi, nên trời sáng ở hai kết thúc (`set_dawn`) cũng nằm ở đây.
+## tests/test_encroachment.py và test_ending.py đọc các bảng dưới đây để soát độ sáng ở mọi điểm ngắm.
 
 const TOP := 3
 const AJAR := 2
@@ -20,6 +22,18 @@ const FOG: Array[float] = [0.012, 0.015, 0.018, 0.021]
 ## Phần sáng còn lại của hai đèn chập chờn. Đèn tầng 2 có trong ảnh đối chiếu nên không tắt hẳn.
 const LAMP_FLOOR_2: Array[float] = [1.0, 0.7, 0.55, 0.45]
 const LAMP_GARAGE: Array[float] = [1.0, 0.0, 0.0, 0.0]
+
+## Lúc trời đã sáng hẳn. Phơi sáng, độ đậm màu và mật độ sương nhân tiếp vào số của mức lấn; các số
+## khác thay cho số trong main.tscn. Trời sáng là trời mưa phùn: sương ngả trắng phủ gần kín mây đêm, đèn đã bake
+## vẫn cháy như cũ mà nhạt đi trong đó. Không có thêm đèn nào.
+const DAWN_EXPOSURE := 1.7
+const DAWN_SATURATION := 0.85
+const DAWN_FOG := 1.8
+const DAWN_FOG_COLOR := Color(0.6, 0.64, 0.69)
+const DAWN_FOG_ON_SKY := 0.88
+const DAWN_SKY_ENERGY := 1.4
+const DAWN_AMBIENT_COLOR := Color(0.55, 0.6, 0.68)
+const DAWN_AMBIENT_ENERGY := 0.6
 
 ## Cửa đóng -> khung có cánh hé thay cho nó. Phía sau là hốc tối thật (tools/levelgen/changes.py).
 const DOORS := {
@@ -44,11 +58,19 @@ const FAR_POINTS: Array[Vector3] = [
 ]
 
 var level := 0
+## 0 là đêm, 1 là trời đã sáng.
+var dawn := 0.0
 
 var _rng := RandomNumberGenerator.new()
 var _wait := QUIET_MAX
+## Các giá trị trong main.tscn, đọc một lần lúc đầu.
 var _exposure := 1.0
 var _saturation := 1.0
+var _fog_color: Color
+var _fog_on_sky := 0.0
+var _sky_energy := 1.0
+var _ambient_color: Color
+var _ambient_energy := 0.0
 
 @onready var _air: Environment = ($"../MoiTruong" as WorldEnvironment).environment
 @onready var _lamp_floor_2: Flicker = $"../KhuNha/Tang2/DenChapChon"
@@ -63,6 +85,11 @@ func _ready() -> void:
 	_rng.randomize()
 	_exposure = _air.tonemap_exposure
 	_saturation = _air.adjustment_saturation
+	_fog_color = _air.fog_light_color
+	_fog_on_sky = _air.fog_sky_affect
+	_sky_energy = _air.background_energy_multiplier
+	_ambient_color = _air.ambient_light_color
+	_ambient_energy = _air.ambient_light_energy
 	set_level(0)
 
 
@@ -77,13 +104,10 @@ func _process(delta: float) -> void:
 
 
 ## Gọi lại bao nhiêu lần, lên hay xuống, kết quả chỉ tùy `to`. Gọi sau khi đã đưa người chơi về
-## chỗ xuất phát: đoạn hành lang mức 3 vừa hiện ra vừa có va chạm.
+## chỗ xuất phát: đoạn hành lang mức 3 vừa hiện ra vừa có va chạm. Trời thì về lại đêm.
 func set_level(to: int) -> void:
 	level = clampi(to, 0, TOP)
-	_air.tonemap_exposure = _exposure * EXPOSURE[level]
-	_air.adjustment_enabled = level > 0
-	_air.adjustment_saturation = _saturation * SATURATION[level]
-	_air.fog_density = FOG[level]
+	set_dawn(0.0)
 	_lamp_floor_2.strength = LAMP_FLOOR_2[level]
 	_lamp_garage.strength = LAMP_GARAGE[level]
 	for closed: NodePath in DOORS:
@@ -93,6 +117,20 @@ func set_level(to: int) -> void:
 	_wait = next_wait(_rng)
 	set_process(level >= AJAR)
 	_open_extension(level >= LONGER)
+
+
+## Trời sáng tới đâu, 0 đến 1, trên nền của mức lấn đang có.
+func set_dawn(to: float) -> void:
+	dawn = clampf(to, 0.0, 1.0)
+	_air.tonemap_exposure = _exposure * EXPOSURE[level] * lerpf(1.0, DAWN_EXPOSURE, dawn)
+	_air.adjustment_enabled = level > 0 or dawn > 0.0
+	_air.adjustment_saturation = _saturation * SATURATION[level] * lerpf(1.0, DAWN_SATURATION, dawn)
+	_air.fog_density = FOG[level] * lerpf(1.0, DAWN_FOG, dawn)
+	_air.fog_light_color = _fog_color.lerp(DAWN_FOG_COLOR, dawn)
+	_air.fog_sky_affect = lerpf(_fog_on_sky, DAWN_FOG_ON_SKY, dawn)
+	_air.background_energy_multiplier = lerpf(_sky_energy, DAWN_SKY_ENERGY, dawn)
+	_air.ambient_light_color = _ambient_color.lerp(DAWN_AMBIENT_COLOR, dawn)
+	_air.ambient_light_energy = lerpf(_ambient_energy, DAWN_AMBIENT_ENERGY, dawn)
 
 
 func _open_extension(open: bool) -> void:

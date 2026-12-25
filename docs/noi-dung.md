@@ -89,3 +89,19 @@ Tầng 3, hành lang bắc · Tầng 3, hành lang nam · Tầng 4, hành lang b
 
 - **Rời ca** (độ lấn từ 8 trở xuống): trời sáng, cổng mở. Trong sổ có thêm một dòng: "Cảm ơn đã nhìn kỹ. Bảy."
 - **Ở lại** (trên 8): sáng ra, dãy hộp thư có thêm một ô mang tên "Bảo vệ ca đêm". Trên bàn là ghi chú nhận ca cho người tiếp theo, bằng chữ của bạn.
+
+Ghi chú cho người tiếp theo ở kết thúc **Ở lại**: "Đêm nay yên. Đi một vòng cho quen, nhìn kỹ mọi thứ lúc còn bình thường. Thư của tôi cứ bỏ ô trên cùng, bên phải. Bảo vệ ca đêm." Dòng ghi thêm bên dưới: "Đây là chữ của bạn."
+
+## Câu chữ lúc kết thúc
+
+- Nút ở trang kết quả của đêm 5: "Đợi trời sáng"
+- Lúc trời bắt đầu sáng: "Trời sáng dần. Hết ca rồi, điện thoại đã cất đi."
+- Gợi ý ở Rời ca: "Cổng ra hẻm đang mở, về được rồi."
+- Gợi ý ở Ở lại, chưa đọc ghi chú: "Trên bàn trực có một tờ ghi chú mới."
+- Gợi ý ở Ở lại, chưa thấy ô thư: "Dãy hộp thư ở hành lang bắc tầng trệt có thêm một ô."
+- Gợi ý ở Ở lại, chỉ còn về bàn: "Ghế trực ở phòng bảo vệ đang trống."
+- Ở bàn trực khi đã đọc ghi chú và thấy ô thư: "E: ngồi vào ghế trực"
+- Màn hình cuối, tên game: "Sổ Trực Đêm"
+- Màn hình cuối, số sai lệch: "Đã tìm được %d trên %d sai lệch"
+- Màn hình cuối, nút chơi lượt mới: "Ca mới"
+- Màn hình cuối, nút thoát: "Thoát"

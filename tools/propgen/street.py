@@ -327,6 +327,7 @@ def vach_xe():
 BOX_WIDE, BOX_HIGH = 0.262, 0.172
 MAIL = [[f"{storey}0{n}" for n in range(1, 8)] for storey in range(1, 6)]
 MAIL[0][6] = ""                         # chỗ thứ bảy của hàng trên cùng bỏ trống, để dành cho kết thúc
+PLATE_X, PLATE_Y, PLATE_Z = (0.022, 0.206), (-0.058, 0.040), 0.0072      # thẻ tên của ô bảo vệ, tính theo cánh cửa
 AJAR = ("205", "401")                   # cánh không còn khép kín: đừng dán tên lên đây
 
 
@@ -359,6 +360,25 @@ def hop_thu():
                 out.add("than", material, shape.move(x - hx + 0.011, y, 0.1505))
     out.add("than", TON, box((-wide / 2, wide / 2 - BOX_WIDE), (high, high + 0.012), (0, 0.175), 0.002)
             .paint(tint))
+    return out
+
+
+def hop_thu_bao_ve():
+    """Ô thư ở chỗ trống của dãy trên, chỉ có ở kết thúc Ở lại: cùng cỡ, cùng màu, cùng gỉ với cả dãy.
+
+    Gốc ở giữa mép dưới, sát tường. Không có số căn, chỉ một thẻ tên to: chữ do cảnh viết lên (scenes/areas/tret.tscn)."""
+    out = Mesh()
+    tint = rust("hop_thu")
+    green, door = Material("son_hop_thu", "47655c", 0.5), Material("cua_hop_thu", "567a6e", 0.45)
+    hx, hy = BOX_WIDE / 2, BOX_HIGH / 2
+    out.add("than", green, box((-hx + 0.001, hx - 0.001), (0, 2 * hy - 0.002), (0, 0.150), 0.003).paint(tint))
+    for material, shape in ((door, box((0, 2 * hx - 0.022), (-hy + 0.011, hy - 0.011), (0, 0.006), 0.0015).paint(tint)),
+                            (TOI, box((0.055, 0.185), (0.050, 0.061), (0.0061, 0.0068))),
+                            (Material("the_ten", "d8ceb0", 0.9), box(PLATE_X, PLATE_Y, (0.0061, PLATE_Z))),
+                            (DONG, disc(0.008, 0.005, 10).move(0.223, -0.012, 0.0055))):
+        out.add("than", material, shape.move(-hx + 0.011, hy, 0.1505))
+    # nắp tôn của dãy dừng ở mép ô trống: ô này mang phần nắp còn lại
+    out.add("than", TON, box((-hx, hx), (2 * hy, 2 * hy + 0.012), (0, 0.175), 0.002).paint(tint))
     return out
 
 
@@ -565,5 +585,5 @@ def quat_ban():
 
 
 ALL = {f.__name__: f for f in (
-    cong_xep_140, cong_xep_200, cong_xep_240, xe_may, xe_may_phu_bat, lop_xe, vach_xe, hop_thu, cua_cuon,
+    cong_xep_140, cong_xep_200, cong_xep_240, xe_may, xe_may_phu_bat, lop_xe, vach_xe, hop_thu, hop_thu_bao_ve, cua_cuon,
     cua_thang_may, bang_nut, bang_nut_sau, bang_tin, lich_treo, bang_chia_khoa, quat_ban)}

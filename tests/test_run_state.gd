@@ -92,6 +92,27 @@ func test_round_trip_through_json() -> void:
 	eq(RunState.from_dict(run.to_dict()).is_over(), true, "finished run")
 
 
+func test_phase() -> void:
+	var run := RunState.new()
+	eq(run.phase(), &"dem", "new run")
+	run.night = 6
+	eq(run.phase(), &"ket_thuc", "finished, ending not seen")
+	run.ended = true
+	eq(run.phase(), &"het", "ending seen")
+	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(run.to_dict())))
+	eq(back.phase(), &"het", "kept in the file")
+	eq(RunState.TOTAL, 20, "anomalies in a run")
+
+
+func test_ended_is_optional_and_checked() -> void:
+	var old := {"night": 6, "encroachment": 9, "found": []}
+	eq(RunState.from_dict(old).phase(), &"ket_thuc", "file without the key")
+	for row: Array in [[6, 1], [6, "true"], [6, null], [5, true]]:
+		eq(RunState.from_dict({"night": row[0], "encroachment": 9, "found": [], "ended": row[1]}), null,
+				"night %s, ended %s" % row)
+	eq(RunState.from_dict({"night": 5, "encroachment": 9, "found": [], "ended": false}) != null, true, "not ended")
+
+
 func test_from_dict_rejects_bad_data() -> void:
 	var good := {"night": 3, "encroachment": 4, "found": ["a"]}
 	eq(RunState.from_dict(good) != null, true, "good")

@@ -8,6 +8,8 @@ const AREA_MINUTES := 25
 const PHOTO_MINUTES := 7
 ## 04:50: không bao giờ tới giờ hết ca, nên đồng hồ không ép ai.
 const MAX_MINUTES := 6 * 60 + 50
+## Giờ hết ca, chỉ hiện trong sổ lúc kết thúc.
+const END_TEXT := "05:00"
 
 var _passed := 0
 var _visited := {}

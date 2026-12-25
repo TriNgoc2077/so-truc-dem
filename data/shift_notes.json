@@ -14,5 +14,9 @@
   "1": "Đèn mờ đi thì kệ, khỏi chụp.",
   "2": "Đèn mờ, cửa nào tự hé thì kệ, khỏi chụp.",
   "3": "Đèn mờ, cửa hé, hành lang tầng 4 dài ra thì cũng kệ, khỏi chụp."
+ },
+ "endings": {
+  "roi_ca": {"note": "Cảm ơn đã nhìn kỹ. Bảy.", "aside": ""},
+  "o_lai": {"note": "Đêm nay yên. Đi một vòng cho quen, nhìn kỹ mọi thứ lúc còn bình thường. Thư của tôi cứ bỏ ô trên cùng, bên phải. Bảo vệ ca đêm.", "aside": "Đây là chữ của bạn."}
  }
 }

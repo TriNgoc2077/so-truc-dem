@@ -4,7 +4,7 @@ extends Node3D
 ##
 ## `_sync_input()` là chỗ duy nhất quyết định chế độ chuột, `input_enabled` và
 ## điện thoại. Đang chơi nghĩa là: không phải công cụ, sổ đóng, chuột chưa bị nhả
-## (bằng Esc hoặc do cửa sổ mất tiêu điểm).
+## (bằng Esc hoặc do cửa sổ mất tiêu điểm), chưa tới màn hình cuối.
 
 const MESSAGE_SECONDS := 3.0
 ## Tin lúc vào đêm dài hơn nên để lâu hơn.
@@ -13,6 +13,11 @@ const RESUME_TEXT := "Bấm chuột trái để chơi tiếp"
 const QUIT_WARNING := "Thoát giữa ca thì lần sau chơi lại từ đầu ca này, ảnh đang chụp sẽ mất."
 const ALBUM_FULL_NOTICE := "Album đã đủ 200 ảnh nên ảnh mới không được cất thêm."
 const ALBUM_FAILED_NOTICE := "Không ghi được ảnh vào album."
+## Nút ở trang kết quả của đêm cuối: sau nó không còn đêm nào.
+const TO_ENDING := "Đợi trời sáng"
+const DAWN_TEXT := "Trời sáng dần. Hết ca rồi, điện thoại đã cất đi."
+const BOOK_PROMPT := "E: mở sổ trực"
+const SEAT_PROMPT := "E: ngồi vào ghế trực"
 ## Khu có chỗ xuất phát (phòng bảo vệ): nhận ca là đã ở đó.
 const START_AREA := &"san"
 
@@ -31,7 +36,8 @@ var _load_notice := ""
 ## Khác "" thì lần chơi này không ghi file lưu, và đây là câu giải thích.
 var _save_block := ""
 var _log: NightLog
-var _clock: ShiftClock
+# Vào thẳng màn hình cuối thì chưa có đêm nào, mà vùng khu vẫn báo.
+var _clock := ShiftClock.new(START_AREA)
 var _note := ""
 ## Lời ghi thêm dưới ghi chú đêm nay, thường là rỗng.
 var _aside := ""
@@ -56,6 +62,8 @@ var _message_left := 0.0
 @onready var _resume_hint: Label = $GiaoDien/ChoiTiep
 @onready var _message: Label = $GiaoDien/ThongBao
 @onready var _book: LogBook = $GiaoDien/LogBook
+@onready var _ending: Ending = $KetThuc
+@onready var _end_screen: EndScreen = $GiaoDien/ManHinhCuoi
 
 
 func _ready() -> void:
@@ -81,9 +89,12 @@ func _ready() -> void:
 	_db = AnomalyDB.load_file()
 	for anomaly: Anomaly in get_tree().get_nodes_in_group("anomaly"):
 		_placed.append(anomaly.id)
-	_resume_hint.text = RESUME_TEXT + "\n" + QUIT_WARNING
+	_ending.finished.connect(_on_ending_finished)
+	_ending.hinted.connect(_show_message.bind(NIGHT_MESSAGE_SECONDS))
+	_end_screen.new_run.connect(_on_new_run)
+	_end_screen.quit.connect(_on_quit)
 	_load_run()
-	_start_night()
+	_enter_phase()
 	_sync_input()
 
 
@@ -95,8 +106,11 @@ func _process(delta: float) -> void:
 	if _count.visible:
 		_count.text = "Ảnh: %d/%d" % [_log.photos.size(), NightLog.MAX_PHOTOS]
 		_time.text = _clock.text()
+	if playing:
+		_ending.tick(delta)
 	_prompt.visible = playing and _at_desk
-	_resume_hint.visible = _released and not _book.visible
+	_prompt.text = SEAT_PROMPT if _can_sit() else BOOK_PROMPT
+	_resume_hint.visible = _released and not (_book.visible or _end_screen.visible)
 	if _message_left > 0.0:
 		_message_left -= delta
 		if _message_left <= 0.0:
@@ -105,9 +119,10 @@ func _process(delta: float) -> void:
 
 # Tab và Esc xử lý ở đây, trước giao diện: Tab không bị dùng để chuyển tiêu điểm,
 # và một lần bấm Esc chỉ làm một việc. Đang ở trang kết quả thì cả hai phím bị nuốt
-# và không làm gì: sổ đã chốt chỉ đóng bằng nút "Đêm tiếp theo".
+# và không làm gì: sổ đã chốt chỉ đóng bằng nút đi tiếp. Ở màn hình cuối thì Tab chuyển
+# tiêu điểm như thường, Esc không làm gì.
 func _input(event: InputEvent) -> void:
-	if _tool_mode:
+	if _tool_mode or _end_screen.visible:
 		return
 	if event.is_action("log_book"):
 		if event is InputEventKey and event.alt_pressed:
@@ -131,7 +146,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _tool_mode or _book.visible:
+	if _tool_mode or _book.visible or _end_screen.visible:
 		return
 	if _released and event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT:
@@ -140,7 +155,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_sync_input()
 	elif event.is_action_pressed("interact") and _is_playing() and _at_desk \
 			and not _phone.is_capturing():
-		_open_book(true)
+		if _can_sit():
+			_ending.progress.sit()
+		else:
+			_open_book(true)
 
 
 # Mất tiêu điểm thì nhả chuột như bấm Esc: quay lại phải bấm chuột trái.
@@ -166,23 +184,23 @@ func _sync_input() -> void:
 
 
 func _is_playing() -> bool:
-	return not (_tool_mode or _released or _book.visible)
+	return not (_tool_mode or _released or _book.visible or _end_screen.visible)
 
 
-## Chơi tiếp lượt trong file lưu; chưa có, hỏng, hoặc đã xong thì lượt mới.
+## Lấy lại lượt trong file lưu, kể cả lượt đã xong; chưa có hoặc hỏng thì lượt mới.
 func _load_run() -> void:
 	var loaded := SaveFile.read()
 	_load_notice = SaveFile.notice(loaded)
 	if SaveFile.blocks_saving(loaded):
 		_save_block = _load_notice
 	var state: RunState = loaded["state"]
-	if state == null or state.is_over():
+	if state == null:
 		_start_new_run()
 	else:
 		_continue_run(state)
 
 
-## Lượt mới từ ca làm quen. Chưa có kết thúc nên lượt đã xong cũng về đây.
+## Lượt mới từ ca làm quen.
 func _start_new_run() -> void:
 	_continue_run(RunState.new())
 
@@ -190,6 +208,17 @@ func _start_new_run() -> void:
 func _continue_run(state: RunState) -> void:
 	_run = state
 	_flow = NightFlow.new(_db, _placed, _run)
+
+
+## Vào chỗ lượt chơi đang ở: một đêm, kết thúc, hoặc màn hình cuối.
+func _enter_phase() -> void:
+	match _run.phase():
+		&"dem":
+			_start_night()
+		&"ket_thuc":
+			_start_ending()
+		_:
+			_show_end_screen()
 
 
 # Công cụ (--bench, --capture-reference) không có lượt nào nên không ghi gì.
@@ -202,6 +231,10 @@ func _save_on_quit() -> void:
 
 
 func _start_night() -> void:
+	_ending.stop()
+	_phone.enabled = true
+	_book.finished = false
+	_resume_hint.text = RESUME_TEXT + "\n" + QUIT_WARNING
 	var ids := _flow.active_ids()
 	_log = _flow.start_night()
 	_clock = ShiftClock.new(START_AREA)
@@ -233,7 +266,69 @@ func _start_night() -> void:
 	_show_message("\n".join(lines), NIGHT_MESSAGE_SECONDS)
 
 
+## Sau đêm cuối. Không còn gì để chốt nên không gì ở đây đổi được điểm; mỗi lần mở lại game thì
+## trời sáng lại từ đầu.
+func _start_ending() -> void:
+	var kind := _run.ending()
+	_phone.enabled = false
+	_book.finished = true
+	_resume_hint.text = RESUME_TEXT
+	_log = NightLog.new([])
+	_clock = ShiftClock.new(START_AREA)
+	_note = ShiftNotes.ending_text(kind, "note")
+	_aside = ShiftNotes.ending_text(kind, "aside")
+	_news = ""
+	_desk_note.text = _note if _aside == "" else _note + "\n\n" + _aside
+	_cull.show_all()
+	get_tree().call_group("anomaly", "set_odd", false)
+	_player.respawn()
+	_ending.start(kind, _run.level())
+	_at_desk = false
+	_book.set_open_areas(_db.open_areas(RunState.LAST_NIGHT))
+	_show_message(DAWN_TEXT if _load_notice == "" else DAWN_TEXT + "\n" + _load_notice,
+			NIGHT_MESSAGE_SECONDS)
+	_load_notice = ""
+
+
+func _can_sit() -> bool:
+	return _ending.running and _ending.progress.can_sit()
+
+
+# Ghi ngay lúc màn hình cuối hiện ra: từ đây thoát kiểu nào thì lần sau cũng không phải xem lại.
+func _on_ending_finished() -> void:
+	_run.ended = true
+	_save_on_quit()
+	_show_end_screen()
+
+
+func _show_end_screen() -> void:
+	_message.visible = false
+	_message_left = 0.0
+	_end_screen.open(_run.found.size(), _load_notice)
+	_load_notice = ""
+	_sync_input()
+
+
+func _on_new_run() -> void:
+	_end_screen.close()
+	_start_new_run()
+	_start_night()
+	_released = false
+	_sync_input()
+
+
+# quit() không phát NOTIFICATION_WM_CLOSE_REQUEST nên phải tự ghi.
+func _on_quit() -> void:
+	_save_on_quit()
+	get_tree().quit()
+
+
 func _open_book(can_submit: bool) -> void:
+	if _ending.running:
+		_ending.progress.read_note()
+		_book.open(_log, false, _news, _note, ShiftClock.END_TEXT, true, _aside)
+		_sync_input()
+		return
 	# Lần đầu tới bàn trong đêm, chưa chụp gì: mở ngay ghi chú nhận ca.
 	var on_note := can_submit and not _note_shown and _log.photos.is_empty()
 	_note_shown = _note_shown or can_submit
@@ -249,7 +344,8 @@ func _on_submitted() -> void:
 	if result == null:
 		return
 	_result_shown = true
-	_book.show_result(result, _db, _keep(result))
+	_book.show_result(result, _db, _keep(result),
+			TO_ENDING if _run.is_over() else LogBook.NEXT_NIGHT)
 
 
 # Ghi file lưu trước, album sau: mất điện giữa chừng thì mất ảnh chứ không mất đêm.
@@ -267,14 +363,12 @@ func _keep(result: NightResult) -> String:
 	return "\n".join(lines)
 
 
-# Sổ đóng khi đang ở trang kết quả nghĩa là đã bấm "Đêm tiếp theo" (Tab và Esc bị
+# Sổ đóng khi đang ở trang kết quả nghĩa là đã bấm nút đi tiếp (Tab và Esc bị
 # chặn ở _input). Sổ đã chốt không mở lại.
 func _on_book_closed() -> void:
 	if _result_shown:
 		_result_shown = false
-		if _flow.is_over():
-			_start_new_run()
-		_start_night()
+		_enter_phase()
 	_released = false
 	_sync_input()
 

@@ -20,6 +20,8 @@ const BLOCK_MASK := 1
 const SHUTTER := preload("res://assets/audio/chup_anh.wav")
 
 var is_raised := false
+## false thì máy cất đi: không giơ, không chụp được.
+var enabled := true
 
 var _db: AnomalyDB
 var _base_fov := 75.0
@@ -134,7 +136,7 @@ static func in_photo(point: Vector2, size: Vector2) -> bool:
 
 
 func _can_use() -> bool:
-	return _player.input_enabled and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return enabled and _player.input_enabled and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 func _capture() -> void:

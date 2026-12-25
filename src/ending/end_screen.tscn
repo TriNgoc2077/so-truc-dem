@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ending/end_screen.gd" id="1_cuoi"]
+
+[sub_resource type="StyleBoxFlat" id="nut"]
+bg_color = Color(0.78, 0.68, 0.48, 1)
+content_margin_left = 36.0
+content_margin_top = 14.0
+content_margin_right = 36.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="nut_re"]
+bg_color = Color(0.93, 0.87, 0.7, 1)
+content_margin_left = 36.0
+content_margin_top = 14.0
+content_margin_right = 36.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="nut_chon"]
+draw_center = false
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.95, 0.42, 0.24, 1)
+expand_margin_left = 8.0
+expand_margin_top = 8.0
+expand_margin_right = 8.0
+expand_margin_bottom = 8.0
+
+[sub_resource type="Theme" id="chu"]
+default_font_size = 32
+Label/colors/font_color = Color(0.93, 0.9, 0.82, 1)
+Button/colors/font_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_hover_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_focus_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_pressed_color = Color(0.17, 0.1, 0.06, 1)
+Button/colors/font_hover_pressed_color = Color(0.17, 0.1, 0.06, 1)
+Button/styles/normal = SubResource("nut")
+Button/styles/hover = SubResource("nut_re")
+Button/styles/pressed = SubResource("nut")
+Button/styles/hover_pressed = SubResource("nut")
+Button/styles/focus = SubResource("nut_chon")
+
+[node name="ManHinhCuoi" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("chu")
+script = ExtResource("1_cuoi")
+
+[node name="Nen" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.035, 0.045, 0.88)
+
+[node name="Cot" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.15
+anchor_top = 0.2
+anchor_right = 0.85
+anchor_bottom = 0.8
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="TenGame" type="Label" parent="Cot"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 96
+text = "Sổ Trực Đêm"
+horizontal_alignment = 1
+
+[node name="DemSaiLech" type="Label" parent="Cot"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+
+[node name="LoiBao" type="Label" parent="Cot"]
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Nut" type="HBoxContainer" parent="Cot"]
+layout_mode = 2
+theme_override_constants/separation = 48
+alignment = 1
+
+[node name="CaMoi" type="Button" parent="Cot/Nut"]
+layout_mode = 2
+text = "Ca mới"
+
+[node name="Thoat" type="Button" parent="Cot/Nut"]
+layout_mode = 2
+text = "Thoát"

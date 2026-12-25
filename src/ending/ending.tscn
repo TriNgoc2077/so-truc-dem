@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ending/ending.gd" id="1_ket_thuc"]
+
+[sub_resource type="BoxShape3D" id="shape_ngoai"]
+size = Vector3(5, 2, 36)
+
+[node name="KetThuc" type="Node3D"]
+script = ExtResource("1_ket_thuc")
+
+; Từ 4 m sau cổng tới cuối hẻm, kín bề ngang: lỡ bước qua cổng thì chưa tính, đi hẳn ra thì không lách qua được.
+[node name="NgoaiCong" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Khoi" type="CollisionShape3D" parent="NgoaiCong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 28.2)
+shape = SubResource("shape_ngoai")

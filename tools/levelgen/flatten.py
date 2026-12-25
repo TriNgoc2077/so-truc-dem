@@ -251,6 +251,7 @@ def with_odd(items, *ids):
 
 # --- Mức lấn ------------------------------------------------------------------------------
 
+MAILBOX = "tret/HopThuBaoVe"
 EXTENSION = "tang4_dai"             # không thuộc AREAS: building() là khu nhà ở mức 0
 
 
@@ -275,6 +276,19 @@ def encroachment():
         (re.search(rf'^@onready var {var}: Flicker = \$"(.+)"$', text, re.M).group(1), table)
         for var, table in (("_lamp_floor_2", "LAMP_FLOOR_2"), ("_lamp_garage", "LAMP_GARAGE")))}
     return made
+
+
+def dawn():
+    """Các số DAWN_* của Encroachment.set_dawn(1): số thực, hoặc màu sRGB."""
+    text = (ROOT / "src/world/encroachment.gd").read_text(encoding="utf-8")
+    made = {name: float(value) for name, value in re.findall(r"^const DAWN_(\w+) := ([\d.]+)$", text, re.M)}
+    return made | {name: tuple(float(v) for v in row.split(","))
+                   for name, row in re.findall(r"^const DAWN_(\w+) := Color\((.*)\)$", text, re.M)}
+
+
+def with_mailbox(items):
+    """Bản sao của building() khi ô thư "Bảo vệ ca đêm" hiện ra ở kết thúc Ở lại."""
+    return items | {path: replace(item, shown=True) for path, item in under(items, MAILBOX).items()}
 
 
 def extension():
