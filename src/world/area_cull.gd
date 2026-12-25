@@ -15,6 +15,10 @@ const PLACES := {
 	&"tang4": ^"KhuNha/Tang4",
 }
 const PARTS: Array[NodePath] = [^"Khung", ^"Do"]
+## Probe của những tầng nhìn thấy được từ trong hẻm ẩn cùng tầng: để hiện một mình thì nó chụp ảnh phản chiếu thiếu
+## cả tầng rồi giữ luôn. Lúc hiện lại Godot chụp lại một lần.
+const PROBE := ^"PhanChieuBac"
+const WITH_PROBE: Array[StringName] = [&"tang3", &"tang4"]
 ## Đầu mỗi đêm hiện mọi khu chừng này khung: khu đang ẩn lúc ReflectionProbe chụp sẽ thiếu trong
 ## ảnh phản chiếu. Tám probe chụp lần lượt, mỗi cái chừng 8 khung, nên cả lượt mất chừng 64 khung
 ## tính từ lúc probe đầu tiên lọt vào tầm nhìn.
@@ -51,6 +55,8 @@ func _process(_delta: float) -> void:
 		var on := shows(area, camera.global_position)
 		for part in PARTS:
 			_show(area, part, on)
+		if area in WITH_PROBE:
+			_show(area, PROBE, on)
 	if _hold > 0:
 		_hold -= 1
 
