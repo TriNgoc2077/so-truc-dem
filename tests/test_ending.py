@@ -81,7 +81,7 @@ class EndingWiringTest(unittest.TestCase):
     def test_a_failed_save_is_told_on_the_end_screen(self):
         main = read("src/main/main.gd")
         save = main.partition("func _save_run()")[2].partition("\n\n")[0]
-        self.assertIn('_save_block if _save_block != "" else SaveFile.write_notice(SaveFile.write(_run))', save)
+        self.assertIn("_save_error = SaveFile.write_notice(SaveFile.write(_run))\n\treturn _save_problem()", save)
         self.assertIn("_end_screen.open(_run.found.size(), notice)", main)
 
     def test_end_buttons_wait_for_the_fade(self):
