@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/audio/occasional_sound.gd" id="thua"]
+[ext_resource type="AudioStream" path="res://assets/audio/tivi_lap.wav" id="tivi_lap"]
+[ext_resource type="AudioStream" path="res://assets/audio/mai_lap.wav" id="mai_lap"]
+[ext_resource type="AudioStream" path="res://assets/audio/de_lap.wav" id="de_lap"]
+[ext_resource type="AudioStream" path="res://assets/audio/tu_lanh_lap.wav" id="tu_lanh_lap"]
+[ext_resource type="AudioStream" path="res://assets/audio/noi_lap.wav" id="noi_lap"]
+[ext_resource type="AudioStream" path="res://assets/audio/xe_may_qua.wav" id="xe_may_qua"]
+[ext_resource type="AudioStream" path="res://assets/audio/giot_nuoc.wav" id="giot_nuoc"]
+[ext_resource type="AudioStream" path="res://assets/audio/thach_sung.wav" id="thach_sung"]
+[ext_resource type="AudioStream" path="res://assets/audio/ton_long.wav" id="ton_long"]
+
+; Tiếng riêng của từng khu. Không thứ nào là sai lệch hay đổi theo sai lệch: đêm nào cũng như nhau.
+; max_db bằng volume_db: đứng sát cũng không to hơn, luôn dưới tiếng bước chân.
+; Tiếng ngoài trời đi bus Mua để vào nhà thì đục lại.
+
+[node name="AmThanh" type="Node3D"]
+
+[node name="Tivi" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.45, 7.9, -2)
+stream = ExtResource("tivi_lap")
+volume_db = -10.0
+max_db = -10.0
+unit_size = 1.0
+max_distance = 4.5
+autoplay = true
+
+[node name="Mai" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -3)
+stream = ExtResource("mai_lap")
+volume_db = -14.0
+max_db = -14.0
+unit_size = 5.0
+max_distance = 13.0
+bus = &"Mua"
+autoplay = true
+
+[node name="De" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0.2, -3.6)
+stream = ExtResource("de_lap")
+volume_db = -12.0
+max_db = -12.0
+unit_size = 2.0
+max_distance = 10.0
+bus = &"Mua"
+autoplay = true
+
+[node name="TuLanh" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.45, 0.8, 3.6)
+stream = ExtResource("tu_lanh_lap")
+volume_db = -12.0
+max_db = -12.0
+unit_size = 1.0
+max_distance = 4.0
+autoplay = true
+
+[node name="NoiNuocLeo" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.78, 0.95, 30.4)
+stream = ExtResource("noi_lap")
+volume_db = -12.0
+max_db = -12.0
+unit_size = 1.0
+max_distance = 6.0
+bus = &"Mua"
+autoplay = true
+
+[node name="XeMayXa" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 1, 28)
+stream = ExtResource("xe_may_qua")
+volume_db = -10.0
+max_db = -10.0
+unit_size = 8.0
+max_distance = 50.0
+bus = &"Mua"
+script = ExtResource("thua")
+points = PackedVector3Array(-16, 1, 28, 16, 1, 34, 3, 1, -30)
+min_wait = 35.0
+max_wait = 90.0
+
+[node name="GiotNuoc" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 10.3, 5)
+stream = ExtResource("giot_nuoc")
+volume_db = -10.0
+max_db = -10.0
+unit_size = 2.0
+max_distance = 8.0
+script = ExtResource("thua")
+points = PackedVector3Array(6, 10.3, 5, -6, 10.3, 4.5)
+min_wait = 5.0
+max_wait = 14.0
+
+[node name="ThachSung" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 3, -1.5)
+stream = ExtResource("thach_sung")
+volume_db = -10.0
+max_db = -10.0
+unit_size = 2.0
+max_distance = 10.0
+bus = &"Mua"
+script = ExtResource("thua")
+points = PackedVector3Array(4.9, 3, -1.5, -4.9, 3, 1.5, 0, 3, -3.9)
+min_wait = 20.0
+max_wait = 60.0
+
+[node name="TonLong" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.5, 46.4)
+stream = ExtResource("ton_long")
+volume_db = -11.0
+max_db = -11.0
+unit_size = 3.0
+max_distance = 16.0
+bus = &"Mua"
+script = ExtResource("thua")
+points = PackedVector3Array(1.5, 1.5, 46.4, -15.5, 2.7, 4, -4, 15, 7.4)
+min_wait = 30.0
+max_wait = 80.0
