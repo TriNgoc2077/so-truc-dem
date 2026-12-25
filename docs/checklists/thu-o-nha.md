@@ -62,7 +62,7 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 ```
 
 (Thêm `-Godot "..."` như trên nếu cần.) Chuột bị giữ trong cửa sổ và thanh tiêu đề có thể nằm ngoài màn hình:
-**Alt+F4 để thoát, Esc để nhả chuột**. Thoát game xong, chữ lỗi (nếu có) được ghi thêm vào cuối `ket-qua.txt`.
+**Alt+F4 để thoát, Esc để mở menu**. `-Choi` vào thẳng game, không qua menu đầu. Thoát game xong, chữ lỗi (nếu có) được ghi thêm vào cuối `ket-qua.txt`.
 
 ## 4. Điều khiển
 
@@ -80,9 +80,9 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | F5 | (chỉ để thử) mở mọi cổng khu cho tới khi sang đêm mới |
 | F6 | (chỉ để thử) chuyển mức lấn 0, 1, 2, 3 rồi về 0, cho tới khi sang đêm mới; ở hai kết thúc thì không làm gì |
 | F3 | hiện FPS và VRAM |
-| Esc | đang mở sổ: đóng sổ; đang chơi: nhả chuột; ở trang kết quả: không làm gì |
-| Chuột trái sau khi Esc hay Alt+Tab | giữ chuột lại |
-| Mũi tên, Enter | trong sổ: chọn nút và bấm |
+| Esc | đang mở sổ: đóng sổ; đang chơi: mở menu; đang ở menu: lùi một trang hoặc chơi tiếp; ở trang kết quả: không làm gì |
+| Chuột trái sau khi Alt+Tab | giữ chuột lại |
+| Mũi tên, Enter | trong sổ và menu: chọn nút và bấm |
 | Alt+F4 | thoát (game tự lưu; giữa ca thì lần sau chơi lại từ đầu ca đó) |
 
 Ở trang kết quả sau khi chốt, Tab và Esc không làm gì: chỉ nút "Đêm tiếp theo" (bấm chuột, hoặc Enter, Space) sang đêm kế.
@@ -131,7 +131,7 @@ Game mở đầu bằng **ca làm quen** (không có gì sai). Chốt sổ xong 
 tầng 2, một ở nhà xe), **đêm 2** (hai ở sân, hai ở tầng 3), **đêm 3** (một ở tầng trệt, ba ở tầng 4), **đêm 4**
 (hai ở tầng 5, hai ở sân thượng) và **đêm 5** (hai ở hẻm, hai ở sân). Đủ hai mươi sai lệch. Chốt đêm 5 xong thì trời sáng, và là một trong **hai kết thúc**:
 bỏ sót và báo nhầm ít thì "Rời ca" (tòa nhà bình thường trở lại, đi ra cổng hẻm là hết), nhiều thì "Ở lại". Hết thì hiện tên game,
-số sai lệch đã tìm được trên 20, nút "Ca mới" và "Thoát".
+số sai lệch đã tìm được trên 20, nút "Ca mới", "Tùy chọn" và "Thoát".
 Game **tự lưu** khi chốt sổ và khi đóng cửa sổ; mở lại thì vào đầu đêm đang dở. Thoát giữa ca thì lần sau chơi lại từ đầu ca
 đó và ảnh đang chụp mất; game nói trước điều này lúc vào đêm và khi nhả chuột. Ảnh đánh dấu "Album" được cất khi chốt sổ,
 xem ở trang "Album" trong sổ (tối đa 200 tấm), lượt chơi mới không xoá.
@@ -150,8 +150,8 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 90`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 110`. Không thấy dòng này, hoặc số khác 110, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 96`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 123`. Không thấy dòng này, hoặc số khác 123, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 14`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
       (số 1 đến 5), xe phủ bạt ở ô số 7, cửa 304 cùng tấm thảm, chậu cây cạnh cửa 306, trần tầng 4, hai ghế nhỏ trong căn 403,
@@ -387,7 +387,7 @@ sang chỗ khác nếu muốn giữ lượt đang chơi.
 - [ ] **Chơi tiếp:** chốt sổ hết ca làm quen, sang đêm 1, Alt+F4. Mở lại: hiện "Đêm 1" và "Đêm nay mở thêm: Nhà xe", nghe tiếng sắt kéo
       (cổng này mở đúng đêm 1), sổ trống.
 - [ ] **Thoát ở trang kết quả:** chốt đêm 1, chưa bấm "Đêm tiếp theo" thì Alt+F4. Mở lại: vào đêm 2, không chơi lại đêm 1.
-- [ ] Lúc vào đêm có câu "Thoát giữa ca thì lần sau chơi lại từ đầu ca này, ảnh đang chụp sẽ mất."; bấm Esc cũng thấy câu đó.
+- [ ] Lúc vào đêm có câu "Thoát giữa ca thì lần sau chơi lại từ đầu ca này, ảnh đang chụp sẽ mất."; bấm Esc thì menu cũng có câu đó.
       Chữ nằm gọn trong màn hình, đọc kịp, không đè lên nút hay chữ khác.
 - [ ] **Vào thẳng đêm 5:** đóng game, mở `luu.json` bằng Notepad, thay hết bằng đúng dòng sau rồi lưu (giữ tên `luu.json`,
       không để Notepad thêm `.txt`):
@@ -521,12 +521,12 @@ dòng dưới đây rồi lưu (không để Notepad thêm `.txt`), mở lại g
 - [ ] Trong khoảng 40 giây trời sáng dần, **không có bước nhảy**: cả cảnh sáng hơn, nhạt màu hơn, sương ngả trắng, trời thành xám nhạt. Đèn trong nhà
       vẫn cháy, mưa vẫn rơi, thành phố xa là bóng đen còn vài cửa sổ sáng, vũng nước vẫn phản chiếu cảnh đêm: có chướng không? Lên mái và ra hẻm xem.
       Quá sáng, quá tối, hay sương che mất đường: ghi lại, số chỉnh là các dòng `DAWN_` ở đầu `src\world\encroachment.gd`.
-- [ ] Mở sổ hoặc bấm Esc thì trời ngừng sáng thêm; quay lại thì sáng tiếp. Câu khi bấm Esc không còn nói tới "chơi lại từ đầu ca này".
+- [ ] Mở sổ hoặc bấm Esc thì trời ngừng sáng thêm; quay lại thì sáng tiếp. Menu khi bấm Esc không còn nói tới "chơi lại từ đầu ca này".
 - [ ] Bước qua cổng một hai bước rồi quay vào: chưa hết. Đi hẳn vào hẻm (khoảng 4 m sau cổng) khi trời đã sáng: hiện màn hình cuối. Đi ra ngay từ đầu,
       lúc trời còn tối: đứng ngoài đó vài giây trời sáng nhanh rồi mới hết.
 - [ ] Đứng yên trong phòng một phút: hiện "Cổng ra hẻm đang mở, về được rồi.", không có gì khác xảy ra.
 - [ ] Màn hình cuối: "Sổ Trực Đêm", "Đã tìm được 3 trên 20 sai lệch", hiện dần trong khoảng một giây rưỡi. Hiện rõ hẳn thì nút "Ca mới" mới được chọn;
-      trước đó bấm Enter, Space hay chuột vào hai nút đều không có gì xảy ra, và màu nút không đổi đột ngột. Mũi tên và Enter dùng được, chuột hiện ra; Esc không làm gì.
+      trước đó bấm Enter, Space hay chuột vào ba nút đều không có gì xảy ra, và màu nút không đổi đột ngột. Mũi tên và Enter dùng được, chuột hiện ra; Esc không làm gì.
 
 **Ở lại**
 
@@ -552,6 +552,23 @@ dòng dưới đây rồi lưu (không để Notepad thêm `.txt`), mở lại g
 - [ ] Không ghi được file lưu lúc hết kết thúc (thử được thì thử: đang ở kết thúc, bấm Alt+Tab ra tạo một **thư mục** tên `luu.json.tmp` trong thư mục
       lưu, rồi đi hết kết thúc): màn hình cuối có câu "Không ghi được file lưu...". Xong thì xóa thư mục đó.
 - [ ] Từ đêm 5 thật: chốt sổ, nút ở trang kết quả ghi "Đợi trời sáng". Alt+F4 ngay ở trang đó rồi mở lại: vào kết thúc.
+
+### Menu và tùy chọn
+
+Menu đầu chỉ có khi mở không kèm `--choi`: `& "C:\Godot\Godot_v4.8-stable_win64_console.exe" --path .`
+
+- [ ] Chưa có file lưu: menu chỉ có "Ca mới", "Tùy chọn", "Thoát". Thoát ngay thì không có file `luu.json`.
+- [ ] Có file lưu: "Chơi tiếp (Đêm ...)" ghi đúng đêm, bấm vào mới hiện tin đầu đêm. "Ca mới" hỏi lại, nút đang chọn là "Quay lại".
+- [ ] Đang chơi bấm Esc: menu hiện, chuột hiện, chữ đọc rõ. "Chơi tiếp" hoặc Esc lần nữa thì chơi tiếp, chuột bị giữ lại.
+- [ ] Chỉ dùng mũi tên, Enter và Esc cũng đi hết được menu và trang tùy chọn; nút đang chọn luôn thấy rõ.
+- [ ] Đổi từng tùy chọn: thấy hoặc nghe được ngay, không khựng. Thoát, mở lại: vẫn còn. "Đặt lại mặc định" đưa hết về như đầu.
+- [ ] "Mưa và ngoài trời" 0%: im cả trong nhà lẫn ngoài sân, tiếng bước chân vẫn còn. "Tiếng động" 0% thì ngược lại.
+- [ ] "Góc nhìn" 60: giơ rồi hạ điện thoại, góc nhìn vẫn là 60; ảnh chụp như ở góc 75.
+- [ ] "Độ nét khung cảnh" 60%: mắt trong di ảnh và số nhà trên cửa còn nhìn ra được.
+- [ ] Màn hình cuối: "Tùy chọn" mở trang tùy chọn; "Quay lại" hay Esc về màn hình cuối, vẫn chưa sang ca mới.
+- [ ] Sửa `cai_dat.cfg` (cạnh `luu.json`) thành chữ lung tung rồi mở game: tùy chọn về mặc định, game vẫn chạy.
+- [ ] Chép `luu.json` ra chỗ khác, sửa `"version"` thành 99 rồi mở game: đầu ca và menu Esc nói lượt này sẽ không được lưu, không có câu
+      "chơi lại từ đầu ca này". Xong thì chép file cũ về.
 
 ### Chụp ảnh
 
@@ -586,13 +603,13 @@ trên nó, mỗi sai lệch đang lạ có một dòng cho biết có trong khun
 Chơi bằng `-Choi` thì các dòng này nằm trong `ket-qua.txt` sau khi thoát. Muốn xem ngay khi đang chơi thì mở bằng lệnh này thay cho `-Choi` (chữ hiện trong PowerShell):
 
 ```powershell
-& "C:\Godot\Godot_v4.8-stable_win64_console.exe" --path .
+& "C:\Godot\Godot_v4.8-stable_win64_console.exe" --path . '--' --choi
 ```
 
 Tấm ảnh mới nhất được lưu ở đường dẫn in sau dòng `DEBUG ảnh:`.
 
 - [ ] Giữ chuột phải: góc nhìn hẹp lại, hiện khung điện thoại. Thả ra: trở lại như cũ.
-- [ ] Đang giơ máy bấm Esc, hoặc Alt+Tab rồi quay lại: máy đã hạ, không kẹt; bấm chuột trái thì chơi tiếp được.
+- [ ] Đang giơ máy bấm Esc, hoặc Alt+Tab rồi quay lại: máy đã hạ, không kẹt; chọn "Chơi tiếp" (sau Esc) hay bấm chuột trái (sau Alt+Tab) thì chơi tiếp được.
 - [ ] Sau khi bấm F4, chụp từng chỗ ở gần: dòng `PHOTO` có đúng tên.
 - [ ] Chụp lúc đang bình thường (bấm F4 lần nữa): `PHOTO ids=[]`.
 - [ ] Chụp xuyên tường (bấm F4 cho sai lệch thành lạ trước): từ hành lang bước vào căn 203, rẽ phải, đi tới góc

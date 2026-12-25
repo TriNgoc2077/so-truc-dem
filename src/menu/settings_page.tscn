@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/menu/settings_page.gd" id="1_tuy_chon"]
+
+[node name="TrangTuyChon" type="VBoxContainer"]
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+script = ExtResource("1_tuy_chon")
+
+[node name="Cuon" type="ScrollContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Danh" type="VBoxContainer" parent="Cuon"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Nut" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="MacDinh" type="Button" parent="Nut"]
+layout_mode = 2
+text = "Đặt lại mặc định"
+
+[node name="QuayLai" type="Button" parent="Nut"]
+layout_mode = 2
+text = "Quay lại"

@@ -102,6 +102,10 @@ alignment = 1
 layout_mode = 2
 text = "Ca mới"
 
+[node name="TuyChon" type="Button" parent="Cot/Nut"]
+layout_mode = 2
+text = "Tùy chọn"
+
 [node name="Thoat" type="Button" parent="Cot/Nut"]
 layout_mode = 2
 text = "Thoát"

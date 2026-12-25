@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://src/ending/ending.tscn" id="24_ket_thuc"]
 [ext_resource type="PackedScene" path="res://src/ending/end_screen.tscn" id="25_cuoi"]
 [ext_resource type="PackedScene" path="res://scenes/areas/am_thanh.tscn" id="26_am_thanh"]
+[ext_resource type="PackedScene" path="res://src/menu/game_menu.tscn" id="menu_game"]
 
 [sub_resource type="PanoramaSkyMaterial" id="sky_material"]
 panorama = ExtResource("18_may")
@@ -231,3 +232,6 @@ autowrap_mode = 3
 [node name="LogBook" parent="GiaoDien" instance=ExtResource("8_so")]
 
 [node name="ManHinhCuoi" parent="GiaoDien" instance=ExtResource("25_cuoi")]
+
+; Sau cùng để nằm trên mọi giao diện khác.
+[node name="GameMenu" parent="GiaoDien" instance=ExtResource("menu_game")]

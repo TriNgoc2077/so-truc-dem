@@ -1,10 +1,10 @@
 extends Node3D
 ## Cảnh chính: ghép người chơi, sổ trực và chuyển đêm; hoặc chạy công cụ khi có
-## `-- --bench` hay `-- --capture-reference`.
+## `-- --bench` hay `-- --capture-reference`. `-- --choi` thì vào thẳng game, bỏ qua menu đầu.
 ##
 ## `_sync_input()` là chỗ duy nhất quyết định chế độ chuột, `input_enabled` và
-## điện thoại. Đang chơi nghĩa là: không phải công cụ, sổ đóng, chuột chưa bị nhả
-## (bằng Esc hoặc do cửa sổ mất tiêu điểm), chưa tới màn hình cuối.
+## điện thoại. Đang chơi nghĩa là: không phải công cụ, sổ và menu đóng, chuột chưa
+## bị nhả (do cửa sổ mất tiêu điểm), chưa tới màn hình cuối.
 
 const MESSAGE_SECONDS := 3.0
 ## Tin lúc vào đêm dài hơn nên để lâu hơn.
@@ -64,6 +64,7 @@ var _message_left := 0.0
 @onready var _book: LogBook = $GiaoDien/LogBook
 @onready var _ending: Ending = $KetThuc
 @onready var _end_screen: EndScreen = $GiaoDien/ManHinhCuoi
+@onready var _menu: GameMenu = $GiaoDien/GameMenu
 
 
 func _ready() -> void:
@@ -93,8 +94,20 @@ func _ready() -> void:
 	_ending.hinted.connect(_show_message.bind(NIGHT_MESSAGE_SECONDS))
 	_end_screen.new_run.connect(_on_new_run)
 	_end_screen.quit.connect(_on_quit)
-	_load_run()
-	_enter_phase()
+	_end_screen.settings.connect(_on_end_settings)
+	_menu.resumed.connect(_on_menu_resumed)
+	_menu.new_run.connect(_on_new_run)
+	_menu.quit.connect(_on_quit)
+	_menu.settings_closed.connect(_end_screen.return_from_settings)
+	_menu.setup(SettingsApply.new(_player, _phone, ($MoiTruong as WorldEnvironment).environment))
+	var has_save := _load_run()
+	# Lượt đã xong thì màn hình cuối đã là menu của nó.
+	if args.has("--choi") or _run.phase() == &"het":
+		_enter_phase()
+	else:
+		_menu.open_start(_run if has_save else null, _load_notice, _save_block == "")
+		# Đã nói ở menu; chọn ca mới rồi thì câu đó cũng không còn đúng.
+		_load_notice = ""
 	_sync_input()
 
 
@@ -110,8 +123,8 @@ func _process(delta: float) -> void:
 		_ending.tick(delta)
 	_prompt.visible = playing and _at_desk
 	_prompt.text = SEAT_PROMPT if _can_sit() else BOOK_PROMPT
-	_resume_hint.visible = _released and not (_book.visible or _end_screen.visible)
-	if _message_left > 0.0:
+	_resume_hint.visible = _released and not (_book.visible or _end_screen.visible or _menu.visible)
+	if _message_left > 0.0 and not _menu.visible:
 		_message_left -= delta
 		if _message_left <= 0.0:
 			_message.visible = false
@@ -120,9 +133,14 @@ func _process(delta: float) -> void:
 # Tab và Esc xử lý ở đây, trước giao diện: Tab không bị dùng để chuyển tiêu điểm,
 # và một lần bấm Esc chỉ làm một việc. Đang ở trang kết quả thì cả hai phím bị nuốt
 # và không làm gì: sổ đã chốt chỉ đóng bằng nút đi tiếp. Ở màn hình cuối thì Tab chuyển
-# tiêu điểm như thường, Esc không làm gì.
+# tiêu điểm như thường, Esc không làm gì. Ở menu cũng vậy, nhưng Esc lùi một trang.
 func _input(event: InputEvent) -> void:
 	if _tool_mode or _end_screen.visible:
+		return
+	if _menu.visible:
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			_menu.back()
 		return
 	if event.is_action("log_book"):
 		if event is InputEventKey and event.alt_pressed:
@@ -141,12 +159,14 @@ func _input(event: InputEvent) -> void:
 		if _book.visible:
 			_book.close()
 		else:
-			_released = true
+			_message.visible = false
+			_menu.open_pause(_run, _save_block if _ending.running else _quit_warning(),
+					_save_block == "")
 			_sync_input()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _tool_mode or _book.visible or _end_screen.visible:
+	if _tool_mode or _book.visible or _end_screen.visible or _menu.visible:
 		return
 	if _released and event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT:
@@ -161,7 +181,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_open_book(true)
 
 
-# Mất tiêu điểm thì nhả chuột như bấm Esc: quay lại phải bấm chuột trái.
+# Mất tiêu điểm thì nhả chuột: quay lại phải bấm chuột trái.
 func _notification(what: int) -> void:
 	# Đóng cửa sổ, kể cả Alt+F4: game tự thoát ngay sau đây nên ghi luôn tại chỗ.
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -184,11 +204,12 @@ func _sync_input() -> void:
 
 
 func _is_playing() -> bool:
-	return not (_tool_mode or _released or _book.visible or _end_screen.visible)
+	return not (_tool_mode or _released or _book.visible or _end_screen.visible or _menu.visible)
 
 
 ## Lấy lại lượt trong file lưu, kể cả lượt đã xong; chưa có hoặc hỏng thì lượt mới.
-func _load_run() -> void:
+## true nếu có lượt để chơi tiếp.
+func _load_run() -> bool:
 	var loaded := SaveFile.read()
 	_load_notice = SaveFile.notice(loaded)
 	if SaveFile.blocks_saving(loaded):
@@ -198,6 +219,7 @@ func _load_run() -> void:
 		_start_new_run()
 	else:
 		_continue_run(state)
+	return state != null
 
 
 ## Lượt mới từ ca làm quen.
@@ -221,9 +243,10 @@ func _enter_phase() -> void:
 			_show_end_screen(_load_notice)
 
 
-# Công cụ (--bench, --capture-reference) không có lượt nào nên không ghi gì.
+# Công cụ (--bench, --capture-reference) không có lượt nào nên không ghi gì. Còn ở menu đầu
+# (chưa có sổ) cũng vậy: chưa chơi gì thì không tạo file lưu.
 func _save_on_quit() -> void:
-	if _tool_mode or _run == null or _save_block != "":
+	if _tool_mode or _run == null or _log == null or _save_block != "":
 		return
 	var error := SaveFile.write(_run)
 	if error != OK:
@@ -234,7 +257,7 @@ func _start_night() -> void:
 	_ending.stop()
 	_phone.enabled = true
 	_book.finished = false
-	_resume_hint.text = RESUME_TEXT + "\n" + QUIT_WARNING
+	_resume_hint.text = RESUME_TEXT + "\n" + _quit_warning()
 	var ids := _flow.active_ids()
 	_log = _flow.start_night()
 	_clock = ShiftClock.new(START_AREA)
@@ -259,8 +282,9 @@ func _start_night() -> void:
 	_news = LogBook.opening_text(_db.opening_on(_flow.night))
 	var title := "Ca làm quen" if _flow.night == 0 else "Đêm %d" % _flow.night
 	var lines: Array[String] = [title]
-	for line: String in [_news, _load_notice, QUIT_WARNING]:
-		if line != "":
+	for line: String in [_news, _load_notice, _quit_warning()]:
+		# Vào thẳng game mà file lưu bị khóa thì hai câu cuối là một.
+		if line != "" and not line in lines:
 			lines.append(line)
 	_load_notice = ""
 	_show_message("\n".join(lines), NIGHT_MESSAGE_SECONDS)
@@ -290,6 +314,11 @@ func _start_ending() -> void:
 	_load_notice = ""
 
 
+## Thoát giữa ca thì sao: chơi lại từ đầu ca, hoặc không lưu gì cả nếu không ghi được file lưu.
+func _quit_warning() -> String:
+	return QUIT_WARNING if _save_block == "" else _save_block
+
+
 func _can_sit() -> bool:
 	return _ending.running and _ending.progress.can_sit()
 
@@ -307,6 +336,21 @@ func _show_end_screen(notice: String) -> void:
 	_end_screen.open(_run.found.size(), notice)
 	_load_notice = ""
 	_sync_input()
+
+
+# Menu mở lúc đầu game thì tới đây mới vào đêm, để tin đầu đêm không trôi mất sau menu.
+func _on_menu_resumed() -> void:
+	if _log == null:
+		_enter_phase()
+	_message.visible = _message_left > 0.0
+	_released = false
+	_sync_input()
+
+
+# Ẩn màn hình cuối đi để phím mũi tên không nhảy sang nút của nó.
+func _on_end_settings() -> void:
+	_end_screen.visible = false
+	_menu.open_settings()
 
 
 func _on_new_run() -> void:
@@ -400,5 +444,6 @@ func _on_area(body: Node3D, area: StringName) -> void:
 
 func _show_message(text: String, seconds := MESSAGE_SECONDS) -> void:
 	_message.text = text
-	_message.visible = true
+	# Đang mở menu thì đợi đóng menu mới hiện.
+	_message.visible = not _menu.visible
 	_message_left = seconds
