@@ -109,5 +109,7 @@ debug_level={
 [rendering]
 
 rendering_device/driver.windows="vulkan"
+reflections/reflection_atlas/reflection_count=16
+anti_aliasing/quality/use_debanding=true
 occlusion_culling/use_occlusion_culling=true
 lightmapping/primitive_meshes/texel_size=0.1
