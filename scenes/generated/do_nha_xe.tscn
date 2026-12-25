@@ -6,8 +6,12 @@
 [ext_resource type="PackedScene" path="res://assets/models/vach_xe.glb" id="r4"]
 [ext_resource type="PackedScene" path="res://assets/models/lop_xe.glb" id="r5"]
 [ext_resource type="PackedScene" path="res://assets/models/ghe_nhua.glb" id="r6"]
-[ext_resource type="Material" path="res://assets/materials/go_cua.tres" id="r7"]
-[ext_resource type="Material" path="res://assets/materials/sat_son.tres" id="r8"]
+[ext_resource type="PackedScene" path="res://assets/models/ban_giu_xe.glb" id="r7"]
+[ext_resource type="PackedScene" path="res://assets/models/ke_do_nghe.glb" id="r8"]
+[ext_resource type="PackedScene" path="res://assets/models/xe_dap.glb" id="r9"]
+[ext_resource type="PackedScene" path="res://assets/models/vet_dau.glb" id="r10"]
+[ext_resource type="Material" path="res://assets/materials/go_cua.tres" id="r11"]
+[ext_resource type="Material" path="res://assets/materials/sat_son.tres" id="r12"]
 
 [sub_resource type="StandardMaterial3D" id="son_1f3f6e"]
 albedo_color = Color(0.121569, 0.247059, 0.431373, 1)
@@ -95,9 +99,18 @@ size = Vector3(0.751716, 0.26, 0.759667)
 [sub_resource type="BoxShape3D" id="khoi_ghe_nha_xe"]
 size = Vector3(0.454198, 0.45, 0.454198)
 
+[sub_resource type="BoxShape3D" id="khoi_ban_giu_xe"]
+size = Vector3(0.419, 0.86847, 0.6)
+
+[sub_resource type="BoxShape3D" id="khoi_ke_do_nghe"]
+size = Vector3(0.34, 1.5502, 1.1)
+
+[sub_resource type="BoxShape3D" id="khoi_xe_dap"]
+size = Vector3(0.70952, 1, 1.782186)
+
 [sub_resource type="BoxMesh" id="luoi_go_cua_box_0p8_1p35_0p6"]
 add_uv2 = true
-material = ExtResource("r7")
+material = ExtResource("r11")
 size = Vector3(0.8, 1.35, 0.6)
 
 [sub_resource type="BoxShape3D" id="khoi_do_cu_tu"]
@@ -145,7 +158,7 @@ size = Vector3(0.008, 0.26, 0.9)
 
 [sub_resource type="BoxMesh" id="luoi_sat_son_box_0p03_0p3_0p03"]
 add_uv2 = true
-material = ExtResource("r8")
+material = ExtResource("r12")
 size = Vector3(0.03, 0.3, 0.03)
 
 [node name="DoNhaXe" type="Node3D"]
@@ -390,6 +403,41 @@ gi_mode = 0
 mesh = SubResource("mat_phang")
 visibility_range_end = 24
 visibility_range_end_margin = 1.0
+
+[node name="ban_giu_xe" parent="." instance=ExtResource("r7")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -7.255, 0, 1.66)
+
+[node name="than" parent="ban_giu_xe"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
+
+[node name="ke_do_nghe" parent="." instance=ExtResource("r8")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.995, 0, 1.62)
+
+[node name="than" parent="ke_do_nghe"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
+
+[node name="xe_dap" parent="." instance=ExtResource("r9")]
+transform = Transform3D(-0.996195, 0, 0.087156, 0, 1, 0, -0.087156, 0, -0.996195, -10, 0, 4.93)
+
+[node name="than" parent="xe_dap"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
+
+[node name="vet_dau_8" parent="." instance=ExtResource("r10")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -15, 0.003, -4.75)
+
+[node name="than" parent="vet_dau_8"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
+
+[node name="vet_dau_15" parent="." instance=ExtResource("r10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.003, 4.75)
+
+[node name="than" parent="vet_dau_15"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
 
 [node name="do_cu_tu" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.55, 0.675, 5.55)
@@ -659,6 +707,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.92, 0.225, 2.55)
 shape = SubResource("khoi_ghe_nha_xe")
 metadata/vat_lieu = "go_cua"
 
+[node name="ban_giu_xe" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4645, 0.434235, 1.66)
+shape = SubResource("khoi_ban_giu_xe")
+metadata/vat_lieu = "go_cua"
+
+[node name="ke_do_nghe" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.825, 0.7751, 1.62)
+shape = SubResource("khoi_ke_do_nghe")
+metadata/vat_lieu = "sat_son"
+
+[node name="xe_dap" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, 4.93)
+shape = SubResource("khoi_xe_dap")
+metadata/vat_lieu = "sat_son"
+
 [node name="do_cu_tu" type="CollisionShape3D" parent="than"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.55, 0.675, 5.55)
 shape = SubResource("khoi_do_cu_tu")
@@ -684,3 +747,8 @@ metadata/vat_lieu = "go_cua"
 [editable path="vach_xe"]
 [editable path="lop_xe"]
 [editable path="ghe_nha_xe"]
+[editable path="ban_giu_xe"]
+[editable path="ke_do_nghe"]
+[editable path="xe_dap"]
+[editable path="vet_dau_8"]
+[editable path="vet_dau_15"]
