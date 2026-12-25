@@ -2,6 +2,10 @@
 
 [ext_resource type="PackedScene" path="res://scenes/generated/hem.tscn" id="1_khung"]
 [ext_resource type="PackedScene" path="res://scenes/generated/do_hem.tscn" id="2_do"]
+[ext_resource type="Script" path="res://src/anomaly/anomaly.gd" id="sai_lech"]
+[ext_resource type="PackedScene" path="res://assets/models/xe_hu_tieu.glb" id="xe_hu_tieu"]
+[ext_resource type="PackedScene" path="res://assets/models/ao_mua_ngoi.glb" id="ao_mua_ngoi"]
+[ext_resource type="Material" path="res://assets/materials/bong_gia.tres" id="bong_gia"]
 
 [sub_resource type="Gradient" id="mo_dan"]
 offsets = PackedFloat32Array(0, 1)
@@ -58,6 +62,16 @@ scale_max = 1.6
 scale_curve = SubResource("anh_no_dan")
 color_ramp = SubResource("anh_hien_tan")
 
+[sub_resource type="PlaneMesh" id="mesh_bong"]
+material = ExtResource("bong_gia")
+size = Vector2(1, 1)
+
+[sub_resource type="BoxShape3D" id="shape_xe_mi"]
+size = Vector3(1.76, 2.064, 0.96)
+
+[sub_resource type="BoxShape3D" id="shape_ao_mua"]
+size = Vector3(0.56, 1.25, 0.56)
+
 [node name="Hem" type="Node3D"]
 
 [node name="Khung" parent="." instance=ExtResource("1_khung")]
@@ -96,3 +110,88 @@ environment_mode = 3
 environment_custom_color = Color(0.1, 0.1, 0.135, 1)
 environment_custom_energy = 1.0
 generate_probes_subdiv = 3
+
+; Đúng chiếc xe của Do/xe_hu_tieu, chỉ thiếu bóng: không có bóng giả, và cast_shadow = 0 để đèn pin rọi vào cũng không
+; ra bóng. Xe không bake nên trên nền không có bóng nào khác của nó. Hơi nồi (Hoi) dùng chung cho cả hai trạng thái.
+[node name="hu_tieu_khong_bong" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.78, 0, 30.4)
+script = ExtResource("sai_lech")
+id = &"hu_tieu_khong_bong"
+normal_node = NodePath("../Do/xe_hu_tieu")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Lech" type="Node3D" parent="hu_tieu_khong_bong"]
+visible = false
+
+[node name="Xe" parent="hu_tieu_khong_bong/Lech" instance=ExtResource("xe_hu_tieu")]
+
+[node name="than" parent="hu_tieu_khong_bong/Lech/Xe"]
+gi_mode = 2
+cast_shadow = 0
+
+[node name="bong" parent="hu_tieu_khong_bong/Lech/Xe"]
+gi_mode = 0
+cast_shadow = 0
+
+[node name="chu_hu_tieu" type="Label3D" parent="hu_tieu_khong_bong/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.835, 0.372)
+gi_mode = 2
+pixel_size = 0.002604
+shaded = true
+double_sided = false
+modulate = Color(0.941176, 0.886275, 0.741176, 1)
+text = "HỦ TIẾU"
+font_size = 64
+outline_size = 0
+
+[node name="Than" type="StaticBody3D" parent="hu_tieu_khong_bong/Lech"]
+collision_mask = 0
+
+[node name="Khoi" type="CollisionShape3D" parent="hu_tieu_khong_bong/Lech/Than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.032, 0)
+shape = SubResource("shape_xe_mi")
+disabled = true
+metadata/vat_lieu = "go_cua"
+
+[node name="Diem" type="Marker3D" parent="hu_tieu_khong_bong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.53)
+
+; Áo mưa của Do/ghe_ao_mua ngồi dậy, quay mặt về phía cổng chung cư.
+[node name="ao_mua_ngoi" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, 1.86, 0, 14)
+script = ExtResource("sai_lech")
+id = &"ao_mua_ngoi"
+normal_node = NodePath("../Do/ghe_ao_mua")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Lech" type="Node3D" parent="ao_mua_ngoi"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+visible = false
+
+[node name="Ao" parent="ao_mua_ngoi/Lech" instance=ExtResource("ao_mua_ngoi")]
+
+[node name="than" parent="ao_mua_ngoi/Lech/Ao"]
+gi_mode = 2
+
+[node name="BongGia" type="MeshInstance3D" parent="ao_mua_ngoi/Lech"]
+transform = Transform3D(0.88355, 0, 0, 0, 1, 0, 0, 0, 0.809336, 0, 0.004, 0.119277)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mesh_bong")
+
+[node name="Than" type="StaticBody3D" parent="ao_mua_ngoi/Lech"]
+collision_mask = 0
+
+[node name="Khoi" type="CollisionShape3D" parent="ao_mua_ngoi/Lech/Than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, 0.06)
+shape = SubResource("shape_ao_mua")
+disabled = true
+metadata/vat_lieu = "tuong_voi"
+
+[node name="Diem" type="Marker3D" parent="ao_mua_ngoi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, -0.14)
+
+[editable path="hu_tieu_khong_bong/Lech/Xe"]
+[editable path="ao_mua_ngoi/Lech/Ao"]

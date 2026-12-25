@@ -4,9 +4,9 @@ Phòng bảo vệ là chỗ ấm duy nhất: đèn ngoài hành lang đều xanh
 data/anomalies.json: bảng tin và ghế trực thuộc "san", bảng nút thang máy thuộc "tret".
 
 CHỪA RA cho các sai lệch và kết thúc, đừng bày ở đây:
-- `ghe_truc`: bong_nguoi_ban_truc (đêm 5) sẽ ngồi ở đó.
+- `ghe_truc`: bong_nguoi_ban_truc (đêm 5) ngồi ở đó.
 - Trần trên ô xe số 7 (xe_tren_tran); khoảng tường MAIL_GAP cạnh dãy hộp thư.
-- Góc đông nam của sân, TREE_AWAY: cây bàng sang đó ở sai lệch cay_bang_doi_cho (đêm 5).
+- Góc đông nam của sân, TREE_AWAY: cây bàng và cả bồn sang đó ở sai lệch cay_bang_doi_cho (đêm 5).
 """
 from ..propgen import street, yard as yard_models
 from . import flatten

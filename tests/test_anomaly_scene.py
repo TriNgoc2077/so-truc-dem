@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from tools.levelgen import flatten, glb_info, layout, light
+from tools.propgen import odd as odd_models, preview as models, roof
 
 ROOT = Path(__file__).resolve().parents[1]
 FRAME = 0.9, 50, 16 / 9                 # phần giữa khung ảnh, góc đứng và tỉ lệ của phone_camera.gd
@@ -16,10 +17,10 @@ HIGH = {"san": 0, "tret": 0, "nha_xe": 0, "hem": 0, "tang2": layout.FLOOR_2, "ta
 STANDS = {"so_phong_trung": (5.0, -4.4), "dep_quay_ra": (0.0, 4.4), "di_anh_nhin": (-0.6, -10.0),
           "xe_tren_tran": (-14.5, 0.0), "mieu_lua_xanh": (-1.6, 0.2), "bang_tin_ngay_mai": (-1.9, 4.2),
           "chau_cay_nguoc": (-2.6, 4.5), "mat_cua_304": (0.8, -4.5), "thang_may_tang_6": (1.6, -4.3),
-          "dau_chan_tran": (0.2, -4.9), "ghe_quay_tuong": (0.2, -7.4), "tivi_thay_ban": (-0.3, -8.4)}
-# Chưa đặt: đêm 4 và 5. Đặt cái nào thì bỏ nó khỏi đây và thêm chỗ đứng ở trên.
-MISSING = {"so_503_nguoc", "mam_com_them_bat", "quan_ao_nguoc_gio", "bon_nuoc_dau_tay",
-           "hu_tieu_khong_bong", "ao_mua_ngoi", "cay_bang_doi_cho", "bong_nguoi_ban_truc"}
+          "dau_chan_tran": (0.2, -4.9), "ghe_quay_tuong": (0.2, -7.4), "tivi_thay_ban": (-0.3, -8.4),
+          "so_503_nguoc": (0.0, -4.4), "mam_com_them_bat": (-0.4, -8.4), "quan_ao_nguoc_gio": (-2.4, -9.2),
+          "bon_nuoc_dau_tay": (0.3, -10.4), "hu_tieu_khong_bong": (0.42, 28.0), "ao_mua_ngoi": (0.4, 11.4),
+          "cay_bang_doi_cho": (0.0, 0.4), "bong_nguoi_ban_truc": (4.6, 2.2)}
 
 # Chỗ lạ không cần có trong ảnh: chỉ cần thấy vật ở chỗ cũ là đủ so (cây bàng sang tận góc kia của sân).
 ONLY_NORMAL = {"cay_bang_doi_cho"}
@@ -76,7 +77,8 @@ def seen(items, root):
         if item.kind in LOOKS and item.shown:
             mesh = item.props.get("@mesh")
             what = item.source + path.rpartition("/")[2] if item.kind == "glb" else \
-                item.props["text"] if item.kind == "Label3D" else (mesh.props["size"], mesh.props["material"])
+                (item.props["text"], item.props["double_sided"]) if item.kind == "Label3D" else (mesh.props["size"], mesh.props["material"])
+            what = what, item.props.get("instance_shader_parameters/chieu_gio")      # vải bay chiều nào
             found.append((what, tuple(round(v, 3) for v in item.frame)))
     return sorted(found, key=str)
 
@@ -119,12 +121,11 @@ class AnomalySceneTest(unittest.TestCase):
         cls.found = flatten.anomalies(cls.items)        # tự báo nếu trùng id
         cls.odd = {ident: flatten.with_odd(cls.items, ident) for ident in cls.found}
 
-    def test_every_id_is_placed_or_listed_as_missing(self):
+    def test_every_id_is_placed(self):
         self.assertEqual(len(self.data), 20)
-        self.assertEqual(set(self.found) & MISSING, set(), "đã đặt rồi thì bỏ khỏi MISSING")
-        self.assertEqual(set(self.found) | MISSING, set(self.data))
-        self.assertEqual(set(STANDS), set(self.found), "mỗi sai lệch đã đặt cần một chỗ đứng")
-        self.assertEqual({self.data[i]["night"] for i in MISSING}, {4, 5})
+        self.assertEqual(set(self.found), set(self.data))
+        self.assertEqual(set(STANDS), set(self.data), "mỗi sai lệch cần một chỗ đứng")
+        self.assertEqual([sum(a["night"] == n for a in self.data.values()) for n in range(1, 6)], [4] * 5)
         for ident, own in self.found.items():
             self.assertEqual(own.path, f"{own.area}/{ident}", "tên node phải là id, ngay dưới gốc cảnh khu")
             self.assertEqual(self.data[ident]["area"], own.area, ident)
@@ -196,6 +197,10 @@ class AnomalySceneTest(unittest.TestCase):
                 boxes = solids(self.odd[ident], (own.path, own.normal, own.odd))
                 self.assertEqual(blockers(boxes, point, point), [], "đích nằm trong tường")
                 self.assertEqual(blockers(boxes, eye, point), [])
+                # các sai lệch khác cùng đêm đang bật cũng không che nó
+                night = [i for i in self.found if self.data[i]["night"] == self.data[ident]["night"]]
+                boxes = solids(flatten.with_odd(self.items, *night), (own.path, own.normal, own.odd))
+                self.assertEqual(blockers(boxes, eye, point), [], "bị sai lệch cùng đêm che")
                 self.assertEqual(blockers(boxes, eye, eye), [], "chỗ đứng nằm trong tường")
                 self.assertLessEqual(math.dist(eye, point), self.data[ident]["max_distance"])
                 self.assertGreater(math.dist(eye, point), 1.0)
@@ -255,7 +260,7 @@ class AnomalySceneTest(unittest.TestCase):
 
     def test_compared_things_are_clear_in_a_reference_photo(self):
         compared = [i for i in self.found if self.data[i]["compare"]]
-        self.assertGreaterEqual(len(compared), 4)
+        self.assertEqual(len(compared), 6)
         for ident in compared:
             own = self.found[ident]
             points = () if ident in ONLY_NORMAL else (self.items[own.target].frame[9:],)
@@ -290,6 +295,181 @@ class AnomalySceneTest(unittest.TestCase):
             self.assertEqual(*({k: modes(root)[k] for k in both} for root in (own.normal, own.odd)), ident)
             checked += bool(both)
         self.assertGreaterEqual(checked, 6)
+
+    def test_night_by_night_nothing_is_left_over(self):
+        """Đi lần lượt năm đêm: đêm nào cũng chỉ có đúng bốn cái của nó, cái của đêm trước đã về như cũ."""
+        items, plain = self.items, {i: seen(self.items, own.normal) for i, own in self.found.items()}
+        for night in range(1, 7):                               # 6: chưa có gì, như ca làm quen của lượt mới
+            tonight = {i for i in self.found if self.data[i]["night"] == night}
+            items = flatten.with_odd(self.items, *tonight)
+            boxes = {p for p, _, _ in solids(items)}
+            for ident, own in self.found.items():
+                on = ident in tonight
+                self.assertEqual(bool(seen(items, own.odd)), on and ident != "mat_cua_304", (night, ident))
+                self.assertEqual(seen(items, own.normal), [] if on else plain[ident], (night, ident))
+                gone = own.normal if on else own.odd
+                self.assertFalse([p for p in boxes if p.startswith(gone + "/")], (night, ident))
+
+    def shape_of(self, items, root):
+        """{tên rút gọn: (vị trí theo gốc, cỡ)} của lưới và khối chắn dưới một trạng thái, bỏ tên các node gộp."""
+        made = {}
+        for path, item in flatten.under(items, root).items():
+            if item.kind in ("glb", "CollisionShape3D"):
+                size = item.source or str(flatten.size_of(item.props["@shape"]))
+                made[path.rpartition("/")[2]] = (size, tuple(round(v, 4) for v in item.frame))
+        return made
+
+    def test_moved_and_shadowless_copies_match_the_original(self):
+        # xe hủ tiếu: đúng chiếc xe đó ở đúng chỗ đó, cả chữ trên biển; chỉ bóng là mất
+        own = self.found["hu_tieu_khong_bong"]
+        odd = self.odd["hu_tieu_khong_bong"]
+        self.assertEqual(self.shape_of(self.items, own.normal), self.shape_of(odd, own.odd))
+        label = lambda items, root: next({k: v for k, v in i.props.items()} | {"at": i.frame}
+                                         for i in flatten.under(items, root).values() if i.kind == "Label3D")
+        self.assertEqual(label(self.items, own.normal), label(odd, own.odd))
+        planes = lambda items, root: [i for i in flatten.under(items, root).values()
+                                      if i.kind == "MeshInstance3D" and i.props.get("gi_mode") == "0"]
+        self.assertEqual((len(planes(self.items, own.normal)), len(planes(odd, own.odd))), (1, 0))
+        meshes = [i for i in flatten.under(odd, own.odd).values() if i.kind == "glb"]
+        self.assertEqual({i.props.get("cast_shadow") for i in meshes}, {"0"})       # đèn pin cũng không ra bóng
+        self.assertEqual(self.items[f"{own.normal}/Canh/than"].props["gi_mode"], "2")       # không có bóng bake
+        # quanh đó: ghế, xe máy, chậu cây vẫn có bóng giả, và chính lưới của chúng vẫn đổ bóng dưới đèn pin
+        for name in ("ghe_mi_1", "ghe_mi_2", "ghe_mi_3", "xe_may_hem"):
+            self.assertTrue(odd[f"hem/Do/bong_{name}"].shown)
+            self.assertNotIn("cast_shadow", odd[f"hem/Do/{name}/than"].props)
+        self.assertTrue(odd["hem/Hoi"].shown)
+        # cây bàng: cả cây lẫn bồn, bóng và khối chắn sang góc kia, xoay nửa vòng quanh giữa sân
+        own = self.found["cay_bang_doi_cho"]
+        here, there = self.shape_of(self.items, own.normal), self.shape_of(self.odd["cay_bang_doi_cho"], own.odd)
+        self.assertEqual(here.keys(), there.keys())
+        for part, (size, frame) in here.items():
+            self.assertEqual(size, there[part][0])
+            for k, (a, b) in enumerate(zip(frame, there[part][1])):
+                self.assertAlmostEqual(-a if k in (0, 1, 2, 6, 7, 8, 9, 11) else a, b, places=3, msg=part)
+        shades = [next(i.frame for i in flatten.under(items, root).values() if i.kind == "MeshInstance3D")
+                  for items, root in ((self.items, own.normal), (self.odd["cay_bang_doi_cho"], own.odd))]
+        for a, b in zip(shades[0][9::2], shades[1][9::2]):
+            self.assertAlmostEqual(-a, b, places=3)
+
+    def test_copies_are_lit_and_culled_like_the_original(self):
+        """Tầm hiện, chế độ sáng, bóng: chỉ xe hủ tiếu khác, và chỉ ở cái bóng."""
+        def ways(items, root, flat):
+            return sorted((i.props.get("visibility_range_end"), i.props.get("visibility_range_end_margin"),
+                           i.props.get("gi_mode"), i.props.get("cast_shadow"))
+                          for i in flatten.under(items, root).values()
+                          if i.kind == ("MeshInstance3D" if flat else "glb"))
+        for ident in ("ao_mua_ngoi", "cay_bang_doi_cho", "hu_tieu_khong_bong"):
+            own, odd = self.found[ident], self.odd[ident]
+            if ident == "hu_tieu_khong_bong":
+                strip = lambda rows: sorted(r[:3] for r in rows)
+                self.assertEqual(strip(ways(self.items, own.normal, False)), strip(ways(odd, own.odd, False)))
+                continue
+            for flat in (False, True):
+                self.assertTrue(ways(self.items, own.normal, flat))
+                self.assertEqual(ways(self.items, own.normal, flat), ways(odd, own.odd, flat), ident)
+
+    def test_sign_503_is_like_its_neighbours(self):
+        drop = lambda i: {k: float(v) if re.fullmatch(r"[\d.]+", v) else v for k, v in i.props.items()
+                          if isinstance(v, str) and k not in ("text", "mesh")}
+        for part in ("Tam", "So"):
+            one, two = (self.items[f"tang5/{p}/{part}"] for p in ("so_503_nguoc/Thuong", "Do/BienSo/bien_502"))
+            self.assertEqual(drop(one), drop(two))
+            self.assertAlmostEqual(one.frame[10], two.frame[10], places=4)
+        self.assertEqual(self.items["tang5/so_503_nguoc/Thuong/Tam"].props["@mesh"].props["size"],
+                         self.items["tang5/Do/BienSo/bien_502/Tam"].props["@mesh"].props["size"])
+        paint = [re.search(r'type="StandardMaterial3D" id="%s"\]\n(.*?)\n\n' % name,
+                           (ROOT / path).read_text(encoding="utf-8"), re.S).group(1).split("\n")
+                 for name, path in (("mat_bien", "scenes/areas/tang5.tscn"), ("son_bien_so", "scenes/generated/do_tang5.tscn"))]
+        colour = lambda lines: [round(float(v), 2) for v in re.search(r"Color\((.*)\)", "".join(lines)).group(1).split(",")]
+        self.assertEqual(*map(colour, paint))
+        self.assertTrue(all("roughness = 0.4" in lines for lines in paint))
+
+    def test_steam_rises_from_the_second_bowl(self):
+        low, high = flatten.bounds(self.odd["mam_com_them_bat"]["tang5/mam_com_them_bat/Lech/Mam/bat_2"])
+        x, y, z = self.items["tang5/mam_com_them_bat/Lech/Khoi"].frame[9:]
+        self.assertTrue(low[0] < x < high[0] and low[2] < z < high[2] and 0 <= y - high[1] < 0.02)
+
+    def test_the_old_tree_corner_is_bare_ground(self):
+        """Chỗ cũ không còn gì, kể cả dấu đào: chỉ còn nền sân lành lặn."""
+        odd = self.odd["cay_bang_doi_cho"]
+        low, high = (-4.95, 0.001, -3.9), (-3.95, 2.0, -2.9)
+        left = [p for p, i in odd.items() if i.shown and i.kind in ("glb", "MeshInstance3D")
+                and all(a < d and c < b for a, b, (c, d) in zip(low, high, zip(*flatten.bounds(i))))
+                and not glb_info.is_shell(i.source or "x")]
+        self.assertEqual(left, [])
+
+    def test_wind_blows_one_dress_the_wrong_way(self):
+        own, odd = self.found["quan_ao_nguoc_gio"], self.odd["quan_ao_nguoc_gio"]
+        one, two = (next(i for i in flatten.under(items, root).values() if i.kind == "glb")
+                    for items, root in ((self.items, own.normal), (odd, own.odd)))
+        self.assertEqual((one.source, one.frame), (two.source, two.frame))
+        same = lambda i: (i.props["gi_mode"], i.props.get("cast_shadow"), i.props.get("visibility_range_end"),
+                          i.props["@surface_material_override/0"].path, float(i.props["extra_cull_margin"]))
+        self.assertEqual(same(one), same(two))
+        self.assertNotIn("instance_shader_parameters/chieu_gio", one.props)
+        self.assertEqual(float(two.props["instance_shader_parameters/chieu_gio"]), -1)
+        self.assertIn("instance uniform float chieu_gio = 1.0;",
+                      (ROOT / "assets/materials/vai_phoi.gdshader").read_text(encoding="utf-8"))
+        # nghiêng đủ để thấy từ xa, mà không quệt vào đồ ở hai dây bên cạnh đang nghiêng ngược lại
+        cloth = flatten.read(ROOT / "assets/materials/vai_phoi.tres")[2][""].props
+        lean, sway = (float(cloth[f"shader_parameter/{k}"]) for k in ("nghieng", "lac"))
+        self.assertGreater(lean - sway, 0.08)                   # lúc nào cũng nghiêng về một phía
+        self.assertLess(lean + sway + 0.018, float(one.props["extra_cull_margin"]))
+        self.assertLess(2 * (lean + sway + 0.018) + 0.10, roof.LINES[1] - roof.LINES[0] + 0.02)
+
+    def test_hands_bulge_out_of_the_tank(self):
+        own = self.found["bon_nuoc_dau_tay"]
+        tank = self.items["san_thuong/Do/bon_nuoc"].frame
+        self.assertEqual(tank, self.items[own.path].frame)      # cùng gốc, nên lưới tính theo bồn
+        self.assertEqual(self.items["san_thuong/Do/bon_nuoc/than"].props["gi_mode"], "1")
+        for points, *_ in models.load(glb_info.path_of("dau_tay_bon"))[0]:
+            out = [math.hypot(x, z) - odd_models.TANK_R - odd_models.rib(y) for x, y, z in points]
+            self.assertGreater(max(out), 0.018)                 # phồng ra ngoài mặt tôn
+            self.assertLess(max(out), 0.05)
+            self.assertLess(min(out), 0)                        # chân vết chìm trong tôn, không hở
+            self.assertTrue(all(odd_models.TANK_FOOT + 0.05 < y < odd_models.TANK_FOOT + 1.30 for _, y, _ in points))
+        # cùng thứ tôn với bồn, không phải tay sơn trắng
+        tin = lambda name: next({k: v for k, v in made.items() if "exture" not in k} for *_, made
+                                in models.load(glb_info.path_of(name))[0] if made["name"] == "ton_bon")
+        self.assertEqual(tin("dau_tay_bon"), tin("bon_nuoc"))
+        # điểm ngắm sát ngay ngoài thành bồn
+        x, y, z = (a - b for a, b in zip(self.items[own.target].frame[9:], tank[9:]))
+        self.assertAlmostEqual(math.hypot(x, z), odd_models.TANK_R + 0.06, delta=0.03)
+
+    def test_empty_raincoat_faces_whoever_comes_out_of_the_gate(self):
+        item = self.items["hem/ao_mua_ngoi/Lech/Ao/than"]
+        front = item.frame[2:9:3]
+        away = (0.0 - item.frame[9], 7.0 - item.frame[11])
+        self.assertGreater((front[0] * away[0] + front[2] * away[1]) / math.hypot(*away), 0.8)
+
+    def test_the_sitter_is_only_seen_from_outside(self):
+        """Đêm bắt đầu ngay cạnh ghế: only_from_outside.gd giấu bóng người khi mắt người chơi ở trong phòng."""
+        own = self.found["bong_nguoi_ban_truc"]
+        self.assertFalse([p for p in flatten.under(self.items, own.path) if self.items[p].kind == "CollisionShape3D"])
+        watcher = self.items[own.path + "/NgoaiPhong"]
+        self.assertEqual((watcher.props["figure"], watcher.props["room"]),
+                         ('NodePath("..")', 'NodePath("../../TrongNha/Khoi")'))
+        room = self.items["san/TrongNha/Khoi"]
+        script = (ROOT / "src/anomaly/only_from_outside.gd").read_text(encoding="utf-8")
+        margin = float(re.search(r"^const MARGIN := ([\d.]+)", script, re.M).group(1))
+        half = [v / 2 + margin for v in flatten.size_of(room.props["@shape"])]
+        inside = lambda p: all(abs(a - b) < h for a, b, h in zip(p, room.frame[9:], half))
+        from tests.test_walk import spawn
+        x, _, z = spawn()[9:]
+        self.assertTrue(inside((x, 1.6, z)))
+        self.assertTrue(inside(self.items[own.target].frame[9:]))
+        self.assertFalse(inside(eye_of("bong_nguoi_ban_truc", "san")))
+        self.assertFalse(inside((5.2, 1.6, layout.HALL_Z - 0.35)), "dí mặt vào kính từ ngoài thì vẫn thấy")
+        door = sum(layout.GUARD_DOOR) / 2
+        self.assertTrue(inside((door, 1.6, layout.HALL_Z + 0.1)), "ngưỡng cửa đã là trong phòng")
+        # máy ảnh bỏ qua sai lệch không hiện
+        phone = (ROOT / "src/player/phone_camera.gd").read_text(encoding="utf-8")
+        self.assertIn("not anomaly.is_visible_in_tree()", phone)
+        # ngồi đúng ghế, mặt về phía kính
+        sitter, chair = (self.items[p].frame for p in (own.path, "san/Do/ghe_truc"))
+        for a, b in zip(sitter, chair):
+            self.assertAlmostEqual(a, b, places=4)
+        self.assertLess(sitter[8], -0.99)
 
     def test_wall_behind_door_304_is_whole(self):
         door = flatten.bounds(self.items["tang3/Do/cua_304/Canh/than"])

@@ -8,8 +8,7 @@ Chỗ của các sai lệch trong data/anomalies.json, đừng bày thêm gì v�
 - 306: chậu cây `chau_306` ở POT_306 cũng có node riêng; trần ngay trên nó để trống.
 - Tầng 4 (đồ của sai lệch viết tay trong scenes/areas/tang4.tscn): trần hành lang bắc; hai ghế nhỏ quanh
   CHAIRS_403 và chỗ chúng quay vào tường dưới vạch đo chiều cao; tivi trên tủ `tu_tivi_403`.
-CHỪA RA cho đêm 4 và 5:
-- 503: biển số; mâm cơm trên bàn `ban_503`.
+- 503 (viết tay trong scenes/areas/tang5.tscn): biển số; mâm cơm trên bàn `ban_503`.
 """
 from .layout import APARTMENT_X, APARTMENT_Z, FLOOR_3, FLOOR_4, FLOOR_5, HALL_Z, SLAB, STOREY, WALL
 from .pieces import (DO_BAN_THO, EAST, NORTH, SOUTH, TRANG, TRANG_NGA, VANG_AM, WEST, Block, Dressing,

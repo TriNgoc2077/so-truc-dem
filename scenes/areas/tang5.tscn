@@ -2,9 +2,80 @@
 
 [ext_resource type="PackedScene" path="res://scenes/generated/tang5.tscn" id="1_khung"]
 [ext_resource type="PackedScene" path="res://scenes/generated/do_tang5.tscn" id="2_do"]
+[ext_resource type="Script" path="res://src/anomaly/anomaly.gd" id="sai_lech"]
+[ext_resource type="PackedScene" path="res://assets/models/mam_mot_bat.glb" id="mam_mot_bat"]
+[ext_resource type="PackedScene" path="res://assets/models/mam_com.glb" id="mam_com"]
+[ext_resource type="Material" path="res://assets/materials/bong_gia.tres" id="bong_gia"]
 
 [sub_resource type="BoxShape3D" id="shape_can"]
 size = Vector3(6, 3.2, 6.6)
+
+[sub_resource type="StandardMaterial3D" id="mat_bien"]
+albedo_color = Color(0.06, 0.16, 0.36, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="mesh_bien"]
+material = SubResource("mat_bien")
+size = Vector3(0.28, 0.16, 0.02)
+
+[sub_resource type="PlaneMesh" id="mesh_bong"]
+material = ExtResource("bong_gia")
+size = Vector2(1, 1)
+
+[sub_resource type="Gradient" id="mo_dan"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="anh_hoi"]
+gradient = SubResource("mo_dan")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="mat_hoi"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.72, 0.6, 0.46, 0.2)
+albedo_texture = SubResource("anh_hoi")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="lan_hoi"]
+material = SubResource("mat_hoi")
+size = Vector2(0.09, 0.09)
+
+[sub_resource type="Gradient" id="hien_tan"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="anh_hien_tan"]
+gradient = SubResource("hien_tan")
+
+[sub_resource type="Curve" id="no_dan"]
+_data = [Vector2(0, 0.35), 0.0, 1.0, 0, 0, Vector2(1, 1.0), 0.4, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="anh_no_dan"]
+curve = SubResource("no_dan")
+
+[sub_resource type="ParticleProcessMaterial" id="bay_len"]
+emission_shape = 3
+emission_box_extents = Vector3(0.025, 0, 0.025)
+direction = Vector3(0, 1, 0)
+spread = 9.0
+initial_velocity_min = 0.07
+initial_velocity_max = 0.12
+gravity = Vector3(0.01, 0.02, 0.005)
+scale_min = 0.8
+scale_max = 1.6
+scale_curve = SubResource("anh_no_dan")
+color_ramp = SubResource("anh_hien_tan")
 
 [node name="Tang5" type="Node3D"]
 
@@ -29,3 +100,129 @@ max_distance = 24.0
 size = Vector3(14, 3.2, 2)
 box_projection = true
 ambient_mode = 0
+
+; Biển số 503, đúng chỗ các biển khác. Lúc lạ: vẫn chữ "503" nhưng nhìn từ mặt sau, nên lật như trong gương.
+[node name="so_503_nguoc" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 15.25, -6)
+script = ExtResource("sai_lech")
+id = &"so_503_nguoc"
+normal_node = NodePath("Thuong")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Thuong" type="Node3D" parent="so_503_nguoc"]
+
+[node name="Tam" type="MeshInstance3D" parent="so_503_nguoc/Thuong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+visibility_range_end = 22.0
+visibility_range_end_margin = 1.0
+gi_mode = 2
+mesh = SubResource("mesh_bien")
+
+[node name="So" type="Label3D" parent="so_503_nguoc/Thuong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
+visibility_range_end = 22.0
+visibility_range_end_margin = 1.0
+gi_mode = 2
+pixel_size = 0.0012
+shaded = true
+double_sided = false
+text = "503"
+font_size = 96
+outline_size = 0
+
+[node name="Lech" type="Node3D" parent="so_503_nguoc"]
+visible = false
+
+[node name="Tam" type="MeshInstance3D" parent="so_503_nguoc/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+visibility_range_end = 22.0
+visibility_range_end_margin = 1.0
+gi_mode = 2
+mesh = SubResource("mesh_bien")
+
+[node name="So" type="Label3D" parent="so_503_nguoc/Lech"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.025)
+visibility_range_end = 22.0
+visibility_range_end_margin = 1.0
+gi_mode = 2
+pixel_size = 0.0012
+shaded = true
+double_sided = true
+text = "503"
+font_size = 96
+outline_size = 0
+
+[node name="Diem" type="Marker3D" parent="so_503_nguoc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.07)
+
+; Mâm cơm của chú Bảy trên ban_503 (upper.TABLE_503): một bát, phía chiếc ghế duy nhất. Lúc lạ thêm bát đối diện,
+; phía không có ghế, còn bốc khói.
+[node name="mam_com_them_bat" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 14.335, -9.3)
+script = ExtResource("sai_lech")
+id = &"mam_com_them_bat"
+normal_node = NodePath("Thuong")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Thuong" type="Node3D" parent="mam_com_them_bat"]
+
+[node name="Mam" parent="mam_com_them_bat/Thuong" instance=ExtResource("mam_mot_bat")]
+
+[node name="than" parent="mam_com_them_bat/Thuong/Mam"]
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+gi_mode = 2
+
+[node name="bat_1" parent="mam_com_them_bat/Thuong/Mam"]
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+gi_mode = 2
+
+[node name="Lech" type="Node3D" parent="mam_com_them_bat"]
+visible = false
+
+[node name="Mam" parent="mam_com_them_bat/Lech" instance=ExtResource("mam_com")]
+
+[node name="than" parent="mam_com_them_bat/Lech/Mam"]
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+gi_mode = 2
+
+[node name="bat_1" parent="mam_com_them_bat/Lech/Mam"]
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+gi_mode = 2
+
+[node name="bat_2" parent="mam_com_them_bat/Lech/Mam"]
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+gi_mode = 2
+
+[node name="Khoi" type="GPUParticles3D" parent="mam_com_them_bat/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, -0.142)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+amount = 10
+lifetime = 2.2
+preprocess = 2.2
+visibility_aabb = AABB(-0.25, -0.05, -0.25, 0.5, 0.7, 0.5)
+process_material = SubResource("bay_len")
+draw_pass_1 = SubResource("lan_hoi")
+
+[node name="BongGia" type="MeshInstance3D" parent="mam_com_them_bat"]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.708102, 0, 0.004, 0)
+cast_shadow = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+gi_mode = 0
+mesh = SubResource("mesh_bong")
+
+[node name="Diem" type="Marker3D" parent="mam_com_them_bat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, -0.142)
+
+[editable path="mam_com_them_bat/Thuong/Mam"]
+[editable path="mam_com_them_bat/Lech/Mam"]

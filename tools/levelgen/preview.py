@@ -10,6 +10,7 @@ python3 -m tools.levelgen.preview /tmp mieu --lech=mieu_lua_xanh   -> /tmp/mieu_
 hộp. KHÔNG phải hình của Godot: thiếu bóng của chi tiết nhỏ, phản chiếu, vết loang.
 """
 import math
+import re
 import multiprocessing
 import random
 import sys
@@ -83,6 +84,16 @@ VIEWS = {
     "tran_4": ((-0.4, 11.8, -4.7), (-4.0, 13.0, -5.0), 60),
     "ghe_403": ((0.3, 11.8, -6.9), (-1.7, 10.6, -9.6), 60),
     "tivi_403": ((0.9, 11.8, -8.5), (2.7, 10.95, -9.0), 55),
+    # sai lệch đêm 4 và 5
+    "bien_503": ((0.0, 15.2, -4.2), (0.62, 15.2, -6.0), 45),
+    "mam_503": ((-0.3, 15.2, -8.3), (-1.55, 14.4, -9.4), 50),
+    "ao_dai": ((-2.95, 18.6, -9.2), (0.4, 18.0, -8.9), 60),
+    "bon_nuoc": ((0.1, 18.6, -10.0), (1.75, 19.0, -11.8), 55),
+    "xe_mi": ((1.3, 1.6, 27.2), (-1.4, 0.6, 30.4), 60),
+    "ao_mua": ((0.2, 1.6, 11.4), (1.7, 0.8, 14.0), 50),
+    "cay_doi_cho": ((-0.6, 1.6, -1.2), (4.2, 2.0, 3.4), 75),
+    "nguoi_truc": ((4.6, 1.6, 2.4), (5.1, 1.2, 7.8), 45),
+    "nguoi_truc_gan": ((4.7, 1.6, 5.4), (5.12, 1.1, 7.8), 60),
     "cay_bang": ((3.4, 1.6, 2.4), (-3.4, 2.4, -2.6), 75),
     "mat_truoc": ((-0.8, 1.6, 17.5), (0.6, 7.2, 6.2), 80),
 }
@@ -116,6 +127,15 @@ def tube(shape):
             a, b = j * count + i, j * count + (i + 1) % count
             faces += [(a, b, a + count), (b, b + count, a + count)]
     return spots, faces
+
+
+def blown(point, spot, way):
+    """Đỉnh vải lúc gió mạnh nhất, theo vai_phoi.gdshader; bỏ phần gợn nhỏ."""
+    cloth = flatten.read(flatten.local("res://assets/materials/vai_phoi.tres"))[2][""].props
+    wind = [float(v) for v in re.search(r"\((.*)\)", cloth["shader_parameter/huong_gio"]).group(1).split(",")]
+    far = min(1.0, max(0.0, (float(cloth["shader_parameter/cao_day"]) - point[1]) / float(cloth["shader_parameter/dai"])))
+    lean = sum(float(cloth[f"shader_parameter/{k}"]) for k in ("nghieng", "lac")) * far * far * way
+    return tuple(a + lean * b for a, b in zip(spot, wind))
 
 
 @lru_cache(maxsize=None)
@@ -172,7 +192,7 @@ def triangles(items):
                     flat = unlit(painted.path) if painted.path else None
                     if flat:
                         made |= flat
-                    elif painted.path.endswith("vai_phoi.tres"):    # shader: màu ở đỉnh, đứng yên
+                    elif painted.path.endswith("vai_phoi.tres"):    # shader: màu ở đỉnh
                         made |= {"base": (1, 1, 1), "rough": 0.92}
                     elif painted.path:                  # khung gộp: vật liệu là file .tres
                         name = painted.path.rpartition("/")[2].removesuffix(".tres")
@@ -180,6 +200,8 @@ def triangles(items):
                     else:
                         made |= {"base": colour_of(painted, "albedo_color"), "image": None}
                 spots, ways = [flatten.move(frame, p) for p in points], [turn(n) for n in normals]
+                if painted and painted.path.endswith("vai_phoi.tres"):
+                    spots = [blown(p, spot, item.number("instance_shader_parameters/chieu_gio", 1)) for p, spot in zip(points, spots)]
                 for t in range(0, len(corners), 3):
                     ids = corners[t:t + 3]
                     found.append(([spots[i] for i in ids], [ways[i] for i in ids], [uvs[i] for i in ids],
@@ -583,7 +605,7 @@ def prepare(baked=True, odd=()):
         layout.block_of(lamp.name.partition("/")[0]))
         for lamp in light.lights(items)]
     volumes = [Volume(room) for room in rooms()]
-    with FORK.Pool() as pool:
+    with FORK.Pool(6) as pool:
         if baked:
             jobs = [(n, p) for n, p in enumerate(p for v in volumes for p in v.points())]
             data = pool.map(gather, jobs, chunksize=40)
@@ -604,7 +626,7 @@ def draw(name, width, height, fine=1):
                        h / 2 / math.tan(math.radians(fov) / 2))
     step = 6
     STATE["rows"] = project(h, step)
-    with FORK.Pool() as pool:
+    with FORK.Pool(6) as pool:
         rows = pool.map(band, [(y, min(h, y + step)) for y in range(0, h, step)], chunksize=1)
     image = [pixel for part in rows for pixel in part]
     if fine > 1:
@@ -637,7 +659,8 @@ def main(arguments):
     if names:
         folder = Path(names.pop(0))
         for name in names or VIEWS:
-            (folder / f"{name}{'_lech' if odd else ''}.png").write_bytes(draw(name, 640, 360))
+            size = (320, 180) if "--nho" in arguments else (640, 360)
+            (folder / f"{name}{'_lech' if odd else ''}.png").write_bytes(draw(name, *size))
         return
     for file, name in shown.items():
         path = OUT / f"{file}.png"

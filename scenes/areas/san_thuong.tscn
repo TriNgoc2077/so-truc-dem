@@ -2,6 +2,10 @@
 
 [ext_resource type="PackedScene" path="res://scenes/generated/san_thuong.tscn" id="1_khung"]
 [ext_resource type="PackedScene" path="res://scenes/generated/do_san_thuong.tscn" id="2_do"]
+[ext_resource type="Script" path="res://src/anomaly/anomaly.gd" id="sai_lech"]
+[ext_resource type="PackedScene" path="res://assets/models/ao_dai.glb" id="ao_dai"]
+[ext_resource type="PackedScene" path="res://assets/models/dau_tay_bon.glb" id="dau_tay_bon"]
+[ext_resource type="Material" path="res://assets/materials/vai_phoi.tres" id="vai_phoi"]
 
 [sub_resource type="BoxShape3D" id="shape_buong_thang"]
 size = Vector3(3.9, 4.1, 2.9)
@@ -30,3 +34,51 @@ blend_distance = 1.0
 max_distance = 600.0
 size = Vector3(15, 6, 21)
 ambient_mode = 0
+
+; Vẫn chiếc áo dài ấy, vẫn vật liệu ấy, chỉ đổi chiều gió riêng cho nó (chieu_gio trong vai_phoi.gdshader).
+[node name="quan_ao_nguoc_gio" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 17, -8.9)
+script = ExtResource("sai_lech")
+id = &"quan_ao_nguoc_gio"
+normal_node = NodePath("../Do/ao_dai")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Lech" type="Node3D" parent="quan_ao_nguoc_gio"]
+visible = false
+
+[node name="Ao" parent="quan_ao_nguoc_gio/Lech" instance=ExtResource("ao_dai")]
+
+[node name="than" parent="quan_ao_nguoc_gio/Lech/Ao"]
+gi_mode = 2
+extra_cull_margin = 0.35
+surface_material_override/0 = ExtResource("vai_phoi")
+instance_shader_parameters/chieu_gio = -1.0
+
+[node name="Diem" type="Marker3D" parent="quan_ao_nguoc_gio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 1.2, -0.06)
+
+; Bồn nước đứng yên và vẫn bake; chỉ thêm những bàn tay phồng ra từ trong tôn (tools/propgen/odd.dau_tay_bon).
+[node name="bon_nuoc_dau_tay" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 17, -12)
+script = ExtResource("sai_lech")
+id = &"bon_nuoc_dau_tay"
+normal_node = NodePath("Thuong")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Thuong" type="Node3D" parent="bon_nuoc_dau_tay"]
+
+[node name="Lech" type="Node3D" parent="bon_nuoc_dau_tay"]
+visible = false
+
+[node name="Tay" parent="bon_nuoc_dau_tay/Lech" instance=ExtResource("dau_tay_bon")]
+
+[node name="than" parent="bon_nuoc_dau_tay/Lech/Tay"]
+gi_mode = 2
+
+[node name="Diem" type="Marker3D" parent="bon_nuoc_dau_tay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 2.22, 0.54)
+
+[editable path="quan_ao_nguoc_gio/Lech/Ao"]
+[editable path="bon_nuoc_dau_tay/Lech/Tay"]

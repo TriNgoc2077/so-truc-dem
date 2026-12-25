@@ -351,7 +351,10 @@ class DressingTest(unittest.TestCase):
         placed = flatten.anomalies(self.items)
         self.assertEqual(set(placed), set(STANDS))
         for ident, own in placed.items():
-            self.assertEqual(self.blockers(eye_of(ident, own.area), self.items[own.target].frame[9:]), [], ident)
+            found = self.blockers(eye_of(ident, own.area), self.items[own.target].frame[9:])
+            # kính phòng bảo vệ ở lớp 2, tia chụp ảnh đi xuyên qua
+            glass = ["san/KinhPhong/Khoi"] if ident == "bong_nguoi_ban_truc" else []
+            self.assertEqual(found, glass, ident)
         # nhìn từ nhiều chỗ khác nữa: từng sai lệch tầng 2 không bị khuất ở phần lớn chỗ đứng gần
         for name, spots in {
                 "di_anh_nhin": [(-1, -8.4), (-0.5, -9), (-0.3, -10.6), (-1.5, -11.2), (-0.05, -7.3)],
@@ -415,9 +418,10 @@ class DressingTest(unittest.TestCase):
                 texts.setdefault(item.props["text"].strip('"'), []).append(path)
         numbers = {str(k * 100 + n) for k in layout.FLOORS for n in range(1, 8)}
         numbers |= {str(100 + n) for n in range(1, 7)}
-        self.assertEqual(set(texts), numbers - {"503"})     # so_503_nguoc sẽ tự mang biển 503
+        self.assertEqual(set(texts), numbers)
         self.assertEqual({n: p for n, p in texts.items() if len(p) != 1}, {})
         self.assertNotIn("/Do/", texts["204"][0])           # so_phong_trung giữ biển 204
+        self.assertEqual(texts["503"], ["tang5/so_503_nguoc/Thuong/So"])
         doors = {p.name[4:]: p.at for p in self.props if p.model == "cua_go"}
         doors |= {f"{k}03": (0, layout.base_of(k), -layout.HALL_Z) for k in layout.FLOORS}
         for number, (path,) in texts.items():
@@ -458,7 +462,10 @@ class DressingTest(unittest.TestCase):
                     self.assertLessEqual(overlap(box, solid), TOUCH, f"{path} lún vào {wall}")
                 for name, thing in self.things.items():
                     if name not in mine and not name.startswith(own.path) and not (name == "cay_bang" and ident == "mieu_lua_xanh") \
-                            and not (name == "bang_tin" and ident == "bang_tin_ngay_mai"):
+                            and not (name == "bang_tin" and ident == "bang_tin_ngay_mai") \
+                            and not (name in ("ghe_truc", "san/BanTruc") and ident == "bong_nguoi_ban_truc") \
+                            and not (name in ("gian_phoi", "do_phoi") and ident == "quan_ao_nguoc_gio") \
+                            and not (name == "bon_nuoc" and ident == "bon_nuoc_dau_tay"):   # ngồi vào ghế; treo trên dây; in trên tôn
                         self.assertLessEqual(overlap(box, thing), TOUCH, f"{path} chạm {name}")
         self.assertGreater(count, 12)
 

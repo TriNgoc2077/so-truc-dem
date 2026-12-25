@@ -133,6 +133,8 @@ def render(area):
             if prop.skin:
                 skin = outside("Material", MATERIAL_PATH.format(prop.skin))
                 lines += [f"surface_material_override/{k} = {skin}" for k in range(part.surfaces)]
+                if prop.skin == "vai_phoi":             # vải bay ra ngoài hộp bao của lưới
+                    lines.append("extra_cull_margin = 0.35")
             nodes.append("\n".join([f'[node name="{child}" parent="{mesh_at}"]', *lines]))
         editable.append(f'[editable path="{mesh_at}"]')
         if prop.dynamic and prop.shadow:

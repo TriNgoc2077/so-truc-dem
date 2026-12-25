@@ -49,7 +49,9 @@ SIZES = {
     "ghe_nhua": ((0.28, 0.42), (0.42, 0.48), (0.28, 0.42)),
     "ghe_go": ((0.36, 0.48), (0.8, 1.0), (0.38, 0.55)),
     "ghe_phu_khan": ((0.4, 0.9), (0.8, 1.05), (0.4, 0.95)),
-    "mam_com": ((0.4, 0.56), (0.08, 0.2), (0.4, 0.56)),
+    **{name: ((0.4, 0.56), (0.08, 0.2), (0.4, 0.56)) for name in ("mam_com", "mam_mot_bat")},
+    "dau_tay_bon": ((0.5, 0.65), (0.6, 0.8), (0.45, 0.6)), "ao_mua_ngoi": ((0.55, 0.7), (1.2, 1.4), (0.5, 0.65)),
+    "bong_nguoi": ((0.5, 0.65), (1.25, 1.4), (0.6, 0.75)),
     **{name: ((0.45, 0.65), (0.4, 0.95), (0.38, 0.55)) for name in ("tivi", "tivi_nhieu", "tivi_hanh_lang")},
     "quat_tran": ((1.0, 1.5), (0.3, 0.55), (1.0, 1.5)),
     "den_ong": ((1.2, 1.3), (0.05, 0.2), (0.05, 0.13)),
@@ -81,7 +83,7 @@ WALL_MOUNTED = {"cua_go", "khung_cua", "chuong_cop", "ban_tho", "di_anh_thang",
                 *FACADES, "cua_so",
                 "hop_thu", "cua_cuon", "cua_thang_may", "bang_nut", "bang_nut_sau", "bang_tin", "lich_treo", "bang_chia_khoa"}
 PARTS = {"quat_tran": {"canh"}, **{name: {"man_hinh"} for name in ("tivi", "tivi_nhieu", "tivi_hanh_lang")}, "bang_nut_sau": {"nut", "nut_sang"}, "ban_tho": {"den_do"},
-         "mam_com": {"bat_1", "bat_2"}, "den_ong": {"ong_sang"},
+         "mam_com": {"bat_1", "bat_2"}, "mam_mot_bat": {"bat_1"}, "den_ong": {"ong_sang"},
          "ghe_phu_khan": {"khan"}, "ban_truc": {"so_truc", "den_ban", "bong_den"},
          "ma_no_canh": {"ao_cuoi"}, "may_khau": {"dau_may"},
          **{f"cong_xep_{wide}": {"khung", "la"} for wide in (140, 200, 240)}, "cua_cuon": {"bien"},
@@ -361,7 +363,7 @@ class ModelTest(unittest.TestCase):
                     elif volume < 0:
                         inner[name, node] += 1
         # vỏ hở cũng phải dương, trừ lòng hai cái bát
-        self.assertEqual(inner, {("mam_com", "bat_1"): 1, ("mam_com", "bat_2"): 1})
+        self.assertEqual(inner, {("mam_com", "bat_1"): 1, ("mam_com", "bat_2"): 1, ("mam_mot_bat", "bat_1"): 1})
 
     def test_static_props_have_no_edge_the_unwrap_would_drop(self):
         # importer_mesh.cpp (4.8) bỏ hẳn tam giác có cạnh bình phương dưới 1,19e-7, tức 0,345 mm
@@ -426,7 +428,7 @@ class ModelTest(unittest.TestCase):
                 else:
                     # dây chăng trên đầu, quần áo treo trên dây: gốc vẫn ở mặt nền
                     base = {"canh_cua": 0.008, "day_dien": 3.10, "do_phoi": 0.418, "ao_dai": 0.408,
-                            "lua_mieu": 1.099, "lua_mieu_xanh": 1.004}.get(name, 0)     # lửa: gốc của miếu
+                            "dau_tay_bon": 2.064, "lua_mieu": 1.099, "lua_mieu_xanh": 1.004}.get(name, 0)     # lửa: gốc của miếu; tay: gốc của bồn
                     self.assertAlmostEqual(y[0], base, delta=0.003)
                 if name == "canh_cua":                          # gốc ở bản lề
                     self.assertAlmostEqual(x[0], 0, 2)
@@ -435,13 +437,14 @@ class ModelTest(unittest.TestCase):
                     # chuồng cọp có lá cây thò ra một bên
                     self.assertLess(abs(x[0] + x[1]), {"chuong_cop": 0.04, "do_phoi": 0.1, "vung_nuoc": 0.5,
                                                             # gốc ở giữa bồn, tán ngả ra; bước chân lẻ
-                                                            "cay_bang": 2.4, "dau_chan_uot": 0.03}.get(name, 0.007))
+                                                            "cay_bang": 2.4, "dau_tay_bon": 0.81, "dau_chan_uot": 0.03}.get(name, 0.007))
                 if name in WALL_MOUNTED:
                     self.assertAlmostEqual(z[0], 0, 3)
                 elif name != "quat_tran":
                     # lưng ghế và khăn phủ ngả ra sau; vải rủ qua mép bàn máy khâu; món khác cân quanh gốc
                     back = {"ghe_go": -0.094, "ghe_phu_khan": -0.079, "tivi": 0.0145, "tivi_nhieu": 0.0145, "tivi_hanh_lang": 0.0145,
                             "ghe_be": -0.033, "mieu": 0.010, "lua_mieu": 0.43, "lua_mieu_xanh": 0.43, "cay_bang": 1.882,
+                            "dau_tay_bon": 0.855, "ao_mua_ngoi": 0.239, "bong_nguoi": 0.455,
                             "ma_no_canh": 0.013, "may_khau": 0.0225, "xe_may": -0.091, "xe_may_phu_bat": -0.081,
                             # cần đèn vươn ra trước, thang tựa, thanh chắn đặt trước rào
                             "cot_den": 0.965, "bon_nuoc": 0.052, "rao_cong_truong": 0.932, "vung_nuoc": 0.112,

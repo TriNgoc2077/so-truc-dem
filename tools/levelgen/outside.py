@@ -10,6 +10,11 @@ CHAU = (((-0.17, 0.17), (0, 0.6), (-0.17, 0.17)),)
 POLE_Z = 23.2                       # cột đèn đứng giữa hai căn, dây điện (propgen/alley.day_dien) chụm về đây
 
 
+# giàn và thang chắn người; thành bồn tròn ghép ba khối, để điểm ngắm của bon_nuoc_dau_tay ở sát thành không nằm trong khối
+TANK = (((-0.78, 0.78), (0, 1.57), (-0.84, 0.88)), ((-0.66, 0.66), (1.57, 2.98), (-0.30, 0.30)),
+        ((-0.30, 0.30), (1.57, 2.98), (-0.66, 0.66)), ((-0.47, 0.47), (1.57, 2.98), (-0.47, 0.47)))
+
+
 def roof():
     """Đồ gom về phía bắc (mái căn 503) và sát tường chắn; đoạn tường chắn phía tây, quay về trung tâm
     thành phố, để trống cho người chơi tựa vào ngắm."""
@@ -17,7 +22,7 @@ def roof():
     door = bulb("mai", (6.93, f + 2.30, -0.80), VANG_AM, 1.5, 9.0, 1.0, (-0.16, -0.08, 0))
     out = APARTMENT_X + WALL                                            # mặt ngoài tường căn 503
     props = [
-        Prop("bon_nuoc", "bon_nuoc", (1.98, f, -12.0), 0, solid=(((-0.78, 0.78), (0, 3.1), (-0.84, 0.88)),),
+        Prop("bon_nuoc", "bon_nuoc", (1.98, f, -12.0), 0, solid=TANK,
              feel="sat_son", detail=0.7),
         Prop("gian_phoi", "gian_phoi", (0.45, f, -8.9), 0, feel="sat_son", solid=tuple(
             ((x - 0.06, x + 0.06), (0, 1.98), (-0.06, 0.06)) for x in (-2.2, 2.2))),

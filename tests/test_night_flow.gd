@@ -114,5 +114,23 @@ func test_reference_list() -> void:
 		for night in 6:
 			by_night[night] += int(entry["area"] in db.open_areas(night))
 	eq(slugs, ["hanh_lang_bac", "hanh_lang_nam", "can_203", "gieng_troi", "mieu", "thang_may", "nha_xe",
-			"tang3_bac", "tang3_nam", "tang4_bac", "can_403"] as Array[String], "slugs")
-	eq(by_night, [6, 7, 9, 11, 11, 11] as Array[int], "photos of open areas each night")
+			"tang3_bac", "tang3_nam", "tang4_bac", "can_403", "can_503", "san_thuong", "hem"] as Array[String], "slugs")
+	eq(by_night, [6, 7, 9, 11, 13, 14] as Array[int], "photos of open areas each night")
+
+
+func test_all_twenty_come_four_a_night_and_leave() -> void:
+	var db := AnomalyDB.load_file()
+	var placed: Array[StringName] = []
+	for night in range(1, RunState.LAST_NIGHT + 1):
+		placed.append_array(db.ids_for_night(night))
+	eq(placed.size(), 20, "twenty")
+	var flow := NightFlow.new(db, placed, RunState.new())
+	flow.submit(flow.start_night())
+	var before: Array[StringName] = []
+	for night in range(1, RunState.LAST_NIGHT + 1):
+		var now := flow.active_ids()
+		eq(now.size(), 4, "four on night %d" % night)
+		for ident in now:
+			eq(ident in before, false, "%s left over" % ident)
+		before.append_array(now)
+		flow.submit(flow.start_night())

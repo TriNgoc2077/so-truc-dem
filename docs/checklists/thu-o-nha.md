@@ -113,7 +113,7 @@ thượng đêm 4, hẻm đêm 5. Muốn xem ngay tầng 3 trở đi mà chưa c
 - **Con hẻm** sau cổng phía nam (đêm 5, hoặc F5): dài 40 m, đường nhựa ướt, hai dãy nhà phố, dây điện chằng chịt, một cột đèn, xe hủ
   tiếu bốc hơi, áo mưa phủ trên ghế, cuối hẻm là rào công trường. Quay đầu lại là thấy mặt trước chung cư.
 
-Ba căn 303, 403, 503 mới có vài món chính. Tầng 5, sân thượng và hẻm chưa có sai lệch nào. Cửa 503 cố ý chưa có biển số.
+Ba căn 303, 403, 503 mới có vài món chính.
 
 Hình phác ở `docs\xem-truoc\` (`tang2_*`, `tang3_*`, `tang4_*`, `tang5_*`, `gieng_troi_nhin_len.png`, `phong_bao_ve.png`, `tret_nam.png`,
 `nha_xe.png`, `san_thuong*.png`, `hem.png`, `mat_truoc.png`) do một script vẽ gần đúng, **không phải hình của Godot**, chỉ để biết bố
@@ -126,9 +126,8 @@ màu sang nhau.
 Có tiếng mưa quanh giếng trời, đèn ù khi lại gần, quạt trần trong căn 203, tiếng cổng sắt kéo, cùng bước chân và tiếng chụp ảnh.
 
 Game mở đầu bằng **ca làm quen** (không có gì sai). Chốt sổ xong thì sang **đêm 1** (bốn sai lệch: ba ở
-tầng 2, một ở nhà xe), **đêm 2** (hai ở sân, hai ở tầng 3), **đêm 3** (một ở tầng trệt, ba ở tầng 4), rồi tới **đêm 5**.
-**Đêm 4 và 5 chưa đặt sai lệch nào** nên kết quả ghi "Đêm nay không có gì sai lệch"; chỉ có
-cổng mở thêm và ghi chú nhận ca đổi. Chốt đêm 5 xong thì (chưa có kết thúc) quay lại ca làm quen với lượt mới.
+tầng 2, một ở nhà xe), **đêm 2** (hai ở sân, hai ở tầng 3), **đêm 3** (một ở tầng trệt, ba ở tầng 4), **đêm 4**
+(hai ở tầng 5, hai ở sân thượng) và **đêm 5** (hai ở hẻm, hai ở sân). Đủ hai mươi sai lệch. Chốt đêm 5 xong thì (chưa có kết thúc) quay lại ca làm quen với lượt mới.
 Chưa lưu game: thoát là chơi lại từ đầu.
 
 Trên bàn trực, giữa đèn bàn và cuốn sổ, có **tờ ghi chú nhận ca** của đêm đó; đọc lại được ở trang "Ghi chú nhận ca" trong sổ.
@@ -141,11 +140,12 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 77`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 66`. Không thấy dòng này, hoặc số khác 66, là **không đạt**.
-- [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 11`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
+- [ ] **Nạp file:** có dòng `LOAD OK 78`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 69`. Không thấy dòng này, hoặc số khác 69, là **không đạt**.
+- [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 14`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
-      (số 1 đến 5), xe phủ bạt ở ô số 7, cửa 304 cùng tấm thảm, chậu cây cạnh cửa 306, trần tầng 4, hai ghế nhỏ trong căn 403. Ảnh nào
+      (số 1 đến 5), xe phủ bạt ở ô số 7, cửa 304 cùng tấm thảm, chậu cây cạnh cửa 306, trần tầng 4, hai ghế nhỏ trong căn 403,
+      mâm cơm một bát trong căn 503, dây phơi trên sân thượng, ghế phủ áo mưa và xe hủ tiếu trong hẻm. Ảnh nào
       quá tối hay thiếu vật thì ghi tên file lại.
 - [ ] **Đo:** có một dòng `BENCH`, rồi chín dòng `BENCH_KHU ten=... avg_fps=... low1_fps=...` (`san`, `tret`, `tang2`, `tang3`, `tang4`, `tang5`, `nha_xe`,
       `san_thuong`, `hem`). Thiếu dòng nào là đo dở chừng. Lần đầu là số trước bake.
@@ -295,7 +295,7 @@ Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi sang đêm
       vẽ chồng. Lướt nhanh chuột: không mảng tường hay lan can nào biến mất rồi hiện lại.
 - [ ] Hành lang nam tầng 4 tối nhưng vẫn thấy đường đi; gạch vỡ không làm khựng chân, không nhấp nháy trên sàn.
 - [ ] Ống đèn đã chết nhìn xám, không phát sáng, không ù.
-- [ ] Biển số: 301 đến 307, 401 đến 407, 501 đến 507, trừ 503. Chữ đọc xuôi, đúng cửa.
+- [ ] Biển số: 301 đến 307, 401 đến 407, 501 đến 507. Chữ đọc xuôi, đúng cửa.
 - [ ] Căn 303: máy khâu, bàn cắt, áo cưới. Căn 403: tìm được vạch chiều cao. Căn 503: ảnh trên tường đúng chiều.
 - [ ] Vào căn 303, 403, 503: tiếng mưa nhỏ và đục lại, bước ra thì rõ lại, như căn 203.
 - [ ] Bậc thang: chân không lún hay lơ lửng rõ rệt; lan can trên cùng có trụ ở hai đầu.
@@ -333,7 +333,7 @@ Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi sang đêm
 
 ### Đồ vật
 
-68 món nằm trong `assets\models\`; xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
+72 món nằm trong `assets\models\`; xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
 Muốn xem riêng: mở dự án bằng Godot, bấm đúp một file `.glb` trong khung FileSystem.
 
 - [ ] Bước nhập tài nguyên không có dòng lỗi nào nhắc tới `assets/models` hay `assets/khung`.
@@ -365,7 +365,8 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
       Ảnh mới ghi "Chưa phân loại". Đứng xa bàn trực thì không có nút "Chốt sổ", có dòng "Về bàn trực để chốt sổ".
 - [ ] Trang "Lúc bình thường" ở ca làm quen có sáu ảnh kèm chú thích, chỉ của các khu đang mở (tầng 2, sân, tầng trệt), xếp ba cột. Bấm một
       ảnh: nó phóng to cả trang; bấm lần nữa: hiện lại đủ sáu, không thêm khu chưa mở. Đang phóng to mà đổi trang rồi quay lại cũng vậy.
-      Đêm 1 thêm nhà xe (bảy ảnh), đêm 2 thêm tầng 3 (chín), đêm 3 thêm tầng 4 (mười một): cuộn được tới ảnh cuối, và phóng to
+      Đêm 1 thêm nhà xe (bảy ảnh), đêm 2 thêm tầng 3 (chín), đêm 3 thêm tầng 4 (mười một), đêm 4 thêm căn 503
+      và sân thượng (mười ba), đêm 5 thêm hẻm (mười bốn): cuộn được tới ảnh cuối, và phóng to
       ảnh cuối rồi thu lại thì trang vẫn ở chỗ cũ. Dùng mũi tên đi tới ảnh khuất thì trang tự cuộn theo.
 - [ ] Chụp từ 10 tấm trở lên rồi bấm Tab: thấy ngay tấm mới nhất cùng ba nút của nó, không phải cuộn tay.
 - [ ] Lại bàn trực trong phòng bảo vệ: hiện "E: mở sổ trực".
@@ -392,6 +393,17 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
 - [ ] Đêm 2: đi tìm bốn chỗ mà chưa nhìn bảng. Đêm 3 cũng vậy. Ghi chỗ nào thấy ngay, chỗ nào phải có bảng mới ra.
 - [ ] Sang đêm 4: cả tám chỗ của đêm 2 và 3 trở lại bình thường.
 
+**Đêm 4 và 5**
+
+- [ ] Đi tìm bốn chỗ của mỗi đêm mà chưa nhìn bảng. Ghi chỗ nào thấy ngay, chỗ nào phải có bảng mới ra.
+- [ ] Đêm 5 bắt đầu trong phòng bảo vệ: **ghế trống**, không có gì cạnh bạn, đi ra được ngay. Ra sân rồi quay lại nhìn qua kính: có
+      người ngồi ở ghế của bạn. Đi về phía cửa phòng, vừa đi vừa nhìn: tới ngưỡng cửa thì người đó mất. Ra lại mà vẫn
+      nhìn vào ghế thì ghế trống; quay đi chỗ khác rồi nhìn lại thì có người. Không lúc nào nó hiện ra ngay trước mắt.
+- [ ] Đêm 5: chụp người đó từ sân qua kính thì `PHOTO` có `bong_nguoi_ban_truc`; chụp cái ghế khi đứng trong phòng thì không.
+- [ ] Đêm 5: rọi đèn pin vào xe hủ tiếu: xe không có bóng, còn ghế nhựa quanh đó có. Hơi nồi vẫn bốc như thường.
+- [ ] Đêm 5: góc tây bắc sân chỉ còn nền lành và miếu, đi qua chỗ cũ của cây không vướng gì vô hình.
+- [ ] Chốt đêm 5, về ca làm quen: cả hai mươi chỗ bình thường, bốn chỗ của đêm 4 cũng đã bình thường từ đêm 5.
+
 **Ghi chú và đồng hồ** (mở lại game)
 
 - [ ] Tờ giấy trên bàn: nằm phẳng trên mặt bàn, không chạm đèn hay sổ, chữ xuôi khi đứng phía ghế, đủ dấu, không tràn giấy.
@@ -417,7 +429,7 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
 
 ### Chụp ảnh
 
-Mười hai chỗ có sai lệch. **Bảng này lộ hết**: muốn tự tìm thì chơi đêm 1 đến 3 trước. Làm phần này ở ca làm quen (mở lại game):
+Hai mươi chỗ có sai lệch. **Bảng này lộ hết**: muốn tự tìm thì chơi đêm 1 đến 5 trước. Làm phần này ở ca làm quen (mở lại game):
 tất cả ở trạng thái **bình thường**; bấm **F5** để mở cổng, **F4** để đổi.
 
 | Chỗ | Bình thường | Lạ | Tên in ra | Xa tối đa |
@@ -434,6 +446,14 @@ tất cả ở trạng thái **bình thường**; bấm **F5** để mở cổng
 | Trần hành lang bắc tầng 4, phía tây | ba vết ố | thêm một hàng dấu chân ướt | `dau_chan_tran` | 7 m |
 | Giữa căn 403 | hai ghế nhỏ quay vào nhau | hai ghế sát tường trái, quay mặt vào tường | `ghe_quay_tuong` | 5 m |
 | Tivi căn 403 | nhiễu hạt, nhấp nháy | hành lang tầng 4, có người đứng, hình đứng yên | `tivi_thay_ban` | 5 m |
+| Biển số cửa 503 | 503 | số 503 lật như trong gương | `so_503_nguoc` | 6 m |
+| Mâm cơm trong căn 503 | một bát, phía chiếc ghế | thêm bát thứ hai đối diện, bốc khói | `mam_com_them_bat` | 4 m |
+| Áo dài trên dây phơi ở sân thượng | bay cùng chiều các món khác | bay ngược chiều gió | `quan_ao_nguoc_gio` | 9 m |
+| Bồn nước trên sân thượng, mặt quay về phía tây nam | tôn trơn | năm bàn tay phồng ra từ bên trong | `bon_nuoc_dau_tay` | 6 m |
+| Xe hủ tiếu trong hẻm | có bóng dưới gầm | không có bóng, kể cả khi rọi đèn pin | `hu_tieu_khong_bong` | 9 m |
+| Ghế nhựa gần đầu hẻm | áo mưa phủ trên ghế | áo mưa ngồi thẳng, mũ rỗng | `ao_mua_ngoi` | 7 m |
+| Cây bàng ở góc tây bắc sân | cây và bồn ở cạnh miếu | cả cây lẫn bồn ở góc đông nam | `cay_bang_doi_cho` | 10 m |
+| Ghế trực, nhìn từ sân qua kính | ghế trống | có người ngồi; **chỉ thấy khi đứng ngoài phòng** | `bong_nguoi_ban_truc` | 9 m |
 
 Mỗi lần chụp, game in một dòng `PHOTO ids=[...]`: trong ngoặc là những sai lệch ảnh đó **được tính**. Ngay
 trên nó, mỗi sai lệch đang lạ có một dòng cho biết có trong khung không, cách bao xa, có bị che không.

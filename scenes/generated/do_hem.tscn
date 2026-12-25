@@ -37,7 +37,7 @@ size = Vector3(0.500465, 0.45, 0.500465)
 size = Vector3(0.454198, 0.45, 0.454198)
 
 [sub_resource type="BoxShape3D" id="khoi_ghe_ao_mua"]
-size = Vector3(0.785574, 0.666718, 0.796658)
+size = Vector3(0.789822, 0.664718, 0.80091)
 
 [sub_resource type="BoxShape3D" id="khoi_xe_may_hem"]
 size = Vector3(1.061602, 1.029735, 2.138057)
@@ -232,7 +232,7 @@ transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, 
 gi_mode = 2
 
 [node name="bong_ghe_ao_mua" type="MeshInstance3D" parent="ghe_ao_mua"]
-transform = Transform3D(1.071246, 0, 0, 0, 1, 0, 0, 0, 1.085655, 0, 0.004, 0)
+transform = Transform3D(1.076769, 0, 0, 0, 1, 0, 0, 0, 1.091183, 0, 0.004, 0)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
@@ -241,7 +241,7 @@ mesh = SubResource("mat_phang")
 collision_mask = 0
 
 [node name="Khoi" type="CollisionShape3D" parent="ghe_ao_mua/Than"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.331533, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.330533, 0)
 shape = SubResource("khoi_ghe_ao_mua")
 metadata/vat_lieu = "tuong_voi"
 

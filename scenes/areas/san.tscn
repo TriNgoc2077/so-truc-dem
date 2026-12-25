@@ -8,9 +8,13 @@
 [ext_resource type="PackedScene" path="res://assets/models/quat_ban.glb" id="6_quat"]
 [ext_resource type="Script" path="res://src/fx/spin.gd" id="7_spin"]
 [ext_resource type="AudioStream" path="res://assets/audio/quat_lap.wav" id="8_tieng_quat"]
-[ext_resource type="Script" path="res://src/anomaly/anomaly.gd" id="9_sai_lech"]
+[ext_resource type="Script" path="res://src/anomaly/anomaly.gd" id="sai_lech"]
 [ext_resource type="PackedScene" path="res://assets/models/lua_mieu.glb" id="10_lua"]
 [ext_resource type="PackedScene" path="res://assets/models/lua_mieu_xanh.glb" id="11_lua_xanh"]
+[ext_resource type="PackedScene" path="res://assets/models/cay_bang.glb" id="cay_bang"]
+[ext_resource type="PackedScene" path="res://assets/models/bong_nguoi.glb" id="bong_nguoi"]
+[ext_resource type="Material" path="res://assets/materials/bong_gia.tres" id="bong_gia"]
+[ext_resource type="Script" path="res://src/anomaly/only_from_outside.gd" id="ngoai_phong"]
 
 [sub_resource type="StandardMaterial3D" id="giay"]
 albedo_color = Color(0.85, 0.83, 0.76, 1)
@@ -47,6 +51,16 @@ size = Vector3(0.21, 0.297, 0.001)
 [sub_resource type="BoxMesh" id="mesh_cao_pho"]
 material = SubResource("giay")
 size = Vector3(0.186, 0.273, 0.001)
+
+[sub_resource type="PlaneMesh" id="mesh_bong"]
+material = ExtResource("bong_gia")
+size = Vector2(1, 1)
+
+[sub_resource type="BoxShape3D" id="shape_bon_cay"]
+size = Vector3(0.84, 0.34, 0.84)
+
+[sub_resource type="BoxShape3D" id="shape_goc_cay"]
+size = Vector3(0.42, 1.86, 0.44)
 
 [node name="San" type="Node3D"]
 
@@ -167,7 +181,7 @@ outline_size = 0
 ; Lửa hai cây nến của miếu (Do/mieu), cùng gốc với miếu (lower.SHRINE).
 [node name="mieu_lua_xanh" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0, -3.3)
-script = ExtResource("9_sai_lech")
+script = ExtResource("sai_lech")
 id = &"mieu_lua_xanh"
 normal_node = NodePath("Thuong")
 odd_node = NodePath("Lech")
@@ -196,7 +210,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0.28)
 ; Cáo phó thay tờ cúp nước, cùng chỗ cùng cỡ: viền đen, chỗ ghi tên để trống. Đêm nào treo cũng là "ngày mai".
 [node name="bang_tin_ngay_mai" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.35, 1.53, 5.9862)
-script = ExtResource("9_sai_lech")
+script = ExtResource("sai_lech")
 id = &"bang_tin_ngay_mai"
 normal_node = NodePath("../ToThongBao")
 odd_node = NodePath("Lech")
@@ -270,6 +284,79 @@ size = Vector3(14, 3.2, 12)
 box_projection = true
 ambient_mode = 0
 
+; Cả cây lẫn bồn sang góc đông nam (lower.TREE_AWAY), tán vẫn ngả vào sân. Bồn đi theo cây: nó đặt trên nền xi măng,
+; nên chỗ cũ là nền lành lặn chứ không phải một hố đất.
+[node name="cay_bang_doi_cho" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.45, 0, 3.38)
+script = ExtResource("sai_lech")
+id = &"cay_bang_doi_cho"
+normal_node = NodePath("../Do/cay_bang")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Lech" type="Node3D" parent="cay_bang_doi_cho"]
+visible = false
+
+[node name="Cay" parent="cay_bang_doi_cho/Lech" instance=ExtResource("cay_bang")]
+
+[node name="than" parent="cay_bang_doi_cho/Lech/Cay"]
+gi_mode = 2
+
+[node name="BongGia" type="MeshInstance3D" parent="cay_bang_doi_cho/Lech"]
+transform = Transform3D(4.066615, 0, 0, 0, 1, 0, 0, 0, 3.755062, 1.124852, 0.004, 0.94081)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mesh_bong")
+
+[node name="Than" type="StaticBody3D" parent="cay_bang_doi_cho/Lech"]
+collision_mask = 0
+
+[node name="Khoi" type="CollisionShape3D" parent="cay_bang_doi_cho/Lech/Than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+shape = SubResource("shape_bon_cay")
+disabled = true
+metadata/vat_lieu = "xi_mang"
+
+[node name="Khoi_2" type="CollisionShape3D" parent="cay_bang_doi_cho/Lech/Than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 1.27, 0.02)
+shape = SubResource("shape_goc_cay")
+disabled = true
+metadata/vat_lieu = "xi_mang"
+
+[node name="Diem" type="Marker3D" parent="cay_bang_doi_cho"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.30, 1.5, 0.30)
+
+; Bóng người ngồi ở Do/ghe_truc, nhìn ra cửa kính. Không có khối chắn, và chỉ thấy được khi đứng ngoài phòng bảo vệ:
+; NgoaiPhong giấu cả node này lúc người chơi ở trong phòng, nên ảnh chụp trong đó cũng không tính.
+[node name="bong_nguoi_ban_truc" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(-0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, -0.997564, 5.12, 0, 7.83)
+script = ExtResource("sai_lech")
+id = &"bong_nguoi_ban_truc"
+normal_node = NodePath("Thuong")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Thuong" type="Node3D" parent="bong_nguoi_ban_truc"]
+
+[node name="Lech" type="Node3D" parent="bong_nguoi_ban_truc"]
+visible = false
+
+[node name="Nguoi" parent="bong_nguoi_ban_truc/Lech" instance=ExtResource("bong_nguoi")]
+
+[node name="than" parent="bong_nguoi_ban_truc/Lech/Nguoi"]
+gi_mode = 2
+cast_shadow = 0
+
+[node name="Diem" type="Marker3D" parent="bong_nguoi_ban_truc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.22)
+
+[node name="NgoaiPhong" type="Node" parent="bong_nguoi_ban_truc" node_paths=PackedStringArray("figure", "room")]
+script = ExtResource("ngoai_phong")
+figure = NodePath("..")
+room = NodePath("../../TrongNha/Khoi")
+
 [editable path="BanTruc/Ban"]
 [editable path="mieu_lua_xanh/Thuong/Lua"]
 [editable path="mieu_lua_xanh/Lech/Lua"]
+[editable path="cay_bang_doi_cho/Lech/Cay"]
+[editable path="bong_nguoi_ban_truc/Lech/Nguoi"]

@@ -40,7 +40,7 @@ DO_BAN_THO = (1.0, 0.16, 0.08)
 # và món lạ cùng kiểu phải ẩn hiện cùng tầm, không thì nhìn từ xa đã biết cái nào lạ. Cảnh viết tay trong
 # scenes/areas dùng đúng các số này (tests/test_dressing.py soát). Nhìn chéo qua giếng trời xa nhất chừng 26 m,
 # nên ống đèn, cửa, chuồng cọp, và bảng nút thang máy (nút 6 lạ thì sáng) không có ở đây: luôn vẽ.
-SEE = {"dep": 18, "tham_chan": 14, "mam_com": 14, "tivi": 16, "tivi_nhieu": 16, "tivi_hanh_lang": 16,
+SEE = {"dep": 18, "tham_chan": 14, "mam_com": 14, "mam_mot_bat": 14, "tivi": 16, "tivi_nhieu": 16, "tivi_hanh_lang": 16,
         "lich_treo": 18, "bang_chia_khoa": 18,
        "ghe_nhua": 24, "ghe_be": 24, "dau_chan_uot": 24, "chau_cay": 25, "ban_tron": 25, "ban_tho": 30, "gach_vo": 30, "vung_nuoc": 30,
        "xe_may": 30, "xe_may_phu_bat": 30}

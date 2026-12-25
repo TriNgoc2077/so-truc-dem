@@ -38,6 +38,15 @@ const LIST: Array[Dictionary] = [
 	# Hai ghế nhỏ giữa phòng và khoảng tường dưới vạch đo chiều cao.
 	{"slug": "can_403", "area": &"tang4", "caption": "Căn 403",
 			"eye": Vector3(0.3, 11.8, -6.9), "look_at": Vector3(-1.5, 10.6, -9.6), "fov": 60.0},
+	# Mâm cơm của chú Bảy: một cái bát.
+	{"slug": "can_503", "area": &"tang5", "caption": "Căn 503",
+			"eye": Vector3(-0.3, 15.2, -8.3), "look_at": Vector3(-1.55, 14.4, -9.4), "fov": 50.0},
+	# Dây phơi đồ, bồn nước phía sau.
+	{"slug": "san_thuong", "area": &"san_thuong", "caption": "Sân thượng, chỗ phơi đồ",
+			"eye": Vector3(-2.95, 18.7, -7.9), "look_at": Vector3(1.2, 18.1, -10.6), "fov": 65.0},
+	# Ghế phủ áo mưa ở gần, xe hủ tiếu ở xa.
+	{"slug": "hem", "area": &"hem", "caption": "Con hẻm sau cổng",
+			"eye": Vector3(0.3, 1.6, 11.6), "look_at": Vector3(0.9, 0.9, 18.0), "fov": 65.0},
 ]
 
 

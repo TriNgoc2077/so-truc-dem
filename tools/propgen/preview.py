@@ -25,7 +25,7 @@ BACK = (0.035, 0.042, 0.05)
 WRONG = (1.0, 0.0, 1.0)
 
 # góc quay ngang, độ cao nhìn (độ); món không ghi thì dùng mặc định
-VIEWS = {"dep": (28, 50), "mam_com": (20, 42), "tham_chan": (15, 48), "quat_tran": (20, -22),
+VIEWS = {"dau_tay_bon": (-42, 6), "dep": (28, 50), "mam_com": (20, 42), "tham_chan": (15, 48), "quat_tran": (20, -22),
          "den_ong": (24, 8), "di_anh_thang": (0, 0), "di_anh_liec": (0, 0), "ban_tho": (22, 10),
          "chuong_cop": (32, 8), "cua_go": (26, 6), "khung_cua": (30, 6), "canh_cua": (26, 6),
          "ghe_phu_khan": (35, 16), "ghe_go": (32, 20), "ban_truc": (28, 24)}
@@ -227,7 +227,7 @@ def sheet(names):
     label = 26
     width, height = CELL[0] * COLUMNS, (CELL[1] + label) * rows
     image = bytearray(bytes((14, 15, 17)) * (width * height))
-    with ProcessPoolExecutor() as pool:
+    with ProcessPoolExecutor(6) as pool:
         for k, made in enumerate(pool.map(cell, names)):
             x, y = k % COLUMNS * CELL[0], k // COLUMNS * (CELL[1] + label)
             for j in range(CELL[1]):

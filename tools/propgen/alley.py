@@ -8,7 +8,7 @@ import random
 
 from .common import GO_MOC, INOX, NHUA_DO, SAT_DEN, SU, THEP, TON, Joiner, rust
 from .houses import row
-from .mesh import Material, Mesh, ball, box, curve, drape, lathe, relax, rod, tube
+from .mesh import Material, Mesh, ball, box, cross, curve, drape, lathe, relax, rod, sub, tube, unit
 from .street import slab
 
 SON = Material("son_nha", "ffffff", 0.62)                       # màu thật nằm ở đỉnh
@@ -510,22 +510,40 @@ def xe_hu_tieu():
     return out
 
 
+def facing(cloth, j, i):
+    """Hướng vuông góc với tấm vải tại một điểm lưới, phía mặt trên."""
+    near = lambda k: (max(0, k - 1), min(len(cloth) - 1, k + 1))
+    (a, b), (c, d) = near(i), near(j)
+    return unit(cross(sub(cloth[d][i], cloth[c][i]), sub(cloth[j][b], cloth[j][a])))
+
+
+def stool(out):
+    """Ghế đẩu nhựa dưới áo mưa; odd.ao_mua_ngoi ngồi trên đúng chiếc này."""
+    out.add("than", NHUA_DO, box((-0.14, 0.14), (0.42, 0.45), (-0.14, 0.14), 0.012),
+            *(rod((a * 0.11, 0.43, b * 0.11), (a * 0.15, 0, b * 0.15), 0.014, 8) for a in (-1, 1) for b in (-1, 1)))
+
+
+def coat():
+    return Material("ao_mua", "5b7a4a", 0.22)
+
+
 def ghe_ao_mua():
     """Ghế đẩu nhựa phủ một chiếc áo mưa cánh dơi: thoạt nhìn như có người ngồi co ro."""
     out = Mesh()
-    out.add("than", NHUA_DO, box((-0.14, 0.14), (0.42, 0.45), (-0.14, 0.14), 0.012),
-            *(rod((a * 0.11, 0.43, b * 0.11), (a * 0.15, 0, b * 0.15), 0.014, 8) for a in (-1, 1) for b in (-1, 1)))
+    stool(out)
     blocks = [((-0.15, 0.0, -0.15), (0.15, 0.455, 0.15)), ((-0.075, 0.455, -0.075), (0.075, 0.66, 0.075))]
     cloth = drape(lambda u, v: ((u - 0.5) * 1.15, 0.72, (v - 0.5) * 1.15), 1.15, 1.15, 22, 22, blocks,
                   lambda u, v: False, steps=130)
     cloth = relax(cloth)
-    at = lambda lift: (lambda u, v: tuple(p + (lift if k == 1 else 0) for k, p in
-                                          enumerate(cloth[round((1 - v) * 22)][round(u * 22)])))
-    coat = slab(at(0.004), at(-0.004), 22, 22).soft(70)
-    x = [c[0][0] for c in coat.corners]
-    z = [c[0][2] for c in coat.corners]
-    y = min(c[0][1] for c in coat.corners)
-    out.add("than", Material("ao_mua", "5b7a4a", 0.22), coat.move(-(min(x) + max(x)) / 2, -y, -(min(z) + max(z)) / 2))
+    # bề dày theo hướng vuông góc với vải: chỗ vải rủ đứng mà dày theo chiều cao thì hai mặt trùng nhau, lộ mặt trong
+    ways = [[facing(cloth, j, i) for i in range(23)] for j in range(23)]
+    at = lambda lift: (lambda u, v: tuple(p + lift * n for p, n in zip(cloth[round((1 - v) * 22)][round(u * 22)],
+                                                                       ways[round((1 - v) * 22)][round(u * 22)])))
+    robe = slab(at(0.003), at(-0.003), 22, 22).soft(70)
+    x = [c[0][0] for c in robe.corners]
+    z = [c[0][2] for c in robe.corners]
+    y = min(c[0][1] for c in robe.corners)
+    out.add("than", coat(), robe.move(-(min(x) + max(x)) / 2, -y, -(min(z) + max(z)) / 2))
     return out
 
 

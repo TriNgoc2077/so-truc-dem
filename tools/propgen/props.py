@@ -8,7 +8,7 @@ import math
 import random
 
 from . import mesh as m
-from . import alley, roof, street, yard
+from . import alley, odd, roof, street, yard
 from .common import (SON_CUA, GO_SAM, TOI, SAT_XANH, SAT_DEN, THEP, INOX, DONG, TON,
                      SU, SON_DO, SON_MAI, HOI_VAN, NHU_VANG, MEN_LAM, VAI_TRANG, NHUA_DO, NHUA_DEN,
                      LA, HOA_VANG, GIAY, DAT, dyed, rust, wood, Joiner)
@@ -932,7 +932,7 @@ def rice(seed, r=0.050):
     return [dome, *grains]
 
 
-def mam_com():
+def mam_com(bowls=2):
     """Mâm nhôm cho hai người. Mỗi bát là một node riêng (bat_1, bat_2) kèm đôi đũa."""
     out = Mesh()
     r = 0.25
@@ -946,7 +946,7 @@ def mam_com():
     paint, white = Material("bat_ga", "ffffff", 0.2, image="bat_ga"), SU
     grain = Material("com", "efece0", 0.8)
     chop = Material("dua", "5b2a17", 0.45)
-    for name, side in (("bat_1", 1), ("bat_2", -1)):             # bat_1 gần người xem (+Z)
+    for name, side in (("bat_1", 1), ("bat_2", -1))[:bowls]:             # bat_1 gần người xem (+Z)
         x, z = 0.0, side * 0.142
         outside, rest = bowl()
         turn = 0 if side > 0 else 180
@@ -992,6 +992,11 @@ def mam_com():
 
     braised_pork(out, 0.125, floor, -0.012)
     return out
+
+
+def mam_mot_bat():
+    """Mâm của chú Bảy ở căn 503: một mình một bát. Lúc lạ (mam_com_them_bat) là mam_com đủ hai bát."""
+    return mam_com(1)
 
 
 def braised_pork(out, x, y, z):
@@ -1597,5 +1602,5 @@ def gach_vo():
 ALL = {f.__name__: f for f in (
     cua_go, khung_cua, canh_cua, chuong_cop, ban_tho, di_anh_thang, di_anh_liec, dep, chau_cay,
     ban_tron, ghe_nhua, ghe_go, ghe_be, ghe_phu_khan, mam_com, tivi, tivi_nhieu, tivi_hanh_lang,
-    quat_tran, den_ong, tham_chan,
-    ban_truc, ma_no_canh, may_khau, tuong_anh, van_cua, gach_vo, dau_chan_uot)} | street.ALL | alley.ALL | roof.ALL | yard.ALL
+    quat_tran, den_ong, tham_chan, mam_mot_bat,
+    ban_truc, ma_no_canh, may_khau, tuong_anh, van_cua, gach_vo, dau_chan_uot)} | street.ALL | alley.ALL | roof.ALL | yard.ALL | odd.ALL
