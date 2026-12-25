@@ -73,6 +73,12 @@ class ShiftNotesTest(unittest.TestCase):
         self.assertEqual(len(written), 6)               # ca làm quen và 5 đêm
         self.assertEqual(json.loads(NOTES.read_text(encoding="utf-8"))["notes"], written)
 
+    def test_asides_are_the_text_after_the_quote(self):
+        part = CONTENT.read_text(encoding="utf-8").partition("## Ghi chú nhận ca")[2].partition("\n## ")[0]
+        written = re.findall(r'^- \*\*Đêm (\d):\*\* ".+?" (.+)$', part, re.M)
+        self.assertEqual(json.loads(NOTES.read_text(encoding="utf-8"))["asides"], dict(written))
+        self.assertEqual([night for night, _ in written], ["5"])
+
 
 if __name__ == "__main__":
     unittest.main()

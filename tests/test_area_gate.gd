@@ -38,7 +38,10 @@ func test_night_5_only_the_new_gate_sounds() -> void:
 	var db := AnomalyDB.load_file()
 	var loud: Array[StringName] = []
 	for area: StringName in [&"nha_xe", &"tang3", &"tang4", &"tang5", &"san_thuong", &"hem"]:
-		if AreaGate.chimes(db.opens(area), 5):
+		var state := AreaGate.night_state(db.opens(area), 5)
+		eq(state["open"], true, "%s open on night 5" % area)
+		if not state["quiet"]:
 			loud.append(area)
 	eq(loud, [&"hem"], "night 5")
+	eq(AreaGate.night_state(db.opens(&"hem"), 4)["open"], false, "alley closed on night 4")
 	eq(AreaGate.chimes(0, 0), false, "training shift is silent")

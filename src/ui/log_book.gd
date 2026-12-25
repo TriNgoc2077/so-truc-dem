@@ -20,7 +20,6 @@ const THUMB_SIZE := Vector2(320.0, 180.0)
 var _log: NightLog
 var _can_submit := false
 var _news := ""
-var _note_text := ""
 ## id ảnh -> ImageTexture, chỉ giữ trong lúc sổ đang mở.
 var _textures := {}
 ## id ảnh -> {"card": Control, "thumb": Button, "status": Label}
@@ -41,6 +40,7 @@ var _reference_scroll := 0
 @onready var _clock: Label = $Trang/Cot/DauTrang/DongHo
 @onready var _note_page: Control = $Trang/Cot/TrangGhiChu
 @onready var _note_label: Label = $Trang/Cot/TrangGhiChu/NoiDung
+@onready var _aside_label: Label = $Trang/Cot/TrangGhiChu/LoiThem
 @onready var _close_button: Button = $Trang/Cot/DauTrang/Dong
 @onready var _photos_page: Control = $Trang/Cot/TrangAnh
 @onready var _empty: Label = $Trang/Cot/TrangAnh/Trai/Trong
@@ -84,14 +84,16 @@ func set_open_areas(areas: Array[StringName]) -> void:
 
 
 ## `can_submit` chỉ true khi mở tại bàn trực. `news` là dòng tin của đêm nay, có thể rỗng.
-## `note` là ghi chú nhận ca, `clock` là giờ lúc mở; `on_note` thì mở ngay trang ghi chú.
+## `note` là ghi chú nhận ca, `aside` là lời ghi thêm dưới nó (có thể rỗng), `clock` là giờ lúc
+## mở; `on_note` thì mở ngay trang ghi chú.
 func open(night_log: NightLog, can_submit: bool, news := "", note := "", clock := "",
-		on_note := false) -> void:
+		on_note := false, aside := "") -> void:
 	_log = night_log
 	_can_submit = can_submit
 	_news = news
-	_note_text = note
 	_note_label.text = note
+	_aside_label.text = aside
+	_aside_label.visible = aside != ""
 	_clock.text = clock
 	visible = true
 	_tabs.visible = true

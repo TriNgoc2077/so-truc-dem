@@ -20,6 +20,8 @@ var _flow: NightFlow
 var _log: NightLog
 var _clock: ShiftClock
 var _note := ""
+## Lời ghi thêm dưới ghi chú đêm nay, thường là rỗng.
+var _aside := ""
 ## Đã mở ghi chú của đêm nay ở bàn trực.
 var _note_shown := false
 ## Dòng "Đêm nay mở thêm: ...", hiện lúc vào đêm và ở chân sổ trực.
@@ -160,15 +162,16 @@ func _start_night() -> void:
 	_clock = ShiftClock.new(START_AREA)
 	_note = ShiftNotes.text(_flow.night)
 	_note_shown = false
-	_desk_note.text = _note
+	_aside = ShiftNotes.aside(_flow.night)
+	_desk_note.text = _note if _aside == "" else _note + "\n\n" + _aside
 	_cull.show_all()
 	for anomaly: Anomaly in get_tree().get_nodes_in_group("anomaly"):
 		anomaly.set_odd(anomaly.id in ids)
 	# Về chỗ xuất phát trước rồi mới đóng mở cổng: không ai đứng trong ô cổng đang đóng.
 	_player.respawn()
 	for gate: AreaGate in get_tree().get_nodes_in_group("area_gate"):
-		var opens := _db.opens(gate.area)
-		gate.set_open(opens <= _flow.night, not AreaGate.chimes(opens, _flow.night))
+		var state := AreaGate.night_state(_db.opens(gate.area), _flow.night)
+		gate.set_open(state["open"], state["quiet"])
 	# Đã rời bàn trực; body_exited chỉ tới ở bước vật lý sau.
 	_at_desk = false
 	_book.set_open_areas(_db.open_areas(_flow.night))
@@ -181,7 +184,7 @@ func _open_book(can_submit: bool) -> void:
 	# Lần đầu tới bàn trong đêm, chưa chụp gì: mở ngay ghi chú nhận ca.
 	var on_note := can_submit and not _note_shown and _log.photos.is_empty()
 	_note_shown = _note_shown or can_submit
-	_book.open(_log, can_submit, _news, _note, _clock.text(), on_note)
+	_book.open(_log, can_submit, _news, _note, _clock.text(), on_note, _aside)
 	_sync_input()
 
 

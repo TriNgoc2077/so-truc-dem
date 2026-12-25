@@ -33,6 +33,9 @@ func test_unknown_area_is_shown() -> void:
 func test_shows_everything_at_the_start_of_a_night() -> void:
 	var cull := AreaCull.new()
 	var eye := Vector3(0.0, 18.0, 0.0)
+	# Bộ đếm có sẵn giá trị lúc tạo, nên phải xoá trước mới thử được show_all().
+	cull._hold = 0
+	eq(cull.shows(&"nha_xe", eye), false, "hidden once the hold is over")
 	cull.show_all()
 	eq(cull.shows(&"nha_xe", eye), true, "held")
 	cull.free()

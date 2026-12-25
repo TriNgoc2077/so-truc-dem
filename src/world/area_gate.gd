@@ -31,6 +31,11 @@ static func chimes(opens: int, night: int) -> bool:
 	return night > 0 and opens == night
 
 
+## Đối số cho `set_open` lúc vào đêm `night`: {"open": bool, "quiet": bool}.
+static func night_state(opens: int, night: int) -> Dictionary:
+	return {"open": opens <= night, "quiet": not chimes(opens, night)}
+
+
 ## Gọi lại với trạng thái đang có thì không làm gì. Chỉ lúc mở mới có tiếng, trừ khi `quiet`.
 func set_open(on: bool, quiet := false) -> void:
 	if on == is_open:

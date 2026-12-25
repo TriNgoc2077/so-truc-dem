@@ -133,6 +133,7 @@ Chưa lưu game: thoát là chơi lại từ đầu.
 Trên bàn trực, giữa đèn bàn và cuốn sổ, có **tờ ghi chú nhận ca** của đêm đó; đọc lại được ở trang "Ghi chú nhận ca" trong sổ.
 **Đồng hồ** bắt đầu 22:00, chỉ nhích khi vào một khu lần đầu trong đêm (25 phút) hoặc chụp ảnh (7 phút), dừng ở 04:50.
 Giờ hiện ở góc trên bên phải khi giơ điện thoại và ở đầu sổ.
+Riêng đêm 5, dưới ghi chú (trên tờ giấy và trong sổ) có thêm dòng "Nét chữ đêm này giống chữ của bạn."
 
 Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hành lang ở bên trái; ra khỏi cửa rẽ phải là tới cầu thang phía đông.
 

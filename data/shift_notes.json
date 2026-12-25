@@ -6,5 +6,8 @@
   "Tầng 4 không còn ai ở. Thang máy hư, đừng bấm. Bảy.",
   "Tầng 5 là nhà tôi, cứ vào. Trên sân thượng đồ của ai quên lấy. Bảy.",
   "Ngoài hẻm có người đợi. Đừng nhìn vào phòng bảo vệ từ ngoài sân. Bảy."
- ]
+ ],
+ "asides": {
+  "5": "Nét chữ đêm này giống chữ của bạn."
+ }
 }

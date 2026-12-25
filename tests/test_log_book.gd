@@ -29,6 +29,8 @@ func test_shift_notes() -> void:
 			"training shift")
 	for night in range(1, RunState.LAST_NIGHT + 1):
 		eq(ShiftNotes.text(night).ends_with("Bảy."), true, "night %d" % night)
+		eq(ShiftNotes.aside(night),
+				"Nét chữ đêm này giống chữ của bạn." if night == 5 else "", "aside %d" % night)
 
 
 func test_reference_columns() -> void:
