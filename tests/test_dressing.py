@@ -299,6 +299,16 @@ class DressingTest(unittest.TestCase):
             self.assertLess(len(lines) * 1.9 * note.high, tall)
             self.assertTrue(all(low[k] - 0.002 < note.at[k] < high[k] for k in range(3)), note.name)
         self.assertLess(abs(notes["chu_thiep"].at[0] - low[0]), 0.002)
+        surfaces, _ = models.load(glb_info.path_of("thiep_cuoi"))
+        prop = next(p for p in self.props if p.name == "thiep_303")
+        for note in notes.values():                     # không có mặt nào che trước chữ, và chữ nằm sát mặt giấy
+            x, y, z = dressing.turned(tuple(a - b for a, b in zip(note.at, prop.at)), -prop.turn)
+            fronts = [max(points[i][2] for i in ids[k:k + 3]) for points, _, _, _, ids, _ in surfaces
+                      for k in range(0, len(ids), 3)
+                      if all(min(points[i][n] for i in ids[k:k + 3]) <= v <= max(points[i][n] for i in ids[k:k + 3])
+                             for n, v in ((0, x), (1, y)))]
+            self.assertLess(0, z - max(fronts), note.name)
+            self.assertLess(z - max(fronts), 0.002, note.name)
 
     # --- Lối đi ---
 

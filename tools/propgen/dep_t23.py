@@ -96,9 +96,16 @@ def lich_ngay_17():
                                       0.0346 + side + 0.020 * ramp(0.55, 1.0, u) * ramp(0.35, 0.0, v))
     made += [dyed(slab(page(0.0008), page(0.0), 8, 8).soft(60), "d6c79c"),
              dyed(lettering("17", 0.095, -0.004, 0.088, 0.0358, 0.17), "8f2a20"),
-             dyed(lettering("3", 0.022, 0, 0.196, 0.0358, 0.17), "35302a"),
+             dyed(lettering("3", 0.018, 0.043, 0.199, 0.0358, 0.17), "35302a"),
              dyed(box((-0.060, 0.030), (0.066, 0.071), (0.0350, 0.0360)), "5a5145"),
              dyed(box((-0.060, 0.010), (0.050, 0.054), (0.0350, 0.0360)), "5a5145")]
+    letters = {"T": [[(0, 1), (0.6, 1)], [(0.3, 1), (0.3, 0)]], "H": [[(0, 0), (0, 1)], [(0.6, 0), (0.6, 1)], [(0, 0.5), (0.6, 0.5)]],
+               "Á": [[(0, 0), (0.3, 1), (0.6, 0)], [(0.12, 0.36), (0.48, 0.36)], [(0.26, 1.16), (0.44, 1.38)]],
+               "N": [[(0, 0), (0, 1), (0.6, 0), (0.6, 1)]],
+               "G": [[(0.58, 0.85), (0.3, 1), (0, 0.6), (0, 0.3), (0.3, 0), (0.6, 0.2), (0.6, 0.45), (0.35, 0.45)]]}
+    for n, letter in enumerate("THÁNG"):
+        for line in letters[letter]:
+            made += pen([(-0.058 + 0.0175 * n + 0.018 * x, 0.199 + 0.018 * y) for x, y in line], 0.0026, 0.0350, "35302a")
     # hai bông mai trên bìa
     for x, r in ((-0.05, 0.014), (0.03, 0.018)):
         made += [dyed(disc(r * 0.55, 0.0016, 8).move(x + r * 0.7 * math.cos(a), 0.300 + r * 0.7 * math.sin(a), 0.0053),
@@ -125,9 +132,7 @@ def nua_giuong_trong():
         ring = [(s * 0.029 + 0.0225 * math.cos(a), 0.0195 + 0.0185 * math.sin(a), 0) for a in
                 (math.tau * k / 16 for k in range(16))]
         glasses += [dyed(tube(ring, 0.0019, 6, loop=True), "3a2418"),
-                    dyed(lathe([(0, -0.0006), (0.0205, -0.0006), (0.0205, 0.0006), (0, 0.0006)], 16).turn("x", 90)
-                         .scale(1, 0.82, 1).move(s * 0.029, 0.0195, 0), "a9b4b4"),
-                    # hai gọng gập chéo sau tròng
+                    # hai gọng gập chéo sau tròng; không vẽ tròng, tròng đục trông như kính râm
                     dyed(tube([(s * 0.052, 0.024, 0), (s * 0.050, 0.022, -0.006 - 0.003 * (s > 0)),
                                (-s * 0.030, 0.010, -0.010 - 0.004 * (s > 0)), (-s * 0.046, 0.004, -0.010 - 0.004 * (s > 0))],
                               0.0017, 6), "3a2418")]
@@ -346,34 +351,7 @@ def xe_dap_dung():
     made += [dyed(box((0.42, 0.58), (0.594, 0.600), (-0.10, 0.10)), iron),
              dyed(tube([(0.50 + 0.05 * math.cos(a), 0.612, 0.06 * math.sin(a)) for a in (math.tau * k / 14 for k in range(14))],
                        0.010, 6, loop=True), "8c2f28")]
-    # dây xích khoá bánh sau
     return gop("xe_dap_cu", made, rough=0.5)
-
-
-def gian_treo_cay():
-    """Thanh tre treo dưới trần bằng hai dây kẽm, ba lon sữa cũ trồng trầu bà rủ lá."""
-    made, rng = [dyed(rod((-0.60, 0.86, 0), (0.60, 0.86, 0), 0.014, 9), "9a8450")], random.Random("trau_ba")
-    made += [dyed(tube([(x, 1.10, 0), (x, 0.872, 0)], 0.002, 5), "6d6e6c") for x in (-0.48, 0.48)]
-    for x, y, tin in ((-0.40, 0.44, "a9a08a"), (0.02, 0.34, "7a4b3c"), (0.41, 0.48, "6f8890")):
-        made += [dyed(lathe([(0, 0), (0.066, 0), (0.066, 0.006), (0.062, 0.010), (0.062, 0.120), (0.067, 0.124), (0.067, 0.130),
-                             (0.058, 0.130), (0.058, 0.112), (0, 0.112)], 18).move(x, y, 0), tin)]
-        made += [dyed(tube([(x + 0.062 * math.cos(a), y + 0.126, 0.062 * math.sin(a)), (x, 0.846, 0)], 0.0015, 4), "6d6e6c")
-                 for a in (math.tau * k / 3 for k in range(3))]
-        for v in range(7):
-            a, far = math.tau * v / 7 + rng.uniform(-0.3, 0.3), rng.uniform(0.09, 0.13)
-            long = min(y - 0.02, rng.uniform(0.10, 0.42))
-            c, s = math.cos(a), math.sin(a)
-            vine = curve([(x + 0.03 * c, y + 0.112, 0.03 * s), (x + 0.075 * c, y + 0.150, 0.075 * s),
-                          (x + far * c, y + 0.06, far * s), (x + far * c + 0.01, y - long * 0.5, far * s),
-                          (x + far * c - 0.008, y - long, far * s)], 4)
-            made.append(dyed(tube(vine, 0.0022, 4), "4f6a38"))
-            for k in range(2, len(vine), 2):
-                px, py, pz = vine[k]
-                size = rng.uniform(0.024, 0.036)
-                leaf = ball(size, 7, 4, 0.10).scale(1.25, 1, 0.85).move(size, 0, 0).turn("z", -rng.uniform(35, 70))
-                made.append(dyed(leaf.turn("y", math.degrees(-a) + rng.uniform(-60, 60)).move(px, py, pz),
-                                 rng.choice(("4c7a3a", "5a8844", "6c9048", "3f6b35"))))
-    return gop("cay_treo", made, rough=0.65)
 
 
 def ke_giay():
@@ -477,8 +455,10 @@ def co_tuong():
         return [dyed(lathe([(0, 0), (0.0135, 0), (0.0150, 0.004), (0.0135, 0.009), (0, 0.009)], 16).move(x, y, z), "d9bf8c"),
                 dyed(lathe([(0.0088, 0.0091), (0.0108, 0.0091), (0.0108, 0.0098), (0.0088, 0.0098), (0.0088, 0.0091)], 16)
                      .move(x, y, z), tone),
-                dyed(box((-0.0052, 0.0052), (0.0091, 0.0099), (-0.0010, 0.0010)).move(x, y, z), tone),
-                dyed(box((-0.0010, 0.0010), (0.0091, 0.0103), (-0.0055, 0.0055)).move(x, y, z), tone)]
+                # ba nét ngang và một nét sổ ngắn, nhìn thoáng như chữ trên quân cờ
+                *(dyed(box((-w, w), (0.0091, 0.0099), (at - 0.0008, at + 0.0008)).move(x, y, z), tone)
+                  for w, at in ((0.0040, -0.0046), (0.0030, -0.0006), (0.0056, 0.0046))),
+                dyed(box((0.0004, 0.0020), (0.0091, 0.0102), (-0.0054, 0.0026)).move(x, y, z), tone)]
     for tone, spots in (("a3261f", red), ("23262b", black)):
         for i, j in spots:
             made += piece(step * (i - 4), 0.0152, step * (j - 4.5), tone)
@@ -492,5 +472,5 @@ def co_tuong():
 
 
 ALL = {f.__name__: f for f in (
-    gia_rua_mat, lich_ngay_17, nua_giuong_trong, ao_cat_do, thiep_cuoi, gau_ghim, dong_ho_dien_tang, xe_dap_dung, gian_treo_cay,
+    gia_rua_mat, lich_ngay_17, nua_giuong_trong, ao_cat_do, thiep_cuoi, gau_ghim, dong_ho_dien_tang, xe_dap_dung,
     ke_giay, tranh_tre_con, co_tuong)}
