@@ -35,6 +35,18 @@ class PictureTest(unittest.TestCase):
     def test_dark_gradients_are_dithered(self):
         self.assertEqual(setting("rendering", "anti_aliasing/quality/use_debanding"), "true")
 
+    def test_window_fits_a_full_hd_desktop_but_tools_stay_at_1080p(self):
+        self.assertEqual(setting("display", "window/size/window_width_override"), "1600")
+        self.assertEqual(setting("display", "window/size/window_height_override"), "900")
+        self.assertEqual(setting("display", "window/size/viewport_width"), "1920")      # cỡ gốc của giao diện
+        self.assertEqual(setting("display", "window/size/viewport_height"), "1080")
+        # Ở chế độ VIEWPORT cỡ hình là content_scale_size, không theo cửa sổ.
+        for tool, size in (("bench", "Vector2i(1920, 1080)"), ("capture_reference", "RENDER_SIZE")):
+            text = read(f"src/debug/{tool}.gd")
+            self.assertIn(f"content_scale_size = {size}\n", text)
+            self.assertIn("content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT\n", text)
+        self.assertIn("const RENDER_SIZE := Vector2i(1920, 1080)\n", read("src/debug/capture_reference.gd"))
+
 
 if __name__ == "__main__":
     unittest.main()
