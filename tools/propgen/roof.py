@@ -17,10 +17,30 @@ SPAN = 2.2                          # nửa chiều dài dây
 VAI = Material("vai_phoi", "ffffff", 0.9)
 
 
+TON_BON = Material("ton_bon", "9aa09c", 0.45, 0.5)
+TANK_R, TANK_FOOT, TANK_TOP, TANK_SIDES = 0.66, 1.57, 2.93, 36
+
+
+def tank_side():
+    """Đường (bán kính, y) của bồn, từ đáy lên nắp."""
+    r, y0, y1 = TANK_R, TANK_FOOT, TANK_TOP
+    side = [(0, y0), (r, y0)]
+    for k in range(5):                                               # gân dập
+        y = y0 + 0.12 + 0.26 * k
+        side += [(r, y), (r + 0.018, y + 0.02), (r + 0.018, y + 0.05), (r, y + 0.07)]
+    return side + [(r, y1), (r + 0.03, y1 + 0.005), (r + 0.02, y1 + 0.03), (0.16, y1 + 0.17), (0.16, y1 + 0.21), (0, y1 + 0.22)]
+
+
+def tank_tint(p):
+    """Màu nhân của tôn bồn: gỉ và vệt nước chảy dọc."""
+    wash = 0.62 + 0.38 * abs(math.sin(5 * math.atan2(p[0], p[2]) + 0.6 * math.sin(3 * p[1])))
+    return tuple(a * wash for a in rust("bon_nuoc", 0.1)(p))
+
+
 def bon_nuoc():
     """Bồn tôn tròn trên giàn sắt, thang và ống nước."""
     out, old = Mesh(), rust("bon_nuoc", 0.1)
-    h, deck = 0.70, 1.55
+    h, deck = 0.70, TANK_FOOT - 0.02
     frame = [box((x - 0.035, x + 0.035), (0, deck), (z - 0.035, z + 0.035), 0.004) for x in (-h, h) for z in (-h, h)]
     for y in (0.35, deck - 0.07):
         frame += [box((-h + 0.035, h - 0.035), (y, y + 0.06), (z - 0.02, z + 0.02)) for z in (-h, h)]
@@ -34,15 +54,8 @@ def bon_nuoc():
     frame += [box((-h - 0.06, h + 0.06), (deck - 0.01, deck + 0.02), (-h - 0.06 + 0.31 * k, -h - 0.06 + 0.31 * k + 0.28))
               for k in range(5)]
     out.add("than", SAT_DEN, *(s.paint(old) for s in frame))
-    tin = Material("ton_bon", "9aa09c", 0.45, 0.5)
-    r, y0, y1 = 0.66, deck + 0.02, deck + 1.38
-    side = [(0, y0), (r, y0)]
-    for k in range(5):                                               # gân dập
-        y = y0 + 0.12 + 0.26 * k
-        side += [(r, y), (r + 0.018, y + 0.02), (r + 0.018, y + 0.05), (r, y + 0.07)]
-    side += [(r, y1), (r + 0.03, y1 + 0.005), (r + 0.02, y1 + 0.03), (0.16, y1 + 0.17), (0.16, y1 + 0.21), (0, y1 + 0.22)]
-    streak = lambda p: tuple(a * (0.62 + 0.38 * abs(math.sin(5 * math.atan2(p[0], p[2]) + 0.6 * math.sin(3 * p[1])))) for a in old(p))
-    out.add("than", tin, lathe(side, 36).paint(streak))
+    side, y1 = tank_side(), TANK_TOP
+    out.add("than", TON_BON, lathe(side, TANK_SIDES).paint(tank_tint))
     # thang tựa, ống lên xuống
     ladder = [rod((x, 0, h + 0.16), (x, deck + 0.9, h + 0.04), 0.014, 6) for x in (-0.17, 0.17)]
     ladder += [rod((-0.17, 0.25 + 0.28 * k, h + 0.16 - 0.12 * (0.25 + 0.28 * k) / (deck + 0.9)),

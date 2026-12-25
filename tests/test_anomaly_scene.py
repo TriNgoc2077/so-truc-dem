@@ -3,6 +3,7 @@ import json
 import math
 import re
 import unittest
+from collections import Counter
 from pathlib import Path
 
 from tools.levelgen import flatten, glb_info, layout, light
@@ -422,16 +423,58 @@ class AnomalySceneTest(unittest.TestCase):
         tank = self.items["san_thuong/Do/bon_nuoc"].frame
         self.assertEqual(tank, self.items[own.path].frame)      # cùng gốc, nên lưới tính theo bồn
         self.assertEqual(self.items["san_thuong/Do/bon_nuoc/than"].props["gi_mode"], "1")
-        for points, *_ in models.load(glb_info.path_of("dau_tay_bon"))[0]:
-            out = [math.hypot(x, z) - odd_models.TANK_R - odd_models.rib(y) for x, y, z in points]
-            self.assertGreater(max(out), 0.018)                 # phồng ra ngoài mặt tôn
-            self.assertLess(max(out), 0.05)
-            self.assertLess(min(out), 0)                        # chân vết chìm trong tôn, không hở
-            self.assertTrue(all(odd_models.TANK_FOOT + 0.05 < y < odd_models.TANK_FOOT + 1.30 for _, y, _ in points))
-        # cùng thứ tôn với bồn, không phải tay sơn trắng
-        tin = lambda name: next({k: v for k, v in made.items() if "exture" not in k} for *_, made
-                                in models.load(glb_info.path_of(name))[0] if made["name"] == "ton_bon")
-        self.assertEqual(tin("dau_tay_bon"), tin("bon_nuoc"))
+        (points, normals, _, colours, indices, made), = models.load(glb_info.path_of("dau_tay_bon"))[0]
+        walls = [w for w in models.load(glb_info.path_of("bon_nuoc"))[0] if w[5]["name"] == made["name"] == "ton_bon"]
+        self.assertEqual(made, walls[0][5])                     # cùng thứ tôn với bồn
+        faces = [indices[k:k + 3] for k in range(0, len(indices), 3)]
+        # mỗi bàn tay là đúng một mảnh liền
+        parent = {}
+
+        def root(p):
+            while parent.setdefault(p, p) != p:
+                p = parent[p]
+            return p
+        for face in faces:
+            for k in face[1:]:
+                parent[root(points[k])] = root(points[face[0]])
+        self.assertEqual(len({root(points[k]) for k in indices}), len(odd_models.HANDS))
+        edges = Counter((points[a], points[b]) for f in faces for a, b in zip(f, (*f[1:], f[0])))
+        rim = {p for (a, b) in edges if (b, a) not in edges for p in (a, b)}
+        # so từng đỉnh với chính tấm tôn ở sau nó
+        wall, side = {}, math.tau / 36
+        for spots, _, _, shades, order, _ in walls:
+            for k in range(0, len(order), 3):
+                tri = order[k:k + 3]
+                if min(math.hypot(spots[n][0], spots[n][2]) for n in tri) > 0.65:
+                    x, z = (sum(spots[n][axis] for n in tri) for axis in (0, 2))
+                    wall.setdefault(math.floor(math.atan2(x, z) / side), []).append([(spots[n], shades[n]) for n in tri])
+        highest = 0
+        for p, colour in {p: c for p, c in zip(points, colours)}.items():
+            found = None
+            for tri in wall[math.floor(math.atan2(p[0], p[2]) / side + 1e-6)]:
+                (a, ca), (b, cb), (c, cc) = tri
+                n = models.cross(models.sub(b, a), models.sub(c, a))
+                way = (p[0], 0, p[2])                           # tia nằm ngang từ trục bồn qua đỉnh
+                if abs(models.dot(n, way)) < 1e-12:
+                    continue
+                t = models.dot(n, models.sub(a, (0, p[1], 0))) / models.dot(n, way)
+                q = (t * p[0], p[1], t * p[2])
+                part = [models.dot(models.cross(models.sub(v, u), models.sub(q, u)), n) / models.dot(n, n)
+                        for u, v in ((b, c), (c, a), (a, b))]
+                if min(part) > -0.002:
+                    found = (1 - t) * math.hypot(p[0], p[2]), [sum(w * s[k] for w, s in zip(part, (ca, cb, cc))) for k in range(3)]
+            self.assertIsNotNone(found, p)
+            out, tin = found
+            highest = max(highest, out)
+            self.assertGreater(out, -0.0015)
+            share = sum(colour) / sum(tin)
+            self.assertTrue(0.55 < share < 1.01, (p, share))     # màu của tôn ngay chỗ đó, chỉ sẫm nhẹ ở sườn
+            for a, b in zip(colour, tin):
+                self.assertAlmostEqual(a / share, b, delta=0.03)
+            if p in rim:                                        # mép tan vào mặt tôn: khít, cùng màu
+                self.assertLess(out, 0.003)
+                self.assertGreater(share, 0.95)
+        self.assertTrue(0.025 < highest < 0.05, highest)        # phồng ra ngoài
         # điểm ngắm sát ngay ngoài thành bồn
         x, y, z = (a - b for a, b in zip(self.items[own.target].frame[9:], tank[9:]))
         self.assertAlmostEqual(math.hypot(x, z), odd_models.TANK_R + 0.06, delta=0.03)

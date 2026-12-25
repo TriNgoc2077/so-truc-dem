@@ -4,6 +4,7 @@ python3 -m tools.levelgen.preview                 -> các ảnh trong docs/xem-t
 python3 -m tools.levelgen.preview --anh hem        -> chỉ vài ảnh trong số đó
 python3 -m tools.levelgen.preview /tmp hanh_lang   -> bản nhỏ của vài góc, bỏ tên là vẽ hết
 python3 -m tools.levelgen.preview /tmp hanh_lang --chua-bake
+python3 -m tools.levelgen.preview /tmp hanh_lang --nho   -> ảnh 320 x 180, vẽ nhanh hơn
 python3 -m tools.levelgen.preview /tmp mieu --lech=mieu_lua_xanh   -> /tmp/mieu_lech.png, các sai lệch đó đang bật
 
 Đọc các cảnh trong scenes/areas, dùng công thức đèn của Godot và bóng đổ của các khối
@@ -19,6 +20,7 @@ from pathlib import Path
 
 from ..assetgen.textures import png
 from ..propgen import preview as models
+from ..workers import workers
 from . import flatten, layout, light
 
 FORK = multiprocessing.get_context("fork")
@@ -605,7 +607,7 @@ def prepare(baked=True, odd=()):
         layout.block_of(lamp.name.partition("/")[0]))
         for lamp in light.lights(items)]
     volumes = [Volume(room) for room in rooms()]
-    with FORK.Pool(6) as pool:
+    with FORK.Pool(workers()) as pool:
         if baked:
             jobs = [(n, p) for n, p in enumerate(p for v in volumes for p in v.points())]
             data = pool.map(gather, jobs, chunksize=40)
@@ -626,7 +628,7 @@ def draw(name, width, height, fine=1):
                        h / 2 / math.tan(math.radians(fov) / 2))
     step = 6
     STATE["rows"] = project(h, step)
-    with FORK.Pool(6) as pool:
+    with FORK.Pool(workers()) as pool:
         rows = pool.map(band, [(y, min(h, y + step)) for y in range(0, h, step)], chunksize=1)
     image = [pixel for part in rows for pixel in part]
     if fine > 1:

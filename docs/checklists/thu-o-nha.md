@@ -39,7 +39,7 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1
 
 Lệnh tự làm sáu việc: nhập tài nguyên, nạp thử mọi file, chạy test, chụp ảnh đối chiếu, nhập ảnh vừa chụp,
 đo tốc độ.
-Mất vài phút, lần đầu lâu hơn. Bước chụp mở một cửa sổ game chừng nửa phút rồi tự đóng; 11 ảnh nằm trong
+Mất vài phút, lần đầu lâu hơn. Bước chụp mở một cửa sổ game chừng nửa phút rồi tự đóng; 14 ảnh nằm trong
 `assets\reference\`. Đến bước đo, cửa sổ game mở lại, tự chạy khoảng hai phút (30 giây đi qua
 tầng 2 và sân, rồi quay một vòng ở từng khu trong chín khu) rồi tự đóng.
 Nếu cửa sổ không tự đóng thì cứ để yên, tối đa 10 phút script sẽ tự tắt nó.
@@ -577,7 +577,7 @@ Trong bản chép phải có:
 - `scenes\areas\nha_xe.tscn` đã bake, `nha_xe.lmbake`, các ảnh `nha_xe*.exr` và file `.exr.import` cạnh nó;
 - `scenes\areas\hem.tscn` đã bake, `hem.lmbake`, các ảnh `hem*.exr` và file `.exr.import` cạnh nó;
 - các file `assets\models\*.unwrap_cache` và `assets\khung\*.unwrap_cache`;
-- 11 ảnh `assets\reference\*.jpg` và file `.jpg.import` đi kèm;
+- 14 ảnh `assets\reference\*.jpg` và file `.jpg.import` đi kèm;
 - các file `*.gd.uid` Godot tạo cạnh mỗi script, các file `.import` và `project.godot` (Godot có thể đã ghi lại);
 - `ket-qua.txt` và `ket-qua-truoc-bake.txt`.
 

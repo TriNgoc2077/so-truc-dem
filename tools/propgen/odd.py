@@ -7,54 +7,103 @@ import math
 from .alley import coat, dyed, stool
 from .common import ramp
 from .mesh import Material, Mesh, Shape, ball, curve, grid, mix, tube, unit, sub, cross, add, mul
+from .roof import TANK_R, TANK_SIDES, TON_BON, tank_side, tank_tint
 from .street import slab
 
 # --- Bồn nước ---------------------------------------------------------------------------
 
-TANK_R, TANK_FOOT = 0.66, 1.57          # thành bồn và đáy bồn, theo roof.bon_nuoc
 # (góc quanh bồn tính từ mặt trước, cao của lòng bàn tay, độ nghiêng, tay trái hay phải, cỡ)
 HANDS = ((-55, 2.13, 8, 1, 1.20), (-29, 2.17, -10, -1, 1.20), (-66, 2.52, 24, 1, 1.15), (-38, 2.60, -4, 1, 1.15),
          (-20, 2.44, -28, -1, 1.15))
+# (gốc, ngọn, nửa bề ngang) của bốn ngón và ngón cái, ngón lên trên, ngón cái ở -X
+FINGERS = (((-0.027, 0.026), (-0.046, 0.112), 0.0095), ((-0.009, 0.032), (-0.014, 0.128), 0.0100),
+           ((0.011, 0.030), (0.019, 0.119), 0.0095), ((0.028, 0.020), (0.051, 0.093), 0.0085),
+           ((-0.022, -0.020), (-0.080, 0.036), 0.0110))
+SPREAD = 0.046                                  # tôn bị kéo căng ra ngoài viền tay bao xa (m)
 
 
-def rib(y):
-    """Gân dập của thành bồn nhô ra bao nhiêu ở độ cao y."""
-    at = (y - TANK_FOOT - 0.12) % 0.26
-    return 0.018 * (ramp(0.0, 0.02, at) - ramp(0.05, 0.07, at))
+def outline(x, y):
+    """Khoảng cách từ một điểm tới viền bàn tay xoè, âm là ở trong; ngón và lòng bàn tay liền nhau."""
+    wide, tall = abs(x) - 0.020, abs(y) - 0.030                               # lòng bàn tay: chữ nhật bo tròn
+    near = math.hypot(max(wide, 0), max(tall, 0)) + min(max(wide, tall), 0) - 0.021
+    for (ax, ay), (bx, by), fat in FINGERS:
+        dx, dy = bx - ax, by - ay
+        t = min(1.0, max(0.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+        far = math.hypot(x - ax - t * dx, y - ay - t * dy) - fat
+        blend = max(0.0, 0.006 - abs(near - far)) / 0.006                      # chỗ nối bo tròn
+        near = min(near, far) - blend * blend * 0.0015
+    return near
 
 
-def hand():
-    """Một bàn tay xoè, ngón lên trên, ngón cái ở -X, phồng về +Z; các khối kín chồng lên nhau."""
-    square = lambda p: (p[0] * (1 + 0.30 * p[1] * p[1]), p[1], p[2])          # lòng bàn tay vuông hơn quả trứng
-    parts = [ball(1, 20, 12).warp(square).scale(0.043, 0.055, 0.024)]
-    for start, end, fat in (((-0.029, 0.026), (-0.043, 0.122), 0.0100), ((-0.010, 0.032), (-0.013, 0.138), 0.0105),
-                            ((0.011, 0.030), (0.018, 0.129), 0.0100), ((0.029, 0.020), (0.047, 0.103), 0.0088),
-                            ((-0.024, -0.020), (-0.084, 0.040), 0.0120)):
-        tall = math.dist(start, end)
-        tip = 1 - fat / tall                                    # đầu ngón tròn
-        steps = [tip * k / 6 for k in range(6)] + [tip + (1 - tip) * math.sin(math.pi / 2 * k / 5) for k in range(6)]
-        path = [(start[0] + (end[0] - start[0]) * t, start[1] + (end[1] - start[1]) * t, 0) for t in steps]
-        thick = [fat * math.sqrt(max(0.01, 1 - max(0.0, (t - tip) / (1 - tip)) ** 2)) * (1 + 0.05 * math.cos(math.tau * 2.4 * t))
-                 for t in steps]
-        parts.append(tube(path, thick, 10).scale(1, 1, 1.8))
-    return parts
+def swell(x, y):
+    """(độ phồng, độ sẫm 0..1) của tôn quanh bàn tay: cả vùng bị căng lên như tấm bạt, trên đó hằn hình tay."""
+    d = outline(x, y)
+    tent = ramp(SPREAD, -0.012, d) ** 1.6                     # sát mép thì gần như phẳng, tan vào mặt tôn
+    mark = ramp(0.009, -0.010, d)
+    palm = math.exp(-((x / 0.030) ** 2 + ((y + 0.006) / 0.036) ** 2))            # lòng bàn tay tì mạnh hơn ngón
+    return 0.016 * tent + 0.012 * mark + 0.006 * palm, max(4 * mark * (1 - mark), 0.45 * 4 * tent * (1 - tent))
+
+
+def ticks(low, high, step, through=()):
+    """Vạch lưới cách đều chừng `step` từ `low` tới `high`, có vạch đúng tại các chỗ `through`."""
+    stops = [low, *(p for p in sorted(through) if low + 1e-4 < p < high - 1e-4), high]
+    return [p + (q - p) * k / n for p, q in zip(stops, stops[1:]) for n in (max(1, round((q - p) / step)),)
+            for k in range(n)] + [high]
+
+
+def on_side(a, y):
+    """(bán kính mặt phẳng, bán kính nếu tròn đều, màu) của chính tấm tôn bồn ở góc `a` (radian), độ cao y: nội suy
+    trong lưới 36 mặt của bon_nuoc."""
+    wall = [(r, h) for r, h in tank_side() if r >= TANK_R]
+    k = next(n for n in range(len(wall) - 1) if wall[n][1] <= y <= wall[n + 1][1] and wall[n + 1][1] > wall[n][1])
+    (r0, y0), (r1, y1) = wall[k], wall[k + 1]
+    step = math.tau / TANK_SIDES
+    i = math.floor(a / step)
+    v, spread = (y - y0) / (y1 - y0), a - (i + 0.5) * step
+    u = 0.5 + math.tan(spread) / math.tan(step / 2) / 2
+    spot = lambda n, r, h: (r * math.sin(n * step), h, r * math.cos(n * step))
+    # Shape.quad chia ô theo đường chéo từ góc dưới trái, nên màu nội suy theo đúng tam giác đó
+    near, far = tank_tint(spot(i, r0, y0)), tank_tint(spot(i + 1, r1, y1))
+    turn = tank_tint(spot(i + 1, r0, y0) if u >= v else spot(i, r1, y1))
+    first, last = (u, v) if u >= v else (v, u)
+    tint = tuple(a + first * (b - a) + last * (c - b) for a, b, c in zip(near, turn, far))
+    r = r0 + (r1 - r0) * v
+    return r * math.cos(step / 2) / math.cos(spread), r, tint
 
 
 def dau_tay_bon():
-    """Vết tay trên bồn, gốc trùng gốc bon_nuoc. Tôn bị ấn từ bên trong nên bàn tay PHỒNG ra ngoài: đỉnh căng
-    sáng, chân vết nứt sơn tối. Tay tì từ bên ngoài thì phải lõm vào."""
-    out, tin = Mesh(), Material("ton_bon", "9aa09c", 0.45, 0.5)            # đúng thứ tôn của bon_nuoc: da bồn căng ra, không phải vết sơn
+    """Vết tay trên bồn, gốc trùng gốc bon_nuoc. Tôn bị ấn từ bên trong nên bàn tay PHỒNG ra ngoài; tay tì từ bên
+    ngoài thì phải lõm vào. Mỗi tay là một mảnh da bồn liền: chép mặt tôn, đẩy ra theo `swell`, giữ màu và vệt nước
+    của tôn ngay chỗ đó, chỉ sẫm nhẹ ở sườn dốc. Mép mảnh chìm 0,4 mm dưới mặt tôn nên không thấy đường nối."""
+    out = Mesh()
     for angle, high, lean, side, size in HANDS:
-        for part in hand():
-            part.paint(lambda p: tuple((0.03 + 0.97 * ramp(0.009, 0.020, p[2])) * c for c in (1.0, 1.0, 1.0)))
-            part.scale(side * size, size, 1.35 * size).turn("z", lean)
-
-            def on_tank(p):
-                y = high + p[1]
-                r = TANK_R + rib(y) + p[2]
-                a = math.radians(angle) + p[0] / TANK_R
-                return (r * math.sin(a), y, r * math.cos(a))
-            out.add("than", tin, part.warp(on_tank).soft(60))
+        c, s = math.cos(math.radians(lean)), math.sin(math.radians(lean))
+        # lưới theo trục của bồn, có hàng đúng ở mép từng gân dập nên mép mảnh khít với tôn
+        reach = 0.24 * size
+        across = ticks(-reach, reach, 0.0064)
+        along = ticks(high - reach, high + reach, 0.0068, {h for _, h in tank_side()})
+        lift = [[swell(side * (c * x + s * (h - high)) / size, (c * (h - high) - s * x) / size) for x in across]
+                for h in along]
+        spots = []
+        for h, ups in zip(along, lift):
+            spots.append([])
+            for x, (up, edge) in zip(across, ups):
+                a = math.radians(angle) + x / TANK_R
+                r, round_r, tint = on_side(a, h)
+                # chỗ căng thì các mặt phẳng của bồn tròn ra, gân dập giãn bớt
+                taut = ramp(0.0, 0.010, up)
+                r += taut * (round_r - r) + up - 0.0004 - 0.5 * ramp(0.004, 0.026, up) * (round_r - TANK_R)
+                spots[-1].append(((r * math.sin(a), h, r * math.cos(a)), mul(tint, 1 - 0.42 * edge)))
+        columns, rows = len(across) - 1, len(along) - 1
+        skin = Shape(crease=70)
+        for j in range(rows):
+            for i in range(columns):
+                cell = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
+                if any(lift[b][a][0] > 0.0003 for a, b in cell):
+                    skin.quad(*(spots[b][a][0] for a, b in cell))
+        colours = {p: tint for row in spots for p, tint in row}
+        skin.corners = [(p, uv, colours[p]) for p, uv, _ in skin.corners]
+        out.add("than", TON_BON, skin)
     return out
 
 

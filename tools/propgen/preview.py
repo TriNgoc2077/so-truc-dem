@@ -15,6 +15,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from ..assetgen.textures import png
+from ..workers import workers
 from .mesh import add, cross, dot, mul, sub, unit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -227,7 +228,7 @@ def sheet(names):
     label = 26
     width, height = CELL[0] * COLUMNS, (CELL[1] + label) * rows
     image = bytearray(bytes((14, 15, 17)) * (width * height))
-    with ProcessPoolExecutor(6) as pool:
+    with ProcessPoolExecutor(workers()) as pool:
         for k, made in enumerate(pool.map(cell, names)):
             x, y = k % COLUMNS * CELL[0], k // COLUMNS * (CELL[1] + label)
             for j in range(CELL[1]):

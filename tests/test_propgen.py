@@ -365,6 +365,15 @@ class ModelTest(unittest.TestCase):
         # vỏ hở cũng phải dương, trừ lòng hai cái bát
         self.assertEqual(inner, {("mam_com", "bat_1"): 1, ("mam_com", "bat_2"): 1, ("mam_mot_bat", "bat_1"): 1})
 
+    def test_raincoats_show_no_back_face(self):
+        """Hai mặt vải trùng hay xuyên nhau thì lộ mặt trong: preview tô hồng tím chỗ đó. Nhìn từ sáu phía."""
+        self.assertEqual([self.pink(build.MODELS / f"{name}.glb", turn) for name in ("ghe_ao_mua", "ao_mua_ngoi")
+                          for turn in range(0, 360, 60)], [0] * 12)
+
+    def pink(self, path, turn):
+        image = preview.render(path, 120, 120, turn, 20, fine=1)
+        return sum(r > 100 and r > 1.5 * g and b > 1.5 * g for r, g, b in zip(*(image[k::3] for k in range(3))))
+
     def test_static_props_have_no_edge_the_unwrap_would_drop(self):
         # importer_mesh.cpp (4.8) bỏ hẳn tam giác có cạnh bình phương dưới 1,19e-7, tức 0,345 mm
         for name in props.ALL:
@@ -428,7 +437,7 @@ class ModelTest(unittest.TestCase):
                 else:
                     # dây chăng trên đầu, quần áo treo trên dây: gốc vẫn ở mặt nền
                     base = {"canh_cua": 0.008, "day_dien": 3.10, "do_phoi": 0.418, "ao_dai": 0.408,
-                            "dau_tay_bon": 2.064, "lua_mieu": 1.099, "lua_mieu_xanh": 1.004}.get(name, 0)     # lửa: gốc của miếu; tay: gốc của bồn
+                            "dau_tay_bon": 2.020, "lua_mieu": 1.099, "lua_mieu_xanh": 1.004}.get(name, 0)     # lửa: gốc của miếu; tay: gốc của bồn
                     self.assertAlmostEqual(y[0], base, delta=0.003)
                 if name == "canh_cua":                          # gốc ở bản lề
                     self.assertAlmostEqual(x[0], 0, 2)
@@ -444,7 +453,7 @@ class ModelTest(unittest.TestCase):
                     # lưng ghế và khăn phủ ngả ra sau; vải rủ qua mép bàn máy khâu; món khác cân quanh gốc
                     back = {"ghe_go": -0.094, "ghe_phu_khan": -0.079, "tivi": 0.0145, "tivi_nhieu": 0.0145, "tivi_hanh_lang": 0.0145,
                             "ghe_be": -0.033, "mieu": 0.010, "lua_mieu": 0.43, "lua_mieu_xanh": 0.43, "cay_bang": 1.882,
-                            "dau_tay_bon": 0.855, "ao_mua_ngoi": 0.239, "bong_nguoi": 0.455,
+                            "dau_tay_bon": 0.799, "ao_mua_ngoi": 0.239, "bong_nguoi": 0.455,
                             "ma_no_canh": 0.013, "may_khau": 0.0225, "xe_may": -0.091, "xe_may_phu_bat": -0.081,
                             # cần đèn vươn ra trước, thang tựa, thanh chắn đặt trước rào
                             "cot_den": 0.965, "bon_nuoc": 0.052, "rao_cong_truong": 0.932, "vung_nuoc": 0.112,
@@ -594,7 +603,8 @@ class BuildTest(unittest.TestCase):
                     used |= {p.with_suffix(".py") for p in (folder, *names)
                              if p.with_suffix(".py").is_file()}
         only_uid = ROOT / "tools" / "assetgen" / "build.py"    # test_import_settings lo phần này
-        self.assertEqual(used - hashed, {only_uid})
+        only_speed = ROOT / "tools" / "workers.py"             # số tiến trình, không đổi kết quả
+        self.assertEqual(used - hashed, {only_uid, only_speed})
 
     def test_files_match_their_script(self):
         self.assertEqual(build.problems(), [])

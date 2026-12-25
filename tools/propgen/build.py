@@ -11,6 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from ..assetgen.build import uid
+from ..workers import workers
 from . import glb, props
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,7 +42,7 @@ def make(name):
 
 def generate(names=None):
     names = names or list(props.ALL)
-    with ProcessPoolExecutor(6) as pool:
+    with ProcessPoolExecutor(workers()) as pool:
         return dict(zip(names, pool.map(make, names)))
 
 
