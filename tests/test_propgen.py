@@ -56,7 +56,7 @@ SIZES = {
     "quat_tran": ((1.0, 1.5), (0.3, 0.55), (1.0, 1.5)),
     "den_ong": ((1.2, 1.3), (0.05, 0.2), (0.05, 0.13)),
     "tham_chan": ((0.5, 0.75), (0.008, 0.03), (0.35, 0.5)),
-    "ban_truc": ((1.18, 1.22), (1.0, 1.35), (0.58, 0.64)),
+    **{name: ((1.18, 1.22), (1.0, 1.35), (0.58, 0.64)) for name in ("ban_truc", "ban_truc_bay")},
     "ma_no_canh": ((0.5, 0.8), (1.45, 1.6), (0.5, 0.8)),
     "may_khau": ((0.95, 1.05), (1.0, 1.15), (0.42, 0.52)),
     "tuong_anh": ((1.6, 2.0), (1.2, 1.5), (0.003, 0.02)),
@@ -117,7 +117,7 @@ WALL_MOUNTED = {"gia_rua_mat", "lich_ngay_17", "dong_ho_dien_tang", "tranh_tre_c
                 "tuong_quang_cao", "hoa_giay"}
 PARTS = {"quat_tran": {"canh"}, **{name: {"man_hinh"} for name in ("tivi", "tivi_nhieu", "tivi_hanh_lang")}, "bang_nut_sau": {"nut", "nut_sang"}, "ban_tho": {"den_do"},
          "mam_com": {"bat_1", "bat_2"}, "mam_mot_bat": {"bat_1"}, "den_ong": {"ong_sang"},
-         "ghe_phu_khan": {"khan"}, "ban_truc": {"so_truc", "den_ban", "bong_den"},
+         "ghe_phu_khan": {"khan"}, "ban_truc": {"so_truc", "den_ban", "bong_den"}, "ban_truc_bay": {"den_ban", "bong_den"},
          "ma_no_canh": {"ao_cuoi"}, "may_khau": {"dau_may"},
          **{f"cong_xep_{wide}": {"khung", "la"} for wide in (140, 200, 240)}, "cua_cuon": {"bien"},
          "bang_nut": {"nut"}, "quat_ban": {"canh"}, "xe_hu_tieu": {"bong"}, "cot_den": {"bong"},
