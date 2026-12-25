@@ -39,7 +39,7 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1
 
 Lệnh tự làm sáu việc: nhập tài nguyên, nạp thử mọi file, chạy test, chụp ảnh đối chiếu, nhập ảnh vừa chụp,
 đo tốc độ.
-Mất vài phút, lần đầu lâu hơn. Bước chụp mở một cửa sổ game vài giây rồi tự đóng; bốn ảnh nằm trong
+Mất vài phút, lần đầu lâu hơn. Bước chụp mở một cửa sổ game chừng nửa phút rồi tự đóng; 11 ảnh nằm trong
 `assets\reference\`. Đến bước đo, cửa sổ game mở lại, tự chạy khoảng hai phút (30 giây đi qua
 tầng 2 và sân, rồi quay một vòng ở từng khu trong chín khu) rồi tự đóng.
 Nếu cửa sổ không tự đóng thì cứ để yên, tối đa 10 phút script sẽ tự tắt nó.
@@ -113,7 +113,7 @@ thượng đêm 4, hẻm đêm 5. Muốn xem ngay tầng 3 trở đi mà chưa c
 - **Con hẻm** sau cổng phía nam (đêm 5, hoặc F5): dài 40 m, đường nhựa ướt, hai dãy nhà phố, dây điện chằng chịt, một cột đèn, xe hủ
   tiếu bốc hơi, áo mưa phủ trên ghế, cuối hẻm là rào công trường. Quay đầu lại là thấy mặt trước chung cư.
 
-Ba căn 303, 403, 503 mới có vài món chính. Tầng 3 đến 5, sân thượng và hẻm chưa có sai lệch nào. Cửa 503 cố ý chưa có biển số.
+Ba căn 303, 403, 503 mới có vài món chính. Tầng 5, sân thượng và hẻm chưa có sai lệch nào. Cửa 503 cố ý chưa có biển số.
 
 Hình phác ở `docs\xem-truoc\` (`tang2_*`, `tang3_*`, `tang4_*`, `tang5_*`, `gieng_troi_nhin_len.png`, `phong_bao_ve.png`, `tret_nam.png`,
 `nha_xe.png`, `san_thuong*.png`, `hem.png`, `mat_truoc.png`) do một script vẽ gần đúng, **không phải hình của Godot**, chỉ để biết bố
@@ -125,8 +125,9 @@ màu sang nhau.
 
 Có tiếng mưa quanh giếng trời, đèn ù khi lại gần, quạt trần trong căn 203, tiếng cổng sắt kéo, cùng bước chân và tiếng chụp ảnh.
 
-Game mở đầu bằng **ca làm quen** (không có gì sai). Chốt sổ xong thì sang **đêm 1** (ba sai lệch ở
-tầng 2), rồi tới **đêm 5**. **Đêm 2 đến 5 chưa đặt sai lệch nào** nên kết quả ghi "Đêm nay không có gì sai lệch"; chỉ có
+Game mở đầu bằng **ca làm quen** (không có gì sai). Chốt sổ xong thì sang **đêm 1** (bốn sai lệch: ba ở
+tầng 2, một ở nhà xe), **đêm 2** (hai ở sân, hai ở tầng 3), **đêm 3** (một ở tầng trệt, ba ở tầng 4), rồi tới **đêm 5**.
+**Đêm 4 và 5 chưa đặt sai lệch nào** nên kết quả ghi "Đêm nay không có gì sai lệch"; chỉ có
 cổng mở thêm và ghi chú nhận ca đổi. Chốt đêm 5 xong thì (chưa có kết thúc) quay lại ca làm quen với lượt mới.
 Chưa lưu game: thoát là chơi lại từ đầu.
 
@@ -140,10 +141,12 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 76`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 64`. Không thấy dòng này, hoặc số khác 64, là **không đạt**.
-- [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
-      bắc (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, và giếng trời.
+- [ ] **Nạp file:** có dòng `LOAD OK 77`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 66`. Không thấy dòng này, hoặc số khác 66, là **không đạt**.
+- [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 11`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
+      bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
+      (số 1 đến 5), xe phủ bạt ở ô số 7, cửa 304 cùng tấm thảm, chậu cây cạnh cửa 306, trần tầng 4, hai ghế nhỏ trong căn 403. Ảnh nào
+      quá tối hay thiếu vật thì ghi tên file lại.
 - [ ] **Đo:** có một dòng `BENCH`, rồi chín dòng `BENCH_KHU ten=... avg_fps=... low1_fps=...` (`san`, `tret`, `tang2`, `tang3`, `tang4`, `tang5`, `nha_xe`,
       `san_thuong`, `hem`). Thiếu dòng nào là đo dở chừng. Lần đầu là số trước bake.
       Dòng `BENCH` vẫn đo đúng đoạn đường cũ nên so được với lần trước. Khu nào `low1_fps` thấp nhất là khu nặng nhất.
@@ -215,7 +218,7 @@ con hẻm (`hem.tscn`). Mỗi cảnh có đúng một node LightmapGI, và nó c
 
 8. Cũng trong `scenes`, `areas`, bấm đúp **`hem.tscn`**. Khung **Scene**: bấm vào **LightmapGI** (mục cuối cùng trong `Hem`), rồi
    **Bake Lightmaps**. Để nguyên tên `hem.lmbake` trong `scenes/areas`, bấm **Save**, chờ xong, **Ctrl+S**.
-9. Đóng Godot. Chạy lại lệnh kiểm tra ở mục 3: bốn ảnh đối chiếu và số `BENCH` lần này mới là số dùng được.
+9. Đóng Godot. Chạy lại lệnh kiểm tra ở mục 3: các ảnh đối chiếu và số `BENCH` lần này mới là số dùng được.
    Rồi đi dạo lại bằng `-Choi` và chụp đúng những chỗ đã chụp ở trên để so.
 
 Bake tạo `main.lmbake` và ảnh `main*.exr` trong `src\main\`, `nha_xe.lmbake`, `hem.lmbake` và ảnh `nha_xe*.exr`, `hem*.exr` trong `scenes\areas\`, và sửa
@@ -330,7 +333,7 @@ Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi sang đêm
 
 ### Đồ vật
 
-59 món nằm trong `assets\models\`; 19 món đầu xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
+68 món nằm trong `assets\models\`; xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
 Muốn xem riêng: mở dự án bằng Godot, bấm đúp một file `.glb` trong khung FileSystem.
 
 - [ ] Bước nhập tài nguyên không có dòng lỗi nào nhắc tới `assets/models` hay `assets/khung`.
@@ -360,8 +363,10 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
 - [ ] Vào game thấy chữ "Ca làm quen". Đi một vòng, chụp vài tấm; lúc giơ máy có số "Ảnh: n/40".
 - [ ] Bấm Tab: sổ mở ra như trang giấy cũ, chữ tiếng Việt đủ dấu, đọc rõ. Chọn ảnh thì hiện lớn bên phải.
       Ảnh mới ghi "Chưa phân loại". Đứng xa bàn trực thì không có nút "Chốt sổ", có dòng "Về bàn trực để chốt sổ".
-- [ ] Trang "Lúc bình thường" có bốn ảnh kèm chú thích. Bấm một ảnh: nó phóng to cả trang; bấm lần nữa: hiện
-      lại cả bốn. Đang phóng to mà đổi trang rồi quay lại cũng hiện đủ bốn.
+- [ ] Trang "Lúc bình thường" ở ca làm quen có sáu ảnh kèm chú thích, chỉ của các khu đang mở (tầng 2, sân, tầng trệt), xếp ba cột. Bấm một
+      ảnh: nó phóng to cả trang; bấm lần nữa: hiện lại đủ sáu, không thêm khu chưa mở. Đang phóng to mà đổi trang rồi quay lại cũng vậy.
+      Đêm 1 thêm nhà xe (bảy ảnh), đêm 2 thêm tầng 3 (chín), đêm 3 thêm tầng 4 (mười một): cuộn được tới ảnh cuối, và phóng to
+      ảnh cuối rồi thu lại thì trang vẫn ở chỗ cũ. Dùng mũi tên đi tới ảnh khuất thì trang tự cuộn theo.
 - [ ] Chụp từ 10 tấm trở lên rồi bấm Tab: thấy ngay tấm mới nhất cùng ba nút của nó, không phải cuộn tay.
 - [ ] Lại bàn trực trong phòng bảo vệ: hiện "E: mở sổ trực".
       Bấm Tab ở đó: sổ có nút "Chốt sổ" và không có dòng "Về bàn trực"; bấm Tab đóng lại.
@@ -372,15 +377,20 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
 
 **Đêm 1**
 
-- [ ] Ba chỗ trong bảng ở phần "Chụp ảnh" đều đang lạ. Chụp ít nhất hai chỗ, thêm một tấm chỗ bình thường.
+- [ ] Bốn chỗ của đêm 1 trong bảng ở phần "Chụp ảnh" đều đang lạ, các chỗ khác bình thường. Chụp ít nhất hai chỗ, thêm một tấm chỗ bình thường.
 - [ ] Trong sổ: chỗ lạ đánh dấu "Sai lệch", tấm thường đánh dấu "Album"; thử "Bỏ" một tấm thừa.
       Đổi trang qua lại, không lỗi.
 - [ ] Trong lúc chơi không chỗ nào cho biết tổng số sai lệch.
 - [ ] Chốt ở bàn trực: kết quả ghi số và tên tìm thấy, tên bỏ sót, không tính tấm "Album".
       Lần này xác nhận "Chốt" bằng Enter (chọn bằng mũi tên): trang kết quả hiện ra và không tự nhảy sang đêm kế;
       bấm Enter thêm một lần mới sang.
-- [ ] Sang đêm kế: hiện "Đêm 2", ba chỗ trở lại bình thường, sổ trống. Chưa lại bàn trực mà bấm Tab
+- [ ] Sang đêm kế: hiện "Đêm 2", bốn chỗ đêm 1 trở lại bình thường (xe ở ô số 7 lại đứng dưới đất), bốn chỗ của đêm 2 đang lạ, sổ trống. Chưa lại bàn trực mà bấm Tab
       thì không có nút "Chốt sổ".
+
+**Đêm 2 và 3**
+
+- [ ] Đêm 2: đi tìm bốn chỗ mà chưa nhìn bảng. Đêm 3 cũng vậy. Ghi chỗ nào thấy ngay, chỗ nào phải có bảng mới ra.
+- [ ] Sang đêm 4: cả tám chỗ của đêm 2 và 3 trở lại bình thường.
 
 **Ghi chú và đồng hồ** (mở lại game)
 
@@ -407,14 +417,23 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
 
 ### Chụp ảnh
 
-Ba chỗ có sai lệch ở tầng 2. Làm phần này ở ca làm quen (mở lại game): tất cả ở trạng thái **bình thường**;
-bấm **F4** để đổi.
+Mười hai chỗ có sai lệch. **Bảng này lộ hết**: muốn tự tìm thì chơi đêm 1 đến 3 trước. Làm phần này ở ca làm quen (mở lại game):
+tất cả ở trạng thái **bình thường**; bấm **F5** để mở cổng, **F4** để đổi.
 
 | Chỗ | Bình thường | Lạ | Tên in ra | Xa tối đa |
 |---|---|---|---|---|
 | Biển số ở cửa bên phải căn 203 | 204 | 203 | `so_phong_trung` | 6 m |
 | Đôi dép trước cửa 206 (đối diện căn 203, bên kia giếng trời) | quai đỏ (mũi) phía cửa | mũi quay ra hành lang | `dep_quay_ra` | 5 m |
 | Di ảnh trên tường trái trong căn 203 | mắt nhìn thẳng | mắt liếc về phía cửa ra vào | `di_anh_nhin` | 4 m |
+| Ô số 7 trong nhà xe | xe phủ bạt đứng dưới đất | xe treo ngược trên trần, ô trống | `xe_tren_tran` | 9 m |
+| Miếu ngoài sân, cạnh cây bàng | hai lửa nến vàng, cháy lên | lửa xanh chúc xuống dưới | `mieu_lua_xanh` | 6 m |
+| Bảng tin ở hành lang nam tầng trệt | thông báo cúp nước | cáo phó viền đen, ghi ngày mai | `bang_tin_ngay_mai` | 4 m |
+| Cạnh cửa 306 | chậu cây dưới sàn | chậu cây mọc ngược từ trần, ngay trên chỗ cũ | `chau_cay_nguoc` | 7 m |
+| Cuối hành lang bắc tầng 3, phía đông | có cửa 304 | chỉ còn mảng tường, thảm vẫn nằm đó | `mat_cua_304` | 8 m |
+| Bảng nút cạnh thang máy tầng trệt | nút 1 đến 5 | thêm nút 6 đang sáng | `thang_may_tang_6` | 4 m |
+| Trần hành lang bắc tầng 4, phía tây | ba vết ố | thêm một hàng dấu chân ướt | `dau_chan_tran` | 7 m |
+| Giữa căn 403 | hai ghế nhỏ quay vào nhau | hai ghế sát tường trái, quay mặt vào tường | `ghe_quay_tuong` | 5 m |
+| Tivi căn 403 | nhiễu hạt, nhấp nháy | hành lang tầng 4, có người đứng, hình đứng yên | `tivi_thay_ban` | 5 m |
 
 Mỗi lần chụp, game in một dòng `PHOTO ids=[...]`: trong ngoặc là những sai lệch ảnh đó **được tính**. Ngay
 trên nó, mỗi sai lệch đang lạ có một dòng cho biết có trong khung không, cách bao xa, có bị che không.
@@ -440,6 +459,13 @@ Tấm ảnh mới nhất được lưu ở đường dẫn in sau dòng `DEBUG �
 - [ ] Bấm chuột trái thật nhanh: không lỗi; máy nháy trắng mỗi tấm chụp được.
 - [ ] Mở file ảnh: không có khung điện thoại, dấu ngắm, chớp trắng hay chữ FPS (thử cả khi đang bật F3).
 - [ ] Số trên biển cửa đọc xuôi, không bị ngược hay chìm vào tường.
+- [ ] Chỗ cửa 304 lúc lạ: mảng tường **sau khi bake** có liền màu với tường hai bên không, có vệt tối hình cánh cửa không. Đi vào
+      chỗ đó không bị cánh cửa vô hình chặn.
+- [ ] Ô số 7 lúc xe ở trên trần: đi xuyên được chỗ xe đậu cũ, không còn bóng dưới đất. Xe trên trần không chắn lối.
+- [ ] Hai ghế căn 403: lúc bình thường có va chạm ở giữa phòng, lúc lạ thì giữa phòng trống, va chạm theo ghế ra sát tường.
+- [ ] Tivi căn 403: hình nhiễu hạt chạy đều, không cháy trắng cả màn hình; hình hành lang nhận ra được từ cửa căn hộ.
+- [ ] Lửa nến, nút 6 và cáo phó: đọc được ở xa cỡ nào khi tắt đèn pin, khi bật đèn pin.
+- [ ] Dấu chân và vết ố trên trần không nhấp nháy khi đi ngang.
 - [ ] Ở khoảng 3 m, có nhận ra mắt trong di ảnh đã đổi không.
 
 Để ý thêm ba chỗ, gặp thì ghi lại:
@@ -497,7 +523,7 @@ Trong bản chép phải có:
 - `scenes\areas\nha_xe.tscn` đã bake, `nha_xe.lmbake`, các ảnh `nha_xe*.exr` và file `.exr.import` cạnh nó;
 - `scenes\areas\hem.tscn` đã bake, `hem.lmbake`, các ảnh `hem*.exr` và file `.exr.import` cạnh nó;
 - các file `assets\models\*.unwrap_cache` và `assets\khung\*.unwrap_cache`;
-- bốn ảnh `assets\reference\*.jpg` và file `.jpg.import` đi kèm;
+- 11 ảnh `assets\reference\*.jpg` và file `.jpg.import` đi kèm;
 - các file `*.gd.uid` Godot tạo cạnh mỗi script, các file `.import` và `project.godot` (Godot có thể đã ghi lại);
 - `ket-qua.txt` và `ket-qua-truoc-bake.txt`.
 

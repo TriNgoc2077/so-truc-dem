@@ -66,6 +66,8 @@ def write(name, mesh):
         made = {"name": m.name, "pbrMetallicRoughness": pbr}
         if m.glow:
             made["emissiveFactor"] = linear(m.glow)
+            if m.image:                                 # ảnh tự sáng: màn hình tivi
+                made["emissiveTexture"] = {"index": images.index(m.image)}
             made["extensions"] = {"KHR_materials_emissive_strength": {"emissiveStrength": m.power}}
         if m.two_sided:
             made["doubleSided"] = True

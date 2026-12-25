@@ -175,6 +175,8 @@ def solids(skip=()):
         if item.kind != "CollisionShape3D" or "/Vung/" in path or "/TrongNha/" in path:
             continue
         name = path.rpartition("/")[2]
+        if item.props.get("disabled") == "true":        # sai lệch: trạng thái lạ chưa bật
+            continue
         if name not in skip and not path.endswith("/Than/Chan"):
             found.append(Solid(path, item.frame, flatten.size_of(item.props["@shape"])))
     return found

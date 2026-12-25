@@ -8,10 +8,10 @@ import math
 import random
 
 from . import mesh as m
-from . import alley, roof, street
-from .common import (SON_CUA, SON_CUA_SAM, GO_SAM, TOI, SAT_XANH, SAT_DEN, THEP, INOX, DONG, TON,
+from . import alley, roof, street, yard
+from .common import (SON_CUA, GO_SAM, TOI, SAT_XANH, SAT_DEN, THEP, INOX, DONG, TON,
                      SU, SON_DO, SON_MAI, HOI_VAN, NHU_VANG, MEN_LAM, VAI_TRANG, NHUA_DO, NHUA_DEN,
-                     LA, HOA_VANG, GIAY, DAT, rust, wood, Joiner)
+                     LA, HOA_VANG, GIAY, DAT, dyed, rust, wood, Joiner)
 from .glb import linear
 from .mesh import Material, Mesh, Shape, box, curve, extrude, grid, inset, lathe, rod, rounded, tube
 from .pictures import clamp, ramp
@@ -72,9 +72,17 @@ def hinge(out, part, x, y, z):
     out.add(part, SAT_DEN, rod((x, y - 0.045, z), (x, y + 0.045, z), 0.007, 8))
 
 
+# Khuôn sẫm hơn cánh, nhuộm ở đỉnh để cả cửa chung một mặt gỗ
+KHUNG = tuple(a / b for a, b in zip(linear("543828"), linear(SON_CUA.colour)))
+
+
+def shade(colour, light):
+    return tuple(c * light for c in colour)
+
+
 def door_frame(out, z0, z1):
     """Khuôn bao và ô thoáng song sắt hoa trên đầu cửa."""
-    piece = Joiner(out, "than", SON_CUA_SAM, lambda p: 0.6 + 0.4 * ramp(0, 0.3, p[1]))
+    piece = Joiner(out, "than", SON_CUA, lambda p: shade(KHUNG, 0.6 + 0.4 * ramp(0, 0.3, p[1])))
     piece((-HALF, -HALF + JAMB), (0, HIGH), (z0, z1), 0.005)
     piece((HALF - JAMB, HALF), (0, HIGH), (z0, z1), 0.005)
     piece((-HALF + JAMB, HALF - JAMB), (HIGH - JAMB, HIGH), (z0, z1), 0.005)
@@ -112,7 +120,7 @@ def khung_cua():
     """Khung cho ô cửa đang mở: dày hơn bức tường 0,2 m để nhô ra mỗi mặt 1,5 cm."""
     out = Mesh()
     door_frame(out, 0.0, 0.23)
-    Joiner(out, "than", SON_CUA_SAM, lambda p: 0.6)(
+    Joiner(out, "than", SON_CUA, lambda p: shade(KHUNG, 0.6))(
         (-HALF + JAMB, HALF - JAMB), (0, 0.012), (0.02, 0.21), 0.004)
     return out
 
@@ -818,6 +826,37 @@ def chair(out, part):
     piece((-w + 0.034, w - 0.034), (SEAT + 0.05, SEAT + 0.085), (-0.190, -0.170), 0.003, back)
 
 
+def ghe_be():
+    """Ghế tựa nhựa của trẻ con, mặt ngồi cao 0,26 m. Lưng ghế ở -Z, bé ngồi nhìn về +Z."""
+    out, plastic = Mesh(), Material("nhua_ghe_be", rough=0.45)
+    body, trim = "c9543a", "e0b04a"
+    worn = lambda p: 0.66 + 0.34 * ramp(0.0, 0.10, p[1])
+    add = lambda shape, colour=body: out.add("than", plastic, dyed(shape.paint(worn), colour))
+    seat, half = 0.26, 0.145
+    add(extrude(rounded(half, half, 0.030), 0, 0.016, 0.004).turn("x", -90).move(0, seat - 0.016, 0))
+    for a, b in (((-half + 0.012, half - 0.012), (half - 0.026, half - 0.014)),
+                 ((-half + 0.012, half - 0.012), (-half + 0.014, -half + 0.026))):
+        add(box(a, (seat - 0.045, seat - 0.015), b, 0.003))
+    lean = lambda p: (p[0], p[1], p[2] - max(0.0, p[1] - seat) * 0.20)
+    for side in (-1, 1):
+        splay = lambda p: (p[0] * (1 + 0.16 * (1 - p[1] / seat)), p[1], p[2] * (1 + 0.16 * (1 - p[1] / seat)))
+        x = sorted((side * (half - 0.004), side * (half - 0.032)))
+        for z in ((half - 0.032, half - 0.004), (-half + 0.004, -half + 0.032)):
+            add(box(x, (0, seat - 0.012), z, 0.005).warp(splay))
+        add(box(x, (seat - 0.010, 0.54), (-half + 0.006, -half + 0.028), 0.005).warp(lean))
+    bow = lambda s: s.warp(lambda p: lean((p[0], p[1] + 0.012 * (1 - (p[0] / half) ** 2), p[2])))
+    slices = 6
+    for y0, y1, colour in ((0.43, 0.545, trim), (0.345, 0.385, body)):
+        front = lambda u, v: ((u - 0.5) * 2 * (half - 0.005), y0 + (y1 - y0) * v, -half + 0.038 - 0.018 * (1 - (2 * u - 1) ** 2))
+        back = lambda u, v: (lambda q: (q[0], q[1], q[2] - 0.012))(front(u, v))
+        add(bow(street.slab(front, back, slices, 2)), colour)
+    # mặt gấu dán trên lưng ghế, mòn gần hết
+    for x, y, r in ((0, 0.487, 0.030), (-0.026, 0.514, 0.011), (0.026, 0.514, 0.011)):
+        face = lathe([(0, 0), (r, 0), (r * 0.9, 0.0015), (0, 0.0015)], 16).turn("x", 90)
+        add(face.move(x, y + 0.010, -half + 0.0208 + 0.018 * (x / half) ** 2).warp(lean), "8a5a3a")
+    return out
+
+
 def ghe_go():
     out = Mesh()
     chair(out, "than")
@@ -978,8 +1017,10 @@ def braised_pork(out, x, y, z):
 
 # --- Đồ điện ----------------------------------------------------------------------------
 
-def tivi():
-    """Tivi bóng hình đời 1990, ăng-ten râu, khăn ren phủ nóc. Mặt kính là node man_hinh."""
+def tivi(picture=""):
+    """Tivi bóng hình đời 1990, ăng-ten râu, khăn ren phủ nóc. Mặt kính là node man_hinh.
+
+    `picture`: tên ảnh trong pictures.py mà màn hình đang chiếu, bỏ trống là tivi tắt."""
     out = Mesh()
     half, high, front = 0.255, 0.44, 0.215
     foot = 0.018
@@ -1033,7 +1074,8 @@ def tivi():
         bulge = 0.020 * (1 - 0.62 * a * a - 0.38 * b * b)
         return (a * (sw + 0.004), (s0 + s1) / 2 + b * ((s1 - s0) / 2 + 0.004),
                 front - 0.024 + bulge)
-    out.add("man_hinh", Material("kinh_man_hinh", "20282a", 0.08), grid(glass, 20, 16))
+    out.add("man_hinh", Material("man_hinh_sang", "303438", 0.12, glow="ffffff", power=1.1, image=picture) if picture
+            else Material("kinh_man_hinh", "20282a", 0.08), grid(glass, 20, 16))
 
     # dải điều khiển: loa, nút, đèn báo
     y = foot + 0.040
@@ -1081,6 +1123,16 @@ def tivi():
     return out
 
 
+def tivi_nhieu():
+    """Tivi căn 403 lúc bình thường: chỉ có nhiễu hạt (src/fx/tv_screen.gd cho nó nhảy)."""
+    return tivi("nhieu_hat")
+
+
+def tivi_hanh_lang():
+    """Sai lệch tivi_thay_ban: chiếu hành lang bắc tầng 4, có người đứng."""
+    return tivi("hanh_lang_4")
+
+
 def quat_tran():
     """Quạt trần ba cánh sắt. Cánh là node "canh", tâm quay đúng gốc của nó."""
     out = Mesh()
@@ -1123,11 +1175,10 @@ def den_ong():
     """Đèn huỳnh quang 1,2 m gắn tường: máng sắt, chuột, ống sáng là node "ong_sang"."""
     out = Mesh()
     half = 0.612
-    case = Material("mang_den", "c6c8bf", 0.5)
+    case = Material("mang_den", rough=0.5)                    # một vật liệu, màu nhuộm ở đỉnh: có hơn hai chục bộ
     old = rust("den_ong", -9)
-    out.add("than", case, box((-half, half), (0, 0.050), (0, 0.040), 0.004).paint(
-        lambda p: tuple(1 - (1 - c) * 0.45 * ramp(0.50, 0.61, abs(p[0])) for c in old(p))))
-    holder = Material("dui_den", "dcd9cc", 0.45)
+    out.add("than", case, dyed(box((-half, half), (0, 0.050), (0, 0.040), 0.004).paint(
+        lambda p: tuple(1 - (1 - c) * 0.45 * ramp(0.50, 0.61, abs(p[0])) for c in old(p))), "c6c8bf"))
     y, z = 0.025, 0.072
     for side in (-1, 1):
         a, b = sorted((side * (half - 0.012), side * (half + 0.004)))
@@ -1137,19 +1188,17 @@ def den_ong():
                                                             * k / 10 for k in range(11))]
         cap = extrude(outline, a, b, 0.0015)                     # (y, z) đùn theo x
         cap.warp(lambda p: (p[2], y + p[0], p[1]))
-        out.add("than", holder, cap)
-        out.add("than", THEP, rod((side * 0.572, y, z), (side * 0.601, y, z), 0.0165, 18))
+        out.add("than", case, dyed(cap, "dcd9cc"))
+        out.add("than", case, dyed(rod((side * 0.572, y, z), (side * 0.601, y, z), 0.0165, 18), "8d8e8c"))
     glow = Material("ong_huynh_quang", "f2f7f4", 0.4, glow="dff0ea", power=4.0)
     out.add("ong_sang", glow, rod((-0.545, y, z), (0.545, y, z), 0.0155, 18, False))
-    out.add("than", Material("dau_ong_chay", "57504a", 0.4),
-            *(rod((s * 0.5449, y, z), (s * 0.573, y, z), 0.0156, 18, False)
-                                                               for s in (-1, 1)))
-    out.add("than", Material("con_chuot", "d8d6cb", 0.5),
-            lathe([(0.0105, 0), (0.0105, 0.030), (0.008, 0.034), (0, 0.034)], 14)
-            .turn("x", 90).move(0.30, y, 0.0395))
+    out.add("than", case, *(dyed(rod((s * 0.5449, y, z), (s * 0.573, y, z), 0.0156, 18, False), "57504a")
+                                  for s in (-1, 1)))
+    out.add("than", case, dyed(lathe([(0.0105, 0), (0.0105, 0.030), (0.008, 0.034), (0, 0.034)], 14)
+                                   .turn("x", 90).move(0.30, y, 0.0395), "d8d6cb"))
     wire = curve([(-0.46, 0.046, 0.012), (-0.47, 0.083, 0.008), (-0.455, 0.123, 0.006),
                   (-0.46, 0.170, 0.005)], 5)
-    out.add("than", Material("day_dien", "2a2624", 0.7), tube(wire, 0.0035, 6))
+    out.add("than", case, dyed(tube(wire, 0.0035, 6), "2a2624"))
     return out
 
 
@@ -1476,6 +1525,41 @@ def van_cua():
     return out
 
 
+def dau_chan_uot():
+    """Một hàng dấu chân trần còn ướt, đi về +X, dẹt trên mặt phẳng y = 0 và ngửa lên.
+
+    Sai lệch dau_chan_tran lật ngược nó lên trần."""
+    out, rng = Mesh(), random.Random("dau_chan")
+    wet = Material("nuoc_dau_chan", "2b2721", 0.12)
+    for k in range(STEPS):
+        side = 1 if k % 2 else -1
+        x, z, turn = (k - (STEPS - 1) / 2) * STRIDE, side * 0.085, side * -7 + rng.uniform(-4, 4)
+        # (dọc bàn chân, ngang), gót ở -; vòm bàn chân khuyết ở phía trong
+        half = [(-0.125, 0.012), (-0.118, 0.028), (-0.090, 0.036), (-0.050, 0.030), (0.0, 0.034), (0.045, 0.046),
+                (0.075, 0.045), (0.092, 0.024)]
+        inner = [(a, -b * (0.35 if -0.06 < a < 0.02 else 1.0)) for a, b in half]
+        sole = [(a, -b * side) for a, b in half] + [(a, -b * side) for a, b in reversed(inner)]
+        flats = [sole] + [[(0.120 - 0.0035 * t * t + r * math.cos(q), side * (0.032 - 0.0185 * t) + r * 0.80 * math.sin(q))
+                           for q in (math.tau * n / 10 for n in range(10))]
+                          for t, r in enumerate((0.0185, 0.0125, 0.0115, 0.0105, 0.0095))]
+        if k in (2, 5):                                          # vài giọt rơi cạnh bước chân
+            flats += [[(0.02 + 0.008 * math.cos(q), side * 0.075 + 0.008 * math.sin(q))
+                       for q in (math.tau * n / 8 for n in range(8))]]
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        for flat in flats:
+            if sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(flat, flat[1:] + flat[:1])) < 0:
+                flat = flat[::-1]
+            shape = Shape()
+            ring = [(x + 1.2 * (a * c - b * s), 0.0, z + 1.2 * (a * s + b * c)) for a, b in flat]
+            for i, j, l in m.triangulate(flat):
+                shape.tri(ring[i], ring[l], ring[j])            # nhìn từ +Y xuống: x sang phải, z lại gần
+            out.add("than", wet, shape)
+    return out
+
+
+STEPS, STRIDE = 8, 0.52
+
+
 def gach_vo():
     """Đám gạch bông vỡ trên nền vữa lộ ra, 1,1 x 0,9 m, cao chưa tới 3 cm: đi qua được."""
     out = Mesh()
@@ -1492,8 +1576,9 @@ def gach_vo():
     patch.map_uv(lambda p: (p[0], p[2]))
     noise = lambda p: 0.70 + 0.30 * math.sin(13 * p[0] + 2) * math.sin(17 * p[2])
     # nền ở đúng 0: một viên vữa thấp giữ mép dưới của khung bao
-    out.add("than", Material("vua", "6f675c", 1.0), patch.paint(noise),
-            box((-0.03, 0.03), (0, 0.016), (-0.02, 0.03), 0.003).turn("y", 25))
+    ground = Material("vua", rough=0.8)
+    out.add("than", ground, dyed(patch.paint(noise), "6f675c"),
+            dyed(box((-0.03, 0.03), (0, 0.016), (-0.02, 0.03), 0.003).turn("y", 25), "6f675c"))
     tints = ("a9a08a", "7d5140", "5f7478", "9a927e")
     for n in range(34):
         a, r = rng.uniform(0, math.tau), math.sqrt(rng.random()) * 0.80
@@ -1505,12 +1590,12 @@ def gach_vo():
                    for k in range(corners)]
         shard = extrude(outline, 0, 0.009).turn("x", -90).turn("x", rng.uniform(-7, 7))
         low = min(c[0][1] for c in shard.corners)
-        out.add("than", Material(f"manh_gach_{n % 4}", tints[n % 4], 0.5),
-                shard.move(x, 0.0035 - low + 0.004 * (n % 3 == 0), z).soft(20))
+        out.add("than", ground, dyed(shard.move(x, 0.0035 - low + 0.004 * (n % 3 == 0), z).soft(20), tints[n % 4]))
     return out
 
 
 ALL = {f.__name__: f for f in (
     cua_go, khung_cua, canh_cua, chuong_cop, ban_tho, di_anh_thang, di_anh_liec, dep, chau_cay,
-    ban_tron, ghe_nhua, ghe_go, ghe_phu_khan, mam_com, tivi, quat_tran, den_ong, tham_chan,
-    ban_truc, ma_no_canh, may_khau, tuong_anh, van_cua, gach_vo)} | street.ALL | alley.ALL | roof.ALL
+    ban_tron, ghe_nhua, ghe_go, ghe_be, ghe_phu_khan, mam_com, tivi, tivi_nhieu, tivi_hanh_lang,
+    quat_tran, den_ong, tham_chan,
+    ban_truc, ma_no_canh, may_khau, tuong_anh, van_cua, gach_vo, dau_chan_uot)} | street.ALL | alley.ALL | roof.ALL | yard.ALL

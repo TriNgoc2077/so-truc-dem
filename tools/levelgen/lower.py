@@ -4,11 +4,11 @@ Phòng bảo vệ là chỗ ấm duy nhất: đèn ngoài hành lang đều xanh
 data/anomalies.json: bảng tin và ghế trực thuộc "san", bảng nút thang máy thuộc "tret".
 
 CHỪA RA cho các sai lệch và kết thúc, đừng bày ở đây:
-- `ghe_truc`, `bang_nut`, `xe_so_7` và node viết tay ToThongBao (san.tscn): mỗi thứ một node riêng.
-- Trần trên ô xe số 7; khoảng tường MAIL_GAP cạnh dãy hộp thư.
-- Góc tây bắc và đông nam của sân (cây bàng), cả lòng sân (miếu). Miếu và cây bàng làm ở mốc 3.
+- `ghe_truc`: bong_nguoi_ban_truc (đêm 5) sẽ ngồi ở đó.
+- Trần trên ô xe số 7 (xe_tren_tran); khoảng tường MAIL_GAP cạnh dãy hộp thư.
+- Góc đông nam của sân, TREE_AWAY: cây bàng sang đó ở sai lệch cay_bang_doi_cho (đêm 5).
 """
-from ..propgen import street
+from ..propgen import street, yard as yard_models
 from . import flatten
 from .layout import (FRONT_X, GARAGE_HIGH, GARAGE_X, GUARD_DOOR, GUARD_HIGH, GUARD_WINDOW,
                      GUARD_WINDOW_Y, GUARD_X, GUARD_Z, HALL_X, HALL_Z, WALL)
@@ -90,11 +90,29 @@ GUARD_BULB = bulb("phong_truc", (4.35, GUARD_HIGH - 0.10, 7.72), VANG_AM, 1.6, 7
 GATE_BULB = bulb("cong", (1.95, 2.72, HALL_Z - 0.08), VANG_AM, 1.0, 6.0, 1.2, (0, -0.08, -0.18))
 
 
+# --- Sân: miếu và cây bàng --------------------------------------------------------------
+
+SHRINE = (-2.55, 0, -3.30)              # mặt quay vào sân
+TREE = (-4.45, 0, -3.38), 0             # (gốc cây, góc quay): góc tây bắc
+TREE_AWAY = (4.45, 0, 3.38), 180        # góc đông nam, tán vẫn ngả vào sân; test_dressing.py soát cả hai chỗ
+BED = yard_models.BED
+
+
+def yard_things():
+    return [
+        # chỗ hai cây nến không có khối chắn, để tia chụp ảnh tới được ngọn lửa (sai lệch mieu_lua_xanh trong san.tscn)
+        Prop("mieu", "mieu", SHRINE, 0, feel="xi_mang", under=("cay_bang",),
+             solid=(((-0.32, 0.32), (0, 0.90), (-0.26, 0.30)), ((-0.28, 0.28), (0.90, 1.42), (-0.24, -0.10)),
+                    ((-0.43, 0.43), (1.44, 1.66), (-0.32, 0.33)))),
+        Prop("cay_bang", "cay_bang", *TREE, True, feel="xi_mang", apart=True, under=("mieu",),
+             solid=(((-BED, BED), (0, 0.34), (-BED, BED)), ((-0.18, 0.24), (0.34, 2.2), (-0.20, 0.24))))]
+
+
 def yard():
     x, _, z = DESK
     return Dressing(
         "DoSan",
-        [*guard_props(),
+        [*guard_props(), *yard_things(),
          Prop("bang_tin", "bang_tin", on_wall(SOUTH, -2.35, 1.10), SOUTH, detail=0.5),
          Prop("chau_cong", "chau_cay", (1.66, 0, HALL_Z - 0.26), 0, detail=0.5, solid=POT),
          Prop("ghe_san", "ghe_nhua", (-1.56, 0, HALL_Z - 0.28), 20, True, solid=whole("ghe_nhua"))],

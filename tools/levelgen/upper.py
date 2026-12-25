@@ -3,11 +3,12 @@
 Tầng 3 còn đông người ở; tầng 4 bỏ hoang nửa phía nam; tầng 5 ngăn nắp và im. Mỗi căn x03 mới có
 vài món đủ để nhận ra là nhà ai, truyện đầy đủ tới ở mốc 4.
 
-CHỪA RA cho các sai lệch trong data/anomalies.json, đừng bày ở đây:
-- 304: cửa có node riêng `cua_304` gồm cửa, biển, bóng và va chạm; tấm thảm ở ngoài. Ẩn node chỉ mất phần
-  nhìn thấy: phải tắt thêm shape `Than/Khoi` thì va chạm mới mất.
-- 306: chậu cây cạnh cửa, chỗ POT_306 và trần ngay trên nó.
-- Tầng 4: trần hành lang; hai ghế nhỏ quanh CHAIRS_403; tivi trên tủ `tu_tivi_403`.
+Chỗ của các sai lệch trong data/anomalies.json, đừng bày thêm gì vào đó:
+- 304: cửa có node riêng `cua_304` gồm cửa, biển, bóng và va chạm; tấm thảm ở ngoài.
+- 306: chậu cây `chau_306` ở POT_306 cũng có node riêng; trần ngay trên nó để trống.
+- Tầng 4 (đồ của sai lệch viết tay trong scenes/areas/tang4.tscn): trần hành lang bắc; hai ghế nhỏ quanh
+  CHAIRS_403 và chỗ chúng quay vào tường dưới vạch đo chiều cao; tivi trên tủ `tu_tivi_403`.
+CHỪA RA cho đêm 4 và 5:
 - 503: biển số; mâm cơm trên bàn `ban_503`.
 """
 from .layout import APARTMENT_X, APARTMENT_Z, FLOOR_3, FLOOR_4, FLOOR_5, HALL_Z, SLAB, STOREY, WALL
@@ -26,6 +27,7 @@ CHET = {"ong_sang": {0: "8f918a"}}              # ống đèn không còn sáng
 HEO = {"than": {0: "6d4a34", 2: "5b4a2a"}}      # chậu cây chết khô
 GHE_XANH = {"than": {0: "2c5f8a", 1: "14304a"}}
 GHE_BAC = {"than": {0: "8a6258", 1: "3a2a26"}}
+XANH_TIVI = (0.62, 0.82, 1.0)
 POT = (((-0.17, 0.17), (0, 0.6), (-0.17, 0.17)),)
 
 
@@ -99,6 +101,7 @@ def floor_3():
         Prop("dep_305a", "dep", (-4.18, f, 5.66), 4, True, paint=NAU),
         Prop("dep_305b", "dep", (-3.78, f, 5.60), -16, True, paint=HONG),
         Prop("tham_306", "tham_chan", (0.0, f, 5.70), 182),
+        Prop("chau_306", "chau_cay", POT_306, 25, True, solid=POT, apart=True),
         Prop("dep_307a", "dep", (3.80, f, 5.64), 171, True, paint=XANH),
         Prop("dep_307b", "dep", (4.24, f, 5.68), 12, True),
         Prop("ghe_307", "ghe_nhua", (5.05, f, 5.70), 20, True, solid=stool, paint=GHE_XANH),
@@ -198,7 +201,9 @@ def floor_4():
     room, lamp = hanging("403", 0.4, -10.6, f, 0.42, 5.5, 2.45)
     lamps = [
         tube("sang_bac_trai_4", NORTH, -4.0, f + TUBE_HIGH, 1.8, -17),
-        stair[1], Lamp("do_tang4", (2.9, f + 0.62, -HALL_Z + 0.62), DO_BAN_THO, 0.60, 3.8, 1.0), lamp]
+        stair[1], Lamp("do_tang4", (2.9, f + 0.62, -HALL_Z + 0.62), DO_BAN_THO, 0.60, 3.8, 1.0), lamp,
+        # ánh màn hình tivi, hai trạng thái sáng như nhau nên bake được
+        Lamp("hat_tivi_403", (2.30, f + 0.82, -9.0), XANH_TIVI, 0.30, 3.2, 1.0, size=0.3)]
     return Dressing("DoTang4", props, blocks + room + [stair[0]], lamps, door_signs(4, OWNED_SIGNS))
 
 

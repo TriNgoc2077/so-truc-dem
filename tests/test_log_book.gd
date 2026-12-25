@@ -29,3 +29,9 @@ func test_shift_notes() -> void:
 			"training shift")
 	for night in range(1, RunState.LAST_NIGHT + 1):
 		eq(ShiftNotes.text(night).ends_with("Bảy."), true, "night %d" % night)
+
+
+func test_reference_columns() -> void:
+	eq(LogBook.reference_columns(1), 1, "one zoomed photo fills the page")
+	eq(LogBook.reference_columns(4), 2, "four fit on one page")
+	eq(LogBook.reference_columns(14), 3, "many scroll")

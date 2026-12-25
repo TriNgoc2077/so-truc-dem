@@ -2,9 +2,16 @@
 
 [ext_resource type="PackedScene" path="res://scenes/generated/tang3.tscn" id="1_khung"]
 [ext_resource type="PackedScene" path="res://scenes/generated/do_tang3.tscn" id="2_do"]
+[ext_resource type="Script" path="res://src/anomaly/anomaly.gd" id="sai_lech"]
+[ext_resource type="PackedScene" path="res://assets/models/chau_cay.glb" id="chau_cay"]
+[ext_resource type="Material" path="res://assets/materials/bong_gia.tres" id="bong_gia"]
 
 [sub_resource type="BoxShape3D" id="shape_can"]
 size = Vector3(6, 3.2, 6.6)
+
+[sub_resource type="PlaneMesh" id="mesh_bong"]
+material = ExtResource("bong_gia")
+size = Vector2(1, 1)
 
 [node name="Tang3" type="Node3D"]
 
@@ -29,3 +36,52 @@ max_distance = 24.0
 size = Vector3(14, 3.2, 2)
 box_projection = true
 ambient_mode = 0
+
+; Cửa 304 (Do/cua_304: cửa, biển số, bóng, va chạm) biến mất, chỉ còn mảng tường hành lang có sẵn sau nó.
+; Lech cố ý để trống: đắp thêm mảng tường nào cũng lệch màu với tường đã bake. Thảm Do/tham_304 nằm lại.
+[node name="mat_cua_304" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.8, -6)
+script = ExtResource("sai_lech")
+id = &"mat_cua_304"
+normal_node = NodePath("../Do/cua_304")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Lech" type="Node3D" parent="mat_cua_304"]
+visible = false
+
+[node name="Diem" type="Marker3D" parent="mat_cua_304"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.12)
+
+; Chậu cây cạnh cửa 306 (Do/chau_306) mọc ngược từ trần, ngay trên chỗ cũ.
+[node name="chau_cay_nguoc" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 10, 5.74)
+script = ExtResource("sai_lech")
+id = &"chau_cay_nguoc"
+normal_node = NodePath("../Do/chau_306")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Lech" type="Node3D" parent="chau_cay_nguoc"]
+visible = false
+
+[node name="Chau" parent="chau_cay_nguoc/Lech" instance=ExtResource("chau_cay")]
+transform = Transform3D(-0.906308, 0, 0.422618, 0, -1, 0, 0.422618, 0, 0.906308, 0, 0, 0)
+
+[node name="than" parent="chau_cay_nguoc/Lech/Chau"]
+gi_mode = 2
+visibility_range_end = 25.0
+visibility_range_end_margin = 1.0
+
+[node name="BongGia" type="MeshInstance3D" parent="chau_cay_nguoc/Lech"]
+transform = Transform3D(0.52, 0, 0, 0, -1, 0, 0, 0, -0.52, 0, -0.004, 0)
+visibility_range_end = 25.0
+visibility_range_end_margin = 1.0
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mesh_bong")
+
+[node name="Diem" type="Marker3D" parent="chau_cay_nguoc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -0.25)
+
+[editable path="chau_cay_nguoc/Lech/Chau"]

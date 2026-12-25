@@ -4,12 +4,13 @@ import json
 import math
 import re
 import unittest
+from dataclasses import replace
 
-from tests.test_anomaly_scene import STANDS
+from tests.test_anomaly_scene import STANDS, blockers as ray, photos
 from tests.test_levelgen import walk
 from tests.test_walk import spawn
 from tools.levelgen import build, dressing, flatten, glb_info, layout, light, lower, roof, upper
-from tools.levelgen.pieces import SEE, SEE_MARGIN, SIGN_SEE
+from tools.levelgen.pieces import SEE, SEE_MARGIN, SIGN_SEE, solids
 from tools.propgen import preview as models, street
 
 F = layout.FLOOR_2
@@ -24,7 +25,7 @@ ON_FLOOR = ("cua_go", "chuong_cop", "ban_tho", "dep", "chau_cay", "ban_tron", "g
             "ghe_phu_khan", "tham_chan", "khung_cua", "canh_cua",
             "van_cua", "gach_vo", "ma_no_canh", "may_khau", "ban_truc", "cua_cuon", "cua_thang_may",
             "xe_may", "xe_may_phu_bat", "lop_xe", "bon_nuoc", "ghe_xep", "xe_hu_tieu", "ghe_ao_mua", "ong_cong",
-            "gian_phoi", "cot_den")
+            "gian_phoi", "cot_den", "mieu")
 
 
 # Mặt tiền gộp nhiều căn: hộp bao của nó trùm cả hẻm, nên xét từng mảnh rời.
@@ -122,7 +123,8 @@ class DressingTest(unittest.TestCase):
                                          for f, o, n in zip((min, max), old, box))
         for path in ("tang2/dep_quay_ra/Thuong/Dep", "tang2/di_anh_nhin/Thuong/Anh",
                      "tang2/DenChapChon/Den", "tang2/QuatTran", "san/BanTruc/Ban", "san/QuatBan",
-                     "nha_xe/DenChapChon/Den"):
+                     "nha_xe/DenChapChon/Den", "tang4/ghe_quay_tuong/Thuong", "tang4/tivi_thay_ban/Thuong",
+                     "san/mieu_lua_xanh/Thuong"):
             boxes = [flatten.bounds(i) for k, i in cls.items.items()
                      if k.startswith(path + "/") and i.kind == "glb"]
             cls.things[path.rpartition("/")[0] if path.count("/") > 1 else path] = (
@@ -132,6 +134,7 @@ class DressingTest(unittest.TestCase):
                      if i.kind == "CollisionShape3D" and "/Vung/" not in path
                      and "/TrongNha/" not in path and "/chan/" not in path
                      and not path.endswith("/Than/Chan")        # cổng đang mở
+                     and i.props.get("disabled") != "true"      # trạng thái lạ, test_anomaly_scene.py soát
                      and not path.rpartition("/")[2].startswith("doc_")]
 
     def area_of(self, prop):
@@ -152,6 +155,8 @@ class DressingTest(unittest.TestCase):
         # `under` nêu rõ món nào được nằm trên hay dưới món nào
         allowed = {frozenset((p.name, other)) for p in self.props for other in p.under}
         allowed |= {frozenset(("ban_an", name)) for name in ("thuoc_day", "thuoc_het")}
+        allowed.add(frozenset(("mieu", "san/mieu_lua_xanh")))           # ngọn nến trong miếu
+        allowed.add(frozenset(("cay_bang", "san/mieu_lua_xanh")))       # hộp bao của tán cây trùm lên miếu
         for cage in ("chuong_cop", "chuong_cop_3"):                     # bóng treo trong chuồng
             allowed.add(frozenset((f"bong_{cage}", cage)))
         for (a, box), (b, other) in itertools.combinations(self.things.items(), 2):
@@ -279,7 +284,9 @@ class DressingTest(unittest.TestCase):
         # Tâm hành lang nằm giữa chỗ đồ dựa tường và tấm chắn lan can (dày 5 cm mỗi bên).
         ring = [(5.52, F, -4.52), (-5.52, F, -4.52), (-5.52, F, 4.52), (5.52, F, 4.52), (5.52, F, -4.52)]
         homes = {f"trong {k}03": [(0, layout.base_of(k), -7.6), (-0.65, layout.base_of(k), -8.8),
-                                  (-0.65, layout.base_of(k), -10.9)] for k in (3, 4, 5)}
+                                  (-0.65, layout.base_of(k), -10.9)] for k in (3, 5)}
+        # giữa căn 403 là hai ghế nhỏ (ghe_quay_tuong): đi vòng bên phải, phía tivi
+        homes["trong 403"] = [(0, layout.FLOOR_4, -7.6), (0.75, layout.FLOOR_4, -8.6), (0.75, layout.FLOOR_4, -10.4)]
         paths = {
             **{f"vòng hành lang tầng {k}": [(x, layout.base_of(k), z) for x, _, z in ring]
                for k in layout.FLOORS},
@@ -341,10 +348,8 @@ class DressingTest(unittest.TestCase):
         return [name for name, box in self.solid if light.blocked([(*box, None)], start, way, 1.0)]
 
     def test_props_do_not_hide_anomalies(self):
-        for name, (x, z) in STANDS.items():
-            target = self.items[f"tang2/{name}/Diem"].frame[9:]
-            self.assertEqual(self.blockers((x, F + 1.6, z), target), [], name)
-        # nhìn từ nhiều chỗ khác nữa: từng sai lệch không bị khuất ở phần lớn chỗ đứng gần
+        # chỗ đứng trong STANDS: test_anomaly_scene.py. Đây là nhiều chỗ khác nữa quanh các sai lệch tầng 2.
+        self.assertGreater(len(STANDS), 3)
         for name, spots in {
                 "di_anh_nhin": [(-1, -8.4), (-0.5, -9), (-0.3, -10.6), (-1.5, -11.2), (-0.05, -7.3)],
                 "dep_quay_ra": [(-1.5, 4.6), (1.2, 4.4), (0.6, 5.0), (-2.4, 4.5)],
@@ -354,20 +359,22 @@ class DressingTest(unittest.TestCase):
                 self.assertEqual(self.blockers((x, F + 1.6, z), target), [], (name, x, z))
 
     def test_reference_cameras_and_bench_path_are_free(self):
-        photos = (flatten.ROOT / "src/night/reference_photos.gd").read_text(encoding="utf-8")
+        listed = photos()
         vectors = lambda text: [tuple(map(float, v.split(","))) for v in re.findall(r"Vector3\(([^)]+)\)", text)]
-        eyes = vectors(photos)
-        self.assertEqual(len(eyes), 8)
+        self.assertGreaterEqual(len(listed), 11)
         bench = (flatten.ROOT / "src/debug/bench.gd").read_text(encoding="utf-8")
         points = vectors(bench.partition("POINTS")[2].partition("]\n")[0])
         self.assertEqual(len(points), 6)
-        boxes = list(self.things.items()) + self.shell
+        # đứng dưới tán cây được: chỉ gốc và bồn cây mới vướng máy quay
+        tree = next(p for p in self.props if p.name == "cay_bang")
+        boxes = [(n, b) for n, b in self.things.items() if n != "cay_bang"] + self.shell \
+            + [("cay_bang", b) for b in solids(tree)]
         for name, box in boxes:
-            for p in [*eyes[::2], *walk(points, 0.05)]:
+            for p in [*(photo["eye"] for photo in listed), *walk(points, 0.05)]:
                 near = max(max(lo - v, v - hi) for lo, v, hi in zip(box[0], p, box[1]))
                 self.assertGreater(near, 0.05, f"{name} sát máy quay tại {p}")
         # điểm nhìn của ba ảnh có sai lệch không bị đồ nào che
-        for eye, look in zip(eyes[:6:2], eyes[1:6:2]):
+        for eye, look in ((photo["eye"], photo["look"]) for photo in listed[:3]):
             toward = tuple(a + 0.93 * (b - a) for a, b in zip(eye, look))
             self.assertEqual(self.blockers(eye, toward), [], eye)
 
@@ -421,26 +428,75 @@ class DressingTest(unittest.TestCase):
 
     def test_door_304_can_vanish_whole(self):
         # Cửa, biển số, bóng và va chạm đều nằm trong một node, không gì của cửa ở ngoài.
-        # Ẩn node không tắt va chạm: sai lệch mat_cua_304 phải tự tắt Than/Khoi.
+        # Ẩn node không tắt va chạm: anomaly.gd tắt Than/Khoi.
         inside = {p.removeprefix("tang3/Do/cua_304/"): i for p, i in self.items.items()
                   if p.startswith("tang3/Do/cua_304/")}
         for child in ("Canh/than", "Than/Khoi", "bong_cua_304", "bien_304/Tam", "bien_304/So"):
             self.assertIn(child, inside)
         self.assertEqual(inside["Canh/than"].props["gi_mode"], "2")
-        self.assertEqual([p for p in self.items if "304" in p and "/cua_304" not in p
+        self.assertEqual([p for p in self.items if "304" in p.replace("/mat_cua_304", "") and "/cua_304" not in p
                           and "tham_304" not in p and "/ten_" not in p], [])     # nhãn hộp thư
         self.assertIn("tang3/Do/tham_304/than", self.items)
         dynamic = {p.name for p in self.props if p.model == "cua_go" and p.dynamic}
         self.assertGreaterEqual(len(dynamic), 4)            # không phải cánh cửa duy nhất không bake
 
+    def test_odd_states_do_not_cross_anything(self):
+        # Vật lạ lúc hiện ra không cắm vào tường hay vào món khác; chỗ của nó lúc bình thường phải trống.
+        count = 0
+        for ident, own in flatten.anomalies(self.items).items():
+            self.assertIn(ident, STANDS)
+            mine = {own.path, own.normal.rpartition("/")[2], "mieu" if ident == "mieu_lua_xanh" else ""}
+            for path, item in flatten.under(self.items, own.odd).items():
+                if item.kind not in ("glb", "MeshInstance3D") or "/BongGia" in path:
+                    continue
+                box = flatten.bounds(item)
+                count += 1
+                for wall, solid in self.shell:
+                    self.assertLessEqual(overlap(box, solid), TOUCH, f"{path} lún vào {wall}")
+                for name, thing in self.things.items():
+                    if name not in mine and not name.startswith(own.path) and not (name == "cay_bang" and ident == "mieu_lua_xanh") \
+                            and not (name == "bang_tin" and ident == "bang_tin_ngay_mai"):
+                        self.assertLessEqual(overlap(box, thing), TOUCH, f"{path} chạm {name}")
+        self.assertGreater(count, 12)
+
+    def test_the_tree_fits_both_corners(self):
+        # cay_bang_doi_cho (đêm 5): cả cây sang TREE_AWAY. Ở đâu cũng không chắn lối, không chạm tường, lan can.
+        tree = next(p for p in self.props if p.name == "cay_bang")
+        self.assertTrue(tree.apart and tree.dynamic)
+        self.assertEqual((tree.at, tree.turn), lower.TREE)
+        there = replace(tree, at=lower.TREE_AWAY[0], turn=lower.TREE_AWAY[1])
+        self.assertLess(tree.at[0] + tree.at[2], -7)            # tây bắc
+        self.assertGreater(there.at[0] + there.at[2], 7)        # đông nam
+        rails = [flatten.bounds(i) for p, i in self.items.items() if i.kind == "CollisionShape3D" and "/chan/" in p]
+        for place in (tree, there):
+            box = dressing.prop_bounds(place)
+            for wall, solid in self.shell:
+                self.assertLessEqual(overlap(box, solid), 1e-6, wall)
+            for rail in rails:
+                self.assertLessEqual(overlap(box, rail), 0)
+            for name, thing in self.things.items():
+                if name not in ("cay_bang", "mieu", "san/mieu_lua_xanh"):
+                    self.assertLessEqual(overlap(box, thing), 0, name)
+            # tán ở trên đầu người
+            leaves = [q for points, _, _, _, _, made in models.load(glb_info.path_of("cay_bang"))[0]
+                      if made["name"] == "la_bang" for q in points if q[1] > 1]
+            self.assertGreater(min(q[1] for q in leaves), 2.0)
+        stems = solids(there)
+        blocked = lambda x, z: any(overlap(((x - 0.45, 0.05, z - 0.45), (x + 0.45, HEAD, z + 0.45)), b) > 0 for b in stems)
+        for path in ([(0, 0, 5.4), (0, 0, 3.2), (2.6, 0, 1.6), (6.4, 0, 0.8)], [(2.6, 0, 1.6), (3.35, 0, 5.2)],
+                     [(5.5, 0, -4.5), (5.5, 0, 0.5)], [(-5.5, 0, 5.0), (5.5, 0, 5.0)]):
+            for x, _, z in walk(path, 0.04):
+                self.assertFalse(blocked(x, z), (x, z))
+        # người ngồi bàn trực vẫn thấy được qua kính, hai sai lệch này cùng một đêm
+        x, _, z = next(p for p in self.props if p.name == "ghe_truc").at
+        for eye in ((4.8, 1.6, 2.5), (3.0, 1.6, 0.5), (5.0, 1.6, 4.6), (2.6, 1.6, -2.0)):
+            boxes = [(f"cây {k}", *b) for k, b in enumerate(stems)]
+            self.assertEqual(ray(boxes, eye, (x, 1.25, z)), [], eye)
+
     def test_room_is_left_for_later_anomalies(self):
+        kept = {}
         x, y, z = upper.POT_306
-        kept = {"chậu 306": ((x - 0.25, y, z - 0.25), (x + 0.25, y + 1, z + 0.25)),
-                "trần 306": ((x - 0.6, y + 2.7, z - 0.6), (x + 0.6, y + 3.2, z + 0.25))}
-        x, y, z = upper.CHAIRS_403
-        kept["ghế nhỏ 403"] = ((x - 0.6, y, z - 0.6), (x + 0.6, y + 1, z + 0.6))
-        low, high = self.things["tu_tivi_403"]
-        kept["tivi 403"] = ((low[0], high[1] + 0.001, low[2]), (high[0], high[1] + 0.5, high[2]))
+        kept["trần 306"] = ((x - 0.6, y + 2.7, z - 0.6), (x + 0.6, y + 3.2, z + 0.25))
         x, y, z = upper.TABLE_503
         kept["mâm cơm 503"] = ((x - 0.3, y + 0.75, z - 0.3), (x + 0.3, y + 1, z + 0.3))
         y = layout.FLOOR_4
@@ -547,9 +603,9 @@ class DressingTest(unittest.TestCase):
             elif path.rpartition("/")[2] in ("Tam", "So") and item.kind in ("MeshInstance3D", "Label3D"):
                 self.assertEqual(reach(item), want(SIGN_SEE), path)
                 signs += 1
-            elif path.rpartition("/")[2] == "BongGia":
+            elif re.fullmatch(r"BongGia\d?", path.rpartition("/")[2]):    # chung cho hai trạng thái, hoặc riêng một
                 model = next(i.source for p, i in self.items.items()
-                             if i.kind == "glb" and p.startswith(path.removesuffix("BongGia") + "Thuong/"))
+                             if i.kind == "glb" and p.startswith(path.rpartition("/")[0] + "/"))
                 self.assertEqual(reach(item), want(SEE.get(model, 0)), path)
                 shadows += 1
         for prop in self.props:
@@ -710,7 +766,7 @@ class DressingTest(unittest.TestCase):
         self.assertTrue(bike.apart and bike.model == "xe_may_phu_bat")
         kept = {"ô thư trống": ((x - 0.12, y - 0.08, z + 0.004), (x + 0.12, y + 0.08, z + 0.2)),
                 "trần ô 7": ((bike.at[0] - 0.55, 1.35, bike.at[2] - 1), (bike.at[0] + 0.55, 2.8, bike.at[2] + 1)),
-                "lòng sân": ((-5, 0.001, -4), (5, 2.5, 4))}
+                "gốc cây góc đông nam": ((4.0, 0.001, 2.94), (4.9, 2.5, 3.85))}
         for spot, box in kept.items():
             for name, thing in self.things.items():
                 if (spot, name) != ("ô thư trống", "hop_thu"):      # hộp bao của cả dãy trùm lên chỗ trống
@@ -719,7 +775,7 @@ class DressingTest(unittest.TestCase):
                 self.assertEqual([n for n, wall in self.shell if overlap(box, wall) > 1e-6], [])
         panel = next(p for p in self.props if p.name == "bang_nut")
         self.assertTrue(panel.dynamic)
-        # nút 6 nằm gọn trên bảng, chưa có gì ở đó
+        # nút 6 của thang_may_tang_6 nằm gọn trên khoảng đồng trơn của bảng
         six = street.NUT_1 + 5 * street.NUT_STEP
         self.assertLess(six + 0.03, 0.442 - 0.005)
 
@@ -752,6 +808,7 @@ class DressingTest(unittest.TestCase):
                  for box in (flatten.shell_boxes(i) or (0, [flatten.bounds(i)]))[1]]
         solid = [(p, flatten.bounds(i)) for p, i in self.items.items()
                  if i.kind == "CollisionShape3D" and "/Vung/" not in p and "/TrongNha/" not in p
+                 and i.props.get("disabled") != "true"
                  and not p.rpartition("/")[2].startswith("doc_")]       # mặt dốc nằm dưới các bậc thang
         missing = []
         for path, (low, high) in [*solid, *extra]:
@@ -771,6 +828,12 @@ class DressingTest(unittest.TestCase):
     def test_every_solid_collider_has_something_to_see(self):
         missing, count = self.unseen_colliders()
         self.assertEqual(missing, [])
+        normal = self.items
+        try:                                                    # khối chắn của các vật lạ cũng thế
+            self.items = flatten.with_odd(normal, *flatten.anomalies(normal))
+            self.assertEqual(self.unseen_colliders()[0], [])
+        finally:
+            self.items = normal
         self.assertGreater(count, 200)
         fakes = [(f"giả {k}", ((-0.3, y, z - 0.3), (0.3, y + 1.8, z + 0.3)))
                  for k, (y, z) in enumerate(((0, 0), (0, -5), (F, -5), (F, -9), (layout.FLOOR_4, 5)))]

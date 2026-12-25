@@ -2,9 +2,35 @@
 
 [ext_resource type="PackedScene" path="res://scenes/generated/tang4.tscn" id="1_khung"]
 [ext_resource type="PackedScene" path="res://scenes/generated/do_tang4.tscn" id="2_do"]
+[ext_resource type="Script" path="res://src/anomaly/anomaly.gd" id="sai_lech"]
+[ext_resource type="Script" path="res://src/fx/tv_screen.gd" id="man_hinh"]
+[ext_resource type="PackedScene" path="res://assets/models/ghe_be.glb" id="ghe_be"]
+[ext_resource type="PackedScene" path="res://assets/models/tivi_nhieu.glb" id="tivi_nhieu"]
+[ext_resource type="PackedScene" path="res://assets/models/tivi_hanh_lang.glb" id="tivi_hanh_lang"]
+[ext_resource type="PackedScene" path="res://assets/models/dau_chan_uot.glb" id="dau_chan_uot"]
+[ext_resource type="Material" path="res://assets/materials/bong_gia.tres" id="bong_gia"]
+[ext_resource type="Texture2D" path="res://assets/textures/bong_gia.png" id="vet_mem"]
 
 [sub_resource type="BoxShape3D" id="shape_can"]
 size = Vector3(6, 3.2, 6.6)
+
+[sub_resource type="PlaneMesh" id="mesh_bong"]
+material = ExtResource("bong_gia")
+size = Vector2(1, 1)
+
+[sub_resource type="BoxShape3D" id="shape_ghe"]
+size = Vector3(0.33, 0.55, 0.33)
+
+[sub_resource type="StandardMaterial3D" id="o_nuoc"]
+transparency = 1
+albedo_color = Color(0.2, 0.13, 0.06, 0.75)
+albedo_texture = ExtResource("vet_mem")
+roughness = 1.0
+texture_repeat = false
+
+[sub_resource type="PlaneMesh" id="mesh_o"]
+material = SubResource("o_nuoc")
+size = Vector2(1, 1)
 
 [node name="Tang4" type="Node3D"]
 
@@ -29,3 +55,218 @@ max_distance = 24.0
 size = Vector3(14, 3.2, 2)
 box_projection = true
 ambient_mode = 0
+
+; Hai ghế nhỏ của bé Na: quay vào nhau giữa phòng, hoặc áp sát tường, quay mặt vào dưới vạch đo chiều cao.
+[node name="ghe_quay_tuong" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 10.2, -9.6)
+script = ExtResource("sai_lech")
+id = &"ghe_quay_tuong"
+normal_node = NodePath("Thuong")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Thuong" type="Node3D" parent="ghe_quay_tuong"]
+
+[node name="Ghe1" parent="ghe_quay_tuong/Thuong" instance=ExtResource("ghe_be")]
+transform = Transform3D(0.069756, 0, 0.997564, 0, 1, 0, -0.997564, 0, 0.069756, -0.42, 0, 0.02)
+
+[node name="than" parent="ghe_quay_tuong/Thuong/Ghe1"]
+gi_mode = 2
+visibility_range_end = 24.0
+visibility_range_end_margin = 1.0
+
+[node name="BongGia1" type="MeshInstance3D" parent="ghe_quay_tuong/Thuong"]
+transform = Transform3D(0.46, 0, 0, 0, 1, 0, 0, 0, 0.46, -0.42, 0.004, 0.02)
+visibility_range_end = 24.0
+visibility_range_end_margin = 1.0
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mesh_bong")
+
+[node name="Ghe2" parent="ghe_quay_tuong/Thuong" instance=ExtResource("ghe_be")]
+transform = Transform3D(-0.052336, 0, -0.99863, 0, 1, 0, 0.99863, 0, -0.052336, 0.42, 0, -0.04)
+
+[node name="than" parent="ghe_quay_tuong/Thuong/Ghe2"]
+gi_mode = 2
+visibility_range_end = 24.0
+visibility_range_end_margin = 1.0
+
+[node name="BongGia2" type="MeshInstance3D" parent="ghe_quay_tuong/Thuong"]
+transform = Transform3D(0.46, 0, 0, 0, 1, 0, 0, 0, 0.46, 0.42, 0.004, -0.04)
+visibility_range_end = 24.0
+visibility_range_end_margin = 1.0
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mesh_bong")
+
+[node name="Than" type="StaticBody3D" parent="ghe_quay_tuong/Thuong"]
+collision_mask = 0
+
+[node name="Khoi1" type="CollisionShape3D" parent="ghe_quay_tuong/Thuong/Than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.275, 0.02)
+shape = SubResource("shape_ghe")
+metadata/vat_lieu = "go_cua"
+
+[node name="Khoi2" type="CollisionShape3D" parent="ghe_quay_tuong/Thuong/Than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.275, -0.04)
+shape = SubResource("shape_ghe")
+metadata/vat_lieu = "go_cua"
+
+[node name="Lech" type="Node3D" parent="ghe_quay_tuong"]
+visible = false
+
+[node name="Ghe1" parent="ghe_quay_tuong/Lech" instance=ExtResource("ghe_be")]
+transform = Transform3D(0.034899, 0, -0.999391, 0, 1, 0, 0.999391, 0, 0.034899, -2.13, 0, 0.72)
+
+[node name="than" parent="ghe_quay_tuong/Lech/Ghe1"]
+gi_mode = 2
+visibility_range_end = 24.0
+visibility_range_end_margin = 1.0
+
+[node name="BongGia1" type="MeshInstance3D" parent="ghe_quay_tuong/Lech"]
+transform = Transform3D(0.46, 0, 0, 0, 1, 0, 0, 0, 0.46, -2.13, 0.004, 0.72)
+visibility_range_end = 24.0
+visibility_range_end_margin = 1.0
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mesh_bong")
+
+[node name="Ghe2" parent="ghe_quay_tuong/Lech" instance=ExtResource("ghe_be")]
+transform = Transform3D(-0.069756, 0, -0.997564, 0, 1, 0, 0.997564, 0, -0.069756, -2.1, 0, 0.2)
+
+[node name="than" parent="ghe_quay_tuong/Lech/Ghe2"]
+gi_mode = 2
+visibility_range_end = 24.0
+visibility_range_end_margin = 1.0
+
+[node name="BongGia2" type="MeshInstance3D" parent="ghe_quay_tuong/Lech"]
+transform = Transform3D(0.46, 0, 0, 0, 1, 0, 0, 0, 0.46, -2.1, 0.004, 0.2)
+visibility_range_end = 24.0
+visibility_range_end_margin = 1.0
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mesh_bong")
+
+[node name="Than" type="StaticBody3D" parent="ghe_quay_tuong/Lech"]
+collision_mask = 0
+
+[node name="Khoi1" type="CollisionShape3D" parent="ghe_quay_tuong/Lech/Than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.13, 0.275, 0.72)
+shape = SubResource("shape_ghe")
+disabled = true
+metadata/vat_lieu = "go_cua"
+
+[node name="Khoi2" type="CollisionShape3D" parent="ghe_quay_tuong/Lech/Than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.275, 0.2)
+shape = SubResource("shape_ghe")
+disabled = true
+metadata/vat_lieu = "go_cua"
+
+[node name="Diem" type="Marker3D" parent="ghe_quay_tuong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.88, 0.42, 0.46)
+
+; Tivi trên tủ (Do/tu_tivi_403): nhiễu hạt, hoặc chiếu hành lang bắc tầng này có người đứng (ảnh vẽ sẵn trong .glb).
+[node name="tivi_thay_ban" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.76, 10.72, -9)
+script = ExtResource("sai_lech")
+id = &"tivi_thay_ban"
+normal_node = NodePath("Thuong")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Thuong" type="Node3D" parent="tivi_thay_ban"]
+
+[node name="Tivi" parent="tivi_thay_ban/Thuong" instance=ExtResource("tivi_nhieu")]
+script = ExtResource("man_hinh")
+noisy = true
+
+[node name="than" parent="tivi_thay_ban/Thuong/Tivi"]
+gi_mode = 2
+visibility_range_end = 16.0
+visibility_range_end_margin = 1.0
+
+[node name="man_hinh" parent="tivi_thay_ban/Thuong/Tivi"]
+gi_mode = 0
+cast_shadow = 0
+visibility_range_end = 16.0
+visibility_range_end_margin = 1.0
+
+[node name="Lech" type="Node3D" parent="tivi_thay_ban"]
+visible = false
+
+[node name="Tivi" parent="tivi_thay_ban/Lech" instance=ExtResource("tivi_hanh_lang")]
+script = ExtResource("man_hinh")
+
+[node name="than" parent="tivi_thay_ban/Lech/Tivi"]
+gi_mode = 2
+visibility_range_end = 16.0
+visibility_range_end_margin = 1.0
+
+[node name="man_hinh" parent="tivi_thay_ban/Lech/Tivi"]
+gi_mode = 0
+cast_shadow = 0
+visibility_range_end = 16.0
+visibility_range_end_margin = 1.0
+
+[node name="BongGia" type="MeshInstance3D" parent="tivi_thay_ban"]
+transform = Transform3D(0.72, 0, 0, 0, 1, 0, 0, 0, 0.62, 0, 0.004, 0.01)
+visibility_range_end = 16.0
+visibility_range_end_margin = 1.0
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mesh_bong")
+
+[node name="Diem" type="Marker3D" parent="tivi_thay_ban"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0.26)
+
+; Trần hành lang bắc: ba vết ố lúc nào cũng có, và hàng dấu chân ướt đi về phía cửa 403.
+[node name="dau_chan_tran" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 13.4, -4.95)
+script = ExtResource("sai_lech")
+id = &"dau_chan_tran"
+normal_node = NodePath("Thuong")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Thuong" type="Node3D" parent="dau_chan_tran"]
+
+[node name="Lech" type="Node3D" parent="dau_chan_tran"]
+visible = false
+
+[node name="DauChan" parent="dau_chan_tran/Lech" instance=ExtResource("dau_chan_uot")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, -0.006, 0)
+
+[node name="than" parent="dau_chan_tran/Lech/DauChan"]
+gi_mode = 2
+cast_shadow = 0
+visibility_range_end = 24.0
+visibility_range_end_margin = 1.0
+
+[node name="VetO1" type="MeshInstance3D" parent="dau_chan_tran"]
+transform = Transform3D(1.9, 0, 0, 0, -1, 0, 0, 0, -1.2, -1.3, -0.002, -0.25)
+cast_shadow = 0
+gi_mode = 2
+mesh = SubResource("mesh_o")
+
+[node name="VetO2" type="MeshInstance3D" parent="dau_chan_tran"]
+transform = Transform3D(1.3, 0, 0, 0, -1, 0, 0, 0, -1.5, 0.35, -0.003, 0.2)
+cast_shadow = 0
+gi_mode = 2
+mesh = SubResource("mesh_o")
+
+[node name="VetO3" type="MeshInstance3D" parent="dau_chan_tran"]
+transform = Transform3D(2.1, 0, 0, 0, -1, 0, 0, 0, -1.0, 1.9, -0.004, -0.3)
+cast_shadow = 0
+gi_mode = 2
+mesh = SubResource("mesh_o")
+
+[node name="Diem" type="Marker3D" parent="dau_chan_tran"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, -0.05, 0)
+
+[editable path="ghe_quay_tuong/Thuong/Ghe1"]
+[editable path="ghe_quay_tuong/Thuong/Ghe2"]
+[editable path="ghe_quay_tuong/Lech/Ghe1"]
+[editable path="ghe_quay_tuong/Lech/Ghe2"]
+[editable path="tivi_thay_ban/Thuong/Tivi"]
+[editable path="tivi_thay_ban/Lech/Tivi"]
+[editable path="dau_chan_tran/Lech/DauChan"]

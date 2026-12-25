@@ -4,6 +4,7 @@ python3 -m tools.levelgen.preview                 -> các ảnh trong docs/xem-t
 python3 -m tools.levelgen.preview --anh hem        -> chỉ vài ảnh trong số đó
 python3 -m tools.levelgen.preview /tmp hanh_lang   -> bản nhỏ của vài góc, bỏ tên là vẽ hết
 python3 -m tools.levelgen.preview /tmp hanh_lang --chua-bake
+python3 -m tools.levelgen.preview /tmp mieu --lech=mieu_lua_xanh   -> /tmp/mieu_lech.png, các sai lệch đó đang bật
 
 Đọc các cảnh trong scenes/areas, dùng công thức đèn của Godot và bóng đổ của các khối
 hộp. KHÔNG phải hình của Godot: thiếu bóng của chi tiết nhỏ, phản chiếu, vết loang.
@@ -72,6 +73,17 @@ VIEWS = {
     "hem_giua": ((-0.6, 1.6, 25.0), (0.4, 1.7, 40.0), 75),
     "hem_ve": ((0.4, 1.6, 27.0), (0.0, 5.6, 6.0), 75),
     "hem_cuoi": ((0.2, 1.6, 36.0), (0.0, 1.9, 48.0), 75),
+    # sai lệch đêm 2 và 3, xem bằng --lech <id>
+    "mieu": ((-2.2, 1.6, -1.2), (-2.55, 1.2, -3.3), 50),
+    "xe_7": ((-14.5, 1.6, -0.6), (-13.9, 1.5, -4.9), 60),
+    "bang_tin": ((-2.2, 1.6, 4.75), (-2.35, 1.5, 6.0), 50),
+    "nut_thang": ((2.2, 1.6, -4.6), (2.45, 1.35, -6.0), 50),
+    "cua_304": ((3.0, 8.4, -4.4), (4.9, 7.8, -6.0), 60),
+    "chau_306": ((3.7, 8.4, 4.4), (0.6, 8.25, 5.8), 62),
+    "tran_4": ((-0.4, 11.8, -4.7), (-4.0, 13.0, -5.0), 60),
+    "ghe_403": ((0.3, 11.8, -6.9), (-1.7, 10.6, -9.6), 60),
+    "tivi_403": ((0.9, 11.8, -8.5), (2.7, 10.95, -9.0), 55),
+    "cay_bang": ((3.4, 1.6, 2.4), (-3.4, 2.4, -2.6), 75),
     "mat_truoc": ((-0.8, 1.6, 17.5), (0.6, 7.2, 6.2), 80),
 }
 # {tên file trong docs/xem-truoc: góc nhìn}
@@ -180,7 +192,7 @@ def triangles(items):
         made = {"base": (0.4, 0.4, 0.4), "rough": 0.8, "metal": 0.0, "owner": item.path,
                 "glow": (0, 0, 0), "image": None}
         if name == "bong_gia":
-            made["shadow"] = True
+            made["shadow"] = 0.62
         elif name:
             made |= {"tile": name, "rough": ROUGH.get(name, 0.85)}
         else:
@@ -188,6 +200,8 @@ def triangles(items):
             made |= {"base": colour_of(paint, "albedo_color"),
                      "rough": float(paint.props.get("roughness", 1)),
                      "metal": float(paint.props.get("metallic", 0))}
+            if paint.props.get("transparency") == "1":      # vết ố mềm mép: vẽ gần đúng như một lớp tối
+                made["shadow"] = 0.6 * float(paint.props["albedo_color"].rpartition(",")[2].rstrip(") "))
             if paint.props.get("emission_enabled") == "true":
                 power = float(paint.props["emission_energy_multiplier"])
                 made["glow"] = tuple(v * power for v in colour_of(paint, "emission"))
@@ -405,7 +419,7 @@ def band(rows):
                         u = abs(2 * sum(s * q[0] for s, q in zip(mix, uvs)) - 1)
                         v = abs(2 * sum(s * q[1] for s, q in zip(mix, uvs)) - 1)
                         t = min(1.0, max(0.0, (0.97 - (u ** 2.6 + v ** 2.6) ** (1 / 2.6)) / 0.62))
-                        shade[at] = min(shade[at], 1 - 0.62 * t * t * (3 - 2 * t))
+                        shade[at] = min(shade[at], 1 - shadow * t * t * (3 - 2 * t))
                         continue
                     depth[at], seen[at] = z, (index, mix)
     out = []
@@ -478,6 +492,8 @@ def paint(ray, z, found, shade):
         n = tuple(-v for v in n)
     if any(made["glow"]):
         colour = made["glow"]
+        if made["image"]:                               # màn hình tivi: ảnh tự sáng
+            colour = [g * v for g, v in zip(colour, surface(p, n, made | {"base": (1, 1, 1)}, mix, uvs, None))]
     else:
         base = surface(p, n, made, mix, uvs, colours)
         total, spark = lit(p, n, made)
@@ -529,9 +545,9 @@ def blur(field, w, h, r):
     return field
 
 
-def prepare(baked=True):
+def prepare(baked=True, odd=()):
     """Đọc cảnh và dò ánh sáng gián tiếp một lần, dùng chung cho mọi góc nhìn."""
-    items = flatten.building()
+    items = flatten.with_odd(flatten.building(), *odd)
     ambient, _ = light.settings()
     STATE.update(baked=baked, ambient=ambient, sky=night_sky(), skies=light.skies(),
                  triangles=triangles(items | flatten.backdrop()))
@@ -610,7 +626,10 @@ def draw(name, width, height, fine=1):
 
 
 def main(arguments):
-    prepare("--chua-bake" not in arguments)
+    odd = [ident for a in arguments if a.startswith("--lech=") for ident in a[7:].split(",")]
+    if odd and all(a.startswith("--") for a in arguments):
+        raise SystemExit("--lech chỉ vẽ vào thư mục riêng, không vào docs/xem-truoc")
+    prepare("--chua-bake" not in arguments, odd)
     names = [a for a in arguments if not a.startswith("--")]
     shown = {file: name for file, name in SHOWN.items() if "--anh" not in arguments or file in names}
     if "--anh" in arguments:
@@ -618,7 +637,7 @@ def main(arguments):
     if names:
         folder = Path(names.pop(0))
         for name in names or VIEWS:
-            (folder / f"{name}.png").write_bytes(draw(name, 640, 360))
+            (folder / f"{name}{'_lech' if odd else ''}.png").write_bytes(draw(name, 640, 360))
         return
     for file, name in shown.items():
         path = OUT / f"{file}.png"

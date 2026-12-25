@@ -93,12 +93,12 @@ def render(area):
         sub.setdefault(ident, text)
         return f'SubResource("{ident}")'
 
-    def solid(name, low, high, feel, body="than", into=shapes):
+    def solid(name, low, high, feel, body="than", into=shapes, label=""):
         shape = inside(f"khoi_{name}", "\n".join([
             f'[sub_resource type="BoxShape3D" id="khoi_{name}"]',
             f"size = {vector(tuple(b - a for a, b in zip(low, high)))}"]))
         middle = tuple((a + b) / 2 for a, b in zip(low, high))
-        into.append(node("Khoi" if into is nodes else name, "CollisionShape3D", body,
+        into.append(node(label or name, "CollisionShape3D", body,
                          place_line(middle), f"shape = {shape}", f'metadata/vat_lieu = "{feel}"'))
 
     def plate():
@@ -150,8 +150,9 @@ def render(area):
                               *see_lines(prop.see)))
         if prop.apart:
             nodes.append(node("Than", "StaticBody3D", prop.name, "collision_mask = 0"))
-            (box,) = prop.solid
-            solid(prop.name, *zip(*box), prop.feel, f"{prop.name}/Than", nodes)
+            for k, box in enumerate(prop.solid):
+                solid(prop.name + (f"_{k + 1}" if k else ""), *zip(*box), prop.feel, f"{prop.name}/Than", nodes,
+                      "Khoi" + (f"_{k + 1}" if k else ""))
             for sign in area.signs:
                 if sign.text == prop.name[4:]:
                     nodes += sign_nodes(sign, prop.name, (SIGN_ASIDE, SIGN_HIGH, 0), 0, plate())

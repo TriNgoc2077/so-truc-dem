@@ -171,6 +171,7 @@ func _start_night() -> void:
 		gate.set_open(opens <= _flow.night, not AreaGate.chimes(opens, _flow.night))
 	# Đã rời bàn trực; body_exited chỉ tới ở bước vật lý sau.
 	_at_desk = false
+	_book.set_open_areas(_db.open_areas(_flow.night))
 	_news = LogBook.opening_text(_db.opening_on(_flow.night))
 	var title := "Ca làm quen" if _flow.night == 0 else "Đêm %d" % _flow.night
 	_show_message(title if _news == "" else title + "\n" + _news)

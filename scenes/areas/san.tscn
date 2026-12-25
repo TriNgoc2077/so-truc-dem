@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" path="res://assets/models/quat_ban.glb" id="6_quat"]
 [ext_resource type="Script" path="res://src/fx/spin.gd" id="7_spin"]
 [ext_resource type="AudioStream" path="res://assets/audio/quat_lap.wav" id="8_tieng_quat"]
+[ext_resource type="Script" path="res://src/anomaly/anomaly.gd" id="9_sai_lech"]
+[ext_resource type="PackedScene" path="res://assets/models/lua_mieu.glb" id="10_lua"]
+[ext_resource type="PackedScene" path="res://assets/models/lua_mieu_xanh.glb" id="11_lua_xanh"]
 
 [sub_resource type="StandardMaterial3D" id="giay"]
 albedo_color = Color(0.85, 0.83, 0.76, 1)
@@ -32,6 +35,18 @@ size = Vector3(4, 2.8, 3)
 [sub_resource type="BoxMesh" id="mesh_to"]
 material = SubResource("giay")
 size = Vector3(0.21, 0.297, 0.001)
+
+[sub_resource type="StandardMaterial3D" id="muc_den"]
+albedo_color = Color(0.03, 0.03, 0.035, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="mesh_vien"]
+material = SubResource("muc_den")
+size = Vector3(0.21, 0.297, 0.001)
+
+[sub_resource type="BoxMesh" id="mesh_cao_pho"]
+material = SubResource("giay")
+size = Vector3(0.186, 0.273, 0.001)
 
 [node name="San" type="Node3D"]
 
@@ -122,7 +137,7 @@ unit_size = 1.5
 autoplay = true
 max_distance = 6.0
 
-; Tờ thông báo giữa bảng tin; sai lệch bang_tin_ngay_mai sẽ thay cả node này.
+; Tờ thông báo giữa bảng tin; sai lệch bang_tin_ngay_mai giấu cả node này đi.
 [node name="ToThongBao" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.35, 1.53, 5.9862)
 
@@ -149,6 +164,93 @@ Tổ bảo vệ"
 font_size = 40
 outline_size = 0
 
+; Lửa hai cây nến của miếu (Do/mieu), cùng gốc với miếu (lower.SHRINE).
+[node name="mieu_lua_xanh" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0, -3.3)
+script = ExtResource("9_sai_lech")
+id = &"mieu_lua_xanh"
+normal_node = NodePath("Thuong")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Thuong" type="Node3D" parent="mieu_lua_xanh"]
+
+[node name="Lua" parent="mieu_lua_xanh/Thuong" instance=ExtResource("10_lua")]
+
+[node name="than" parent="mieu_lua_xanh/Thuong/Lua"]
+gi_mode = 0
+cast_shadow = 0
+
+[node name="Lech" type="Node3D" parent="mieu_lua_xanh"]
+visible = false
+
+[node name="Lua" parent="mieu_lua_xanh/Lech" instance=ExtResource("11_lua_xanh")]
+
+[node name="than" parent="mieu_lua_xanh/Lech/Lua"]
+gi_mode = 0
+cast_shadow = 0
+
+[node name="Diem" type="Marker3D" parent="mieu_lua_xanh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0.28)
+
+; Cáo phó thay tờ cúp nước, cùng chỗ cùng cỡ: viền đen, chỗ ghi tên để trống. Đêm nào treo cũng là "ngày mai".
+[node name="bang_tin_ngay_mai" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.35, 1.53, 5.9862)
+script = ExtResource("9_sai_lech")
+id = &"bang_tin_ngay_mai"
+normal_node = NodePath("../ToThongBao")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Lech" type="Node3D" parent="bang_tin_ngay_mai"]
+visible = false
+
+[node name="Vien" type="MeshInstance3D" parent="bang_tin_ngay_mai/Lech"]
+gi_mode = 2
+mesh = SubResource("mesh_vien")
+
+[node name="Giay" type="MeshInstance3D" parent="bang_tin_ngay_mai/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0005)
+cast_shadow = 0
+gi_mode = 2
+mesh = SubResource("mesh_cao_pho")
+
+[node name="TieuDe" type="Label3D" parent="bang_tin_ngay_mai/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.098, 0.0016)
+visibility_range_end = 8.0
+gi_mode = 2
+pixel_size = 0.0004
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.06, 1)
+text = "CÁO PHÓ"
+font_size = 72
+outline_size = 0
+
+[node name="Chu" type="Label3D" parent="bang_tin_ngay_mai/Lech"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.022, 0.0016)
+visibility_range_end = 8.0
+gi_mode = 2
+pixel_size = 0.0004
+shaded = true
+double_sided = false
+modulate = Color(0.05, 0.05, 0.06, 1)
+text = "Gia đình đau đớn báo tin
+người thân của chúng tôi là
+
+
+.....................................
+
+đã mất lúc 3 giờ 40 sáng
+ngày mai.
+
+Tang gia kính báo"
+font_size = 30
+outline_size = 0
+
+[node name="Diem" type="Marker3D" parent="bang_tin_ngay_mai"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.055)
+
 ; Trong phòng bảo vệ thì tiếng mưa nhỏ và đục lại (TiengMua trong main.tscn đếm các vùng này).
 [node name="TrongNha" type="Area3D" parent="." groups=["indoor"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 1.4, 7.7)
@@ -169,3 +271,5 @@ box_projection = true
 ambient_mode = 0
 
 [editable path="BanTruc/Ban"]
+[editable path="mieu_lua_xanh/Thuong/Lua"]
+[editable path="mieu_lua_xanh/Lech/Lua"]

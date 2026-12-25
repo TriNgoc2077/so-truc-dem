@@ -577,6 +577,99 @@ def anh_toa_nha():
     return aged(c, "anh/toa_nha", 0.12).png()
 
 
+# --- Màn hình tivi căn 403 ---------------------------------------------------------------
+
+def screen(value, size=256):
+    """Ảnh màn hình bóng hình: `value(x, y)` trả độ sáng 0..1, x và y chạy 0..1 từ góc trên trái."""
+    rng = random.Random("man_hinh")
+    red, green, blue = [], [], []
+    for j in range(size):
+        line = 0.86 if j % 2 else 1.0                           # dòng quét
+        tear = rng.gauss(0, 0.012)
+        for i in range(size):
+            x, y = (i + 0.5) / size, (j + 0.5) / size
+            edge = 1 - 0.55 * ramp(0.62, 1.02, math.hypot(2 * x - 1, 2 * y - 1) / 1.35)
+            v = clamp(value(x, y) + tear) * line * edge
+            red.append(0.70 * v)
+            green.append(0.92 * v)
+            blue.append(v)
+    return textures.png(size, size, 3, textures.to_bytes(red, green, blue))
+
+
+def nhieu_hat():
+    """Đài không có sóng: hạt trắng đen dày đặc, vài vệt ngang."""
+    rng = random.Random("nhieu_hat")
+    streak = [0.12 if rng.random() < 0.06 else 0.0 for _ in range(64)]
+    return screen(lambda x, y: 0.10 + 0.62 * rng.random() ** 1.8 + streak[int(y * 64)])
+
+
+def hanh_lang_4():
+    """Hành lang bắc tầng 4 nhìn từ góc trần phía tây như qua ống kính an ninh, và một người đứng đó.
+
+    Dò tia vào một cái hộp dài: tường bên trái có cửa, lan can và giếng trời tối bên phải."""
+    eye, wall, deep, high = (0.0, 2.55, 1.35), 0.0, 13.6, 3.2
+    ahead, down = (0.985, -0.17, -0.10), 0.62
+    side = (-ahead[2], 0.0, ahead[0])
+    up = (-ahead[0] * ahead[1], ahead[0] ** 2 + ahead[2] ** 2, -ahead[2] * ahead[1])
+    rng = random.Random("hanh_lang_4")
+    doors = (2.4, 6.9, 11.7)                                    # tâm cửa 402 cũ, 403 mở, 404
+    figure = (4.5, 1.12)
+
+    def light(px, pz):                                          # ống đèn còn cháy ở đầu gần
+        return 0.20 + 0.85 / (1 + 0.09 * (px - 4.2) ** 2) + 0.10 * (pz < 1)
+
+    def value(x, y):
+        a, b = (x - 0.5) * 2 * down * 1.3, (0.5 - y) * 2 * down
+        ray = [ahead[k] + a * side[k] + b * up[k] for k in range(3)]
+        grit = 0.86 + 0.28 * rng.random()
+        # người: tấm bóng đứng thẳng, quay mặt về ống kính
+        t = (figure[0] - eye[0]) / ray[0]
+        py, pz = eye[1] + t * ray[1], eye[2] + t * ray[2] - figure[1]
+        wide = 0.0
+        if 0 < py < 1.68:
+            wide = 0.095 if py > 1.44 else 0.055 if py > 1.38 else 0.23 if py > 0.72 else 0.17
+            wide *= math.sqrt(max(0.0, 1 - ((py - 1.56) / 0.125) ** 2)) if py > 1.44 else 1 - 0.35 * ramp(1.22, 1.40, py)
+            if py < 0.70 and abs(pz) < 0.018:
+                wide = 0.0
+        best = 1e9
+        shade = 0.0
+        if abs(pz) < wide:
+            best, shade = t, (0.05 + 0.05 * (py > 1.44)) * (1 + 0.8 * ramp(0.6, 1.0, abs(pz) / wide))
+        for k, at in ((2, wall), (1, 0.0), (1, high), (0, deep), (2, 2.0)):
+            if abs(ray[k]) < 1e-9:
+                continue
+            t = (at - eye[k]) / ray[k]
+            if not 0.05 < t < best:
+                continue
+            px, py, pz = (eye[n] + t * ray[n] for n in range(3))
+            glow = light(px, pz)
+            if k == 2 and at == wall:
+                tone = 0.62 if py > 1.25 else 0.44
+                for n, door in enumerate(doors):
+                    if abs(px - door) < 0.45 and py < 2.1:
+                        tone = 0.03 if n == 1 else 0.20 if abs(px - door) < 0.40 and py < 2.0 else 0.12
+                if abs(px - 3.0) < 0.6 and abs(py - 2.64) < 0.035:
+                    best, shade = t, 1.0
+                    continue
+                if abs(px - 9.9) < 0.45 and 0.75 < py < 1.2:
+                    tone = 0.75 if abs(px - 9.9) < 0.06 else 0.14
+            elif k == 2:                                        # lan can: thanh dọc, tay vịn; trên là giếng tối
+                rail = abs(py - 1.0) < 0.04 or py < 0.10 or py < 1.0 and px % 0.16 < 0.028
+                tone = 0.30 if rail else 0.0
+                if not rail:
+                    best, shade = t, 0.035
+                    continue
+            elif at == 0.0 and k == 1:
+                tone = 0.42 if (int(px / 0.4) + int(pz / 0.4)) % 2 else 0.30
+                far = math.hypot((px - figure[0] - 0.45) / 0.75, (pz - figure[1]) / 0.24)
+                tone *= 0.35 + 0.65 * min(1.0, far)             # bóng người trên nền gạch
+            else:
+                tone = 0.40 if k == 1 else 0.30
+            best, shade = t, tone * glow
+        return clamp(shade) * grit * 0.95 + 0.05 * rng.random()
+    return screen(value)
+
+
 _made = {}
 
 

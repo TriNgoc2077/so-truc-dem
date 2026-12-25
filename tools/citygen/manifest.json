@@ -3,8 +3,8 @@
   "build.py": "cedd653cd8dfadc9fb788bb36ead3ceaa0857c3617b69e04b742d2865007bc02",
   "city.py": "e3647222694cdf273f5e4e84c8855b80b265e3f0c8fa53fd6a6ce0c0e2ae4662",
   "pictures.py": "bfdddd723613bdd66c6ca0f8fab5d38e42d16d067e4e05aa8c4e9b75946707dd",
-  "../propgen/glb.py": "36b13becfac7bbfa4174bd0553c270bd371b60bfa48eef11359af4c7de32ebeb",
-  "../propgen/mesh.py": "7b9d5c2186d6ac729a41429b7bb98464534770a67a823e583e847c4c2ebfec17",
+  "../propgen/glb.py": "7c65f7ab7af7971b87342c5bcb1369fd734f2fe71bfa57d42dc878060026b3e6",
+  "../propgen/mesh.py": "95b353fe3438de66f7fffa9587bb5172d7729fcaafc1037a5e8de5ad779780fc",
   "../assetgen/textures.py": "2b5cbc8abae8d3d554dd673f8a458e443ef771f88906fb8450f64c791733bcc1"
  },
  "files": {

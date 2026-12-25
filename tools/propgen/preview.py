@@ -172,17 +172,19 @@ def render(path, width, height, turn, tilt, zoom=1.0, camera=None, fov=26, fine=
                              + 0.17 + 0.09 * n[1])
                     spark = shine * max(0, dot(n, half)) ** power
                     colour = base[:3]
+                    shining = glow
                     if picture:
                         pw, ph, texels = picture
                         u = u0[0] * a + u1[0] * b + u2[0] * c
                         v = u0[1] * a + u1[1] * b + u2[1] * c
                         texel = texels[int(v % 1 * ph) % ph][int(u % 1 * pw) % pw]
                         colour = (colour[0] * texel[0], colour[1] * texel[1], colour[2] * texel[2])
+                        shining = tuple(g * v for g, v in zip(glow, texel)) if "emissiveTexture" in material else glow
                     if colours:
                         colour = tuple(q * (c0[i] * a + c1[i] * b + c2[i] * c)
                                        for i, q in enumerate(colour))
                     image[at] = tuple(q * light + spark * (q if metal > 0.5 else 1) + g
-                                      for q, g in zip(colour, glow))
+                                      for q, g in zip(colour, shining))
     out = bytearray()
     curve = [round(255 * (i / 4096 * 12.92 if i < 13 else 1.055 * (i / 4096) ** (1 / 2.4) - 0.055))
              for i in range(4097)]

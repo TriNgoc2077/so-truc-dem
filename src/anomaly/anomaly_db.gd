@@ -77,6 +77,15 @@ func opens(area: StringName) -> int:
 	return int(_areas[area]["opens"]) if _areas.has(area) else NEVER
 
 
+## Các khu đang mở trong đêm này.
+func open_areas(night: int) -> Array[StringName]:
+	var areas: Array[StringName] = []
+	for area: StringName in _areas:
+		if opens(area) <= night:
+			areas.append(area)
+	return areas
+
+
 ## Tên các khu mở thêm đúng vào đêm này. Đêm 0 không tính: các khu đó vốn đã mở.
 func opening_on(night: int) -> Array[String]:
 	var names: Array[String] = []

@@ -2,9 +2,40 @@
 
 [ext_resource type="PackedScene" path="res://scenes/generated/tret.tscn" id="1_khung"]
 [ext_resource type="PackedScene" path="res://scenes/generated/do_tret.tscn" id="2_do"]
+[ext_resource type="Script" path="res://src/anomaly/anomaly.gd" id="sai_lech"]
+[ext_resource type="PackedScene" path="res://assets/models/bang_nut_sau.glb" id="bang_nut_sau"]
 
 [node name="Tret" type="Node3D"]
 
 [node name="Khung" parent="." instance=ExtResource("1_khung")]
 
 [node name="Do" parent="." instance=ExtResource("2_do")]
+
+; Bảng nút thang máy (Do/bang_nut) có thêm nút 6 đang sáng.
+[node name="thang_may_tang_6" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.56, 1.05, -6)
+script = ExtResource("sai_lech")
+id = &"thang_may_tang_6"
+normal_node = NodePath("../Do/bang_nut")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Lech" type="Node3D" parent="thang_may_tang_6"]
+visible = false
+
+[node name="Bang" parent="thang_may_tang_6/Lech" instance=ExtResource("bang_nut_sau")]
+
+[node name="than" parent="thang_may_tang_6/Lech/Bang"]
+gi_mode = 2
+
+[node name="nut" parent="thang_may_tang_6/Lech/Bang"]
+gi_mode = 2
+
+[node name="nut_sang" parent="thang_may_tang_6/Lech/Bang"]
+gi_mode = 0
+cast_shadow = 0
+
+[node name="Diem" type="Marker3D" parent="thang_may_tang_6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.385, 0.07)
+
+[editable path="thang_may_tang_6/Lech/Bang"]

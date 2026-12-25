@@ -26,6 +26,13 @@ var _textures := {}
 ## id ảnh -> {"card": Control, "thumb": Button, "status": Label}
 var _cards := {}
 var _selected := 0
+## Khu đang mở: trang ảnh lúc bình thường chỉ hiện ảnh của các khu này.
+var _open_areas: Array[StringName] = []
+## Mỗi mục ứng với một mục của ReferencePhotos.LIST: {"box": Control, "area": StringName}
+var _references: Array[Dictionary] = []
+var _zoomed := false
+## Chỗ đang cuộn tới trước khi phóng to một ảnh.
+var _reference_scroll := 0
 
 @onready var _tabs: Control = $Trang/Cot/DauTrang/CacTrang
 @onready var _photos_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabAnh
@@ -41,7 +48,7 @@ var _selected := 0
 @onready var _grid: GridContainer = $Trang/Cot/TrangAnh/Trai/Cuon/Luoi
 @onready var _big: TextureRect = $Trang/Cot/TrangAnh/Phai/AnhLon
 @onready var _big_status: Label = $Trang/Cot/TrangAnh/Phai/TrangThai
-@onready var _normal_page: Control = $Trang/Cot/TrangThuong
+@onready var _normal_page: ScrollContainer = $Trang/Cot/TrangThuong
 @onready var _normal_grid: GridContainer = $Trang/Cot/TrangThuong/Luoi
 @onready var _footer: Control = $Trang/Cot/ChanTrang
 @onready var _note: Label = $Trang/Cot/ChanTrang/GhiChu
@@ -67,6 +74,13 @@ func _ready() -> void:
 	_back_button.pressed.connect(_show_page.bind(Page.PHOTOS))
 	_next_button.pressed.connect(close)
 	_build_reference_page()
+	_zoom_reference(null)
+
+
+## Gọi đầu mỗi đêm. Khu mới mở thì ảnh của nó hiện thêm.
+func set_open_areas(areas: Array[StringName]) -> void:
+	_open_areas = areas
+	_zoom_reference(null)
 
 
 ## `can_submit` chỉ true khi mở tại bàn trực. `news` là dòng tin của đêm nay, có thể rỗng.
@@ -356,17 +370,35 @@ func _build_reference_page() -> void:
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(caption)
 		_normal_grid.add_child(box)
+		_references.append({"box": box, "area": entry["area"]})
 
 
-# Bấm ảnh đối chiếu để xem to cả trang, bấm lần nữa để trở lại.
+# Bấm ảnh đối chiếu để xem to cả trang, bấm lần nữa để trở lại đúng chỗ đang cuộn.
 func _toggle_reference(box: Control) -> void:
-	var zoomed := _normal_grid.columns == 1
-	_zoom_reference(null if zoomed else box)
+	if _zoomed:
+		_zoom_reference(null)
+		# Lưới dài ra ở lần xếp chỗ sau, trước đó thì cuộn không tới (xem `open`).
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if not _zoomed:
+			_normal_page.scroll_vertical = _reference_scroll
+	else:
+		_reference_scroll = _normal_page.scroll_vertical
+		_zoom_reference(box)
 
 
-## null: hiện lại cả bốn.
+## null: hiện lại mọi ảnh của các khu đang mở.
 func _zoom_reference(only: Control) -> void:
+	_zoomed = only != null
+	var shown := 0
+	for entry in _references:
+		var box: Control = entry["box"]
+		box.visible = box == only if _zoomed else entry["area"] in _open_areas
+		shown += int(box.visible)
 	# GridContainer vẫn chia chỗ cho cột trống, nên phải đổi cả số cột.
-	_normal_grid.columns = 2 if only == null else 1
-	for box: Control in _normal_grid.get_children():
-		box.visible = only == null or box == only
+	_normal_grid.columns = reference_columns(shown)
+
+
+## Bốn ảnh trở xuống thì vừa một trang hai cột; nhiều hơn thì ba cột và cuộn.
+static func reference_columns(count: int) -> int:
+	return 1 if count <= 1 else 2 if count <= 4 else 3

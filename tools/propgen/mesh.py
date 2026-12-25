@@ -51,7 +51,7 @@ class Material:
     colour: str = "ffffff"
     rough: float = 0.8
     metal: float = 0.0
-    glow: str = ""                          # màu tự sáng
+    glow: str = ""                          # màu tự sáng; có `image` thì ảnh cũng tự sáng theo màu này
     power: float = 1.0
     image: str = ""                         # tên hàm vẽ trong pictures.py
     two_sided: bool = False

@@ -106,7 +106,13 @@ func test_result_text_names() -> void:
 
 
 func test_reference_list() -> void:
+	var db := AnomalyDB.load_file()
 	var slugs: Array[String] = []
+	var by_night: Array[int] = [0, 0, 0, 0, 0, 0]
 	for entry in ReferencePhotos.LIST:
 		slugs.append(entry["slug"])
-	eq(slugs, ["hanh_lang_bac", "hanh_lang_nam", "can_203", "gieng_troi"], "slugs")
+		for night in 6:
+			by_night[night] += int(entry["area"] in db.open_areas(night))
+	eq(slugs, ["hanh_lang_bac", "hanh_lang_nam", "can_203", "gieng_troi", "mieu", "thang_may", "nha_xe",
+			"tang3_bac", "tang3_nam", "tang4_bac", "can_403"] as Array[String], "slugs")
+	eq(by_night, [6, 7, 9, 11, 11, 11] as Array[int], "photos of open areas each night")

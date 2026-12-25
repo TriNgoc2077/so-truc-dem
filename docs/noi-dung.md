@@ -49,6 +49,15 @@ Cả bốn căn nằm chồng lên nhau, cùng cửa giữa hành lang bắc.
 
 - Chốt sổ khi chưa chụp tấm nào: "Chưa có ảnh nào. Chốt sổ trống?"
 
+## Chữ trên cáo phó (đêm 2)
+
+"CÁO PHÓ. Gia đình đau đớn báo tin người thân của chúng tôi là ….. đã mất lúc 3 giờ 40 sáng ngày mai. Tang gia kính báo."
+
+## Chú thích ảnh lúc bình thường
+
+Tầng 2, hành lang bắc · Tầng 2, hành lang nam · Căn 203 · Giếng trời · Miếu ngoài sân · Tầng trệt, thang máy · Nhà xe, ô số 7 ·
+Tầng 3, hành lang bắc · Tầng 3, hành lang nam · Tầng 4, hành lang bắc · Căn 403
+
 ## Hai kết thúc
 
 - **Rời ca** (độ lấn từ 8 trở xuống): trời sáng, cổng mở. Trong sổ có thêm một dòng: "Cảm ơn đã nhìn kỹ. Bảy."

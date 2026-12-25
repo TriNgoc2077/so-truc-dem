@@ -14,7 +14,7 @@ from itertools import combinations
 from pathlib import Path
 
 from tools.levelgen import layout
-from tools.propgen import build, glb, mesh, props
+from tools.propgen import build, glb, mesh, props, yard
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMATS = {5123: "H", 5125: "I", 5126: "f"}
@@ -33,6 +33,9 @@ SIZES = {
     "do_phoi": ((3.6, 4.2), (1.4, 1.7), (1.2, 1.4)), "ao_dai": ((0.5, 0.7), (1.4, 1.7), (0.05, 0.2)),
     "ang_ten": ((1.1, 1.4), (2.7, 3.1), (1.4, 1.8)), "ghe_xep": ((0.5, 0.65), (0.8, 1.0), (0.75, 0.95)),
     "vung_nuoc": ((2.0, 2.4), (0, 0), (3.0, 3.6)),
+    "mieu": ((0.85, 1.0), (1.6, 1.8), (0.6, 0.75)), "cay_bang": ((2.9, 3.2), (4.9, 5.4), (2.7, 3.1)),
+    "lua_mieu": ((0.33, 0.36), (0.08, 0.10), (0.03, 0.04)), "lua_mieu_xanh": ((0.33, 0.36), (0.10, 0.13), (0.03, 0.05)),
+    "ghe_be": ((0.28, 0.36), (0.5, 0.6), (0.3, 0.42)), "dau_chan_uot": ((3.8, 4.2), (0, 0), (0.25, 0.4)),
     "cua_go": ((0.88, 0.9), (2.08, 2.1), (0.05, 0.11)),
     "khung_cua": ((0.88, 0.9), (2.08, 2.1), (0.2, 0.26)),
     "canh_cua": ((0.76, 0.81), (1.7, 1.8), (0.03, 0.12)),
@@ -47,7 +50,7 @@ SIZES = {
     "ghe_go": ((0.36, 0.48), (0.8, 1.0), (0.38, 0.55)),
     "ghe_phu_khan": ((0.4, 0.9), (0.8, 1.05), (0.4, 0.95)),
     "mam_com": ((0.4, 0.56), (0.08, 0.2), (0.4, 0.56)),
-    "tivi": ((0.45, 0.65), (0.4, 0.95), (0.38, 0.55)),
+    **{name: ((0.45, 0.65), (0.4, 0.95), (0.38, 0.55)) for name in ("tivi", "tivi_nhieu", "tivi_hanh_lang")},
     "quat_tran": ((1.0, 1.5), (0.3, 0.55), (1.0, 1.5)),
     "den_ong": ((1.2, 1.3), (0.05, 0.2), (0.05, 0.13)),
     "tham_chan": ((0.5, 0.75), (0.008, 0.03), (0.35, 0.5)),
@@ -67,7 +70,7 @@ SIZES = {
     "hop_thu": ((1.8, 1.9), (0.8, 0.95), (0.15, 0.3)),
     "cua_cuon": ((2.55, 2.65), (2.7, 3.0), (0.2, 0.3)),
     "cua_thang_may": ((1.3, 1.4), (2.3, 2.6), (0.08, 0.15)),
-    "bang_nut": ((0.12, 0.14), (0.45, 0.47), (0.01, 0.03)),
+    **{name: ((0.12, 0.14), (0.45, 0.47), (0.01, 0.03)) for name in ("bang_nut", "bang_nut_sau")},
     "bang_tin": ((1.25, 1.35), (0.8, 0.9), (0.02, 0.05)),
     "lich_treo": ((0.28, 0.32), (0.44, 0.48), (0.02, 0.04)),
     "bang_chia_khoa": ((0.58, 0.62), (0.43, 0.47), (0.03, 0.05)),
@@ -76,8 +79,8 @@ SIZES = {
 WALL_MOUNTED = {"cua_go", "khung_cua", "chuong_cop", "ban_tho", "di_anh_thang",
                 "di_anh_liec", "den_ong", "tuong_anh", "van_cua",
                 *FACADES, "cua_so",
-                "hop_thu", "cua_cuon", "cua_thang_may", "bang_nut", "bang_tin", "lich_treo", "bang_chia_khoa"}
-PARTS = {"quat_tran": {"canh"}, "tivi": {"man_hinh"}, "ban_tho": {"den_do"},
+                "hop_thu", "cua_cuon", "cua_thang_may", "bang_nut", "bang_nut_sau", "bang_tin", "lich_treo", "bang_chia_khoa"}
+PARTS = {"quat_tran": {"canh"}, **{name: {"man_hinh"} for name in ("tivi", "tivi_nhieu", "tivi_hanh_lang")}, "bang_nut_sau": {"nut", "nut_sang"}, "ban_tho": {"den_do"},
          "mam_com": {"bat_1", "bat_2"}, "den_ong": {"ong_sang"},
          "ghe_phu_khan": {"khan"}, "ban_truc": {"so_truc", "den_ban", "bong_den"},
          "ma_no_canh": {"ao_cuoi"}, "may_khau": {"dau_may"},
@@ -422,19 +425,23 @@ class ModelTest(unittest.TestCase):
                     self.assertAlmostEqual(y[1], 0, 4)
                 else:
                     # dây chăng trên đầu, quần áo treo trên dây: gốc vẫn ở mặt nền
-                    base = {"canh_cua": 0.008, "day_dien": 3.10, "do_phoi": 0.418, "ao_dai": 0.408}.get(name, 0)
+                    base = {"canh_cua": 0.008, "day_dien": 3.10, "do_phoi": 0.418, "ao_dai": 0.408,
+                            "lua_mieu": 1.099, "lua_mieu_xanh": 1.004}.get(name, 0)     # lửa: gốc của miếu
                     self.assertAlmostEqual(y[0], base, delta=0.003)
                 if name == "canh_cua":                          # gốc ở bản lề
                     self.assertAlmostEqual(x[0], 0, 2)
                     continue
                 if name != "quat_tran":                         # ba cánh nên không cân
                     # chuồng cọp có lá cây thò ra một bên
-                    self.assertLess(abs(x[0] + x[1]), {"chuong_cop": 0.04, "do_phoi": 0.1, "vung_nuoc": 0.5}.get(name, 0.007))
+                    self.assertLess(abs(x[0] + x[1]), {"chuong_cop": 0.04, "do_phoi": 0.1, "vung_nuoc": 0.5,
+                                                            # gốc ở giữa bồn, tán ngả ra; bước chân lẻ
+                                                            "cay_bang": 2.4, "dau_chan_uot": 0.03}.get(name, 0.007))
                 if name in WALL_MOUNTED:
                     self.assertAlmostEqual(z[0], 0, 3)
                 elif name != "quat_tran":
                     # lưng ghế và khăn phủ ngả ra sau; vải rủ qua mép bàn máy khâu; món khác cân quanh gốc
-                    back = {"ghe_go": -0.094, "ghe_phu_khan": -0.079, "tivi": 0.0145,
+                    back = {"ghe_go": -0.094, "ghe_phu_khan": -0.079, "tivi": 0.0145, "tivi_nhieu": 0.0145, "tivi_hanh_lang": 0.0145,
+                            "ghe_be": -0.033, "mieu": 0.010, "lua_mieu": 0.43, "lua_mieu_xanh": 0.43, "cay_bang": 1.882,
                             "ma_no_canh": 0.013, "may_khau": 0.0225, "xe_may": -0.091, "xe_may_phu_bat": -0.081,
                             # cần đèn vươn ra trước, thang tựa, thanh chắn đặt trước rào
                             "cot_den": 0.965, "bon_nuoc": 0.052, "rao_cong_truong": 0.932, "vung_nuoc": 0.112,
@@ -490,16 +497,34 @@ class ModelTest(unittest.TestCase):
             self.assertAlmostEqual(side, max(reach), 2)
 
     def test_screen_uv_covers_the_picture_upright(self):
-        m = model("tivi")
-        for node, _, primitive in m.surfaces():
-            if node == "man_hinh":
-                points = m.read(primitive["attributes"]["POSITION"])
-                uvs = m.read(primitive["attributes"]["TEXCOORD_0"])
-        self.assertEqual([tuple(round(v, 3) for v in side) for side in bounds(uvs)], [(0, 1)] * 2)
-        left = min(range(len(uvs)), key=lambda i: uvs[i][0] + uvs[i][1])
-        right = max(range(len(uvs)), key=lambda i: uvs[i][0] + uvs[i][1])
-        self.assertLess(points[left][0], points[right][0])
-        self.assertGreater(points[left][1], points[right][1])
+        for name in ("tivi", "tivi_nhieu", "tivi_hanh_lang"):
+            m = model(name)
+            for node, _, primitive in m.surfaces():
+                if node == "man_hinh":
+                    points = m.read(primitive["attributes"]["POSITION"])
+                    uvs = m.read(primitive["attributes"]["TEXCOORD_0"])
+                    glass = m.json["materials"][primitive["material"]]
+            self.assertEqual([tuple(round(v, 3) for v in side) for side in bounds(uvs)], [(0, 1)] * 2)
+            left = min(range(len(uvs)), key=lambda i: uvs[i][0] + uvs[i][1])
+            right = max(range(len(uvs)), key=lambda i: uvs[i][0] + uvs[i][1])
+            self.assertLess(points[left][0], points[right][0])
+            self.assertGreater(points[left][1], points[right][1])
+            # đang bật thì chính tấm ảnh tự sáng
+            self.assertEqual("emissiveTexture" in glass, name != "tivi")
+
+    def test_shrine_flames_sit_on_their_wicks(self):
+        wick = yard.WICK_Y
+        for name in ("lua_mieu", "lua_mieu_xanh"):
+            points = model(name).points()
+            for side in (-1, 1):
+                own = [p for p in points if p[0] * side > 0]
+                x, y, z = bounds(own)
+                self.assertTrue(x[0] < side * yard.CANDLE_X < x[1] and z[0] < yard.CANDLE_Z < z[1])
+                self.assertTrue(y[0] < wick < y[1], name)
+                up, down = y[1] - wick, wick - y[0]                 # lửa thường lên, lửa lạ chúc xuống
+                self.assertGreater(up / down if name == "lua_mieu" else down / up, 4)
+        candles = [p for p in model("mieu").points() if abs(p[1] - wick) < 1e-4 and p[2] > 0.2]
+        self.assertEqual({round(abs(p[0]) - yard.CANDLE_X, 2) for p in candles}, {0})
 
     def test_two_portraits_differ_only_in_the_picture(self):
         a, b = model("di_anh_thang"), model("di_anh_liec")

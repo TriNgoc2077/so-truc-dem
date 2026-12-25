@@ -159,13 +159,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.56, 1.05, -6)
 
 [node name="than" parent="bang_nut"]
 gi_mode = 2
-visibility_range_end = 16
-visibility_range_end_margin = 1.0
 
 [node name="nut" parent="bang_nut"]
 gi_mode = 2
-visibility_range_end = 16
-visibility_range_end_margin = 1.0
 
 [node name="tham_103" parent="." instance=ExtResource("r6")]
 transform = Transform3D(0.999391, 0, 0.034899, 0, 1, 0, -0.034899, 0, 0.999391, -1.7, 0, -5.72)

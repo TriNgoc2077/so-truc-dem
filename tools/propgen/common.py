@@ -1,14 +1,14 @@
-"""Vật liệu và vài phép đóng đồ dùng chung cho props.py và street.py."""
+"""Vật liệu và vài phép đóng đồ dùng chung cho các file đồ vật."""
 import math
 import random
 
+from .glb import linear
 from .mesh import Material, box
 from .pictures import clamp, ramp
 
 # --- Vật liệu ---------------------------------------------------------------------------
 
 SON_CUA = Material("son_cua", "6b4a35", 0.55, image="van_go")
-SON_CUA_SAM = Material("son_cua_sam", "543828", 0.6, image="van_go")
 GO_SAM = Material("go_sam", "70482c", 0.45, image="van_go")
 GO_MOC = Material("go_moc", "a07850", 0.65, image="van_go")
 TOI = Material("khoang_toi", "120f0d", 1.0)
@@ -44,6 +44,13 @@ def rust(seed, floor=0.0):
         old = clamp(ramp(0.22, 0.62, v) + 0.55 * ramp(floor + 0.16, floor, p[1]))
         return tuple((1 - old) * (0.88 + 0.12 * v) + old * c for c in (0.72, 0.36, 0.20))
     return tint
+
+
+def dyed(shape, colour, base="ffffff"):
+    """Nhuộm vào đỉnh, để nhiều màu chung một vật liệu màu `base`: mỗi vật liệu là một draw call."""
+    ratio = [a / b for a, b in zip(linear(colour), linear(base))]
+    shape.corners = [(p, uv, tuple(min(1.0, c * k) for c, k in zip(tint, ratio))) for p, uv, tint in shape.corners]
+    return shape
 
 
 def wood(shape, seed=0):

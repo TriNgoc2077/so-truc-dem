@@ -5,9 +5,19 @@
 [ext_resource type="Script" path="res://src/fx/flicker.gd" id="3_flicker"]
 [ext_resource type="PackedScene" path="res://assets/models/den_ong.glb" id="4_den_ong"]
 [ext_resource type="AudioStream" path="res://assets/audio/den_u_lap.wav" id="5_u"]
+[ext_resource type="Script" path="res://src/anomaly/anomaly.gd" id="sai_lech"]
+[ext_resource type="PackedScene" path="res://assets/models/xe_may_phu_bat.glb" id="xe_may_phu_bat"]
+[ext_resource type="Material" path="res://assets/materials/bong_gia.tres" id="bong_gia"]
 
 [sub_resource type="BoxShape3D" id="shape_nha_xe"]
 size = Vector3(9.8, 2.8, 12)
+
+[sub_resource type="PlaneMesh" id="mesh_bong"]
+material = ExtResource("bong_gia")
+size = Vector2(1, 1)
+
+[sub_resource type="BoxShape3D" id="shape_xe"]
+size = Vector3(0.84, 1, 2.06)
 
 [node name="NhaXe" type="Node3D"]
 
@@ -80,4 +90,45 @@ max_texture_size = 4096
 environment_mode = 0
 generate_probes_subdiv = 3
 
+; Xe phủ bạt của ô số 7 (Do/xe_so_7) đậu ngược trên trần, ngay trên ô của nó. Khối chắn không quay theo xe.
+[node name="xe_tren_tran" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]
+transform = Transform3D(0.999391, 0, 0.034899, 0, 1, 0, -0.034899, 0, 0.999391, -14, 2.8, -4.86)
+script = ExtResource("sai_lech")
+id = &"xe_tren_tran"
+normal_node = NodePath("../Do/xe_so_7")
+odd_node = NodePath("Lech")
+target = NodePath("Diem")
+
+[node name="Lech" type="Node3D" parent="xe_tren_tran"]
+visible = false
+
+[node name="Xe" parent="xe_tren_tran/Lech" instance=ExtResource("xe_may_phu_bat")]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="than" parent="xe_tren_tran/Lech/Xe"]
+gi_mode = 2
+visibility_range_end = 30.0
+visibility_range_end_margin = 1.0
+
+[node name="BongGia" type="MeshInstance3D" parent="xe_tren_tran/Lech"]
+transform = Transform3D(1.2, 0, 0, 0, -1, 0, 0, 0, -2.65, 0, -0.004, -0.04)
+visibility_range_end = 30.0
+visibility_range_end_margin = 1.0
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mesh_bong")
+
+[node name="Than" type="StaticBody3D" parent="xe_tren_tran/Lech"]
+collision_mask = 0
+
+[node name="Khoi" type="CollisionShape3D" parent="xe_tren_tran/Lech/Than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -0.05)
+shape = SubResource("shape_xe")
+disabled = true
+metadata/vat_lieu = "sat_son"
+
+[node name="Diem" type="Marker3D" parent="xe_tren_tran"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.62, 1.05)
+
 [editable path="DenChapChon/Den"]
+[editable path="xe_tren_tran/Lech/Xe"]

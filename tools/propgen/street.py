@@ -430,20 +430,27 @@ def cua_thang_may():
     return out
 
 
-def bang_nut():
+def bang_nut(count=5):
     """Bảng nút thang máy, 1 ở dưới tới 5. Phía trên nút 5 là khoảng đồng trơn cỡ một nút nữa."""
     out = Mesh()
     out.add("than", Material("dong_cu", "8d7440", 0.45, 0.75), box((-0.065, 0.065), (0, 0.46), (0, 0.012), 0.004))
     for x in (-0.050, 0.050):
         for y in (0.018, 0.442):
             out.add("than", SAT_DEN, disc(0.005, 0.0025, 8).move(x, y, 0.0118))
-    for k in range(5):
+    for k in range(count):
         y = NUT_1 + NUT_STEP * k
         out.add("nut", INOX, lathe([(0.021, 0), (0.026, 0), (0.026, 0.005), (0.021, 0.007)], 20)
                 .turn("x", 90).move(0, y, 0.0118))
-        out.add("nut", Material("mat_nut", "d9d3c2", 0.35), disc(0.0205, 0.006).move(0, y, 0.0119))
+        lit = k == 5
+        face = Material("mat_nut_sang", "ffd9a0", 0.4, glow="ffb04c", power=3.0) if lit else Material("mat_nut", "d9d3c2", 0.35)
+        out.add("nut_sang" if lit else "nut", face, disc(0.0205, 0.006).move(0, y, 0.0119))
         out.add("nut", Material("so_nut", "202022", 0.6), lettering(str(k + 1), 0.018, 0, y - 0.009, 0.0181, 0.17))
     return out
+
+
+def bang_nut_sau():
+    """Sai lệch thang_may_tang_6: cùng bảng đó, có thêm nút 6 đang sáng."""
+    return bang_nut(6)
 
 
 NUT_1, NUT_STEP = 0.075, 0.062          # tâm nút 1 tính từ chân bảng, và khoảng cách hai nút
@@ -559,4 +566,4 @@ def quat_ban():
 
 ALL = {f.__name__: f for f in (
     cong_xep_140, cong_xep_200, cong_xep_240, xe_may, xe_may_phu_bat, lop_xe, vach_xe, hop_thu, cua_cuon,
-    cua_thang_may, bang_nut, bang_tin, lich_treo, bang_chia_khoa, quat_ban)}
+    cua_thang_may, bang_nut, bang_nut_sau, bang_tin, lich_treo, bang_chia_khoa, quat_ban)}

@@ -3,8 +3,9 @@
 Bộ xem trước, ước lượng ánh sáng và các test đều đọc từ đây, nên chúng nhìn đúng
 các file cảnh mà Godot sẽ mở, không phải dữ liệu của bộ sinh.
 """
+import posixpath
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from ..check import project_check
@@ -192,4 +193,56 @@ def building():
         for path, item in scene(ROOT / "scenes" / "areas" / f"{area}.tscn").items():
             item.path = f"{area}/{path}"
             made[item.path] = item
+    return made
+
+
+# --- Sai lệch ---------------------------------------------------------------------------
+
+@dataclass
+class Anomaly:
+    """Một node gắn anomaly.gd: đường dẫn tới hai trạng thái và điểm ngắm, "" nếu không có."""
+    path: str
+    area: str
+    normal: str
+    odd: str
+    target: str
+
+
+def anomalies(items):
+    """{id: Anomaly} trong các node của building(). Trạng thái được phép nằm ở cảnh con (../Do/cua_304)."""
+    made = {}
+    for path, item in items.items():
+        script = item.props.get("@script")
+        if not script or not script.path.endswith("/anomaly.gd"):
+            continue
+
+        def spot(key):
+            text = item.props.get(key)
+            return posixpath.normpath(f"{path}/{text[len('NodePath(') + 1:-2]}") if text else ""
+        ident = item.props["id"][2:-1]
+        assert ident not in made, f"trùng id {ident}"
+        made[ident] = Anomaly(path, path.partition("/")[0], spot("normal_node"), spot("odd_node"), spot("target"))
+    return made
+
+
+def under(items, root):
+    """Node `root` và mọi node dưới nó."""
+    return {path: item for path, item in items.items() if path == root or path.startswith(root + "/")} if root else {}
+
+
+def with_odd(items, *ids):
+    """Bản sao của building() sau khi anomaly.gd bật các sai lệch này: ẩn hiện và khối va chạm."""
+    made, known = dict(items), anomalies(items)
+    for ident in ids:
+        for root, on in ((known[ident].normal, False), (known[ident].odd, True)):
+            for path, item in under(items, root).items():
+                inside = path
+                shown = on
+                while shown and inside != root:         # con tự ẩn thì vẫn ẩn
+                    shown = items[inside].props.get("visible") != "false"
+                    inside = inside.rpartition("/")[0]
+                props = item.props
+                if item.kind == "CollisionShape3D":
+                    props = props | {"disabled": "false" if on else "true"}
+                made[path] = replace(item, shown=shown, props=props)
     return made

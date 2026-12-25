@@ -30,6 +30,14 @@ func test_lookup() -> void:
 	eq(db.area_of(&"khong_co"), &"", "unknown area")
 
 
+func test_open_areas_add_up() -> void:
+	var db := AnomalyDB.load_file()
+	eq(db.open_areas(0), [&"san", &"tret", &"tang2"] as Array[StringName], "night 0")
+	eq(db.open_areas(1).has(&"nha_xe"), true, "garage on night 1")
+	eq(db.open_areas(2).has(&"tang4"), false, "floor 4 is still shut on night 2")
+	eq(db.open_areas(5).size(), 9, "everything on night 5")
+
+
 func test_areas_open_by_night() -> void:
 	var db := AnomalyDB.load_file()
 	eq(db.opens(&"san"), 0, "yard")

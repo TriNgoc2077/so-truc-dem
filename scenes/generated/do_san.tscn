@@ -9,9 +9,11 @@
 [ext_resource type="PackedScene" path="res://assets/models/dep.glb" id="r7"]
 [ext_resource type="PackedScene" path="res://assets/models/tham_chan.glb" id="r8"]
 [ext_resource type="PackedScene" path="res://assets/models/ghe_nhua.glb" id="r9"]
-[ext_resource type="PackedScene" path="res://assets/models/bang_tin.glb" id="r10"]
-[ext_resource type="PackedScene" path="res://assets/models/chau_cay.glb" id="r11"]
-[ext_resource type="Material" path="res://assets/materials/go_cua.tres" id="r12"]
+[ext_resource type="PackedScene" path="res://assets/models/mieu.glb" id="r10"]
+[ext_resource type="PackedScene" path="res://assets/models/cay_bang.glb" id="r11"]
+[ext_resource type="PackedScene" path="res://assets/models/bang_tin.glb" id="r12"]
+[ext_resource type="PackedScene" path="res://assets/models/chau_cay.glb" id="r13"]
+[ext_resource type="Material" path="res://assets/materials/go_cua.tres" id="r14"]
 
 [sub_resource type="BoxShape3D" id="khoi_khung_truc"]
 size = Vector3(0.045, 2.1, 0.23)
@@ -45,6 +47,21 @@ roughness = 0.65
 [sub_resource type="BoxShape3D" id="khoi_ghe_khach"]
 size = Vector3(0.499245, 0.45, 0.499245)
 
+[sub_resource type="BoxShape3D" id="khoi_mieu"]
+size = Vector3(0.64, 0.9, 0.56)
+
+[sub_resource type="BoxShape3D" id="khoi_mieu_2"]
+size = Vector3(0.56, 0.52, 0.14)
+
+[sub_resource type="BoxShape3D" id="khoi_mieu_3"]
+size = Vector3(0.86, 0.22, 0.65)
+
+[sub_resource type="BoxShape3D" id="khoi_cay_bang"]
+size = Vector3(0.84, 0.34, 0.84)
+
+[sub_resource type="BoxShape3D" id="khoi_cay_bang_2"]
+size = Vector3(0.42, 1.86, 0.44)
+
 [sub_resource type="BoxShape3D" id="khoi_chau_cong"]
 size = Vector3(0.34, 0.6, 0.34)
 
@@ -53,7 +70,7 @@ size = Vector3(0.454198, 0.45, 0.454198)
 
 [sub_resource type="BoxMesh" id="luoi_go_cua_box_0p52_0p75_0p5"]
 add_uv2 = true
-material = ExtResource("r12")
+material = ExtResource("r14")
 size = Vector3(0.52, 0.75, 0.5)
 
 [sub_resource type="BoxShape3D" id="khoi_tu_quat"]
@@ -61,22 +78,22 @@ size = Vector3(0.52, 0.75, 0.5)
 
 [sub_resource type="BoxMesh" id="luoi_go_cua_box_0p05_1p3_0p07"]
 add_uv2 = true
-material = ExtResource("r12")
+material = ExtResource("r14")
 size = Vector3(0.05, 1.3, 0.07)
 
 [sub_resource type="BoxMesh" id="luoi_go_cua_box_0p04_1p3_0p07"]
 add_uv2 = true
-material = ExtResource("r12")
+material = ExtResource("r14")
 size = Vector3(0.04, 1.3, 0.07)
 
 [sub_resource type="BoxMesh" id="luoi_go_cua_box_2p3_0p05_0p068"]
 add_uv2 = true
-material = ExtResource("r12")
+material = ExtResource("r14")
 size = Vector3(2.3, 0.05, 0.068)
 
 [sub_resource type="BoxMesh" id="luoi_go_cua_box_0p72_0p05_1p96"]
 add_uv2 = true
-material = ExtResource("r12")
+material = ExtResource("r14")
 size = Vector3(0.72, 0.05, 1.96)
 
 [sub_resource type="BoxShape3D" id="khoi_giuong_mat"]
@@ -114,7 +131,7 @@ size = Vector3(0.5, 0.06, 0.34)
 
 [sub_resource type="BoxMesh" id="luoi_go_cua_box_0p05_0p335_0p05"]
 add_uv2 = true
-material = ExtResource("r12")
+material = ExtResource("r14")
 size = Vector3(0.05, 0.335, 0.05)
 
 [sub_resource type="StandardMaterial3D" id="son_bien_so"]
@@ -236,14 +253,47 @@ mesh = SubResource("mat_phang")
 visibility_range_end = 24
 visibility_range_end_margin = 1.0
 
-[node name="bang_tin" parent="." instance=ExtResource("r10")]
+[node name="mieu" parent="." instance=ExtResource("r10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0, -3.3)
+
+[node name="than" parent="mieu"]
+gi_mode = 1
+
+[node name="cay_bang" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.45, 0, -3.38)
+
+[node name="Canh" parent="cay_bang" instance=ExtResource("r11")]
+
+[node name="than" parent="cay_bang/Canh"]
+gi_mode = 2
+
+[node name="bong_cay_bang" type="MeshInstance3D" parent="cay_bang"]
+transform = Transform3D(4.066615, 0, 0, 0, 1, 0, 0, 0, 3.755062, 1.124852, 0.004, 0.94081)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+
+[node name="Than" type="StaticBody3D" parent="cay_bang"]
+collision_mask = 0
+
+[node name="Khoi" type="CollisionShape3D" parent="cay_bang/Than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+shape = SubResource("khoi_cay_bang")
+metadata/vat_lieu = "xi_mang"
+
+[node name="Khoi_2" type="CollisionShape3D" parent="cay_bang/Than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 1.27, 0.02)
+shape = SubResource("khoi_cay_bang_2")
+metadata/vat_lieu = "xi_mang"
+
+[node name="bang_tin" parent="." instance=ExtResource("r12")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.35, 1.1, 6)
 
 [node name="than" parent="bang_tin"]
 gi_mode = 1
 gi_lightmap_texel_scale = 0.5
 
-[node name="chau_cong" parent="." instance=ExtResource("r11")]
+[node name="chau_cong" parent="." instance=ExtResource("r13")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.66, 0, 5.74)
 
 [node name="than" parent="chau_cong"]
@@ -426,6 +476,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.02, 0.225, 8.92)
 shape = SubResource("khoi_ghe_khach")
 metadata/vat_lieu = "go_cua"
 
+[node name="mieu" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0.45, -3.28)
+shape = SubResource("khoi_mieu")
+metadata/vat_lieu = "xi_mang"
+
+[node name="mieu_2" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 1.16, -3.47)
+shape = SubResource("khoi_mieu_2")
+metadata/vat_lieu = "xi_mang"
+
+[node name="mieu_3" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 1.55, -3.295)
+shape = SubResource("khoi_mieu_3")
+metadata/vat_lieu = "xi_mang"
+
 [node name="chau_cong" type="CollisionShape3D" parent="than"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.66, 0.3, 5.74)
 shape = SubResource("khoi_chau_cong")
@@ -454,6 +519,8 @@ metadata/vat_lieu = "go_cua"
 [editable path="dep_truc"]
 [editable path="tham_truc"]
 [editable path="ghe_khach"]
+[editable path="mieu"]
+[editable path="cay_bang/Canh"]
 [editable path="bang_tin"]
 [editable path="chau_cong"]
 [editable path="ghe_san"]
