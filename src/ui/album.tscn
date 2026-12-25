@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/album.gd" id="1_album"]
+
+[node name="TrangAlbum" type="VBoxContainer"]
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+script = ExtResource("1_album")
+
+[node name="Trong" type="Label" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Album chưa có ảnh nào. Ảnh đánh dấu \"Album\" được cất vào đây khi chốt sổ."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Than" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="Luoi" type="GridContainer" parent="Than"]
+custom_minimum_size = Vector2(744, 0)
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 3
+
+[node name="Phai" type="VBoxContainer" parent="Than"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AnhLon" type="TextureRect" parent="Than/Phai"]
+custom_minimum_size = Vector2(720, 405)
+layout_mode = 2
+size_flags_vertical = 3
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ChuThich" type="Label" parent="Than/Phai"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Chuyen" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Truoc" type="Button" parent="Chuyen"]
+layout_mode = 2
+text = "Trước"
+
+[node name="ViTri" type="Label" parent="Chuyen"]
+layout_mode = 2
+
+[node name="Sau" type="Button" parent="Chuyen"]
+layout_mode = 2
+text = "Sau"

@@ -49,6 +49,18 @@ Cả bốn căn nằm chồng lên nhau, cùng cửa giữa hành lang bắc.
 
 - Chốt sổ khi chưa chụp tấm nào: "Chưa có ảnh nào. Chốt sổ trống?"
 
+## Câu chữ khi lưu game và trong album
+
+- Lúc vào đêm và khi nhả chuột: "Thoát giữa ca thì lần sau chơi lại từ đầu ca này, ảnh đang chụp sẽ mất."
+- File lưu bị hỏng: "File lưu bị hỏng nên phải chơi lại từ đầu, file cũ vẫn được giữ với tên "luu-hong"."
+- Phải dùng bản lưu dự phòng: "File lưu mới nhất bị lỗi, đang chơi tiếp từ bản lưu trước."
+- File lưu của bản game mới hơn: "File lưu là của bản game mới hơn nên được giữ nguyên, lượt chơi này sẽ không được lưu."
+- Không ghi được file lưu: "Không ghi được file lưu, thoát game bây giờ có thể mất đêm vừa chơi."
+- Album đầy: "Album đã đủ 200 ảnh nên ảnh mới không được cất thêm."
+- Không ghi được ảnh: "Không ghi được ảnh vào album."
+- Album trống: "Album chưa có ảnh nào. Ảnh đánh dấu "Album" được cất vào đây khi chốt sổ."
+- Trên nút của ảnh không đọc được: "Ảnh hỏng"
+
 ## Chữ trên cáo phó (đêm 2)
 
 "CÁO PHÓ. Gia đình đau đớn báo tin người thân của chúng tôi là ….. đã mất lúc 3 giờ 40 sáng ngày mai. Tang gia kính báo."

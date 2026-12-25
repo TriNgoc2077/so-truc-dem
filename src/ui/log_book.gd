@@ -1,6 +1,6 @@
 class_name LogBook
 extends Control
-## Sổ trực: ảnh đã chụp, ảnh lúc bình thường, xác nhận chốt sổ và trang kết quả.
+## Sổ trực: ảnh đã chụp, ảnh lúc bình thường, album, xác nhận chốt sổ và trang kết quả.
 ## Chỉ lo giao diện; chuột, điều khiển và chuyển đêm do cảnh chính lo, kể cả
 ## phím Tab và Esc.
 
@@ -8,7 +8,7 @@ extends Control
 signal submitted
 signal closed
 
-enum Page {PHOTOS, NORMAL, NOTE}
+enum Page {PHOTOS, NORMAL, NOTE, ALBUM}
 
 const VERDICT_TEXT := {
 	PhotoRecord.Verdict.PENDING: "Chưa phân loại",
@@ -37,6 +37,8 @@ var _reference_scroll := 0
 @onready var _photos_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabAnh
 @onready var _normal_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabThuong
 @onready var _note_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabGhiChu
+@onready var _album_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabAlbum
+@onready var _album: AlbumPage = $Trang/Cot/TrangAlbum
 @onready var _clock: Label = $Trang/Cot/DauTrang/DongHo
 @onready var _note_page: Control = $Trang/Cot/TrangGhiChu
 @onready var _note_label: Label = $Trang/Cot/TrangGhiChu/NoiDung
@@ -68,6 +70,7 @@ func _ready() -> void:
 	_photos_tab.pressed.connect(_show_page.bind(Page.PHOTOS))
 	_normal_tab.pressed.connect(_show_page.bind(Page.NORMAL))
 	_note_tab.pressed.connect(_show_page.bind(Page.NOTE))
+	_album_tab.pressed.connect(_show_page.bind(Page.ALBUM))
 	_close_button.pressed.connect(close)
 	_submit_button.pressed.connect(_ask_confirm)
 	_confirm_button.pressed.connect(submitted.emit)
@@ -117,13 +120,14 @@ func close() -> void:
 	visible = false
 	_clear_cards()
 	_clear_children(_wrong_grid)
+	_album.release()
 	# Không giữ sổ của đêm đã qua (cùng ảnh của nó); `open` đưa sổ vào lại.
 	_log = null
 	closed.emit()
 
 
-## Gọi sau `open`: ảnh báo nhầm lấy từ sổ đã mở.
-func show_result(result: NightResult, db: AnomalyDB) -> void:
+## Gọi sau `open`: ảnh báo nhầm lấy từ sổ đã mở. `notice` là lời báo lỗi ghi file, nếu có.
+func show_result(result: NightResult, db: AnomalyDB, notice := "") -> void:
 	_clear_cards()
 	_clear_children(_wrong_grid)
 	_tabs.visible = false
@@ -131,10 +135,13 @@ func show_result(result: NightResult, db: AnomalyDB) -> void:
 	_photos_page.visible = false
 	_normal_page.visible = false
 	_note_page.visible = false
+	_album.release()
 	_footer.visible = false
 	_confirm_panel.visible = false
 	_result_page.visible = true
 	_result_label.text = result_text(result, db)
+	if notice != "":
+		_result_label.text += "\n\n" + notice
 	for photo in _log.photos:
 		if photo.id in result.wrong_photo_ids:
 			_wrong_grid.add_child(_picture(_texture_of(photo)))
@@ -204,11 +211,17 @@ func _show_page(page: Page) -> void:
 	_tabs.visible = true
 	_submit_button.visible = _can_submit
 	_zoom_reference(null)
+	if page == Page.ALBUM:
+		_album.show_album()
+	else:
+		_album.release()
 	_note.text = footer_text(_can_submit, _news)
 	if page == Page.NORMAL:
 		_normal_tab.grab_focus()
 	elif page == Page.NOTE:
 		_note_tab.grab_focus()
+	elif page == Page.ALBUM:
+		_album_tab.grab_focus()
 	elif _cards.has(_selected):
 		_cards[_selected]["thumb"].grab_focus()
 	else:
@@ -219,6 +232,7 @@ func _ask_confirm() -> void:
 	_photos_page.visible = false
 	_normal_page.visible = false
 	_note_page.visible = false
+	_album.release()
 	_footer.visible = false
 	_tabs.visible = false
 	_confirm_panel.visible = true

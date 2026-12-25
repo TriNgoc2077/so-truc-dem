@@ -7,6 +7,12 @@ extends Node3D
 ## (bằng Esc hoặc do cửa sổ mất tiêu điểm).
 
 const MESSAGE_SECONDS := 3.0
+## Tin lúc vào đêm dài hơn nên để lâu hơn.
+const NIGHT_MESSAGE_SECONDS := 8.0
+const RESUME_TEXT := "Bấm chuột trái để chơi tiếp"
+const QUIT_WARNING := "Thoát giữa ca thì lần sau chơi lại từ đầu ca này, ảnh đang chụp sẽ mất."
+const ALBUM_FULL_NOTICE := "Album đã đủ 200 ảnh nên ảnh mới không được cất thêm."
+const ALBUM_FAILED_NOTICE := "Không ghi được ảnh vào album."
 ## Khu có chỗ xuất phát (phòng bảo vệ): nhận ca là đã ở đó.
 const START_AREA := &"san"
 
@@ -17,6 +23,11 @@ var _result_shown := false
 var _db: AnomalyDB
 var _placed: Array[StringName] = []
 var _flow: NightFlow
+## Lượt đang chơi, cũng là thứ được ghi vào file lưu: số đêm chỉ tăng lúc chốt sổ, nên giữa đêm
+## đây vẫn là trạng thái đầu đêm.
+var _run: RunState
+## Lời báo về file lưu, nói một lần ở đầu đêm đầu tiên.
+var _load_notice := ""
 var _log: NightLog
 var _clock: ShiftClock
 var _note := ""
@@ -67,7 +78,8 @@ func _ready() -> void:
 	_db = AnomalyDB.load_file()
 	for anomaly: Anomaly in get_tree().get_nodes_in_group("anomaly"):
 		_placed.append(anomaly.id)
-	_start_new_run()
+	_resume_hint.text = RESUME_TEXT + "\n" + QUIT_WARNING
+	_load_run()
 	_start_night()
 	_sync_input()
 
@@ -130,6 +142,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # Mất tiêu điểm thì nhả chuột như bấm Esc: quay lại phải bấm chuột trái.
 func _notification(what: int) -> void:
+	# Đóng cửa sổ, kể cả Alt+F4: game tự thoát ngay sau đây nên ghi luôn tại chỗ.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_on_quit()
 	if not is_node_ready():
 		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -151,9 +166,34 @@ func _is_playing() -> bool:
 	return not (_tool_mode or _released or _book.visible)
 
 
+## Chơi tiếp lượt trong file lưu; chưa có, hỏng, hoặc đã xong thì lượt mới.
+func _load_run() -> void:
+	var loaded := SaveFile.read()
+	_load_notice = SaveFile.notice(loaded)
+	var state: RunState = loaded["state"]
+	if state == null or state.is_over():
+		_start_new_run()
+	else:
+		_continue_run(state)
+
+
 ## Lượt mới từ ca làm quen. Chưa có kết thúc nên lượt đã xong cũng về đây.
 func _start_new_run() -> void:
-	_flow = NightFlow.new(_db, _placed, RunState.new())
+	_continue_run(RunState.new())
+
+
+func _continue_run(state: RunState) -> void:
+	_run = state
+	_flow = NightFlow.new(_db, _placed, _run)
+
+
+# Công cụ (--bench, --capture-reference) không có lượt nào nên không ghi gì.
+func _save_on_quit() -> void:
+	if _tool_mode or _run == null:
+		return
+	var error := SaveFile.write(_run)
+	if error != OK:
+		push_warning("Không ghi được file lưu: %s" % error_string(error))
 
 
 func _start_night() -> void:
@@ -177,7 +217,12 @@ func _start_night() -> void:
 	_book.set_open_areas(_db.open_areas(_flow.night))
 	_news = LogBook.opening_text(_db.opening_on(_flow.night))
 	var title := "Ca làm quen" if _flow.night == 0 else "Đêm %d" % _flow.night
-	_show_message(title if _news == "" else title + "\n" + _news)
+	var lines: Array[String] = [title]
+	for line: String in [_news, _load_notice, QUIT_WARNING]:
+		if line != "":
+			lines.append(line)
+	_load_notice = ""
+	_show_message("\n".join(lines), NIGHT_MESSAGE_SECONDS)
 
 
 func _open_book(can_submit: bool) -> void:
@@ -196,7 +241,24 @@ func _on_submitted() -> void:
 	if result == null:
 		return
 	_result_shown = true
-	_book.show_result(result, _db)
+	_book.show_result(result, _db, _keep(result))
+
+
+# Ghi file lưu trước, album sau: mất điện giữa chừng thì mất ảnh chứ không mất đêm.
+# Trả về lời cần nói ở trang kết quả, "" nếu mọi thứ ổn.
+func _keep(result: NightResult) -> String:
+	var lines: Array[String] = []
+	var error := SaveFile.write(_run)
+	if error == ERR_UNAVAILABLE:
+		lines.append(SaveFile.NEWER_NOTICE)
+	elif error != OK:
+		lines.append(SaveFile.FAILED_NOTICE)
+	var album := AlbumFiles.save(_log.photos, result.night)
+	if album["full"]:
+		lines.append(ALBUM_FULL_NOTICE)
+	if album["failed"]:
+		lines.append(ALBUM_FAILED_NOTICE)
+	return "\n".join(lines)
 
 
 # Sổ đóng khi đang ở trang kết quả nghĩa là đã bấm "Đêm tiếp theo" (Tab và Esc bị
@@ -229,7 +291,7 @@ func _on_area(body: Node3D, area: StringName) -> void:
 		_clock.on_area(area)
 
 
-func _show_message(text: String) -> void:
+func _show_message(text: String, seconds := MESSAGE_SECONDS) -> void:
 	_message.text = text
 	_message.visible = true
-	_message_left = MESSAGE_SECONDS
+	_message_left = seconds

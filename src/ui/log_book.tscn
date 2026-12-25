@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/log_book.gd" id="1_so"]
+[ext_resource type="PackedScene" path="res://src/ui/album.tscn" id="2_album"]
 
 [sub_resource type="StyleBoxFlat" id="giay"]
 bg_color = Color(0.86, 0.79, 0.62, 1)
@@ -138,6 +139,10 @@ text = "Lúc bình thường"
 layout_mode = 2
 text = "Ghi chú nhận ca"
 
+[node name="TabAlbum" type="Button" parent="Trang/Cot/DauTrang/CacTrang"]
+layout_mode = 2
+text = "Album"
+
 [node name="DongHo" type="Label" parent="Trang/Cot/DauTrang"]
 layout_mode = 2
 
@@ -225,6 +230,10 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="TrangAlbum" parent="Trang/Cot" instance=ExtResource("2_album")]
+visible = false
+layout_mode = 2
 
 [node name="ChanTrang" type="HBoxContainer" parent="Trang/Cot"]
 layout_mode = 2

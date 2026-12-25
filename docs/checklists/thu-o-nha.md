@@ -82,7 +82,7 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | Esc | đang mở sổ: đóng sổ; đang chơi: nhả chuột; ở trang kết quả: không làm gì |
 | Chuột trái sau khi Esc hay Alt+Tab | giữ chuột lại |
 | Mũi tên, Enter | trong sổ: chọn nút và bấm |
-| Alt+F4 | thoát |
+| Alt+F4 | thoát (game tự lưu; giữa ca thì lần sau chơi lại từ đầu ca đó) |
 
 Ở trang kết quả sau khi chốt, Tab và Esc không làm gì: chỉ nút "Đêm tiếp theo" (bấm chuột, hoặc Enter, Space) sang đêm kế.
 
@@ -128,7 +128,12 @@ Có tiếng mưa quanh giếng trời, đèn ù khi lại gần, quạt trần t
 Game mở đầu bằng **ca làm quen** (không có gì sai). Chốt sổ xong thì sang **đêm 1** (bốn sai lệch: ba ở
 tầng 2, một ở nhà xe), **đêm 2** (hai ở sân, hai ở tầng 3), **đêm 3** (một ở tầng trệt, ba ở tầng 4), **đêm 4**
 (hai ở tầng 5, hai ở sân thượng) và **đêm 5** (hai ở hẻm, hai ở sân). Đủ hai mươi sai lệch. Chốt đêm 5 xong thì (chưa có kết thúc) quay lại ca làm quen với lượt mới.
-Chưa lưu game: thoát là chơi lại từ đầu.
+Game **tự lưu** khi chốt sổ và khi đóng cửa sổ; mở lại thì vào đầu đêm đang dở. Thoát giữa ca thì lần sau chơi lại từ đầu ca
+đó và ảnh đang chụp mất; game nói trước điều này lúc vào đêm và khi nhả chuột. Ảnh đánh dấu "Album" được cất khi chốt sổ,
+xem ở trang "Album" trong sổ (tối đa 200 tấm), lượt chơi mới không xoá.
+
+File lưu nằm ở `%APPDATA%\Godot\app_userdata\Sổ Trực Đêm\` (dán dòng này vào thanh địa chỉ của File Explorer): `luu.json`,
+`luu.json.bak` và thư mục `album`. Muốn chơi lại từ đầu thì đóng game rồi đổi tên `luu.json` và `luu.json.bak`.
 
 Trên bàn trực, giữa đèn bàn và cuốn sổ, có **tờ ghi chú nhận ca** của đêm đó; đọc lại được ở trang "Ghi chú nhận ca" trong sổ.
 **Đồng hồ** bắt đầu 22:00, chỉ nhích khi vào một khu lần đầu trong đêm (25 phút) hoặc chụp ảnh (7 phút), dừng ở 04:50.
@@ -141,8 +146,8 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 78`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 69`. Không thấy dòng này, hoặc số khác 69, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 82`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 85`. Không thấy dòng này, hoặc số khác 85, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 14`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
       (số 1 đến 5), xe phủ bạt ở ô số 7, cửa 304 cùng tấm thảm, chậu cây cạnh cửa 306, trần tầng 4, hai ghế nhỏ trong căn 403,
@@ -276,7 +281,8 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 
 ### Cổng khu
 
-Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi sang đêm mới. Để chắc chắn, **thoát game rồi mở lại, chưa bấm F5**, sau đó mới làm phần này.
+Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi sang đêm mới. Để chắc chắn, **thoát game, đổi tên `luu.json` và `luu.json.bak`** (xem mục 5) để bắt đầu
+lại từ ca làm quen, mở lại, chưa bấm F5, sau đó mới làm phần này.
 
 - [ ] **Ca làm quen:** sáu cổng đều đóng: ra hẻm (nam), nhà xe (tây), và ở chân mỗi vế thang đi lên từ tầng 2, 3, 4, 5. Nhìn xuyên
       qua song được, đẩy, chạy, đi xiên vào đều không lọt. Khi chưa bấm F5 bạn chỉ thấy ba cổng đầu.
@@ -355,9 +361,36 @@ Muốn xem riêng: mở dự án bằng Godot, bấm đúp một file `.glb` tro
       rõ lại. Đứng nghe một phút: có nhận ra chỗ lặp không, có tiếng vang kim loại không.
 - [ ] Đứng dưới ống đèn nghe ù, đi xa vài mét thì hết. Trong căn 203 nghe quạt trần. Có giống thật không?
 
+### Lưu game và album
+
+Đóng game trước khi đụng vào file trong thư mục lưu, vì lúc đóng game ghi đè `luu.json`. Trước khi thử, chép cả thư mục lưu
+sang chỗ khác nếu muốn giữ lượt đang chơi.
+
+- [ ] **Chơi tiếp:** chốt sổ hết ca làm quen, sang đêm 1, Alt+F4. Mở lại: hiện "Đêm 1" và "Đêm nay mở thêm: Nhà xe", nghe tiếng sắt kéo
+      (cổng này mở đúng đêm 1), sổ trống.
+- [ ] **Thoát ở trang kết quả:** chốt đêm 1, chưa bấm "Đêm tiếp theo" thì Alt+F4. Mở lại: vào đêm 2, không chơi lại đêm 1.
+- [ ] Lúc vào đêm có câu "Thoát giữa ca thì lần sau chơi lại từ đầu ca này, ảnh đang chụp sẽ mất."; bấm Esc cũng thấy câu đó.
+      Chữ nằm gọn trong màn hình, đọc kịp, không đè lên nút hay chữ khác.
+- [ ] **Vào thẳng đêm 5:** đóng game, mở `luu.json` bằng Notepad, thay hết bằng đúng dòng sau rồi lưu (giữ tên `luu.json`,
+      không để Notepad thêm `.txt`):
+
+      ```json
+      {"version":1,"night":5,"encroachment":0,"found":[]}
+      ```
+
+      Mở game: hiện "Đêm 5" và "Đêm nay mở thêm: Hẻm". **Chỉ cổng hẻm có tiếng sắt kéo**; cổng nhà xe và các cổng cầu thang
+      mở sẵn, không kêu. Bốn sai lệch của đêm 5 đang lạ.
+- [ ] **File hỏng:** đóng game, xoá vài chữ cuối trong `luu.json` rồi lưu. Mở game: có câu "đang chơi tiếp từ bản lưu trước",
+      thư mục có thêm file `luu-hong-....json`. Làm hỏng cả `luu.json` và `luu.json.bak`: có câu "File lưu bị hỏng...", vào ca
+      làm quen, thư mục có thêm hai file `luu-hong-`, không file nào bị mất.
+- [ ] **Album:** đánh dấu hai tấm "Album", chốt sổ. Trang "Album" trong sổ có đúng hai tấm, ảnh không lộn ngược hay sai màu;
+      bấm một tấm thì hiện lớn kèm "Đêm N, tấm M". Đi được tới nút trong trang bằng mũi tên và Enter. Thư mục `album` có
+      `demN_M.jpg`. Thoát game, mở lại: ảnh vẫn còn. Khi có trên 12 tấm, nút "Trước", "Sau" lật trang và không khựng lâu.
+
 ### Một lượt chơi trọn (đừng bấm F4)
 
 F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới. Làm phần này trước phần "Chụp ảnh".
+Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json` và `luu.json.bak`.
 
 **Ca làm quen**
 
