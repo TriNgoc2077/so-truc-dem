@@ -376,8 +376,8 @@ class DressingTest(unittest.TestCase):
             for p in [*(photo["eye"] for photo in listed), *walk(points, 0.05)]:
                 near = max(max(lo - v, v - hi) for lo, v, hi in zip(box[0], p, box[1]))
                 self.assertGreater(near, 0.05, f"{name} sát máy quay tại {p}")
-        # điểm nhìn của ba ảnh có sai lệch không bị đồ nào che
-        for eye, look in ((photo["eye"], photo["look"]) for photo in listed[:3]):
+        # điểm nhìn của mỗi ảnh không bị đồ nào che
+        for eye, look in ((photo["eye"], photo["look"]) for photo in listed):
             toward = tuple(a + 0.93 * (b - a) for a, b in zip(eye, look))
             self.assertEqual(self.blockers(eye, toward), [], eye)
 

@@ -14,7 +14,7 @@ from itertools import combinations
 from pathlib import Path
 
 from tools.levelgen import layout
-from tools.propgen import build, glb, mesh, props, yard
+from tools.propgen import build, glb, mesh, preview, props, yard
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMATS = {5123: "H", 5125: "I", 5126: "f"}
@@ -525,6 +525,35 @@ class ModelTest(unittest.TestCase):
                 self.assertGreater(up / down if name == "lua_mieu" else down / up, 4)
         candles = [p for p in model("mieu").points() if abs(p[1] - wick) < 1e-4 and p[2] > 0.2]
         self.assertEqual({round(abs(p[0]) - yard.CANDLE_X, 2) for p in candles}, {0})
+
+    def test_tv_noise_can_be_shifted_anywhere(self):
+        """tv_screen.gd dời ảnh nhiễu ngẫu nhiên: ảnh phải sáng đều và lặp liền mạch, không có góc tối."""
+        def rows(name):
+            m = model(name)
+            (primitive,) = [p for node, _, p in m.surfaces() if node == "man_hinh"]
+            glass = m.json["materials"][primitive["material"]]
+            source = m.json["textures"][glass["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]
+            width, height, image = preview.unpack(m.view(m.json["images"][source]["bufferView"]))
+            return [[sum(image[j][i]) / 3 for i in range(width)] for j in range(height)]
+        mean = lambda values: sum(values) / len(values)
+
+        def patches(image):                                     # độ sáng trung bình của 8 x 8 ô
+            size = len(image) // 8
+            return [[mean([v for row in image[b * size:(b + 1) * size] for v in row[a * size:(a + 1) * size]])
+                     for a in range(8)] for b in range(8)]
+        noise = patches(rows("tivi_nhieu"))
+        flat = [v for row in noise for v in row]
+        self.assertLess(max(flat) / min(flat), 1.35)
+        corners = mean([noise[j][i] for j in (0, 7) for i in (0, 7)])
+        self.assertAlmostEqual(corners / mean([noise[j][i] for j in (3, 4) for i in (3, 4)]), 1, delta=0.12)
+        # chỗ nối hai mép không lệch hơn hai cột, hai dòng quét kề nhau ở giữa ảnh
+        image = rows("tivi_nhieu")
+        for lines in (image, list(zip(*image))):
+            step = lambda a, b: mean([abs(p - q) for p, q in zip(lines[a], lines[b])])
+            inside = [step(k, k + 1) for k in range(1, len(lines) - 2, 2)]
+            self.assertLess(step(-1, 0), 1.25 * max(inside))
+        still = patches(rows("tivi_hanh_lang"))                 # ảnh đứng yên thì vẫn có góc tối
+        self.assertLess(still[7][0], 0.8 * still[7][3])
 
     def test_two_portraits_differ_only_in_the_picture(self):
         a, b = model("di_anh_thang"), model("di_anh_liec")

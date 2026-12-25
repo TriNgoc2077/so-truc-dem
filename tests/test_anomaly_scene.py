@@ -129,6 +129,13 @@ class AnomalySceneTest(unittest.TestCase):
             self.assertEqual(own.path, f"{own.area}/{ident}", "tên node phải là id, ngay dưới gốc cảnh khu")
             self.assertEqual(self.data[ident]["area"], own.area, ident)
 
+    def test_no_anomaly_outside_the_area_scenes(self):
+        for path in (ROOT / "scenes").rglob("*.tscn"):
+            text = path.read_text(encoding="utf-8")
+            here = re.findall(r'^id = &"(\w+)"$', text, re.M) if "src/anomaly/anomaly.gd" in text else []
+            self.assertEqual(sorted(here), sorted(i for i, own in self.found.items()
+                                                  if path == ROOT / f"scenes/areas/{own.area}.tscn"), path)
+
     def test_nodes_are_wired(self):
         # Thiếu node_paths thì Godot lặng lẽ để trống các biến kiểu Node.
         for ident, own in self.found.items():
@@ -171,8 +178,8 @@ class AnomalySceneTest(unittest.TestCase):
     def test_a_new_night_puts_everything_back(self):
         # main.gd gọi set_odd cho mọi sai lệch đầu mỗi đêm; bật rồi tắt thì y như lúc đầu
         script = (ROOT / "src/main/main.gd").read_text(encoding="utf-8").partition("func _start_night")[2].partition("\nfunc ")[0]
-        self.assertIn('for anomaly: Anomaly in get_tree().get_nodes_in_group("anomaly"):\n'
-                      "\t\tanomaly.set_odd(anomaly.id in ids)", script)
+        self.assertRegex(script, r'for \w+: Anomaly in get_tree\(\)\.get_nodes_in_group\("anomaly"\):\s+'
+                                 r"\w+\.set_odd\(\w+\.id in ids\)")
         # hai sai lệch không được giành nhau một node, nếu không cái sau bật lại cái trước vừa giấu
         roots = [root for own in self.found.values() for root in (own.normal, own.odd)]
         for a in roots:
@@ -276,9 +283,13 @@ class AnomalySceneTest(unittest.TestCase):
             self.assertEqual(glb_info.bounds(plain), glb_info.bounds(odd))
         modes = lambda root: {i.path.rpartition("/")[2]: i.props.get("gi_mode", "1") for i in flatten.under(self.items, root).values()
                               if i.kind == "glb"}
-        for ident in ("tivi_thay_ban", "di_anh_nhin", "mieu_lua_xanh", "ghe_quay_tuong"):
-            own = self.found[ident]
-            self.assertEqual(modes(own.normal), modes(own.odd), ident)
+        checked = 0
+        for ident, own in self.found.items():
+            # nút 6 đang sáng là phần chỉ bên lạ mới có
+            both = modes(own.normal).keys() & modes(own.odd).keys()
+            self.assertEqual(*({k: modes(root)[k] for k in both} for root in (own.normal, own.odd)), ident)
+            checked += bool(both)
+        self.assertGreaterEqual(checked, 6)
 
     def test_wall_behind_door_304_is_whole(self):
         door = flatten.bounds(self.items["tang3/Do/cua_304/Canh/than"])

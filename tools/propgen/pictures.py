@@ -579,8 +579,10 @@ def anh_toa_nha():
 
 # --- Màn hình tivi căn 403 ---------------------------------------------------------------
 
-def screen(value, size=256):
-    """Ảnh màn hình bóng hình: `value(x, y)` trả độ sáng 0..1, x và y chạy 0..1 từ góc trên trái."""
+def screen(value, size=256, vignette=True):
+    """Ảnh màn hình bóng hình: `value(x, y)` trả độ sáng 0..1, x và y chạy 0..1 từ góc trên trái.
+
+    `vignette`: góc ảnh tối dần. Ảnh sẽ bị dời chỗ lúc chạy thì phải tắt, không thì bốn góc tối nhảy vào giữa."""
     rng = random.Random("man_hinh")
     red, green, blue = [], [], []
     for j in range(size):
@@ -588,7 +590,7 @@ def screen(value, size=256):
         tear = rng.gauss(0, 0.012)
         for i in range(size):
             x, y = (i + 0.5) / size, (j + 0.5) / size
-            edge = 1 - 0.55 * ramp(0.62, 1.02, math.hypot(2 * x - 1, 2 * y - 1) / 1.35)
+            edge = 1 - 0.55 * ramp(0.62, 1.02, math.hypot(2 * x - 1, 2 * y - 1) / 1.35) if vignette else 1.0
             v = clamp(value(x, y) + tear) * line * edge
             red.append(0.70 * v)
             green.append(0.92 * v)
@@ -597,10 +599,11 @@ def screen(value, size=256):
 
 
 def nhieu_hat():
-    """Đài không có sóng: hạt trắng đen dày đặc, vài vệt ngang."""
+    """Đài không có sóng: hạt trắng đen dày đặc, vài vệt ngang. tv_screen.gd dời ảnh này ngẫu nhiên nên nó lặp
+    liền mạch cả hai chiều và chỗ nào cũng sáng như nhau."""
     rng = random.Random("nhieu_hat")
     streak = [0.12 if rng.random() < 0.06 else 0.0 for _ in range(64)]
-    return screen(lambda x, y: 0.10 + 0.62 * rng.random() ** 1.8 + streak[int(y * 64)])
+    return screen(lambda x, y: 0.10 + 0.62 * rng.random() ** 1.8 + streak[int(y * 64)], vignette=False)
 
 
 def hanh_lang_4():
