@@ -12,7 +12,7 @@ Giữ chuột phải    giơ điện thoại
 Chuột trái        chụp (khi đang giơ)
 Tab               mở, đóng sổ trực
 E ở bàn trực      mở sổ để chốt
-Esc               đóng sổ hoặc nhả chuột
+Esc               đóng sổ; đang chơi thì mở menu tạm dừng (chơi tiếp, tùy chọn, thoát)
 Alt+F4            thoát
 
 Giấy phép: xem LICENSE.md, thư mục LICENSES và GIAY-PHEP-GODOT.txt.

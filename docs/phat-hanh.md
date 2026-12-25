@@ -13,7 +13,7 @@
 8. [ ] Bản Linux: chạy thử trên Linux thật (`chmod +x so-truc-dem.x86_64`). Chưa thử được thì ghi rõ trên trang.
 9. [ ] Đo FPS trên GTX 1650 rồi mới điền số vào trang.
 10. [ ] Chụp ảnh trong game cho trang (đừng chụp chỗ lạ). Đừng dùng các hình phác trong `docs/xem-truoc/`.
-11. [ ] Kiểm trong zip có `LICENSE.md`, `LICENSES/`, `CREDITS.md`, `GIAY-PHEP-GODOT.txt`. Các thư viện bên thứ ba
+11. [ ] Kiểm trong zip không có `README.md` của kho mã, có `LICENSE.md`, `LICENSES/`, `CREDITS.md`, `GIAY-PHEP-GODOT.txt`. Các thư viện bên thứ ba
     trong Godot có giấy phép riêng, xem
     [hướng dẫn của Godot](https://docs.godotengine.org/en/stable/about/complying_with_licenses.html).
 12. [ ] Trên itch.io, trả lời câu hỏi khai báo về AI tạo sinh theo đúng cách bạn đã làm dự án này (bạn tự quyết).
@@ -54,12 +54,12 @@ bình thường.
 | Chuột trái khi đang giơ | Chụp |
 | Tab | Mở, đóng sổ trực |
 | E ở bàn trực | Mở sổ để chốt |
-| Esc | Đóng sổ hoặc nhả chuột |
+| Esc | Đóng sổ; đang chơi thì mở menu tạm dừng (chơi tiếp, tùy chọn, thoát) |
 | Alt+F4 | Thoát |
 
 **Cấu hình:**
 
-- Windows hoặc Linux 64 bit, card đồ họa chạy được Vulkan.
+- Windows hoặc Linux (chưa thử) 64 bit, card đồ họa chạy được Vulkan.
 - Cấu hình nhắm tới: GTX 1650, 1080p, 60 FPS (**chưa đo**).
 - Nên đeo tai nghe.
 

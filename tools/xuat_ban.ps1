@@ -66,6 +66,16 @@ $canCo = @($anh | ForEach-Object { "assets\reference\$_.jpg" })
 $canCo += @('src\main\main.lmbake', 'scenes\areas\nha_xe.lmbake', 'scenes\areas\hem.lmbake',
     'scenes\areas\tang4_dai.lmbake')
 $thieu = @($canCo | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_) -PathType Leaf) })
+# Mỗi bake còn cần ảnh .exr và cảnh đã lưu (Ctrl+S) có trỏ tới file .lmbake.
+foreach ($bake in @($canCo | Where-Object { $_ -like '*.lmbake' })) {
+    $goc = $bake -replace '\.lmbake$', ''
+    if (-not (Test-Path -Path (Join-Path $root "$goc*.exr"))) { $thieu += "$goc*.exr" }
+    $canh = Join-Path $root "$goc.tscn"
+    $ten = Split-Path -Leaf $bake
+    if (-not (Select-String -LiteralPath $canh -SimpleMatch $ten -Quiet)) {
+        $thieu += "$goc.tscn (chưa lưu cảnh sau khi bake)"
+    }
+}
 if ($thieu.Count -gt 0) {
     Write-Host "CẢNH BÁO: còn thiếu $($thieu.Count) file mà bản phát hành cần:"
     $thieu | ForEach-Object { Write-Host "  $_" }
@@ -112,6 +122,9 @@ $hong = 0
 foreach ($ban in $banXuat) {
     $file = Join-Path $root $ban.File
     $thuMuc = Split-Path -Parent $file
+    # Xóa zip cũ trước: xuất hỏng thì không còn bản lần trước để tải nhầm lên.
+    $zip = Join-Path $build "so-truc-dem-$phienBan-$($ban.Duoi).zip"
+    if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
     if (Test-Path -LiteralPath $thuMuc) { Remove-Item -LiteralPath $thuMuc -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $thuMuc | Out-Null
 
@@ -128,13 +141,11 @@ foreach ($ban in $banXuat) {
     # Đặt tên mục trong zip bằng dấu / để giải nén trên Linux vẫn ra thư mục.
     $muc = @{}
     Get-ChildItem -LiteralPath $thuMuc -File | ForEach-Object { $muc[$_.Name] = $_.FullName }
-    foreach ($ten in 'README.md', 'LICENSE.md', 'CREDITS.md') { $muc[$ten] = Join-Path $root $ten }
+    foreach ($ten in 'LICENSE.md', 'CREDITS.md') { $muc[$ten] = Join-Path $root $ten }
     Get-ChildItem -LiteralPath (Join-Path $root 'LICENSES') -File |
         ForEach-Object { $muc["LICENSES/$($_.Name)"] = $_.FullName }
     foreach ($ten in 'GIAY-PHEP-GODOT.txt', 'HUONG-DAN-CHOI.txt') { $muc[$ten] = Join-Path $PSScriptRoot $ten }
 
-    $zip = Join-Path $build "so-truc-dem-$phienBan-$($ban.Duoi).zip"
-    if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
     $nen = [IO.Compression.ZipFile]::Open($zip, 'Create')
     try {
         foreach ($ten in ($muc.Keys | Sort-Object)) {

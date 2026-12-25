@@ -89,9 +89,18 @@ class ExportTest(unittest.TestCase):
         photos = (ROOT / "src" / "night" / "reference_photos.gd").read_text(encoding="utf-8")
         for slug in re.findall(r'"slug": "(\w+)"', photos):
             self.assertIn(f"'{slug}'", text)
-        for bake in ("src\\main\\main", "scenes\\areas\\nha_xe", "scenes\\areas\\hem",
-                     "scenes\\areas\\tang4_dai"):
-            self.assertIn(f"'{bake}.lmbake'", text)
+        scenes = [p for folder in ("src", "scenes") for p in (ROOT / folder).rglob("*.tscn")
+                  if 'type="LightmapGI"' in p.read_text(encoding="utf-8")]
+        self.assertGreaterEqual(len(scenes), 4)
+        for scene in scenes:
+            bake = scene.relative_to(ROOT).with_suffix(".lmbake").as_posix().replace("/", "\\")
+            self.assertIn(f"'{bake}'", text)
+
+    def test_player_zip_has_licences_but_not_the_repo_readme(self):
+        text = (ROOT / "tools" / "xuat_ban.ps1").read_text(encoding="utf-8-sig")
+        self.assertNotIn("README", text.split("$muc = @{}")[1])
+        for name in ("LICENSE.md", "CREDITS.md", "LICENSES", "GIAY-PHEP-GODOT.txt", "HUONG-DAN-CHOI.txt"):
+            self.assertIn(name, text.split("$muc = @{}")[1])
 
     def test_icon_is_reproducible(self):
         def parts(data):
