@@ -79,7 +79,7 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | F4 | (chỉ để thử) đổi mọi sai lệch giữa bình thường và lạ; ở hai kết thúc thì không làm gì |
 | F5 | (chỉ để thử) mở mọi cổng khu cho tới khi sang đêm mới |
 | F6 | (chỉ để thử) chuyển mức lấn 0, 1, 2, 3 rồi về 0, cho tới khi sang đêm mới; ở hai kết thúc thì không làm gì |
-| F3 | hiện FPS và VRAM |
+| F3 | hiện FPS và VRAM; muốn đọc số để ghi lại thì chọn "Toàn màn hình" trong tùy chọn trước, vì cửa sổ mặc định chỉ 1600x900 |
 | Esc | đang mở sổ: đóng sổ; đang chơi: mở menu; đang ở menu: lùi một trang hoặc chơi tiếp; ở trang kết quả: không làm gì |
 | Chuột trái sau khi Alt+Tab | giữ chuột lại |
 | Mũi tên, Enter | trong sổ và menu: chọn nút và bấm |
