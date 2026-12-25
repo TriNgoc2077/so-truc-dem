@@ -137,11 +137,25 @@ class SnippetTest(unittest.TestCase):
         self.assertCaught('không có node "Lea"', scene=[('NodePath("Leaf")', 'NodePath("Lea")')])
         self.assertCaught("không phải float", scene=[("speed = 2.0", 'speed = "2"')])
         self.assertCaught("sped không có", scene=[("speed = 2.0", "sped = 2.0")])
+        self.assertCaught("zone_id không có", scene=[("speed = 2.0", "zone_id = 2.0")])
+        self.assertEqual(self.check(scene=[("speed = 2.0", "visible = false\nmetadata/a = 1")]), [])
         self.assertCaught("speed không phải @export", ("@export var speed", "var speed"))
 
     def test_names_in_strings(self):
         self.assertCaught('nhóm "thing" không có', ('call_group("things"', 'call_group("thing"'))
         self.assertCaught("nhận 1 đối số", ('"add", 1, 2)', '"add", 1)'))
+
+    def test_group_calls_to_engine_methods(self):
+        for call in ('"hide"', '"set_process", false', '"play"', '"set_visible", true'):
+            self.assertEqual(self.check(('"add", 1, 2)', call + ")")), [])
+        self.assertCaught("addd()", ('"add", 1, 2)', '"addd", 1, 2)'))
+
+    def test_misspelled_signals(self):
+        self.assertCaught("Area3D không có tín hiệu body_enterd", ("_zone.body_entered", "_zone.body_enterd"))
+        self.assertCaught("không có tín hiệu donne", ("\t\tdone.emit()", "\t\tdonne.emit()"))
+        self.assertCaught("không có tín hiệu tree_exitd", ("done.connect(_stop)", "tree_exitd.connect(_stop)"))
+        for good in ("_zone.tree_exiting", "_zone.body_shape_entered", "tree_exiting", "get_tree().process_frame"):
+            self.assertEqual(self.check(("done.connect(_stop)", f"{good}.connect(_stop.unbind(4))")), [])
 
     def test_virtuals(self):
         self.assertCaught("_process phải có 1", ("_process(delta: float)", "_process()"), ("speed += delta", "pass"))
@@ -162,6 +176,11 @@ class SnippetTest(unittest.TestCase):
         for value in ('_table["a"] == 1 and true', 'not _table["a"]', '_table.size() == 1', "_names.size() + 1",
                       '_table.get("a") == null', '_table["a"] != null'):
             self.assertEqual(self.check(('first: Variant = _table["a"]', f"first := {value}")), [])
+
+    def test_inference_from_an_untyped_function(self):
+        untyped = ("c := 0) -> int:", "c := 0):")
+        self.assertCaught("Variant", untyped)
+        self.assertEqual(self.check(untyped, ("total := add", "total: int = add")), [])
 
     def test_types(self):
         self.assertCaught("đưa String vào chỗ cần int", ("add(1, 2)", 'add(1, "2")'))
@@ -222,7 +241,8 @@ class RealProjectTest(unittest.TestCase):
                 shutil.copy(ROOT / name, root / name)
             for name, old, new, part in plants:
                 text = (root / name).read_text(encoding="utf-8")
-                self.assertIn(old, text, name)
+                self.assertTrue(old in text, f"mẫu cấy lỗi đã cũ: {name} không còn {old!r}; "
+                                             "đổi chuỗi trong test_planted_mistakes")
                 (root / name).write_text(text.replace(old, new, 1), encoding="utf-8")
             errors = gd_check.check(root)
         for name, _, _, part in plants:

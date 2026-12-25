@@ -7,7 +7,12 @@ bộ đọc của project_check. Nguyên tắc: không chắc thì bỏ qua, kh�
 Soát: đường dẫn node và kiểu của nó (kể cả trong .glb và ^"../..."), số đối số khi gọi hàm của dự án,
 tín hiệu, @export đặt trong .tscn, nhóm, bus, hàm ảo, tên `_abc` chưa khai báo, tên trùng với lớp gốc,
 `:=` từ một giá trị Variant.
-Không soát: lớp lồng trong lớp, phương thức của lớp có sẵn, phép tính trên Variant.
+Không soát:
+- lớp lồng trong lớp; %Tên; đường dẫn ghép lúc chạy; unbind và hàm nhận tín hiệu nằm trong biến
+- phương thức, thuộc tính, hằng và số đối số của lớp có sẵn (Vector3.UPP); `:=` từ phương thức có sẵn ngoài bảng
+- tên không có "_" ở đầu mà chưa khai báo (trừ khi gần giống một hàm hay tín hiệu của script); tên kiểu viết sai
+- kiểu của giá trị gán lúc khai báo (`var a: float = "x"`), của tham số chỉ có mặc định (`path := PATH`), của tham số hàm ảo
+- thuộc tính lạ hay tín hiệu sai tên ở lớp có sẵn không có trong SCENE_PROPERTIES, CLASS_SIGNALS; tên lớp vật lý
 """
 import json
 import re
@@ -97,6 +102,69 @@ SIGNALS = {"pressed": 0, "button_down": 0, "button_up": 0, "toggled": 1, "body_e
            "area_entered": 1, "area_exited": 1, "focus_entered": 0, "focus_exited": 0, "mouse_entered": 0,
            "mouse_exited": 0, "timeout": 0, "ready": 0, "tree_entered": 0, "tree_exiting": 0, "tree_exited": 0,
            "visibility_changed": 0, "resized": 0, "value_changed": 1, "gui_input": 1}
+# Mọi tín hiệu tự khai báo của từng lớp. Chỉ kết luận khi cả dãy lớp cha đều có ở đây.
+CLASS_SIGNALS = {
+    "Object": "script_changed property_list_changed",
+    "RefCounted": "", "Tween": "finished loop_finished step_finished",
+    "Node": """ready renamed tree_entered tree_exiting tree_exited child_entered_tree child_exiting_tree
+        child_order_changed replacing_by editor_description_changed editor_state_changed""",
+    "Timer": "timeout", "AudioStreamPlayer": "finished", "CanvasLayer": "visibility_changed",
+    "Node3D": "visibility_changed", "AudioStreamPlayer3D": "finished", "Marker3D": "", "CollisionShape3D": "",
+    "CollisionObject3D": "input_event mouse_entered mouse_exited",
+    "PhysicsBody3D": "", "StaticBody3D": "", "CharacterBody3D": "",
+    "Area3D": """body_entered body_exited body_shape_entered body_shape_exited area_entered area_exited
+        area_shape_entered area_shape_exited""",
+    "VisualInstance3D": "", "GeometryInstance3D": "", "MeshInstance3D": "", "Light3D": "", "SpotLight3D": "",
+    "OmniLight3D": "", "GPUParticles3D": "finished",
+    "CanvasItem": "draw hidden visibility_changed item_rect_changed",
+    "Control": """resized gui_input mouse_entered mouse_exited focus_entered focus_exited size_flags_changed
+        minimum_size_changed theme_changed""",
+    "Container": "pre_sort_children sort_children", "BoxContainer": "", "VBoxContainer": "", "HBoxContainer": "",
+    "GridContainer": "", "ScrollContainer": "scroll_started scroll_ended",
+    "BaseButton": "pressed button_up button_down toggled", "Button": "", "CheckBox": "", "CheckButton": "",
+    "OptionButton": "item_selected item_focused", "Label": "", "TextureRect": "", "ColorRect": "",
+    "Range": "value_changed changed", "Slider": "drag_started drag_ended", "HSlider": "",
+}
+CLASS_SIGNALS = {kind: set(names.split()) for kind, names in CLASS_SIGNALS.items()}
+# Mọi thuộc tính (không có "/") mà một cảnh có thể ghi, cho những lớp mà node gắn script hay dùng. Cũng cần đủ dãy cha.
+SCENE_PROPERTIES = {
+    "Object": "script",
+    "Node": """process_mode process_priority process_physics_priority process_thread_group process_thread_group_order
+        process_thread_messages physics_interpolation_mode auto_translate_mode editor_description
+        unique_name_in_owner""",
+    "CanvasLayer": """layer visible offset rotation scale transform custom_viewport follow_viewport_enabled
+        follow_viewport_scale""",
+    "Node3D": """transform position rotation rotation_edit_mode rotation_order rotation_degrees quaternion basis scale top_level
+        visible visibility_parent""",
+    "AudioStreamPlayer3D": """stream attenuation_model volume_db volume_linear unit_size max_db pitch_scale playing autoplay
+        stream_paused max_distance max_polyphony panning_strength bus area_mask playback_type emission_angle_enabled
+        emission_angle_degrees emission_angle_filter_attenuation_db attenuation_filter_cutoff_hz
+        attenuation_filter_db doppler_tracking""",
+    "CollisionObject3D": """disable_mode collision_layer collision_mask collision_priority input_ray_pickable
+        input_capture_on_drag""",
+    "PhysicsBody3D": """axis_lock_linear_x axis_lock_linear_y axis_lock_linear_z axis_lock_angular_x
+        axis_lock_angular_y axis_lock_angular_z""",
+    "CharacterBody3D": """motion_mode up_direction slide_on_ceiling velocity max_slides wall_min_slide_angle
+        floor_stop_on_slope floor_constant_speed floor_block_on_wall floor_max_angle floor_snap_length
+        platform_on_leave platform_floor_layers platform_wall_layers safe_margin""",
+    "CanvasItem": """visible modulate self_modulate show_behind_parent top_level clip_children light_mask
+        visibility_layer z_index z_as_relative y_sort_enabled texture_filter texture_repeat material
+        use_parent_material""",
+    "Control": """clip_contents custom_minimum_size custom_maximum_size layout_direction layout_mode anchors_preset anchor_left anchor_top
+        anchor_right anchor_bottom offset_left offset_top offset_right offset_bottom grow_horizontal
+        grow_vertical size position global_position rotation rotation_degrees scale pivot_offset pivot_offset_ratio
+        size_flags_horizontal size_flags_vertical size_flags_stretch_ratio localize_numeral_system auto_translate
+        tooltip_text tooltip_auto_translate_mode focus_neighbor_left focus_neighbor_top focus_neighbor_right
+        focus_neighbor_bottom focus_next focus_previous focus_mode focus_behavior_recursive mouse_filter
+        mouse_behavior_recursive mouse_force_pass_scroll_events mouse_default_cursor_shape
+        shortcut_context theme theme_type_variation accessibility_name accessibility_description accessibility_live
+        accessibility_controls_nodes accessibility_described_by_nodes accessibility_labeled_by_nodes
+        accessibility_flow_to_nodes offset_transform_enabled offset_transform_position offset_transform_position_ratio
+        offset_transform_scale offset_transform_rotation offset_transform_pivot offset_transform_pivot_ratio
+        offset_transform_visual_only""",
+    "Container": "", "BoxContainer": "alignment vertical", "VBoxContainer": "", "HBoxContainer": "",
+}
+SCENE_PROPERTIES = {kind: set(names.split()) for kind, names in SCENE_PROPERTIES.items()}
 # Hàm và phương thức có sẵn trả về Variant: `var x :=` từ đó là lỗi.
 VARIANT_CALLS = set("""max min clamp abs sign lerp snapped wrap floor ceil round str_to_var bytes_to_var""".split())
 VARIANT_METHODS = {"Array": set("back front pop_back pop_front pop_at pick_random reduce max min get".split()),
@@ -310,6 +378,16 @@ def ancestors(kind):
     return found
 
 
+def whole(table, kind):
+    """Gộp bảng của `kind` và mọi lớp cha; None nếu thiếu một lớp, khi đó không kết luận được gì."""
+    found = set()
+    for each in ancestors(kind) or [None]:
+        if each not in table:
+            return None
+        found |= table[each]
+    return found
+
+
 def glb_nodes(path):
     """Các node của một .glb (đường dẫn -> kiểu); None nếu bộ nhập có thể đổi tên hay thêm node."""
     data = path.read_bytes()
@@ -500,8 +578,15 @@ class Linked(Project):
                 elif prop in exports:
                     self.seen["@export trong cảnh"] += 1
                     self.check_value(name, scene, at, prop, exports[prop], value, listed, strings)
-                elif prop not in self.native(script) and get_close_matches(prop, exports, 1, 0.8):
+                elif self.unknown_property(script, node, prop, exports):
                     self.error(name, f"{where}: {prop} không có trong {script.name}")
+
+    def unknown_property(self, script, node, prop, exports):
+        kind = node.kind if node.kind in PARENT else self.lineage(script)[1]
+        known = whole(SCENE_PROPERTIES, kind)
+        if known is not None:
+            return prop not in known
+        return prop not in self.native(script) and bool(get_close_matches(prop, exports, 1, 0.8))
 
     def check_value(self, name, scene, at, prop, kind, value, listed, strings):
         where = f'node "{at}": {prop} = {value}'
@@ -745,6 +830,9 @@ class Linked(Project):
             kind, i = name, closing(tokens, i) + 1
         elif name == "JSON":
             kind = "@JSON"
+        elif check and tokens[i] == "." and tokens[i + 1] in ("emit", "connect") \
+                and self.bad_signal(script, self.lineage(script)[1], name):
+            self.report(script, line, f"không có tín hiệu {name}")
         elif check and re.match(r"_\w", name) and name not in VIRTUALS \
                 and not (tokens[i] == "=" and self.in_dict(tokens, i - 1)):
             self.report(script, line, f"{name} chưa được khai báo")
@@ -767,6 +855,12 @@ class Linked(Project):
                 if tokens[i] == "(" and check:
                     self.named_call(script, name, i, line, check)
                 target = self.script_of((kind or "").removeprefix("@"))
+                if check and tokens[i] == "." and tokens[i + 1] in ("emit", "connect") and not (
+                        target and self.has(target, name)):
+                    signals = whole(CLASS_SIGNALS, self.lineage(target)[1] if target else kind)
+                    if signals is not None and name not in signals:
+                        self.report(script, line, f"{kind} không có tín hiệu {name}")
+                        break
                 if name in ("emit", "connect") and kind and kind.startswith("Signal/"):
                     kind, i = self.signal_call(script, scope, kind, name, i, line, check)
                 elif name == "connect" and tokens[i] == "(" and tokens[i - 3] in SIGNALS and not target:
@@ -786,6 +880,13 @@ class Linked(Project):
             else:
                 break
         return kind, i
+
+    def bad_signal(self, script, base, name):
+        """Tên trần trước `.emit`, `.connect`: báo khi gần giống một tín hiệu thật mà không phải nó."""
+        own = {n for each in self.lineage(script)[0] for n in each.signals}
+        native = whole(CLASS_SIGNALS, base)
+        return (name not in (native or ()) and name not in self.native(script)
+                and bool(get_close_matches(name, own | (native or set()), 1, 0.8)))
 
     @staticmethod
     def in_dict(tokens, i):
@@ -813,8 +914,8 @@ class Linked(Project):
             self.arity(script, func, name, i, line, check, scope)
             if check and meta and not func.static:
                 self.report(script, line, f"{name}() không phải static, phải gọi trên một đối tượng")
-            returns = func.returns
-            if returns and target.enums and returns in target.enums:
+            returns = func.returns or "Variant"     # không ghi "->" thì không suy ra kiểu được
+            if target.enums and returns in target.enums:
                 returns = None
             return returns, closing(tokens, i) + 1
         count = self.find(target, "signals", name)
@@ -929,8 +1030,13 @@ class Linked(Project):
             self.seen["nhóm"] += 1
             if texts[0] not in self.groups:
                 self.report(script, line, f'nhóm "{texts[0]}" không có ở cảnh hay script nào')
-            if name == "call_group" and len(texts) > 1 and texts[1] not in (None, *OBJECT, *MEMBERS["Node"]):
+            if name == "call_group" and len(texts) > 1 and texts[1] and not any(
+                    texts[1] in known for known in MEMBERS.values()):
                 funcs = [s.funcs[texts[1]] for s in self.scripts.values() if texts[1] in s.funcs]
+                # Bảng phương thức có sẵn không đủ: tên lạ thì chỉ báo khi gần giống một hàm của dự án.
+                if not funcs and not get_close_matches(
+                        texts[1], {f for s in self.scripts.values() for f in s.funcs}, 1, 0.8):
+                    return
                 if not any(f.takes(len(args) - 2) for f in funcs):
                     self.report(script, line, f'call_group: không script nào có {texts[1]}() '
                                               f'nhận {len(args) - 2} đối số')
