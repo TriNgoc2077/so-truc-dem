@@ -108,8 +108,8 @@ if ($Choi) {
         exit 2
     }
     if (-not (Test-Path -LiteralPath $log)) { [IO.File]::WriteAllText($log, '', $utf8) }
-    Write-Host 'Mở game. Alt+F4 để thoát, Esc để nhả chuột.'
-    $ketQua = @(Chay-Buoc 'Đi dạo' '--path .' '' 0)
+    Write-Host 'Mở game. Alt+F4 để thoát, Esc để mở menu.'
+    $ketQua = @(Chay-Buoc 'Đi dạo' '--path . -- --choi' '' 0)
 } else {
     [IO.File]::WriteAllText($log, "Kiểm tra lúc $(Get-Date -Format 'yyyy-MM-dd HH:mm')`r`nGodot: $Godot`r`n", $utf8)
     # Bước nào hỏng thì các bước sau vẫn chạy.
