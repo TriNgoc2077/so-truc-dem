@@ -1,8 +1,11 @@
 import configparser
 import re
 import unittest
+import zlib
 from fnmatch import fnmatchcase
 from pathlib import Path
+
+from tools.assetgen import icon
 
 ROOT = Path(__file__).resolve().parents[1]
 PRESETS = ROOT / "export_presets.cfg"
@@ -89,6 +92,25 @@ class ExportTest(unittest.TestCase):
         for bake in ("src\\main\\main", "scenes\\areas\\nha_xe", "scenes\\areas\\hem",
                      "scenes\\areas\\tang4_dai"):
             self.assertIn(f"'{bake}.lmbake'", text)
+
+    def test_icon_is_reproducible(self):
+        def parts(data):
+            # So ảnh đã giải nén: zlib mỗi máy có thể nén ra byte khác nhau.
+            at, head, packed = 8, b"", b""
+            while at < len(data):
+                size = int.from_bytes(data[at:at + 4], "big")
+                name, body = data[at + 4:at + 8], data[at + 8:at + 8 + size]
+                head += body if name == b"IHDR" else b""
+                packed += body if name == b"IDAT" else b""
+                at += 12 + size
+            return head, zlib.decompress(packed)
+        for path, data in icon.generate().items():
+            self.assertEqual(parts(data), parts((ROOT / path).read_bytes()))
+        # Godot ghi lại file .import khi nhập, nên chỉ soát các dòng script viết ra còn đó.
+        lines = (ROOT / f"{icon.PATH}.import").read_text(encoding="utf-8").splitlines()
+        self.assertLessEqual(set(icon.icon_import(icon.PATH).splitlines()), set(lines))
+        self.assertIn(f'config/icon="res://{icon.PATH}"',
+                      (ROOT / "project.godot").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
