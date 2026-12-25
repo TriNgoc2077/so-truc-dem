@@ -1,0 +1,95 @@
+import configparser
+import re
+import unittest
+from fnmatch import fnmatchcase
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PRESETS = ROOT / "export_presets.cfg"
+
+
+def presets():
+    """{tên bản xuất: (phần chung, phần options)}. Giá trị chuỗi bỏ ngoặc kép."""
+    parser = configparser.ConfigParser(interpolation=None)
+    parser.optionxform = str
+    parser.read_string(PRESETS.read_text(encoding="utf-8"))
+
+    def values(section):
+        return {key: value.strip('"') for key, value in parser[section].items()}
+    return {values(s)["name"]: (values(s), values(f"{s}.options"))
+            for s in parser.sections() if not s.endswith(".options")}
+
+
+def excluded(path, preset):
+    return any(fnmatchcase(path, pattern.strip()) for pattern in preset["exclude_filter"].split(","))
+
+
+def runtime_texts():
+    """Các file game đọc lúc chạy, đã bỏ chú thích."""
+    files = [ROOT / "project.godot", ROOT / "default_bus_layout.tres"]
+    for folder in ("src", "scenes", "assets", "data"):
+        files += [p for p in (ROOT / folder).rglob("*")
+                  if p.suffix in (".gd", ".tscn", ".tres", ".gdshader", ".json")]
+    for path in files:
+        mark = "#" if path.suffix == ".gd" else "//" if path.suffix == ".gdshader" else ";"
+        lines = path.read_text(encoding="utf-8").splitlines()
+        yield path, "\n".join(line for line in lines if not line.lstrip().startswith(mark))
+
+
+class ExportTest(unittest.TestCase):
+    def test_presets(self):
+        found = presets()
+        self.assertEqual(sorted(found), ["Linux", "Windows"])
+        self.assertEqual(found["Windows"][0]["platform"], "Windows Desktop")
+        self.assertEqual(found["Linux"][0]["platform"], "Linux")
+        for preset, options in found.values():
+            self.assertEqual(preset["export_filter"], "all_resources")
+            self.assertEqual(preset["include_filter"], "data/*.json")
+            self.assertEqual(preset["encrypt_pck"], "false")
+            self.assertEqual(options["binary_format/architecture"], "x86_64")
+            self.assertEqual(options["binary_format/embed_pck"], "false")
+
+    def test_runtime_files_do_not_use_excluded_paths(self):
+        texts = list(runtime_texts())
+        for preset, _ in presets().values():
+            for path, text in texts:
+                for target in re.findall(r'res://([^"\'\s)]*)', text):
+                    self.assertFalse(excluded(target, preset), f"{path.name} dùng res://{target}")
+
+    def test_classes_from_tests_are_not_used_by_the_game(self):
+        names = set()
+        for path in (ROOT / "tests").glob("*.gd"):
+            names |= set(re.findall(r"^class_name\s+(\w+)", path.read_text(encoding="utf-8"), re.M))
+        for path, text in runtime_texts():
+            for name in names:
+                self.assertIsNone(re.search(rf"\b{name}\b", text), f"{path.name} dùng {name}")
+
+    def test_photos_and_baked_light_are_kept(self):
+        for preset, _ in presets().values():
+            for path in ("assets/reference/hem.jpg", "src/main/main.lmbake", "src/main/main0.exr",
+                         "scenes/areas/hem.lmbake", "data/anomalies.json", "src/debug/bench.gd"):
+                self.assertFalse(excluded(path, preset), path)
+            for path in ("tests/run_tests.gd", "tools/assetgen/manifest.json", "docs/noi-dung.md"):
+                self.assertTrue(excluded(path, preset), path)
+
+    def test_script_names_both_presets(self):
+        data = (ROOT / "tools" / "xuat_ban.ps1").read_bytes()
+        self.assertTrue(data.startswith(b"\xef\xbb\xbf"), "PowerShell 5.1 cần BOM")
+        text = data.decode("utf-8-sig")
+        for name, (preset, _) in presets().items():
+            self.assertIn(f"'{name}'", text)
+            self.assertIn(preset["export_path"].replace("/", "\\"), text)
+        self.assertNotRegex(text, r"(?i)butler|https?://api|Invoke-WebRequest|Invoke-RestMethod")
+
+    def test_script_lists_what_must_exist_before_export(self):
+        text = (ROOT / "tools" / "xuat_ban.ps1").read_text(encoding="utf-8-sig")
+        photos = (ROOT / "src" / "night" / "reference_photos.gd").read_text(encoding="utf-8")
+        for slug in re.findall(r'"slug": "(\w+)"', photos):
+            self.assertIn(f"'{slug}'", text)
+        for bake in ("src\\main\\main", "scenes\\areas\\nha_xe", "scenes\\areas\\hem",
+                     "scenes\\areas\\tang4_dai"):
+            self.assertIn(f"'{bake}.lmbake'", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
