@@ -456,7 +456,7 @@ sang chỗ khác nếu muốn giữ lượt đang chơi.
       bấm một tấm thì hiện lớn kèm "Đêm N, tấm M". Đi được tới nút trong trang bằng mũi tên và Enter. Thư mục `album` có
       `demN_M.jpg` (ảnh góc ngắm có thêm tên góc ở đuôi). Thoát game, mở lại: ảnh vẫn còn. Khi có trên 12 tấm, nút "Trước", "Sau" lật trang và không khựng lâu.
       Ở trang đầu nút "Trước" mờ đi, ở trang cuối nút "Sau" mờ đi: vẫn đọc được chữ, vẫn cùng màu giấy.
-- [ ] **Không ghi được file lưu:** đang chơi một đêm (đừng chọn đêm 5), bấm Alt+Tab ra tạo một **thư mục** tên `luu.json.tmp` trong thư mục lưu, rồi chốt sổ.
+- [ ] **Không ghi được file lưu:** đang chơi một đêm (đừng chọn đêm 4 hay đêm 5), bấm Alt+Tab ra tạo một **thư mục** tên `luu.json.tmp` trong thư mục lưu, rồi chốt sổ.
       Trang kết quả có câu "Không ghi được file lưu...". Sang đêm kế, câu đó hiện ở tin đầu đêm, khi Alt+Tab rồi quay lại và trong menu Esc, thay cho câu
       "Thoát giữa ca...". Xóa thư mục đó, chốt sổ lần nữa: từ đêm sau lại là câu "Thoát giữa ca...".
 

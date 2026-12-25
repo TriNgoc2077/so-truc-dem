@@ -52,13 +52,34 @@ class MenuWiringTest(unittest.TestCase):
         self.assertIn("_save_error = SaveFile.write_notice(SaveFile.write(_run))", body("_save_run"))
         self.assertIn('_save_error = ""', body("_start_new_run"))       # câu đó nói về lượt cũ
         self.assertIn("_save_problem() if _ending.running else _quit_warning()", body("_input"))
-        self.assertIn("_save_problem()", body("_start_ending"))
+        ending = body("_start_ending")
+        self.assertIn("var problem := _save_problem()\n", ending)
+        self.assertIn('_resume_hint.text = RESUME_TEXT if problem == "" else RESUME_TEXT + "\\n" + problem\n', ending)
 
     def test_messages_wait_behind_the_menu_and_the_book(self):
         main = read("src/main/main.gd")
         self.assertIn("if _message_left > 0.0 and not (_menu.visible or _book.visible):", main)
         end = main.partition("func _show_end_screen(")[2].partition("\nfunc ")[0]
         self.assertIn("_message_left = 0.0", end)
+
+    def test_opening_the_book_drops_only_the_reminder_it_answers(self):
+        book = read("src/main/main.gd").partition("func _open_book(")[2].partition("\nfunc ")[0]
+        self.assertIn("if _message.text == BOOK_FULL or (can_submit and _message.text == EndingProgress.HINT_NOTE):\n"
+                      "\t\t_message.visible = false\n\t\t_message_left = 0.0\n", book)
+
+    def test_debug_photo_is_written_after_the_flash_is_drawn(self):
+        save = read("src/debug/debug_odd.gd").partition("func _save(")[2]
+        self.assertLess(save.index("await RenderingServer.frame_post_draw"), save.index("save_png("))
+
+    def test_options_open_from_the_end_screen(self):
+        main = read("src/main/main.gd")
+        self.assertIn("_end_screen.settings.connect(_on_end_settings)", main)
+        self.assertIn("_menu.settings_closed.connect(_end_screen.return_from_settings)", main)
+
+    def test_rain_muffle_still_finds_its_filter_first(self):
+        layout = read("default_bus_layout.tres")
+        self.assertIn('bus/1/effect/0/effect = SubResource("loc_mua")', layout)
+        self.assertIn('bus/1/effect/1/effect = SubResource("to_mua")', layout)
 
 
 class HelpTest(unittest.TestCase):
@@ -82,6 +103,9 @@ class HelpTest(unittest.TestCase):
         night = main.partition("func _start_night()")[2].partition("\nfunc ")[0]
         self.assertIn("_help_left = HELP_SECONDS if _flow.night == 0 else 0.0", night)
         self.assertIn("_help.text = GameMenu.HELP", main)
+        self.assertIn("\t_help.visible = playing and _help_left > 0.0\n"
+                      "\tif _help.visible:\n\t\t_help_left -= delta\n", main)
+        self.assertIn("_help.visible = run == null or not run.is_over()\n", self.menu)
         self.assertIn("_help.text = HELP", self.menu)
         # con trực tiếp của GiaoDien, cả lớp đó ẩn lúc chụp
         self.assertIn('[node name="HuongDan" type="Label" parent="GiaoDien"]', read("src/main/main.tscn"))
@@ -115,16 +139,6 @@ class DisabledButtonTest(unittest.TestCase):
             with self.subTest(scene):
                 self.assertIn("\nButton/styles/disabled = SubResource(", read(scene))
                 self.assertIn("\nButton/colors/font_disabled_color = Color(", read(scene))
-
-    def test_options_open_from_the_end_screen(self):
-        main = read("src/main/main.gd")
-        self.assertIn("_end_screen.settings.connect(_on_end_settings)", main)
-        self.assertIn("_menu.settings_closed.connect(_end_screen.return_from_settings)", main)
-
-    def test_rain_muffle_still_finds_its_filter_first(self):
-        layout = read("default_bus_layout.tres")
-        self.assertIn('bus/1/effect/0/effect = SubResource("loc_mua")', layout)
-        self.assertIn('bus/1/effect/1/effect = SubResource("to_mua")', layout)
 
 
 if __name__ == "__main__":
