@@ -218,7 +218,7 @@ func _enter_phase() -> void:
 		&"ket_thuc":
 			_start_ending()
 		_:
-			_show_end_screen()
+			_show_end_screen(_load_notice)
 
 
 # Công cụ (--bench, --capture-reference) không có lượt nào nên không ghi gì.
@@ -297,14 +297,14 @@ func _can_sit() -> bool:
 # Ghi ngay lúc màn hình cuối hiện ra: từ đây thoát kiểu nào thì lần sau cũng không phải xem lại.
 func _on_ending_finished() -> void:
 	_run.ended = true
-	_save_on_quit()
-	_show_end_screen()
+	_show_end_screen(_save_run())
 
 
-func _show_end_screen() -> void:
+## `notice` là lời báo về file lưu, "" nếu không có gì.
+func _show_end_screen(notice: String) -> void:
 	_message.visible = false
 	_message_left = 0.0
-	_end_screen.open(_run.found.size(), _load_notice)
+	_end_screen.open(_run.found.size(), notice)
 	_load_notice = ""
 	_sync_input()
 
@@ -325,7 +325,9 @@ func _on_quit() -> void:
 
 func _open_book(can_submit: bool) -> void:
 	if _ending.running:
-		_ending.progress.read_note()
+		# Mở bằng Tab ở xa thì vẫn đọc lại được, nhưng chỉ ở bàn trực mới tính là đã thấy tờ ghi chú.
+		if can_submit:
+			_ending.progress.read_note()
 		_book.open(_log, false, _news, _note, ShiftClock.END_TEXT, true, _aside)
 		_sync_input()
 		return
@@ -348,11 +350,16 @@ func _on_submitted() -> void:
 			TO_ENDING if _run.is_over() else LogBook.NEXT_NIGHT)
 
 
+# Trả về lời cần nói với người chơi, "" nếu ghi được.
+func _save_run() -> String:
+	return _save_block if _save_block != "" else SaveFile.write_notice(SaveFile.write(_run))
+
+
 # Ghi file lưu trước, album sau: mất điện giữa chừng thì mất ảnh chứ không mất đêm.
 # Trả về lời cần nói ở trang kết quả, "" nếu mọi thứ ổn.
 func _keep(result: NightResult) -> String:
 	var lines: Array[String] = []
-	var problem := _save_block if _save_block != "" else SaveFile.write_notice(SaveFile.write(_run))
+	var problem := _save_run()
 	if problem != "":
 		lines.append(problem)
 	var album := AlbumFiles.save(_log.photos, result.night)

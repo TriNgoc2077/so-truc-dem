@@ -176,6 +176,15 @@ class EncroachmentTest(unittest.TestCase):
         areas = {path.partition("/")[0] for path in (*self.known["doors"], *self.known["lamps"], self.known["WALL_MESH"])}
         self.assertEqual({path.partition("/")[0] for path in self.known["PROBES"]}, areas)
 
+    def test_every_probe_is_taken_again_after_a_dawn(self):
+        """Bấm "Ca mới" sau Rời ca thì mức vẫn là 0, mà probe chụp lúc trời sáng còn giữ trời sáng."""
+        taken = [*self.known["PROBES"], *self.known["OTHER_PROBES"]]
+        self.assertEqual(sorted(taken), sorted(p for p, i in self.items.items() if i.kind == "ReflectionProbe"))
+        body = self.script.partition("func set_level(")[2].partition("\nfunc ")[0]
+        self.assertLess(body.index("var was_dawn := dawn > 0.0"), body.index("set_dawn(0.0)"))
+        self.assertIn("if level != before or was_dawn:\n\t\t_recapture()", body)
+        self.assertIn("in PROBES + OTHER_PROBES:", self.script.partition("func _recapture(")[2])
+
     def test_the_longer_hall_is_hidden_from_the_yard_alley_and_roof(self):
         """Từ sân nhỏ, hẻm, mái chính: không tia nào tới được mặt ngoài của nó. Chỉ cúi qua tường chắn mái
         căn 503 mới thấy, nên mặt ngoài được trời đêm rọi như tường nhà quanh nó."""

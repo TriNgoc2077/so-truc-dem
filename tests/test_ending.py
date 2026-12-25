@@ -76,8 +76,28 @@ class EndingWiringTest(unittest.TestCase):
 
     def test_finishing_is_saved_before_the_end_screen(self):
         done = read("src/main/main.gd").partition("func _on_ending_finished()")[2].partition("\nfunc ")[0]
-        self.assertLess(done.index("_run.ended = true"), done.index("_save_on_quit()"))
-        self.assertLess(done.index("_save_on_quit()"), done.index("_show_end_screen()"))
+        self.assertLess(done.index("_run.ended = true"), done.index("_show_end_screen(_save_run())"))
+
+    def test_a_failed_save_is_told_on_the_end_screen(self):
+        main = read("src/main/main.gd")
+        save = main.partition("func _save_run()")[2].partition("\n\n")[0]
+        self.assertIn('_save_block if _save_block != "" else SaveFile.write_notice(SaveFile.write(_run))', save)
+        self.assertIn("_end_screen.open(_run.found.size(), notice)", main)
+
+    def test_end_buttons_wait_for_the_fade(self):
+        screen = read("src/ending/end_screen.gd")
+        opened = screen.partition("func open(")[2].partition("\nfunc ")[0]
+        allowed = screen.partition("func _allow_buttons()")[2].partition("\nfunc ")[0]
+        for button in ("_new_button", "_quit_button"):
+            self.assertLess(opened.index(f"{button}.disabled = true"), opened.index("visible = true"))
+            self.assertIn(f"{button}.disabled = false", allowed)
+        self.assertLess(opened.index("tween_property("), opened.index("tween_callback(_allow_buttons)"))
+        self.assertNotIn("grab_focus", opened)
+
+    def test_only_the_desk_counts_as_reading_the_note(self):
+        book = read("src/main/main.gd").partition("func _open_book(")[2].partition("\nfunc ")[0]
+        self.assertIn("if can_submit:\n\t\t\t_ending.progress.read_note()", book)
+        self.assertEqual(read("src/main/main.gd").count("read_note()"), 1)
 
 
 class EndingSceneTest(unittest.TestCase):

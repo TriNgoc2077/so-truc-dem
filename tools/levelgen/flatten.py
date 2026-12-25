@@ -270,7 +270,7 @@ def encroachment():
         node = next(n for n in areas if path.startswith(n + "/"))
         return areas[node] + path[len(node):]
     made["doors"] = {place(a): place(b) for a, b in re.findall(r'^\t\^"(.+?)": \^"(.+?)",$', text, re.M)}
-    for key in ("DOOR_SHADOWS", "PROBES"):
+    for key in ("DOOR_SHADOWS", "PROBES", "OTHER_PROBES"):
         rows = re.search(rf"^const {key}: Array\[NodePath\] = \[(.*?)^\]$", text, re.M | re.S).group(1)
         made[key] = [place(path) for path in re.findall(r'\^"(.+?)"', rows)]
     for key in ("WALL_MESH", "WALL_SHAPE"):

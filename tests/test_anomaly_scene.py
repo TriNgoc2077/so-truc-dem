@@ -448,7 +448,7 @@ class AnomalySceneTest(unittest.TestCase):
                 if min(math.hypot(spots[n][0], spots[n][2]) for n in tri) > 0.65:
                     x, z = (sum(spots[n][axis] for n in tri) for axis in (0, 2))
                     wall.setdefault(math.floor(math.atan2(x, z) / side), []).append([(spots[n], shades[n]) for n in tri])
-        highest = 0
+        highest = dict.fromkeys((root(points[k]) for k in indices), 0)
         for p, colour in {p: c for p, c in zip(points, colours)}.items():
             found = None
             for tri in wall[math.floor(math.atan2(p[0], p[2]) / side + 1e-6)]:
@@ -465,7 +465,7 @@ class AnomalySceneTest(unittest.TestCase):
                     found = (1 - t) * math.hypot(p[0], p[2]), [sum(w * s[k] for w, s in zip(part, (ca, cb, cc))) for k in range(3)]
             self.assertIsNotNone(found, p)
             out, tin = found
-            highest = max(highest, out)
+            highest[root(p)] = max(highest[root(p)], out)
             self.assertGreater(out, -0.0015)
             share = sum(colour) / sum(tin)
             self.assertTrue(0.55 < share < 1.01, (p, share))     # màu của tôn ngay chỗ đó, chỉ sẫm nhẹ ở sườn
@@ -474,7 +474,9 @@ class AnomalySceneTest(unittest.TestCase):
             if p in rim:                                        # mép tan vào mặt tôn: khít, cùng màu
                 self.assertLess(out, 0.003)
                 self.assertGreater(share, 0.95)
-        self.assertTrue(0.025 < highest < 0.05, highest)        # phồng ra ngoài
+        self.assertEqual(len(highest), len(odd_models.HANDS))
+        for out in highest.values():                            # bàn nào cũng phồng ra ngoài
+            self.assertTrue(0.025 < out < 0.05, highest)
         # điểm ngắm sát ngay ngoài thành bồn
         x, y, z = (a - b for a, b in zip(self.items[own.target].frame[9:], tank[9:]))
         self.assertAlmostEqual(math.hypot(x, z), odd_models.TANK_R + 0.06, delta=0.03)

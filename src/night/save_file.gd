@@ -4,7 +4,8 @@ extends RefCounted
 ##
 ## Lúc nào trên đĩa cũng có `luu.json` hoặc `luu.json.bak` là một bản lưu đầy đủ: bản mới được
 ## ghi ra `luu.json.tmp`, đóng và đọc lại cho đúng rồi mới đụng tới bản cũ. File hỏng chỉ được
-## đổi tên thành `luu-hong-<thời điểm>.json`, không bao giờ xóa hay ghi đè.
+## đổi tên thành `luu-hong-<thời điểm>.json`, không bao giờ xóa hay ghi đè. `luu.json` thiếu hay hỏng mà
+## file tạm còn đầy đủ thì file tạm là bản mới nhất: nó được đưa lên thay trước khi làm gì khác.
 
 const PATH := "user://luu.json"
 const VERSION := 1
@@ -27,13 +28,20 @@ static func write(state: RunState, path := PATH) -> Error:
 		return ERR_UNAVAILABLE
 	if old == &"unreadable" or spare == &"unreadable":
 		return ERR_LOCKED
+	var tmp := path + ".tmp"
+	var error := OK
+	# File tạm còn đầy đủ mà không có bản chính tốt: đưa nó lên trước, đừng ghi đè bản mới nhất.
+	if old != &"ok" and _inspect(tmp)["kind"] == &"ok":
+		error = _promote(tmp, path, old == &"broken")
+		if error != OK:
+			return error
+		old = &"ok"
 	var data := state.to_dict()
 	data["version"] = VERSION
 	var bytes := JSON.stringify(data).to_utf8_buffer()
 	if old == &"ok" and FileAccess.get_file_as_bytes(path) == bytes:
 		return OK
-	var tmp := path + ".tmp"
-	var error := write_checked(tmp, bytes)
+	error = write_checked(tmp, bytes)
 	if error != OK:
 		return error
 	if _inspect(tmp)["kind"] != &"ok":
@@ -64,15 +72,17 @@ static func read(path := PATH) -> Dictionary:
 			return _answer(status, main["state"])
 	if main["kind"] == &"ok":
 		return _answer(&"ok", main["state"])
+	# Mất điện giữa hai lần đổi tên: file tạm đã đầy đủ là bản mới nhất. Chưa đưa lên được thì nó vẫn
+	# nằm đó, và `write` sẽ thử lại.
+	var tmp := path + ".tmp"
+	var unfinished := _inspect(tmp)
+	if unfinished["kind"] == &"ok":
+		var error := _promote(tmp, path, main["kind"] == &"broken")
+		if error != OK:
+			push_warning("Không đưa được file lưu tạm lên: %s" % error_string(error))
+		return _answer(&"ok", unfinished["state"])
 	if main["kind"] == &"broken":
 		_set_aside(path, path)
-	else:
-		# Mất điện giữa hai lần đổi tên: file tạm đã đầy đủ là bản mới nhất.
-		var tmp := path + ".tmp"
-		var unfinished := _inspect(tmp)
-		if unfinished["kind"] == &"ok":
-			DirAccess.rename_absolute(tmp, path)
-			return _answer(&"ok", unfinished["state"])
 	if spare["kind"] == &"ok":
 		return _answer(&"ok", spare["state"], true)
 	if spare["kind"] == &"broken":
@@ -156,6 +166,13 @@ static func _inspect(path: String) -> Dictionary:
 		return {"kind": &"newer", "state": null}
 	var state := RunState.from_dict(data)
 	return broken if state == null else {"kind": &"ok", "state": state}
+
+
+## Đưa file tạm đầy đủ lên làm bản chính. Bản chính hỏng thì cất đi trước; cất không được thì không đụng gì.
+static func _promote(tmp: String, path: String, main_broken: bool) -> Error:
+	if main_broken and not _set_aside(path, path):
+		return ERR_FILE_CANT_WRITE
+	return DirAccess.rename_absolute(tmp, path)
 
 
 ## Đổi tên file hỏng thành một tên chưa ai dùng, cạnh `main_path`. false nếu không đổi được.

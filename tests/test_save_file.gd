@@ -138,6 +138,44 @@ func test_complete_tmp_is_used_when_main_is_missing() -> void:
 	_finish()
 
 
+func test_complete_tmp_is_used_when_main_is_broken() -> void:
+	var path := _start()
+	SaveFile.write(_run_at(1), path + ".bak")
+	SaveFile.write(_run_at(2), path + ".tmp")
+	_put(path, "rác")
+	var loaded := SaveFile.read(path)
+	eq(loaded["status"], &"ok", "status")
+	eq((loaded["state"] as RunState).night, 2, "newest save")
+	eq(loaded["from_backup"], false, "not from bak")
+	eq(_set_aside(), ["rác"], "broken file kept")
+	eq(FileAccess.file_exists(path + ".tmp"), false, "tmp became main")
+	eq(_night_of(path), 2, "main")
+	eq(_night_of(path + ".bak"), 1, "bak untouched")
+	_finish()
+
+
+func test_write_keeps_a_complete_tmp_when_main_is_missing() -> void:
+	var path := _start()
+	SaveFile.write(_run_at(1), path + ".bak")
+	SaveFile.write(_run_at(2), path + ".tmp")
+	eq(SaveFile.write(_run_at(3), path), OK, "write")
+	eq(_night_of(path), 3, "new save")
+	eq(_night_of(path + ".bak"), 2, "tmp became the previous save")
+	_finish()
+
+
+func test_write_keeps_a_complete_tmp_when_main_is_broken() -> void:
+	var path := _start()
+	SaveFile.write(_run_at(1), path + ".bak")
+	SaveFile.write(_run_at(2), path + ".tmp")
+	_put(path, "rác")
+	eq(SaveFile.write(_run_at(3), path), OK, "write")
+	eq(_night_of(path), 3, "new save")
+	eq(_night_of(path + ".bak"), 2, "tmp became the previous save")
+	eq(_set_aside(), ["rác"], "broken file kept")
+	_finish()
+
+
 func test_write_notices_and_blocking() -> void:
 	eq(SaveFile.write_notice(OK), "", "saved")
 	eq(SaveFile.write_notice(ERR_UNAVAILABLE), SaveFile.NEWER_NOTICE, "newer")

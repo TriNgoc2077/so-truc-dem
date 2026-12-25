@@ -227,7 +227,7 @@ mesh = SubResource("mesh_bong")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, -0.142)
 
 ; Từ mức lấn 2 (src/world/encroachment.gd) khung này hiện thay cho Do/cua_504: cánh hé vào hốc tối.
-; Không phải sai lệch. Có lúc ẩn nên không bake. Nằm trong Do để AreaCull ẩn nó cùng cả khu.
+; Không phải sai lệch. Có lúc ẩn nên không bake. Nằm trong Do như cua_504; AreaCull không bao giờ ẩn tầng 5.
 [node name="CuaHe504" type="Node3D" parent="Do"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 13.6, -6.215)
 visible = false
