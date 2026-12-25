@@ -31,8 +31,8 @@ giống bình thường, rồi về phòng bảo vệ chốt sổ trực.
 | 1 | Góc tầng 2: chụp ảnh, sổ trực, ca làm quen và đêm 1 | Đã viết, chờ chạy thử |
 | 2 | Dựng cả tòa nhà, sân thượng, hẻm và thành phố phía xa | Đã viết, chờ chạy thử |
 | 3 | Đủ năm đêm, 20 điểm sai lệch, các kết thúc, lưu game | Đã viết, chờ chạy thử |
-| 4 | Bày đồ, câu chuyện cư dân, âm thanh từng khu | Chưa làm |
-| 5 | Menu, tùy chọn, bản xuất cho Windows và Linux | Chưa làm |
+| 4 | Bày đồ, câu chuyện cư dân, âm thanh từng khu | Đã viết, chờ chạy thử |
+| 5 | Menu, tùy chọn, bản xuất cho Windows và Linux | Đã viết menu và cấu hình xuất, chờ thử ở máy nhà |
 
 Các bài test Python đã đạt, nhưng phần chạy trong Godot chưa được thử, nên lần mở đầu tiên có thể gặp lỗi.
 
@@ -50,6 +50,8 @@ Các bài test Python đã đạt, nhưng phần chạy trong Godot chưa đư�
 Trên Windows có sẵn script kiểm tra và đo tốc độ, xem [hướng dẫn thử game](docs/checklists/thu-o-nha.md). Cấu hình nhắm
 tới là GTX 1650, 1080p, 60 FPS; con số này chưa được đo.
 
+Xuất bản chơi cho Windows và Linux: `tools\xuat_ban.ps1`, xem [các bước phát hành](docs/phat-hanh.md).
+
 ## Điều khiển
 
 | Phím | Việc |
@@ -62,7 +64,7 @@ tới là GTX 1650, 1080p, 60 FPS; con số này chưa được đo.
 | Chuột trái khi đang giơ | Chụp |
 | Tab | Mở, đóng sổ trực |
 | E ở bàn trực | Mở sổ để chốt |
-| Esc | Đóng sổ, hoặc mở menu (chơi tiếp, ca mới, tùy chọn, thoát) |
+| Esc | Đóng sổ; đang chơi thì mở menu (chơi tiếp, ca mới, tùy chọn, thoát) |
 | Alt+F4 | Thoát |
 
 ## Dành cho người đọc mã

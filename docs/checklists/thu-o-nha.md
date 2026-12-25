@@ -115,11 +115,11 @@ thượng đêm 4, hẻm đêm 5. Muốn xem ngay tầng 3 trở đi mà chưa c
 - **Con hẻm** sau cổng phía nam (đêm 5, hoặc F5): dài 40 m, đường nhựa ướt, hai dãy nhà phố, dây điện chằng chịt, một cột đèn, xe hủ
   tiếu bốc hơi, áo mưa phủ trên ghế, cuối hẻm là rào công trường. Quay đầu lại là thấy mặt trước chung cư.
 
-Ba căn 303, 403, 503 mới có vài món chính.
+Bốn căn vào được đều đã bày đủ đồ. Chuyện của từng nhà nằm trong đồ vật, nên cứ lại gần mà nhìn.
 
 Hình phác ở `docs\xem-truoc\` (`tang2_*`, `tang3_*`, `tang4_*`, `tang5_*`, `gieng_troi_nhin_len.png`, `phong_bao_ve.png`, `tret_nam.png`,
 `nha_xe.png`, `san_thuong*.png`, `hem.png`, `mat_truoc.png`) do một script vẽ gần đúng, **không phải hình của Godot**, chỉ để biết bố
-cục. Script không vẽ chữ, mưa, hơi nước; các ảnh cũ vẽ trước khi có thành phố nên nền trời khác bây giờ.
+cục. Script không vẽ chữ, mưa, hơi nước. Các hình này vẽ trước khi bày thêm đồ ở mốc 4, có hình còn vẽ trước khi có thành phố, nên thiếu nhiều món.
 
 **Trước khi bake** (mục 6, "Bake ánh sáng"): thấy đủ mọi thứ nhưng đèn đi xuyên tường, không có bóng, góc nào cũng
 hơi xanh đều; đồ vật có vẻ nổi. **Sau khi bake:** góc tối hẳn lại, đèn có bóng mềm, tường gần đèn đỏ và vàng hắt
@@ -150,8 +150,8 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 96`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 123`. Không thấy dòng này, hoặc số khác 123, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 101`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 136`. Không thấy dòng này, hoặc số khác 136, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 14`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
       (số 1 đến 5), xe phủ bạt ở ô số 7, cửa 304 cùng tấm thảm, chậu cây cạnh cửa 306, trần tầng 4, hai ghế nhỏ trong căn 403,
@@ -185,8 +185,8 @@ Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ả
 ### Bake ánh sáng (bốn cảnh, làm sau khi chạy xong lệnh kiểm tra lần đầu)
 
 **Bản bake của mốc 1 không dùng được nữa**: khung nhà, đồ và đèn đã đổi. Nếu chép `main.lmbake` hay `main*.exr` cũ sang
-thì xóa đi. Đây là bản đã xong mốc 3: bake đủ cả bốn cảnh dưới đây, rồi mang kết quả về máy làm việc (mục 8). Mốc 4 sẽ bày lại đồ
-đạc nên sau đó còn phải bake lại; lần này để xem ánh sáng và đo tốc độ.
+thì xóa đi. **Bản bake làm trước mốc 4 cũng bỏ**, cả bốn cảnh: mốc 4 bày thêm nhiều món ở mọi khu, bake cũ không có bóng của chúng.
+Bake đủ cả bốn cảnh dưới đây, rồi mang kết quả về máy làm việc (mục 8).
 
 **Bản bake và ảnh đối chiếu chụp trước khi bảng nút thang máy sáng lên cũng bỏ:** chỗ đó có thêm một đèn, nên bake cũ và ảnh
 `assets\reference\thang_may.jpg` cũ không còn khớp. Bake lại rồi chạy lại lệnh kiểm tra thì cả hai đều mới.
@@ -299,7 +299,7 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 
 ### Cổng khu
 
-Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi sang đêm mới. Để chắc chắn, **thoát game, đổi tên `luu.json` và `luu.json.bak`** (xem mục 5) để bắt đầu
+Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi sang đêm mới. Để chắc chắn, **thoát game, đổi tên `luu.json`, `luu.json.bak` (và `luu.json.tmp` nếu có)** (xem mục 5) để bắt đầu
 lại từ ca làm quen, mở lại, chưa bấm F5, sau đó mới làm phần này.
 
 - [ ] **Ca làm quen:** sáu cổng đều đóng: ra hẻm (nam), nhà xe (tây), và ở chân mỗi vế thang đi lên từ tầng 2, 3, 4, 5. Nhìn xuyên
@@ -358,7 +358,7 @@ lại từ ca làm quen, mở lại, chưa bấm F5, sau đó mới làm phần 
 
 ### Đồ vật
 
-73 món nằm trong `assets\models\`; xem trước ở `docs\xem-truoc\do-vat.png`. Dòng `LOAD OK` không đếm chúng.
+118 món nằm trong `assets\models\`; xem trước ở `docs\xem-truoc\do-vat.png` (chưa có các món thêm ở mốc 4). Dòng `LOAD OK` không đếm chúng.
 Muốn xem riêng: mở dự án bằng Godot, bấm đúp một file `.glb` trong khung FileSystem.
 
 - [ ] Bước nhập tài nguyên không có dòng lỗi nào nhắc tới `assets/models` hay `assets/khung`.
@@ -366,6 +366,52 @@ Muốn xem riêng: mở dự án bằng Godot, bấm đúp một file `.glb` tro
       `assets\khung\` nhập hỏng: ghi lại tầng nào, mặt nào.
 - [ ] Mở `dep`, `ban_tho`, `di_anh_liec`: có màu và hình vẽ như ảnh xem trước, không chỗ nào thủng hay lộn mặt.
 - [ ] Trong `assets\models\` không có thêm file `.png` nào sau khi nhập (có thì cài đặt `.glb.import` không được dùng).
+
+### Đồ bày thêm ở mốc 4 (bấm F5 trước)
+
+Xem sau khi bake. Ở mọi khu: không món nào lơ lửng, cắm vào nhau, nhấp nháy hay làm vướng chân; lá cây và nét chữ mảnh không có đốm đen.
+Món nào làm bạn tưởng là sai lệch phải chụp thì ghi lại.
+
+- [ ] **Mặt trệt và sân:** kệ đồ trong phòng bảo vệ, bảng phấn và két nước trước tiệm tạp hoá, góc thư không người nhận, bảng đồng hồ điện, chổi và xô,
+      góc giặt, chậu hoa giấy, nắp cống có lá.
+- [ ] **Nhà xe:** bàn giữ xe, kệ đồ nghề, xe đạp cũ. Hai vết dầu không chớp khi nhìn từ xa.
+- [ ] **Tầng 2:** đồng hồ điện, xe đạp nhỏ, giàn cây treo ở góc đông nam. Nhìn từ xa và từ khoảng 2 m, có bật đèn pin: thấy ra chậu, dây và sào,
+      hay tưởng là cây mọc từ trần (giống chậu cây lạ của đêm 2)?
+- [ ] **Căn 203:** tờ lịch bloc, kệ rửa mặt, nửa giường trống. Chỗ tối có cần đèn pin mới thấy không.
+- [ ] **Tầng 3:** ván cờ tướng đang dở, kệ giày và tranh trẻ con trước nhà 302.
+- [ ] **Căn 303:** đọc được chữ trên thiệp cưới và bao thư, chữ không tràn mép, không chìm. Áo sơ mi cắt dở, lai áo ghim kim.
+- [ ] **Tầng 4:** vữa rơi, khung sắt cửa sổ gỉ, bốn đồng hồ điện mà chỉ một cái còn nối dây.
+- [ ] **Căn 403:** cặp đi học trên phản, ba bức vẽ và một chỗ trống, thau hứng nước có thuyền giấy, chữ "Na: 1 m 12" cạnh vạch trên cùng.
+- [ ] **Tầng 5 và căn 503:** chổi, ki, xô xếp ngay ngắn. Trong căn 503: cuốn sổ mở, bức vẽ và vạch đếm ở đầu giường, năm móc chìa khoá cạnh cửa.
+- [ ] **Sân thượng:** vườn rau thùng xốp, chuồng bồ câu bỏ không, tôn và gạch ở góc đông nam.
+- [ ] **Hẻm:** ra khỏi cổng nhìn hai bên: giàn bông giấy, chữ sơn quảng cáo và trang thờ nhỏ trên vách phòng bảo vệ; chồng ghế sau xe hủ tiếu, lá rụng.
+- [ ] Từ sân thượng nhìn xuống hẻm, và từ hẻm nhìn lên: ăng-ten, chòi tôn trên mái nhà phố có thấy rõ không. Không thấy gì thì có thể bỏ bớt cho nhẹ.
+- [ ] Đọc đồ vật trong bốn căn rồi tự kể lại: bạn hiểu chuyện gì ở mỗi nhà? Chỗ nào khó hiểu?
+
+### Hiệu ứng nhỏ (bấm F5 trước)
+
+- [ ] **Nước nhỏ giọt:** quanh giếng trời và mép mái hiên trong hẻm có giọt rơi thẳng, bắt đầu đúng ở mép, không xuyên qua lan can.
+- [ ] **Côn trùng:** vài con bay quanh đèn cổng phía sân và ống đèn hành lang nam tầng 5, mỗi con một nhịp.
+- [ ] **Sương thấp:** trong hẻm và dải mái phía tây, mờ, không thấy mép tấm; đất dưới xe hủ tiếu vẫn nhìn rõ. Lúc trời sáng ở kết thúc, sương không
+      thành mảng tối.
+
+### Tám góc ngắm
+
+- [ ] Bấm F5, đứng ở từng góc rồi giơ điện thoại chụp: màn hình hiện tên góc.
+
+      | Tên góc | Đứng ở đâu |
+      |---|---|
+      | Trời qua giếng trời | giữa sân, nhìn lên |
+      | Mâm cơm dọn cho hai người | trong cửa căn 203, nhìn vào |
+      | Hàng hộp thư | hành lang bắc tầng trệt |
+      | Nhà xe lúc khuya | lối vào nhà xe, nhìn chếch vào trong (từ đêm 1) |
+      | Áo cưới còn dang dở | cửa căn 303, nhìn vào (từ đêm 2) |
+      | Sân nhìn từ tầng năm | lan can tầng 5, nhìn xuống (từ đêm 4) |
+      | Phố đêm từ sân thượng | góc tây nam mái, nhìn ra phía tây (từ đêm 4) |
+      | Đèn đỏ cuối hẻm | gần xe hủ tiếu, nhìn về cuối hẻm (đêm 5) |
+
+- [ ] Chốt sổ rồi mở trang "Album": ảnh góc ngắm được cất dù chưa đánh dấu "Album", dưới ảnh có tên góc. Nó không bị tính là ảnh báo nhầm.
+- [ ] Góc nào không đáng đứng lại, hoặc tên góc hiện ra khi ảnh chụp thứ khác: ghi lại.
 
 ### Âm thanh
 
@@ -378,6 +424,10 @@ Muốn xem riêng: mở dự án bằng Godot, bấm đúp một file `.glb` tro
 - [ ] Mưa nghe được khắp hành lang và sân; bước vào căn 203 thì nhỏ và đục dần trong khoảng một giây, bước ra thì
       rõ lại. Đứng nghe một phút: có nhận ra chỗ lặp không, có tiếng vang kim loại không.
 - [ ] Đứng dưới ống đèn nghe ù, đi xa vài mét thì hết. Trong căn 203 nghe quạt trần. Có giống thật không?
+- [ ] **Tiếng riêng từng khu:** tivi sau cửa 301, tủ lạnh sau cửa 103, dế ngoài sân, giọt nước ở phía nam tầng 4, gió trên mái, nồi nước lèo trong hẻm.
+      Đều nhỏ hơn bước chân, không nghe thấy chỗ nối vòng.
+- [ ] **Tiếng thỉnh thoảng:** thạch sùng ngoài sân, xe máy chạy xa, tấm tôn kêu. Đứng yên hai ba phút: có quá dày hay làm giật mình không.
+- [ ] Tiếng khu này không lọt rõ sang tầng khác: ở tầng 2 không nghe tivi, ở tầng 5 chỉ nghe gió mái rất nhẹ.
 
 ### Lưu game và album
 
@@ -432,7 +482,7 @@ Muốn xem ngay: vào chơi, bấm **F5** mở cổng, rồi bấm **F6** để 
 ### Một lượt chơi trọn (đừng bấm F4)
 
 F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới. Làm phần này trước phần "Chụp ảnh".
-Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json` và `luu.json.bak`.
+Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.bak` (và `luu.json.tmp` nếu có).
 
 **Ca làm quen**
 
@@ -569,6 +619,12 @@ Menu đầu chỉ có khi mở không kèm `--choi`: `& "C:\Godot\Godot_v4.8-sta
 - [ ] Sửa `cai_dat.cfg` (cạnh `luu.json`) thành chữ lung tung rồi mở game: tùy chọn về mặc định, game vẫn chạy.
 - [ ] Chép `luu.json` ra chỗ khác, sửa `"version"` thành 99 rồi mở game: đầu ca và menu Esc nói lượt này sẽ không được lưu, không có câu
       "chơi lại từ đầu ca này". Xong thì chép file cũ về.
+
+### Bản xuất (làm sau cùng)
+
+- [ ] Khi các phần trên đã ổn và đã bake xong, làm theo [docs/phat-hanh.md](../phat-hanh.md): script `tools\xuat_ban.ps1` xuất bản Windows và Linux thành hai
+      file zip trong `build\`. Script này chưa chạy lần nào; hỏng thì chép chữ trên màn hình gửi lại.
+- [ ] Giải nén bản Windows ra ngoài dự án rồi chạy: file `.exe` có biểu tượng trang sổ và trăng khuyết, vào thẳng menu, F3 đến F6 không làm gì.
 
 ### Chụp ảnh
 
@@ -729,6 +785,10 @@ Lún chân ở bậc:
 Bề mặt (gạch, tường, xi măng, sắt, cửa): đẹp / chưa, vì ...
 Lấp lánh khi nhìn xa: có / không
 Tiếng bước chân, tiếng chụp: ổn / chưa, vì ...
+Tiếng riêng từng khu: ổn / to quá / không nghe thấy, ở đâu:
+Bốn căn hộ: hiểu được chuyện của nhà nào, nhà nào khó hiểu:
+Góc ngắm: thích nhất / nên bỏ góc nào:
+Menu và tùy chọn: ổn / chưa, vì ...
 Mưa, đèn ù, quạt trong cảnh: giống / chưa, vì ...
 Vướng ở chỗ nối thang:
 Lỗi khác bạn thấy:

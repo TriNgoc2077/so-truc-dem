@@ -36,6 +36,43 @@ Cả bốn căn nằm chồng lên nhau, cùng cửa giữa hành lang bắc.
 - **403, nhà bé Na (bỏ hoang):** vạch đo chiều cao trên tường dừng ở 1 m 12. Hai ghế nhỏ, một chiếc tivi vẫn cắm điện.
 - **503, chú Bảy, người trực trước bạn:** tường dán kín ảnh chụp tòa nhà. Cuốn sổ trực của chú dừng ở đêm thứ năm.
 
+## Chi tiết do agent thêm, chờ bạn duyệt
+
+Mốc 4 bày thêm đồ để kể chuyện, nên có vài chi tiết bạn chưa từng viết. Chưa chỗ nào trong game nói ra bằng lời, chỉ có đồ vật và chữ trên đồ.
+Không thích chi tiết nào thì gạch đi, tôi sửa đồ vật theo.
+
+**Chuyện cư dân, cần bạn quyết**
+
+- [ ] **203:** lịch bloc dừng ở ngày 17 tháng 3, ngụ ý vợ cụ Tư mất hôm đó.
+- [ ] **203:** hai bàn chải, một chiếc khô. Kính lão của ông nằm bên nửa giường trống, cạnh chiếc áo của bà gấp gọn.
+- [ ] **303:** chú rể tên **Văn Toàn**, cưới ngày **12.12.1998**. Cô thợ may tên đủ là **Ngọc Hạnh**.
+- [ ] **303:** bao thư trên cùng đã đề tên cụ Tư, căn 203, mà chưa gửi.
+- [ ] **303:** ngụ ý chung: đám cưới năm 1998 không thành.
+- [ ] **303:** áo sơ mi chú rể cắt xong chưa ráp, lai áo cưới ghim kim nửa chừng.
+- [ ] **403:** cặp đi học soạn sẵn trên phản. Thau hứng nước dột có bốn chiếc thuyền giấy, một chiếc trắng hơn, như mới gấp.
+- [ ] **403:** ba bức vẽ dán thấp, trong đó một bức có hai đứa trẻ trên ghế; bức thứ tư đã bị gỡ. Ngoài hành lang, chỉ đồng hồ điện của 403 còn nối dây.
+- [ ] **503:** bức vẽ gỡ từ 403, bé Na nắm tay chú bảo vệ, dán trên đầu giường chú Bảy, cạnh năm vạch đếm. Tức là hai người quen nhau.
+- [ ] **503:** sổ của chú mở sẵn, đêm thứ năm viết dở giữa dòng. Năm cục pin điện thoại đánh số. Móc chìa khóa số 5 trống.
+
+**Chữ trong cảnh**
+
+- 303, thiệp: "Lễ thành hôn / Ngọc Hạnh & Văn Toàn / 12.12.1998". Nếu là thiệp nhà gái thì thường ghi "Lễ vu quy": bạn chọn.
+- 303, bao thư: "Kính mời / Cụ Tư, căn 203"
+- 403, cạnh vạch cao nhất: "Na: 1 m 12"
+- Hẻm, chữ sơn trên vách phòng bảo vệ: "KHOAN CẮT BÊ TÔNG", "CẤM ĐỔ RÁC"
+
+**Tám góc ngắm** (chụp đúng góc thì hiện tên, album ghi tên dưới ảnh)
+
+"Trời qua giếng trời" · "Mâm cơm dọn cho hai người" · "Hàng hộp thư" · "Nhà xe lúc khuya" · "Áo cưới còn dang dở" · "Sân nhìn từ tầng năm" ·
+"Phố đêm từ sân thượng" · "Đèn đỏ cuối hẻm"
+
+**Menu và tùy chọn**
+
+- Nút: "Chơi tiếp (Đêm %d)", "Ca mới", "Tùy chọn", "Thoát", "Quay lại", "Bắt đầu ca mới", "Đặt lại mặc định"
+- Hỏi lại khi bỏ lượt cũ: "Bắt đầu ca mới từ ca làm quen? Lượt đang chơi (%s) sẽ bị thay và không chơi tiếp được nữa. Ảnh trong album vẫn còn."
+- Khi lượt này không lưu được: "Bắt đầu ca mới? Lượt đang chơi (%s) sẽ bỏ dở. File lưu vẫn được giữ nguyên, ca mới sẽ không được lưu."
+- Tên các tùy chọn nằm ở đầu `src/settings/game_settings.gd`.
+
 ## Ghi chú nhận ca
 
 - **Ca làm quen:** "Đêm nay yên. Đi một vòng cho quen, nhìn kỹ mọi thứ lúc còn bình thường. Bảy."
