@@ -57,6 +57,7 @@ max_distance = 24.0
 size = Vector3(14, 3.2, 2)
 box_projection = true
 ambient_mode = 0
+cull_mask = 1048573
 
 ; Hai ghế nhỏ của bé Na: quay vào nhau giữa phòng, hoặc áp sát tường, quay mặt vào dưới vạch đo chiều cao.
 [node name="ghe_quay_tuong" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]

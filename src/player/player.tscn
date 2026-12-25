@@ -24,8 +24,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 [node name="Camera3D" type="Camera3D" parent="Head"]
 current = true
 
+; Lớp 2 riêng cho đèn pin: các ReflectionProbe bỏ lớp này (cull_mask = 1048573) nên không chụp phải vệt đèn.
 [node name="Flashlight" type="SpotLight3D" parent="Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.15, 0)
+layers = 2
 light_bake_mode = 0
 shadow_enabled = true
 spot_range = 14.0

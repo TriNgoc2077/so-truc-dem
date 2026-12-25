@@ -346,6 +346,7 @@ max_distance = 24.0
 size = Vector3(14, 3.2, 2)
 box_projection = true
 ambient_mode = 0
+cull_mask = 1048573
 
 [editable path="dep_quay_ra/Thuong/Dep"]
 [editable path="dep_quay_ra/Lech/Dep"]

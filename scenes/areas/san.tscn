@@ -283,6 +283,7 @@ max_distance = 24.0
 size = Vector3(14, 3.2, 12)
 box_projection = true
 ambient_mode = 0
+cull_mask = 1048573
 
 ; Cả cây lẫn bồn sang góc đông nam (lower.TREE_AWAY), tán vẫn ngả vào sân. Bồn đi theo cây: nó đặt trên nền xi măng,
 ; nên chỗ cũ là nền lành lặn chứ không phải một hố đất.
@@ -325,6 +326,15 @@ metadata/vat_lieu = "xi_mang"
 
 [node name="Diem" type="Marker3D" parent="cay_bang_doi_cho"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.30, 1.5, 0.30)
+
+; Tán cây: từ hành lang tầng 2 thì gốc cây quá xa hoặc khuất sau lan can.
+[node name="DiemTan" type="Marker3D" parent="cay_bang_doi_cho"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 3.9, 0.98)
+
+; Nền góc tây bắc bỏ trống: chụp chỗ thiếu cây cũng là thấy sai lệch. Sát nền, để ảnh hộp thư hay cửa ở phía sau
+; mà chỉ lọt khoảng không của góc này thì không tính.
+[node name="DiemGocCu" type="Marker3D" parent="cay_bang_doi_cho"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 0.1, 6.76)
 
 ; Bóng người ngồi ở Do/ghe_truc, nhìn ra cửa kính. Không có khối chắn, và chỉ thấy được khi đứng ngoài phòng bảo vệ:
 ; NgoaiPhong giấu cả node này lúc người chơi ở trong phòng, nên ảnh chụp trong đó cũng không tính.

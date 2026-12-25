@@ -134,10 +134,10 @@ class EncroachmentTest(unittest.TestCase):
 
     def test_no_anomaly_is_at_the_things_that_change(self):
         for ident, own in flatten.anomalies(self.items).items():
-            p = self.items[own.target].frame[9:]
-            for low, high in [*DOORS.values(), ((layout.HALL_X, BASE, -6), (END_X, TOP_Y, -4))]:
-                gap = math.dist(p, [min(max(v, a), b) for a, v, b in zip(low, p, high)])
-                self.assertGreater(gap, 1.0, ident)
+            for p in (self.items[path].frame[9:] for path in own.targets):
+                for low, high in [*DOORS.values(), ((layout.HALL_X, BASE, -6), (END_X, TOP_Y, -4))]:
+                    gap = math.dist(p, [min(max(v, a), b) for a, v, b in zip(low, p, high)])
+                    self.assertGreater(gap, 1.0, ident)
         self.assertNotIn("anomaly", (ROOT / "scenes/areas/tang4_dai.tscn").read_text(encoding="utf-8"))
 
     def test_an_ajar_door_swaps_with_the_closed_one_over_a_real_recess(self):

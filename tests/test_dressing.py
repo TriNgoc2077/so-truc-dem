@@ -6,7 +6,7 @@ import re
 import unittest
 from dataclasses import replace
 
-from tests.test_anomaly_scene import STANDS, blockers as ray, eye_of, photos
+from tests.test_anomaly_scene import STANDS, blockers as ray, photos, sights
 from tests.test_levelgen import walk
 from tests.test_walk import spawn
 from tools.levelgen import build, changes, dressing, flatten, glb_info, layout, light, lower, roof, upper
@@ -388,10 +388,12 @@ class DressingTest(unittest.TestCase):
         placed = flatten.anomalies(self.items)
         self.assertEqual(set(placed), set(STANDS))
         for ident, own in placed.items():
-            found = self.blockers(eye_of(ident, own.area), self.items[own.target].frame[9:])
             # kính phòng bảo vệ ở lớp 2, tia chụp ảnh đi xuyên qua
             glass = ["san/KinhPhong/Khoi"] if ident == "bong_nguoi_ban_truc" else []
-            self.assertEqual(found, glass, ident)
+            for name, eye, point in sights(self.items):
+                if name == ident:
+                    found = [n for n in self.blockers(eye, point) if not n.startswith(own.normal + "/")]
+                    self.assertEqual(found, glass, ident)       # lúc lạ thì vật thường đã mất
         # nhìn từ nhiều chỗ khác nữa: từng sai lệch tầng 2 không bị khuất ở phần lớn chỗ đứng gần
         for name, spots in {
                 "di_anh_nhin": [(-1, -8.4), (-0.5, -9), (-0.3, -10.6), (-1.5, -11.2), (-0.05, -7.3)],
@@ -584,6 +586,20 @@ class DressingTest(unittest.TestCase):
         ordinary = [p for p in plain if p.model == "dep" and p.at[2] > -6]
         self.assertGreaterEqual(len(ordinary), 2)       # đôi dép lạ không phải đôi duy nhất
         self.assertGreater(len({round(p.turn) for p in ordinary}), 1)
+
+    def test_only_the_odd_sandals_point_into_the_corridor(self):
+        """Mũi dép (+Z) quay về bức tường có cửa gần nhất: đôi thường mà quay ra thì trông y như sai lệch dep_quay_ra."""
+        checked = 0
+        for path, item in self.items.items():
+            x, _, z = item.frame[9:]
+            if item.source != "dep" or item.kind != "glb" or not item.shown or abs(x) > layout.HALL_X or abs(z) > layout.HALL_Z:
+                continue
+            _, side = min((layout.HALL_X - abs(x), (math.copysign(1, x), 0)), (layout.HALL_Z - abs(z), (0, math.copysign(1, z))))
+            self.assertGreater(item.frame[2] * side[0] + item.frame[8] * side[1], 0.7, path)
+            checked += 1
+        self.assertEqual(checked, 15)               # 14 đôi thường và đôi trước 206 lúc bình thường
+        odd = self.items["tang2/dep_quay_ra/Lech/Dep/than"]
+        self.assertLess(odd.frame[8], -0.7)
 
     # --- Đèn ---
 

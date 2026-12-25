@@ -1,4 +1,5 @@
 """Sai lệch và biển số trong scenes/areas: đúng id, nối đúng node, hai trạng thái khác nhau, chụp tới được."""
+import itertools
 import json
 import math
 import re
@@ -23,6 +24,12 @@ STANDS = {"so_phong_trung": (5.0, -4.4), "dep_quay_ra": (0.0, 4.4), "di_anh_nhin
           "bon_nuoc_dau_tay": (0.3, -10.4), "hu_tieu_khong_bong": (0.42, 28.0), "ao_mua_ngoi": (0.4, 11.4),
           "cay_bang_doi_cho": (0.0, 0.4), "bong_nguoi_ban_truc": (4.6, 2.2)}
 
+# Điểm ngắm phụ -> chỗ đứng (x, z, sàn) mà nó sinh ra để phục vụ: ở đó điểm chính bị che hoặc quá xa.
+MORE_STANDS = {"san/cay_bang_doi_cho/DiemTan": (-3.3, -4.6, layout.FLOOR_2),
+               "san/cay_bang_doi_cho/DiemGocCu": (2.0, 0.4, 0),
+               "nha_xe/xe_tren_tran/DiemHong": (-9.4, 1.2, 0),
+               "hem/hu_tieu_khong_bong/DiemNen": (0.2, 37.6, 0)}
+
 # Chỗ lạ không cần có trong ảnh: chỉ cần thấy vật ở chỗ cũ là đủ so (cây bàng sang tận góc kia của sân).
 ONLY_NORMAL = {"cay_bang_doi_cho"}
 SMALLEST = 0.08                         # cạnh dài nhất của vật so với chiều cao ảnh
@@ -33,6 +40,16 @@ LOOKS = ("glb", "MeshInstance3D", "Label3D")
 def eye_of(ident, area):
     x, z = STANDS[ident]
     return (x, HIGH[area] + 1.6, z)
+
+
+def sights(items):
+    """[(id, mắt, điểm ngắm)] của mọi điểm ngắm, mỗi điểm nhìn từ chỗ đứng của nó."""
+    made = []
+    for ident, own in flatten.anomalies(items).items():
+        for path in own.targets:
+            x, z, floor = MORE_STANDS[path] if path != own.target else (*STANDS[ident], HIGH[own.area])
+            made.append((ident, (x, floor + 1.6, z), items[path].frame[9:]))
+    return made
 
 
 def solids(items, skip=()):
@@ -147,6 +164,7 @@ class AnomalySceneTest(unittest.TestCase):
             for path in (own.normal, own.odd, own.target):
                 self.assertIn(path, self.items, ident)
             self.assertEqual(self.items[own.target].kind, "Marker3D", ident)
+            self.assertEqual(own.targets[0], own.target, ident)
             self.assertFalse(own.normal.startswith(own.odd + "/") or own.odd.startswith(own.normal + "/"), ident)
 
     def test_starts_normal(self):
@@ -191,9 +209,10 @@ class AnomalySceneTest(unittest.TestCase):
             self.assertEqual(seen(together, own.odd), seen(self.odd[ident], own.odd), ident)
 
     def test_target_can_be_photographed(self):
-        for ident, own in self.found.items():
-            with self.subTest(ident):
-                point, eye = self.items[own.target].frame[9:], eye_of(ident, own.area)
+        self.assertEqual({p for own in self.found.values() for p in own.targets[1:]}, set(MORE_STANDS))
+        for ident, eye, point in sights(self.items):
+            with self.subTest(ident, point=point):
+                own = self.found[ident]
                 # phone_camera.gd bỏ qua va chạm của chính sai lệch, cả hai trạng thái
                 boxes = solids(self.odd[ident], (own.path, own.normal, own.odd))
                 self.assertEqual(blockers(boxes, point, point), [], "đích nằm trong tường")
@@ -206,17 +225,52 @@ class AnomalySceneTest(unittest.TestCase):
                 self.assertLessEqual(math.dist(eye, point), self.data[ident]["max_distance"])
                 self.assertGreater(math.dist(eye, point), 1.0)
                 self.assertLess(HIGH[own.area], point[1])
-                self.assertLess(point[1], HIGH[own.area] + layout.STOREY)
+                if point == self.items[own.target].frame[9:]:       # điểm phụ được ở trên cao, như tán cây
+                    self.assertLess(point[1], HIGH[own.area] + layout.STOREY)
 
     def test_target_sits_on_the_odd_thing(self):
-        for ident, own in self.found.items():
-            point = self.items[own.target].frame[9:]
-            # lúc lạ không có gì để thấy (cửa 304 biến mất): điểm ngắm ở chỗ vật cũ
-            items, root = (self.odd[ident], own.odd) if seen(self.odd[ident], own.odd) else (self.items, own.normal)
+        for ident, own, path in ((ident, own, p) for ident, own in self.found.items() for p in own.targets):
+            point = self.items[path].frame[9:]
+            # lúc lạ không có gì để thấy (cửa 304 biến mất, góc sân cũ của cây bàng): điểm ngắm ở chỗ vật cũ
+            gone = not seen(self.odd[ident], own.odd) or path.endswith("/DiemGocCu")
+            items, root = (self.items, own.normal) if gone else (self.odd[ident], own.odd)
             near = min(math.dist(point, [min(max(v, lo), hi) for lo, v, hi in zip(low, point, high)])
                        for low, high in (flatten.bounds(i) for i in flatten.under(items, root).values()
                                          if i.kind in ("glb", "MeshInstance3D")))
-            self.assertLess(near, 0.15, ident)
+            self.assertLess(near, 0.15, path)
+
+    def test_extra_points_help_where_the_first_one_fails(self):
+        for path, (x, z, floor) in MORE_STANDS.items():
+            ident = path.split("/")[1]
+            own, eye, point = self.found[ident], (x, floor + 1.6, z), self.items[path.rpartition("/")[0] + "/Diem"].frame[9:]
+            boxes = solids(self.odd[ident], (own.path, own.normal, own.odd))
+            if path.endswith("/DiemGocCu"):             # góc sân cũ: một ảnh không thấy được cả hai chỗ
+                self.assertFalse(in_frame(eye, self.items[path].frame[9:], FRAME[1], point))
+            else:
+                self.assertTrue(blockers(boxes, eye, point) or math.dist(eye, point) > self.data[ident]["max_distance"], path)
+
+    def test_the_empty_corner_only_counts_when_its_bare_ground_shows(self):
+        """Ảnh chụp thứ khác mà chỉ lọt khoảng không phía trên góc cũ thì không tính là thấy thiếu cây."""
+        point, ground = self.items["san/cay_bang_doi_cho/DiemGocCu"].frame[9:], (-4.45, 0.02, -3.38)
+        far, own = self.data["cay_bang_doi_cho"]["max_distance"], self.found["cay_bang_doi_cho"]
+        boxes = solids(self.odd["cay_bang_doi_cho"], (own.path, own.normal, own.odd))
+        others = {"hộp thư": (-4.6, 1.2, -5.8), "bảng tin": (-2.35, 1.53, 5.9), "kính phòng bảo vệ": (5.12, 1.2, 6.0),
+                  "thang máy": (1.6, 1.3, -5.9), "cửa 201": (-6.9, 4.5, -2.0), "cửa 203": (0.0, 4.5, -6.0)}
+        counted = 0
+        for floor in (0, layout.FLOOR_2):
+            for x, z in itertools.product([k * 0.5 for k in range(-13, 14)], [k * 0.5 for k in range(-11, 12)]):
+                if floor and abs(x) < layout.WELL_X and abs(z) < layout.WELL_Z:
+                    continue                            # giếng trời
+                eye = (x + 0.05, floor + 1.6, z + 0.05)
+                if math.dist(eye, point) > far or blockers(boxes, eye, eye) or blockers(boxes, eye, point):
+                    continue
+                for name, look in others.items():
+                    if in_frame(eye, look, FRAME[1], point):
+                        counted += 1
+                        self.assertTrue(in_frame(eye, look, FRAME[1], ground, 1.0), (name, eye))
+        self.assertGreater(counted, 100)
+        # đứng trong sân sát góc cũ, chụp thẳng hộp thư ở phía sau nó
+        self.assertFalse(in_frame((-4.5, 1.6, -1.0), others["hộp thư"], FRAME[1], point))
 
     def test_player_can_still_walk_with_everything_odd(self):
         from tests import test_walk as walk

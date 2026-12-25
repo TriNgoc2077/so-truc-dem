@@ -97,6 +97,7 @@ blend_distance = 1.0
 max_distance = 60.0
 size = Vector3(6, 8, 46)
 ambient_mode = 0
+cull_mask = 1048573
 
 ; Hẻm bake riêng: node này chỉ thấy các node trong cảnh hẻm, KhuNha/LightmapGI không thấy hẻm.
 ; Ở ngoài trời nên có ánh trời đêm, cùng màu với LightmapGI của KhuNha trong main.tscn.
@@ -156,6 +157,10 @@ metadata/vat_lieu = "go_cua"
 
 [node name="Diem" type="Marker3D" parent="hu_tieu_khong_bong"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.53)
+
+; Nền sát đầu nam xe, đúng chỗ đáng ra có bóng: từ phía nam thì ghe_mi_3 che mất Diem.
+[node name="DiemNen" type="Marker3D" parent="hu_tieu_khong_bong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 0.1, 0.18)
 
 ; Áo mưa của Do/ghe_ao_mua ngồi dậy, quay mặt về phía cổng chung cư.
 [node name="ao_mua_ngoi" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]

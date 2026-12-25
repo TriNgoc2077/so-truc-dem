@@ -4,7 +4,7 @@ import re
 import unittest
 
 from tests import test_dressing
-from tests.test_anomaly_scene import STANDS, eye_of, photos
+from tests.test_anomaly_scene import STANDS, photos, sights
 from tools.levelgen import flatten, layout
 from tools.levelgen.light import draws_beside, surfaces_of
 
@@ -46,8 +46,7 @@ class EffectsTest(unittest.TestCase):
         for items in (cls.items, flatten.with_odd(cls.items, *found)):
             cls.solid += [(p, flatten.bounds(i)) for p, i in items.items() if i.shown and i.kind == "glb"
                           and "/Khung/" not in p and i.source not in test_dressing.WIDE]
-        cls.sights = [(ident, eye_of(ident, own.area), cls.items[own.target].frame[9:])
-                      for ident, own in found.items()]
+        cls.sights = sights(cls.items)
         cls.sights += [(p["slug"], p["eye"], p["look"]) for p in photos()]
         assert set(STANDS) <= {name for name, _, _ in cls.sights}
 

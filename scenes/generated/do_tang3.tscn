@@ -462,7 +462,7 @@ shape = SubResource("khoi_chau_306")
 metadata/vat_lieu = "go_cua"
 
 [node name="dep_307a" parent="." instance=ExtResource("r4")]
-transform = Transform3D(-0.987688, 0, 0.156434, 0, 1, 0, -0.156434, 0, -0.987688, 3.8, 6.8, 5.64)
+transform = Transform3D(0.987688, 0, -0.156434, 0, 1, 0, 0.156434, 0, 0.987688, 3.8, 6.8, 5.64)
 
 [node name="than" parent="dep_307a"]
 gi_mode = 2
@@ -472,7 +472,7 @@ surface_material_override/0 = SubResource("son_2f5562")
 surface_material_override/1 = SubResource("son_3c6a78")
 
 [node name="bong_dep_307a" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.328114, 0, 0.06589, 0, 1, 0, -0.051968, 0, -0.416014, 3.800374, 6.804, 5.639387)
+transform = Transform3D(0.328114, 0, -0.06589, 0, 1, 0, 0.051968, 0, 0.416014, 3.799626, 6.804, 5.640613)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
@@ -591,7 +591,7 @@ visibility_range_end = 18
 visibility_range_end_margin = 1.0
 
 [node name="dep_301b" parent="." instance=ExtResource("r4")]
-transform = Transform3D(0.104528, 0, 0.994522, 0, 1, 0, -0.994522, 0, 0.104528, -6.6, 6.8, -1.84)
+transform = Transform3D(-0.104528, 0, -0.994522, 0, 1, 0, 0.994522, 0, -0.104528, -6.6, 6.8, -1.84)
 
 [node name="than" parent="dep_301b"]
 gi_mode = 2
@@ -601,7 +601,7 @@ surface_material_override/0 = SubResource("son_9a5560")
 surface_material_override/1 = SubResource("son_b0707a")
 
 [node name="bong_dep_301b" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.034725, 0, 0.418892, 0, 1, 0, -0.330384, 0, 0.044027, -6.599368, 6.804, -1.839659)
+transform = Transform3D(-0.034725, 0, -0.418892, 0, 1, 0, 0.330384, 0, -0.044027, -6.600632, 6.804, -1.840341)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")

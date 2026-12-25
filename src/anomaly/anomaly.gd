@@ -7,6 +7,7 @@ extends Node3D
 @export var normal_node: Node3D
 @export var odd_node: Node3D
 ## Điểm mà ảnh phải thấy, cách bề mặt 5 cm về phía người xem.
+## Sai lệch to hay dời chỗ có thêm điểm: mọi Marker3D ngay dưới node này đều tính, thấy một điểm là đủ.
 @export var target: Marker3D
 
 var is_odd := false
@@ -21,6 +22,17 @@ func set_odd(on: bool) -> void:
 	is_odd = on
 	_show(normal_node, not on)
 	_show(odd_node, on)
+
+
+## `target` và các điểm phụ.
+func aim_points() -> Array[Marker3D]:
+	var points: Array[Marker3D] = []
+	if target != null:
+		points.append(target)
+	for child in get_children():
+		if child is Marker3D and child != target:
+			points.append(child)
+	return points
 
 
 ## Các vật va chạm của chính sai lệch này, để tia chụp ảnh bỏ qua.
