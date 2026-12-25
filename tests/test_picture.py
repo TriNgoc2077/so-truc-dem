@@ -1,4 +1,5 @@
 """Cấu hình hình trong project.godot, và những chỗ trong script phải khớp với nó."""
+import math
 import re
 import unittest
 from pathlib import Path
@@ -35,6 +36,19 @@ class PictureTest(unittest.TestCase):
     def test_dark_gradients_are_dithered(self):
         self.assertEqual(setting("rendering", "anti_aliasing/quality/use_debanding"), "true")
 
+    def test_default_antialiasing_is_the_one_in_the_project(self):
+        """--bench và --capture-reference không qua SettingsApply nên chỉ thấy project.godot."""
+        item = re.search(r'&"antialias": \{.*?"default": (\d), "names": \[(.*?)\]', read("src/settings/game_settings.gd"), re.S)
+        table = re.search(r"const ANTIALIAS\b.*?\n\]", read("src/settings/settings_apply.gd"), re.S).group()
+        levels = re.findall(r'"screen": Viewport\.(\w+), "msaa": Viewport\.(\w+)', table)
+        self.assertEqual(len(levels), item.group(2).count('"') // 2)
+        screen, msaa = levels[int(item.group(1))]
+        # số của enum: doc/classes/Viewport.xml bản 4.8
+        numbers = {"SCREEN_SPACE_AA_DISABLED": 0, "SCREEN_SPACE_AA_FXAA": 1, "SCREEN_SPACE_AA_SMAA": 2,
+                   "MSAA_DISABLED": 0, "MSAA_2X": 1}
+        self.assertEqual(numbers[screen], int(setting("rendering", "anti_aliasing/quality/screen_space_aa") or 0))
+        self.assertEqual(numbers[msaa], int(setting("rendering", "anti_aliasing/quality/msaa_3d") or 0))
+
     def test_window_fits_a_full_hd_desktop_but_tools_stay_at_1080p(self):
         self.assertEqual(setting("display", "window/size/window_width_override"), "1600")
         self.assertEqual(setting("display", "window/size/window_height_override"), "900")
@@ -46,6 +60,30 @@ class PictureTest(unittest.TestCase):
             self.assertIn(f"content_scale_size = {size}\n", text)
             self.assertIn("content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT\n", text)
         self.assertIn("const RENDER_SIZE := Vector2i(1920, 1080)\n", read("src/debug/capture_reference.gd"))
+
+    def test_all_options_fit_without_scrolling(self):
+        """Cao ảo luôn ít nhất 1080 (canvas_items, expand), nên đủ chỗ ở 1080 là đủ ở mọi cỡ cửa sổ."""
+        menu, page = read("src/menu/game_menu.tscn"), read("src/menu/settings_page.tscn")
+
+        def number(text, node, key):
+            part = text.partition(f'[node name="{node}"')[2].partition("\n[node")[0]
+            return float(re.search(rf"^{key} = ([\d.]+)$", part, re.M).group(1))
+
+        def line(size):         # phông có sẵn của Godot: phần trên 2189/2048, phần dưới 600/2048
+            return math.ceil(size * 2189 / 2048) + math.ceil(size * 600 / 2048)
+
+        def margins(style):
+            part = menu.partition(f'id="{style}"')[2].partition("[sub_resource")[0]
+            return sum(float(v) for v in re.findall(r"content_margin_(?:top|bottom) = ([\d.]+)", part))
+
+        gap = "theme_override_constants/separation"
+        button = line(int(re.search(r"default_font_size = (\d+)", menu).group(1))) + margins("nut")
+        room = 1080 * (number(menu, "Trang", "anchor_bottom") - number(menu, "Trang", "anchor_top")) - margins("giay")
+        room -= line(number(menu, "TenGame", "theme_override_font_sizes/font_size")) + number(menu, "Cot", gap)
+        room -= number(page, "TrangTuyChon", gap) + button      # hàng nút dưới cùng
+        rows = len(re.findall(r'^\t&"\w+": \{"label"', read("src/settings/game_settings.gd"), re.M))
+        self.assertGreaterEqual(rows, 13)
+        self.assertGreaterEqual(room - (rows * button + (rows - 1) * number(page, "Danh", gap)), 10)
 
 
 if __name__ == "__main__":

@@ -23,6 +23,7 @@ const ITEMS: Dictionary = {
 	&"render_scale": {"label": "Độ nét khung cảnh", "default": 1.0, "low": 0.6, "high": 1.0,
 			"step": 0.05, "percent": true},
 	&"fsr": {"label": "Làm nét khi giảm (FSR)", "default": 0, "names": ["Tắt", "Bật"]},
+	&"antialias": {"label": "Khử răng cưa", "default": 1, "names": ["Tắt", "SMAA", "MSAA 2x"]},
 	&"shadow": {"label": "Bóng đổ", "default": 1, "names": ["Thấp", "Vừa", "Cao"]},
 	&"glow": {"label": "Quầng sáng quanh đèn", "default": 1, "names": ["Tắt", "Bật"]},
 	&"fov": {"label": "Góc nhìn", "default": 75.0, "low": 60.0, "high": 75.0, "step": 1.0,

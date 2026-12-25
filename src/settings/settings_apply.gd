@@ -12,6 +12,13 @@ const SHADOWS: Array[Dictionary] = [
 	{"atlas": 4096, "filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW},
 	{"atlas": 4096, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH},
 ]
+## Theo mức "Khử răng cưa". Mức 1 là mức đặt trong project.godot. SMAA làm mượt cả hình sau khi vẽ xong mà
+## chữ còn rõ hơn FXAA; mức 2 thêm MSAA cho mép vật thể.
+const ANTIALIAS: Array[Dictionary] = [
+	{"screen": Viewport.SCREEN_SPACE_AA_DISABLED, "msaa": Viewport.MSAA_DISABLED},
+	{"screen": Viewport.SCREEN_SPACE_AA_SMAA, "msaa": Viewport.MSAA_DISABLED},
+	{"screen": Viewport.SCREEN_SPACE_AA_SMAA, "msaa": Viewport.MSAA_2X},
+]
 
 var _player: Player
 var _phone: PhoneCamera
@@ -72,6 +79,9 @@ func _apply_picture(settings: GameSettings) -> void:
 	viewport.scaling_3d_scale = scale
 	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR \
 			if settings.is_on(&"fsr") and scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
+	var antialias := ANTIALIAS[settings.choice(&"antialias")]
+	viewport.screen_space_aa = antialias["screen"]
+	viewport.msaa_3d = antialias["msaa"]
 	var shadow := SHADOWS[settings.choice(&"shadow")]
 	if viewport.positional_shadow_atlas_size != shadow["atlas"]:
 		viewport.positional_shadow_atlas_size = shadow["atlas"]

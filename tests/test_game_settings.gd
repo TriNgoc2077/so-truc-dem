@@ -42,6 +42,10 @@ func test_defaults_are_usable_and_change_nothing() -> void:
 	eq(shadow["atlas"], int(ProjectSettings.get_setting(group + "atlas_size")), "atlas")
 	eq(int(shadow["filter"]),
 			int(ProjectSettings.get_setting(group + "soft_shadow_filter_quality")), "filter")
+	var antialias: Dictionary = SettingsApply.ANTIALIAS[settings.choice(&"antialias")]
+	group = "rendering/anti_aliasing/quality/"
+	eq(int(antialias["screen"]), int(ProjectSettings.get_setting(group + "screen_space_aa")), "smaa")
+	eq(int(antialias["msaa"]), int(ProjectSettings.get_setting(group + "msaa_3d")), "msaa")
 
 
 func test_clamped() -> void:
@@ -128,6 +132,7 @@ func test_missing_or_bad_file_gives_defaults() -> void:
 	eq(loaded.number(&"fov"), 75.0, "list")
 	eq(loaded.choice(&"shadow"), 2, "too big")
 	eq(loaded.choice(&"vsync"), 1, "not in the file")
+	eq(loaded.choice(&"antialias"), 1, "file from before this option")
 	_finish(path)
 
 
