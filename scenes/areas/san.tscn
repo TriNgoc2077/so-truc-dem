@@ -283,6 +283,7 @@ max_distance = 24.0
 size = Vector3(14, 3.2, 12)
 box_projection = true
 ambient_mode = 0
+cull_mask = 1048573
 
 ; Cả cây lẫn bồn sang góc đông nam (lower.TREE_AWAY), tán vẫn ngả vào sân. Bồn đi theo cây: nó đặt trên nền xi măng,
 ; nên chỗ cũ là nền lành lặn chứ không phải một hố đất.

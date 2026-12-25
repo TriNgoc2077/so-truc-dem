@@ -97,6 +97,7 @@ blend_distance = 1.0
 max_distance = 60.0
 size = Vector3(6, 8, 46)
 ambient_mode = 0
+cull_mask = 1048573
 
 ; Hẻm bake riêng: node này chỉ thấy các node trong cảnh hẻm, KhuNha/LightmapGI không thấy hẻm.
 ; Ở ngoài trời nên có ánh trời đêm, cùng màu với LightmapGI của KhuNha trong main.tscn.

@@ -34,6 +34,7 @@ blend_distance = 1.0
 max_distance = 600.0
 size = Vector3(15, 6, 21)
 ambient_mode = 0
+cull_mask = 1048573
 
 ; Vẫn chiếc áo dài ấy, vẫn vật liệu ấy, chỉ đổi chiều gió riêng cho nó (chieu_gio trong vai_phoi.gdshader).
 [node name="quan_ao_nguoc_gio" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]

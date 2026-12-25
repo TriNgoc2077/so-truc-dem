@@ -36,6 +36,7 @@ max_distance = 24.0
 size = Vector3(14, 3.2, 2)
 box_projection = true
 ambient_mode = 0
+cull_mask = 1048573
 
 ; Cửa 304 (Do/cua_304: cửa, biển số, bóng, va chạm) biến mất, chỉ còn mảng tường hành lang có sẵn sau nó.
 ; Lech cố ý để trống: đắp thêm mảng tường nào cũng lệch màu với tường đã bake. Thảm Do/tham_304 nằm lại.

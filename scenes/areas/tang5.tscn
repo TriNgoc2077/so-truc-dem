@@ -102,6 +102,7 @@ max_distance = 24.0
 size = Vector3(14, 3.2, 2)
 box_projection = true
 ambient_mode = 0
+cull_mask = 1048573
 
 ; Biển số 503, đúng chỗ các biển khác. Lúc lạ: vẫn chữ "503" nhưng nhìn từ mặt sau, nên lật như trong gương.
 [node name="so_503_nguoc" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]

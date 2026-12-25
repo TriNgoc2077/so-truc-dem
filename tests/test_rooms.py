@@ -74,6 +74,18 @@ class RoomsTest(unittest.TestCase):
         for box in (pane, block):
             self.assertTrue(wall[0] < box[0][2] and box[1][2] < wall[1])
 
+    def test_probes_do_not_see_the_flashlight(self):
+        """Probe chỉ chụp một lần: đèn pin đang rọi lúc đó thì vệt sáng đọng mãi trong ảnh phản chiếu."""
+        everything = 2 ** 20 - 1                        # mặc định của cull_mask
+        lamp = flatten.scene(flatten.ROOT / "src/player/player.tscn")["Head/Flashlight"]
+        own = int(lamp.props.get("layers", 1))
+        self.assertEqual(own & 1, 0, "lớp 1 là của mọi thứ khác")
+        self.assertTrue(own & everything)               # camera nào cũng để mặc định nên vẫn thấy đèn
+        probes = [i for i in self.items.values() if i.kind == "ReflectionProbe"]
+        self.assertEqual(len(probes), 8)
+        for probe in probes:
+            self.assertEqual(int(probe.props.get("cull_mask", everything)), everything & ~own, probe.path)
+
     def test_room_probes_match_their_rooms(self):
         for path in ("san/PhanChieuSan", "nha_xe/PhanChieu"):
             probe = self.items[path]
