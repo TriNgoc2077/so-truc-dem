@@ -146,6 +146,21 @@ class SnippetTest(unittest.TestCase):
             self.assertCaught("Variant", ('first: Variant = _table["a"]', f"first := {value}"))
         for value in ('int(_table["a"])', '_table["a"] as int', "_names[0]", "maxi(1, 2)"):
             self.assertEqual(self.check(('first: Variant = _table["a"]', f"first := {value}")), [])
+        for value in ('_table["a"] == 1', '1 + _table["a"]', '_table.get("a") > 2'):
+            self.assertCaught("Variant", ('first: Variant = _table["a"]', f"first := {value}"))
+        for value in ('_table["a"] == 1 and true', 'not _table["a"]', '_table.size() == 1', "_names.size() + 1"):
+            self.assertEqual(self.check(('first: Variant = _table["a"]', f"first := {value}")), [])
+
+    def test_types(self):
+        self.assertCaught("đưa String vào chỗ cần int", ("add(1, 2)", 'add(1, "2")'))
+        self.assertCaught("null không phải int", ("add(1, 2)", "add(1, null)"))
+        self.assertCaught("đưa String vào chỗ cần int", ("return a + b + c", 'return "a"'))
+        self.assertEqual(self.check(("add(1, 2)", "add(1.0, true)")), [])
+
+    def test_returns_and_static(self):
+        self.assertCaught("không trả về int", ("return a + b + c", "print(a, b, c)"))
+        self.assertCaught("return không khớp", ("\t\tdone.emit()", "\t\treturn 1"))
+        self.assertCaught("static không dùng được speed", ("a + b + c", "a + b + c + int(speed)"))
 
 
 class RealProjectTest(unittest.TestCase):

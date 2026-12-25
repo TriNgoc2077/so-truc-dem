@@ -106,6 +106,10 @@ BUILTIN_VALUES = {"int", "float", "bool", "String", "StringName", "NodePath", "D
 TOKEN = re.compile(r'[&^]?"\d+"|\$(?:"\d+"|%?\w+(?:/%?\w+)*)|\d[\w.]*|\w+|:=|->|\*\*=?|<<=?|>>=?'
                    r'|[=!<>+\-*/%&|^]=|&&|\|\||\\\n|\S|\n')
 OPEN, CLOSE = "([{", ")]}"
+OPERATORS = {"==", "!=", "<", ">", "<=", ">=", "+", "-", "*", "/", "%"}
+# Các kiểu tự đổi được sang nhau khi truyền hay trả về.
+FAMILY = {"int": "số", "float": "số", "bool": "số", "String": "chữ", "StringName": "chữ", "NodePath": "chữ",
+          "Vector2": "Vector2", "Vector3": "Vector3", "Dictionary": "Dictionary", "Color": "Color"}
 
 
 @dataclass
@@ -116,6 +120,7 @@ class Func:
     line: int = 0
     span: tuple = (0, 0)    # các token của thân hàm
     head: int = 0           # token đầu của khai báo
+    always: bool = True     # không thấy đường nào ra khỏi hàm mà thiếu `return`
 
     def takes(self, count):
         return sum(not p[2] for p in self.params) <= count <= len(self.params)
@@ -136,6 +141,7 @@ class Script:
     consts: dict = field(default_factory=dict)
     preloads: dict = field(default_factory=dict)    # const -> đường dẫn tương đối
     enums: set = field(default_factory=set)
+    shared: set = field(default_factory=set)        # các `static var`
     declared: list = field(default_factory=list)
 
 
@@ -200,6 +206,12 @@ def literal_type(value):
     return {"{": "Dictionary"}.get(text)
 
 
+def ends_with_return(text):
+    """Câu cuối ở mức ngoài cùng của thân hàm có trả về không; if/else và match thì coi như có."""
+    last = [row for row in text if re.match(r"\t[^\s)\]}]", row)]
+    return not last or bool(re.match(r"\t(return|else|match|while|pass)\b", last[-1]))
+
+
 def read_script(name, masked, strings):
     tokens, lines, line = [], [], 1
     depth = 0
@@ -258,6 +270,8 @@ def read_script(name, masked, strings):
                         kind = value[0]
                 if word == "const" and value[:2] == ["preload", "("] and value[2][0] == '"':
                     s.preloads[own] = strings[int(value[2][1:-1])].removeprefix("res://")
+            if static:
+                s.shared.add(own)
             (s.vars if word == "var" else s.consts)[own] = kind
             if export:
                 s.exports[own] = kind
@@ -279,7 +293,8 @@ def read_script(name, masked, strings):
             if tokens[k] == "->":
                 returns, k = read_type(tokens, k + 1)
             s.funcs[tokens[i + 1]] = Func(read_params(tokens, i + 2, end), returns, static,
-                                          lines[i], (k + 1, after), start)
+                                          lines[i], (k + 1, after), start,
+                                          ends_with_return(masked.split("\n")[lines[k]:lines[after - 1]]))
             s.declared.append((tokens[i + 1], lines[start]))
     return s
 
@@ -563,7 +578,7 @@ class Linked(Project):
             self.check_declared(script)
             covered = []
             for func in script.funcs.values():
-                self.check_body(script, func.span, func.params)
+                self.check_body(script, func.span, func.params, func)
                 covered.append((func.head, func.span[1]))
             edges = [0] + [x for span in sorted(covered) for x in span] + [len(script.tokens)]
             for span in zip(edges[::2], edges[1::2]):
@@ -596,7 +611,49 @@ class Linked(Project):
                 if near and not any(name in s.tokens for s in self.scripts.values() if s is not script):
                     self.report(script, line, f"{name} không ai gọi; có phải là {near[0]}?")
 
-    def check_body(self, script, span, params):
+    def check_returns(self, script, func, scope):
+        tokens, (start, end) = script.tokens, func.span
+        if not func.returns or "func" in tokens[start:end]:
+            return
+        self.seen["hàm có kiểu trả về"] += 1
+        if func.returns != "void" and not func.always:
+            self.report(script, func.line, f"có đường ra khỏi hàm mà không trả về {func.returns}")
+        for i in range(start, end):
+            if tokens[i] != "return":
+                continue
+            empty = tokens[i + 1] == "\n"
+            if empty != (func.returns == "void"):
+                self.report(script, script.lines[i], f"return không khớp với -> {func.returns}")
+            elif not empty:
+                self.fits(script, scope, i + 1, tokens.index("\n", i), func.returns, script.lines[i])
+
+    def fits(self, script, scope, start, end, wanted, line):
+        """Biểu thức chắc chắn không đổi được sang kiểu `wanted` thì báo."""
+        value = [t for t in script.tokens[start:end] if t != "\n"]
+        kind = literal_type(value)
+        if value == ["null"] and wanted in FAMILY:
+            self.report(script, line, f"null không phải {wanted}")
+        elif not kind and value and re.match(r"[^\W\d]", value[0]):
+            kind, stop = self.chain(script, scope, start, end)
+            kind = kind if stop == end else None
+        if kind in FAMILY and wanted in FAMILY and FAMILY[kind] != FAMILY[wanted]:
+            self.report(script, line, f"đưa {kind} vào chỗ cần {wanted}")
+
+    def variant_operand(self, script, scope, start, stop):
+        """`:=` từ một phép tính mà một vế là Variant (và/hoặc/not thì luôn ra bool)."""
+        tokens, depth, operands, found = script.tokens, 0, [start], False
+        for i in range(start, stop):
+            depth += (tokens[i] in OPEN) - (tokens[i] in CLOSE)
+            if depth == 0 and tokens[i] in ("and", "or", "not", "!", "if", "is", "as", "in", "&&", "||", "func", "await"):
+                return False
+            if depth == 0 and tokens[i] in OPERATORS and i > start:
+                operands.append(i + 1)
+        for i in operands if len(operands) > 1 else []:
+            if re.match(r"[^\W\d]", tokens[i]):
+                found |= self.chain(script, scope, i, stop)[0] == "Variant"
+        return found
+
+    def check_body(self, script, span, params, func=None):
         tokens, (start, end) = script.tokens, span
         scope = {}
 
@@ -626,12 +683,22 @@ class Linked(Project):
                     declare(name, kind)
             elif word == "set" and tokens[i + 1] == "(" and tokens[i + 3:i + 5] == [")", ":"]:
                 declare(tokens[i + 2], None)
+        if func:
+            self.check_returns(script, func, scope)
         i = start
         while i < end:
+            if func and func.static and re.match(r"[^\W\d]", tokens[i]) and tokens[i] not in scope \
+                    and tokens[i - 1] not in (".", "func") and not (tokens[i + 1] == "=" and self.in_dict(tokens, i)):
+                own = self.find(script, "funcs", tokens[i])
+                if (own and not own.static or any(tokens[i] in s.vars and tokens[i] not in s.shared
+                                                  for s in self.lineage(script)[0])):
+                    self.report(script, script.lines[i], f"hàm static không dùng được {tokens[i]}")
             if tokens[i] == ":=" and tokens[i - 2] in ("var", "const"):
                 kind, stop = self.chain(script, scope, i + 1, end)
                 self.seen["kiểu suy ra"] += bool(kind)
-                if kind == "Variant" and tokens[stop] in ("\n", ":"):
+                line_end = next((k for k in range(i, end) if tokens[k] == "\n"), end)
+                if (kind == "Variant" and tokens[stop] in ("\n", ":")
+                        or self.variant_operand(script, scope, i + 1, line_end)):
                     self.report(script, script.lines[i], f"{tokens[i - 1]} := một giá trị Variant, phải ghi rõ kiểu")
             if re.match(r"[^\W\d]", tokens[i]) and tokens[i - 1] not in (".", "func", "var", "const", "for", "signal",
                                                                          "enum", "class_name", "extends", "@", "->"):
@@ -723,13 +790,13 @@ class Linked(Project):
         called = tokens[i] == "("
         if name == "new" and meta:
             init = self.find(target, "funcs", "_init") or Func([])
-            self.arity(script, init, f"{target.class_name}.new", i, line, check)
+            self.arity(script, init, f"{target.class_name}.new", i, line, check, scope)
             return target.class_name, closing(tokens, i) + 1 if called else i
         func = self.find(target, "funcs", name)
         if func:
             if not called:
                 return "Callable", i
-            self.arity(script, func, name, i, line, check)
+            self.arity(script, func, name, i, line, check, scope)
             if check and meta and not func.static:
                 self.report(script, line, f"{name}() không phải static, phải gọi trên một đối tượng")
             returns = func.returns
@@ -753,11 +820,14 @@ class Linked(Project):
                 self.report(script, line, f"{target.name} không có {name}")
         return None, closing(tokens, i) + 1 if called else i
 
-    def arity(self, script, func, name, i, line, check):
+    def arity(self, script, func, name, i, line, check, scope):
         if not check or script.tokens[i] != "(":
             return
         self.seen["lời gọi"] += 1
-        count = len(split_args(script.tokens, i, closing(script.tokens, i)))
+        args = split_args(script.tokens, i, closing(script.tokens, i))
+        count = len(args)
+        for (start, end), (_, wanted, _) in zip(args, func.params):
+            self.fits(script, scope, start, end, wanted, line)
         if not func.takes(count):
             self.report(script, line, f"{name}() nhận {self.expected(func)} đối số, đang đưa {count}")
 
