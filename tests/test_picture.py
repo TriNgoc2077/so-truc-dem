@@ -86,5 +86,27 @@ class PictureTest(unittest.TestCase):
         self.assertGreaterEqual(room - (rows * button + (rows - 1) * number(page, "Danh", gap)), 10)
 
 
+class SmoothWalkTest(unittest.TestCase):
+    PLAYER = "src/player/player.gd"
+
+    def test_head_moves_every_frame_before_anyone_reads_the_camera(self):
+        self.assertIn("process_priority = -1", body(self.PLAYER, "_ready"))
+        self.assertIn("Engine.get_physics_interpolation_fraction()", body(self.PLAYER, "_process"))
+        # Docs 4.8 (Engine.physics_jitter_fix): tự nội suy thì phải tắt; nội suy của cả dự án thì không bật.
+        self.assertEqual(float(setting("physics", "common/physics_jitter_fix")), 0.0)
+        self.assertNotIn("physics_interpolation", read("project.godot"))
+
+    def test_last_position_is_taken_before_moving(self):
+        step = body(self.PLAYER, "_physics_process")
+        self.assertLess(step.index("_from = global_position"), step.index("move_and_slide()"))
+
+    def test_respawn_does_not_slide_across_the_map(self):
+        reset = body(self.PLAYER, "respawn")
+        moved, taken, said = (reset.index(part) for part in (
+            "global_transform = _start_transform", "_from = global_position", "respawned.emit()"))
+        self.assertTrue(moved < taken < said)
+        self.assertLess(reset.index("_head.position = _head_rest"), said)
+
+
 if __name__ == "__main__":
     unittest.main()

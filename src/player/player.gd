@@ -21,6 +21,9 @@ var input_enabled := true
 
 var _start_transform: Transform3D
 var _start_head_rotation: Vector3
+## Chỗ đứng trước bước vật lý mới nhất.
+var _from: Vector3
+var _head_rest: Vector3
 
 @onready var _head: Node3D = $Head
 @onready var _flashlight: SpotLight3D = $Head/Flashlight
@@ -29,6 +32,10 @@ var _start_head_rotation: Vector3
 func _ready() -> void:
 	_start_transform = global_transform
 	_start_head_rotation = _head.rotation
+	_head_rest = _head.position
+	_from = global_position
+	# Dời đầu trước mọi node đọc chỗ của camera trong _process.
+	process_priority = -1
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -40,7 +47,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		_look(event.screen_relative)
 
 
+## Thân chỉ đi 60 lần mỗi giây: màn hình nhanh hơn thì đầu phải lướt giữa hai chỗ đứng gần nhất, không thì
+## hình giật khi đi. Chỉ dời chỗ, hướng nhìn vẫn theo chuột ngay. `_head_rest` nằm trên trục xoay của thân.
+func _process(_delta: float) -> void:
+	_head.global_position = _from.lerp(global_position,
+			Engine.get_physics_interpolation_fraction()) + _head_rest
+
+
 func _physics_process(delta: float) -> void:
+	_from = global_position
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
@@ -62,6 +77,9 @@ func _physics_process(delta: float) -> void:
 func respawn() -> void:
 	global_transform = _start_transform
 	_head.rotation = _start_head_rotation
+	# Tới nơi ngay, không lướt qua cả khu nhà.
+	_from = global_position
+	_head.position = _head_rest
 	velocity = Vector3.ZERO
 	respawned.emit()
 
