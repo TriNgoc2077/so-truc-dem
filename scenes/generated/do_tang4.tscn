@@ -370,7 +370,7 @@ visibility_range_end = 25
 visibility_range_end_margin = 1.0
 
 [node name="dep_406" parent="." instance=ExtResource("r6")]
-transform = Transform3D(-0.615661, 0, 0.788011, 0, 1, 0, -0.788011, 0, -0.615661, -1.18, 10.2, 5.7)
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -1.18, 10.2, 5.7)
 
 [node name="than" parent="dep_406"]
 gi_mode = 2
@@ -380,7 +380,7 @@ surface_material_override/0 = SubResource("son_5a3d28")
 surface_material_override/1 = SubResource("son_6b4630")
 
 [node name="bong_dep_406" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.204525, 0, 0.33191, 0, 1, 0, -0.26178, 0, -0.259316, -1.179309, 10.204, 5.699806)
+transform = Transform3D(0.31217, 0, 0.144059, 0, 1, 0, -0.11362, 0, 0.395798, -1.180029, 10.204, 5.700717)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")

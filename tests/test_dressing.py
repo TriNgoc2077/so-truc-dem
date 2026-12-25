@@ -587,6 +587,20 @@ class DressingTest(unittest.TestCase):
         self.assertGreaterEqual(len(ordinary), 2)       # đôi dép lạ không phải đôi duy nhất
         self.assertGreater(len({round(p.turn) for p in ordinary}), 1)
 
+    def test_only_the_odd_sandals_point_into_the_corridor(self):
+        """Mũi dép (+Z) quay về bức tường có cửa gần nhất: đôi thường mà quay ra thì trông y như sai lệch dep_quay_ra."""
+        checked = 0
+        for path, item in self.items.items():
+            x, _, z = item.frame[9:]
+            if item.source != "dep" or item.kind != "glb" or not item.shown or abs(x) > layout.HALL_X or abs(z) > layout.HALL_Z:
+                continue
+            _, side = min((layout.HALL_X - abs(x), (math.copysign(1, x), 0)), (layout.HALL_Z - abs(z), (0, math.copysign(1, z))))
+            self.assertGreater(item.frame[2] * side[0] + item.frame[8] * side[1], 0.7, path)
+            checked += 1
+        self.assertEqual(checked, 15)               # 14 đôi thường và đôi trước 206 lúc bình thường
+        odd = self.items["tang2/dep_quay_ra/Lech/Dep/than"]
+        self.assertLess(odd.frame[8], -0.7)
+
     # --- Đèn ---
 
     def test_lights_bake_modes(self):

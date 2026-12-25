@@ -31,7 +31,7 @@ func test_photo_area() -> void:
 	eq(PhoneCamera.in_photo(Vector2(960, 1040), wide), false, "bottom margin")
 
 
-func test_set_odd() -> void:
+func test_anomaly_node() -> void:
 	var anomaly := Anomaly.new()
 	var normal := Node3D.new()
 	var odd := Node3D.new()
@@ -46,19 +46,14 @@ func test_set_odd() -> void:
 	anomaly.normal_node = null
 	anomaly.set_odd(true)
 	eq(odd.visible, true, "one state only")
-	anomaly.free()
 
-
-func test_aim_points() -> void:
-	var anomaly := Anomaly.new()
-	eq(anomaly.aim_points().size(), 0, "none")
+	# Điểm ngắm: target đứng đầu, rồi các Marker3D ngay dưới node, không lấy ở sâu hơn.
+	eq(anomaly.aim_points().size(), 0, "no aim point")
 	var extra := Marker3D.new()
 	var target := Marker3D.new()
-	var odd := Node3D.new()
 	var inside := Marker3D.new()
 	anomaly.add_child(extra)
 	anomaly.add_child(target)
-	anomaly.add_child(odd)
 	odd.add_child(inside)
 	anomaly.target = target
 	var points := anomaly.aim_points()
