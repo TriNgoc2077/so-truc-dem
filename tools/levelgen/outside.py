@@ -8,6 +8,8 @@ from .stairs import HOUSE_TOP
 
 DEN_DUONG = (1.0, 0.62, 0.30)       # bóng tròn đèn đường cũ, ngả cam
 CHAU = (((-0.17, 0.17), (0, 0.6), (-0.17, 0.17)),)
+COOP = (((-0.60, 0.60), (0, 1.50), (-0.51, 0.16)),)    # trừ cánh cửa lưới đang mở
+POT = (((-0.81, -0.43), (0, 0.38), (0.02, 0.40)),)      # chỉ chậu của giàn bông giấy
 POLE_Z = 23.2                       # cột đèn đứng giữa hai căn, dây điện (propgen/alley.day_dien) chụm về đây
 
 
@@ -40,6 +42,10 @@ def roof():
         *(Prop(name, "vung_nuoc", at, turn, True, shadow=False)
           for name, at, turn in (("vung_nuoc_tay", (-5.85, f + 0.003, -3.0), 0), ("vung_nuoc_nam", (0.6, f + 0.003, 5.0), 90),
                                  ("vung_nuoc_503", (-1.9, f + 0.003, -11.1), 180))),
+        # đồ của mấy nhà trên cùng: vườn rau, chuồng bồ câu bỏ không, tôn cũ; đều nép vào tường chắn
+        Prop("vuon_rau", "vuon_thung_xop", (-0.75, f, 5.665), SOUTH, solid=whole("vuon_thung_xop"), feel="xi_mang", detail=0.5),
+        Prop("chuong_bo_cau", "chuong_bo_cau", (4.75, f, -5.40), 0, solid=COOP, detail=0.5),
+        Prop("ton_gach", "ton_gach", (6.48, f, 4.75), EAST, solid=whole("ton_gach"), feel="sat_son", detail=0.5),
         # tường ngoài phía bắc: thấy được khi cúi qua tường chắn mái căn 503
         Prop("cua_so_tay_5", "cua_so", (-out, FLOOR_5 + 0.78, -9.4), EAST, detail=0.5),
         Prop("cua_so_tay_4", "cua_so", (-out, FLOOR_4 + 0.78, -9.4), EAST, detail=0.5),
@@ -87,6 +93,18 @@ def alley():
         *(Prop(name, "vung_nuoc", at, turn, True, shadow=False)
           for name, at, turn in (("vung_hem_1", (0.45, 0.003, 12.0), 0), ("vung_hem_2", (0.55, 0.003, 25.6), 180),
                                  ("vung_hem_3", (-0.2, 0.003, 38.6), 20))),
+        # tường thấp và vách phòng bảo vệ ngay ngoài cổng: hai mảng trống người chơi thấy lúc ra vào hẻm
+        Prop("hoa_giay", "hoa_giay", (-ALLEY_X, 0, 8.55), WEST, solid=POT, feel="xi_mang", detail=0.4),
+        Prop("tuong_quang_cao", "tuong_quang_cao", (ALLEY_X - LINING, 0.86, 8.25), EAST, detail=0.7),
+        # gần xe hủ tiếu: có bóng giả như mọi thứ quanh đó
+        Prop("chong_ghe", "chong_ghe", (-2.02, 0, 31.85), 80, True, solid=whole("chong_ghe")),
+        *(Prop(f"la_rung_{k + 1}", "la_rung", (x, 0.003, z), turn, detail=0.5)
+          for k, (x, z, turn) in enumerate(((2.10, 11.9, EAST), (-2.10, 17.2, WEST), (2.10, 34.6, EAST)))),
+        # trên mái mấy căn: nhìn xuống từ sân thượng, và in lên trời khi đứng dưới hẻm
+        *(Prop(f"mai_nha_{k}", model, (side * (ALLEY_X + 0.20 + deep), HOUSES[k - 1][3] + LINING, (HOUSES[k - 1][1] + HOUSES[k - 1][2]) / 2),
+               WEST if side < 0 else EAST, detail=0.3)
+          for k, side, model, deep in ((9, 1, "mai_nha_ton", 1.60), (2, -1, "mai_nha_ang_ten", 1.75),
+                                       (3, -1, "mai_nha_ton", 1.60), (12, 1, "mai_nha_ang_ten", 1.75))),
     ]
     notes = [Note("chu_chung_cu", "CHUNG CƯ SỐ 9", (-0.175, 3.625, face + 0.082), NORTH, 0.23, "e9dfc4"),
              Note("chu_hu_tieu", "HỦ TIẾU", (0, 1.835, 0.372), NORTH, 0.12, "f0e2bd", owner="xe_hu_tieu"),

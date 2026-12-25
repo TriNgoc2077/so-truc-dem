@@ -98,6 +98,12 @@ SIZES = {
     "dong_ho_dien_tang": ((0.82, 0.86), (1.6, 1.7), (0.09, 0.13)), "xe_dap_dung": ((1.4, 1.5), (0.9, 1.05), (0.25, 0.3)),
     "gian_treo_cay": ((1.19, 1.21), (1.05, 1.2), (0.3, 0.4)), "ke_giay": ((0.65, 0.7), (0.5, 0.56), (0.25, 0.3)),
     "tranh_tre_con": ((0.9, 1.05), (0.5, 0.6), (0.002, 0.004)), "co_tuong": ((0.5, 0.6), (0.07, 0.09), (0.38, 0.42)),
+    # dep_ngoai
+    "vuon_thung_xop": ((2.5, 2.8), (1.3, 1.5), (0.45, 0.6)), "chuong_bo_cau": ((1.2, 1.35), (1.4, 1.6), (0.9, 1.1)),
+    "ton_gach": ((1.0, 1.3), (0.9, 1.0), (0.8, 1.05)), "mai_nha_ang_ten": ((4.0, 4.3), (3.4, 3.5), (3.3, 3.6)),
+    "mai_nha_ton": ((3.7, 3.9), (2.8, 3.0), (3.0, 3.3)), "tuong_quang_cao": ((1.7, 1.9), (0.8, 1.0), (0.2, 0.25)),
+    "hoa_giay": ((2.3, 2.6), (2.1, 2.4), (0.35, 0.45)), "chong_ghe": ((0.36, 0.42), (0.8, 0.9), (0.36, 0.42)),
+    "la_rung": ((3.2, 3.5), (0.005, 0.012), (0.35, 0.5)),
 }
 WALL_MOUNTED = {"gia_rua_mat", "lich_ngay_17", "dong_ho_dien_tang", "tranh_tre_con",
                 "cua_go", "khung_cua", "chuong_cop", "ban_tho", "di_anh_thang",
@@ -107,7 +113,8 @@ WALL_MOUNTED = {"gia_rua_mat", "lich_ngay_17", "dong_ho_dien_tang", "tranh_tre_c
                 "hop_thu", "hop_thu_bao_ve", "cua_cuon", "cua_thang_may", "bang_nut", "bang_nut_sau", "bang_tin", "lich_treo", "bang_chia_khoa",
                 # cụm của mặt trệt: lưng cụm ở z = 0 dù món đứng trên sàn
                 "do_tap_hoa", "bang_gia", "ke_truc", "ban_giu_xe", "ke_do_nghe", "cho_giat", "chau_hoa_giay", "goc_thu",
-                "dong_ho_dien", "choi_xo"}
+                "dong_ho_dien", "choi_xo",
+                "tuong_quang_cao", "hoa_giay"}
 PARTS = {"quat_tran": {"canh"}, **{name: {"man_hinh"} for name in ("tivi", "tivi_nhieu", "tivi_hanh_lang")}, "bang_nut_sau": {"nut", "nut_sang"}, "ban_tho": {"den_do"},
          "mam_com": {"bat_1", "bat_2"}, "mam_mot_bat": {"bat_1"}, "den_ong": {"ong_sang"},
          "ghe_phu_khan": {"khan"}, "ban_truc": {"so_truc", "den_ban", "bong_den"},
