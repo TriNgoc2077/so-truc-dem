@@ -97,7 +97,7 @@ def alley():
         Prop("hoa_giay", "hoa_giay", (-ALLEY_X, 0, 8.55), WEST, solid=POT, feel="xi_mang", detail=0.4),
         Prop("tuong_quang_cao", "tuong_quang_cao", (ALLEY_X - LINING, 0.86, 8.25), EAST, detail=0.7),
         # gần xe hủ tiếu: có bóng giả như mọi thứ quanh đó
-        Prop("chong_ghe", "chong_ghe", (-2.02, 0, 31.85), 80, True, solid=whole("chong_ghe")),
+        Prop("chong_ghe", "chong_ghe", (-2.02, 0, 32.0), 80, True, solid=whole("chong_ghe")),
         *(Prop(f"la_rung_{k + 1}", "la_rung", (x, 0.003, z), turn, detail=0.5)
           for k, (x, z, turn) in enumerate(((2.10, 11.9, EAST), (-2.10, 17.2, WEST), (2.10, 34.6, EAST)))),
         # trên mái mấy căn: nhìn xuống từ sân thượng, và in lên trời khi đứng dưới hẻm

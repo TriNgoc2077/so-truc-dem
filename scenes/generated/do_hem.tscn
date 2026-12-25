@@ -380,13 +380,13 @@ gi_mode = 1
 gi_lightmap_texel_scale = 0.7
 
 [node name="chong_ghe" parent="." instance=ExtResource("r19")]
-transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -2.02, 0, 31.85)
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -2.02, 0, 32)
 
 [node name="than" parent="chong_ghe"]
 gi_mode = 2
 
 [node name="bong_chong_ghe" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.097485, 0, 0.552863, 0, 1, 0, -0.552863, 0, 0.097485, -2.02, 0.004, 31.85)
+transform = Transform3D(0.097485, 0, 0.552863, 0, 1, 0, -0.552863, 0, 0.097485, -2.02, 0.004, 32)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
@@ -729,7 +729,7 @@ shape = SubResource("khoi_hoa_giay")
 metadata/vat_lieu = "xi_mang"
 
 [node name="chong_ghe" type="CollisionShape3D" parent="than"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 0.428, 31.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 0.428, 32)
 shape = SubResource("khoi_chong_ghe")
 metadata/vat_lieu = "go_cua"
 
