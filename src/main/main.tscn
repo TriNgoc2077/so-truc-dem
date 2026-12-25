@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" path="res://assets/thanh_pho/may_dem.png" id="18_may"]
 [ext_resource type="PackedScene" path="res://src/fx/rain_follow.tscn" id="19_mua"]
 [ext_resource type="Script" path="res://src/world/area_cull.gd" id="20_an_khu"]
+[ext_resource type="PackedScene" path="res://src/world/area_zones.tscn" id="21_vung_khu"]
 
 [sub_resource type="PanoramaSkyMaterial" id="sky_material"]
 panorama = ExtResource("18_may")
@@ -95,6 +96,9 @@ generate_probes_subdiv = 3
 [node name="Player" parent="." instance=ExtResource("4_player")]
 transform = Transform3D(0.6, 0, -0.8, 0, 1, 0, 0.8, 0, 0.6, 3.3, 0.1, 8.3)
 
+; Vùng báo người chơi vào khu nào, cho đồng hồ trong ca (tools/levelgen/zones.py).
+[node name="VungKhu" parent="." instance=ExtResource("21_vung_khu")]
+
 [node name="TiengMua" type="Node" parent="."]
 script = ExtResource("14_tieng_mua")
 
@@ -121,6 +125,23 @@ anchors_preset = -1
 anchor_left = 0.08
 anchor_top = 0.08
 anchor_right = 0.22
+anchor_bottom = 0.13
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+
+; Giờ trong ca, hiện cùng điện thoại.
+[node name="DongHo" type="Label" parent="GiaoDien"]
+visible = false
+anchors_preset = -1
+anchor_left = 0.78
+anchor_top = 0.08
+anchor_right = 0.92
 anchor_bottom = 0.13
 grow_horizontal = 2
 grow_vertical = 2

@@ -8,6 +8,8 @@ extends Control
 signal submitted
 signal closed
 
+enum Page {PHOTOS, NORMAL, NOTE}
+
 const VERDICT_TEXT := {
 	PhotoRecord.Verdict.PENDING: "Chưa phân loại",
 	PhotoRecord.Verdict.REPORT: "Sai lệch",
@@ -18,6 +20,7 @@ const THUMB_SIZE := Vector2(320.0, 180.0)
 var _log: NightLog
 var _can_submit := false
 var _news := ""
+var _note_text := ""
 ## id ảnh -> ImageTexture, chỉ giữ trong lúc sổ đang mở.
 var _textures := {}
 ## id ảnh -> {"card": Control, "thumb": Button, "status": Label}
@@ -27,6 +30,10 @@ var _selected := 0
 @onready var _tabs: Control = $Trang/Cot/DauTrang/CacTrang
 @onready var _photos_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabAnh
 @onready var _normal_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabThuong
+@onready var _note_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabGhiChu
+@onready var _clock: Label = $Trang/Cot/DauTrang/DongHo
+@onready var _note_page: Control = $Trang/Cot/TrangGhiChu
+@onready var _note_label: Label = $Trang/Cot/TrangGhiChu/NoiDung
 @onready var _close_button: Button = $Trang/Cot/DauTrang/Dong
 @onready var _photos_page: Control = $Trang/Cot/TrangAnh
 @onready var _empty: Label = $Trang/Cot/TrangAnh/Trai/Trong
@@ -51,27 +58,33 @@ var _selected := 0
 
 func _ready() -> void:
 	visible = false
-	_photos_tab.pressed.connect(_show_page.bind(false))
-	_normal_tab.pressed.connect(_show_page.bind(true))
+	_photos_tab.pressed.connect(_show_page.bind(Page.PHOTOS))
+	_normal_tab.pressed.connect(_show_page.bind(Page.NORMAL))
+	_note_tab.pressed.connect(_show_page.bind(Page.NOTE))
 	_close_button.pressed.connect(close)
 	_submit_button.pressed.connect(_ask_confirm)
 	_confirm_button.pressed.connect(submitted.emit)
-	_back_button.pressed.connect(_show_page.bind(false))
+	_back_button.pressed.connect(_show_page.bind(Page.PHOTOS))
 	_next_button.pressed.connect(close)
 	_build_reference_page()
 
 
 ## `can_submit` chỉ true khi mở tại bàn trực. `news` là dòng tin của đêm nay, có thể rỗng.
-func open(night_log: NightLog, can_submit: bool, news := "") -> void:
+## `note` là ghi chú nhận ca, `clock` là giờ lúc mở; `on_note` thì mở ngay trang ghi chú.
+func open(night_log: NightLog, can_submit: bool, news := "", note := "", clock := "",
+		on_note := false) -> void:
 	_log = night_log
 	_can_submit = can_submit
 	_news = news
+	_note_text = note
+	_note_label.text = note
+	_clock.text = clock
 	visible = true
 	_tabs.visible = true
 	_close_button.visible = true
 	_result_page.visible = false
 	_build_cards()
-	_show_page(false)
+	_show_page(Page.NOTE if on_note else Page.PHOTOS)
 	# Cuộn tới ảnh đang chọn sau khi các thẻ đã được xếp chỗ. Việc xếp chạy lúc xả
 	# hàng đợi hoãn, mà process_frame phát TRƯỚC lần xả đó trong cùng khung: chỉ lần
 	# phát thứ hai mới chắc chắn nằm sau một lần xả.
@@ -101,6 +114,7 @@ func show_result(result: NightResult, db: AnomalyDB) -> void:
 	_close_button.visible = false
 	_photos_page.visible = false
 	_normal_page.visible = false
+	_note_page.visible = false
 	_footer.visible = false
 	_confirm_panel.visible = false
 	_result_page.visible = true
@@ -126,6 +140,8 @@ static func opening_text(areas: Array[String]) -> String:
 
 
 static func confirm_text(photos: Array[PhotoRecord]) -> String:
+	if photos.is_empty():
+		return "Chưa có ảnh nào. Chốt sổ trống?"
 	var report := 0
 	var pending := 0
 	for photo in photos:
@@ -163,17 +179,20 @@ static func _names(ids: Array[StringName], db: AnomalyDB) -> String:
 	return text
 
 
-func _show_page(normal: bool) -> void:
-	_photos_page.visible = not normal
-	_normal_page.visible = normal
+func _show_page(page: Page) -> void:
+	_photos_page.visible = page == Page.PHOTOS
+	_normal_page.visible = page == Page.NORMAL
+	_note_page.visible = page == Page.NOTE
 	_footer.visible = true
 	_confirm_panel.visible = false
 	_tabs.visible = true
 	_submit_button.visible = _can_submit
 	_zoom_reference(null)
 	_note.text = footer_text(_can_submit, _news)
-	if normal:
+	if page == Page.NORMAL:
 		_normal_tab.grab_focus()
+	elif page == Page.NOTE:
+		_note_tab.grab_focus()
 	elif _cards.has(_selected):
 		_cards[_selected]["thumb"].grab_focus()
 	else:
@@ -183,6 +202,7 @@ func _show_page(normal: bool) -> void:
 func _ask_confirm() -> void:
 	_photos_page.visible = false
 	_normal_page.visible = false
+	_note_page.visible = false
 	_footer.visible = false
 	_tabs.visible = false
 	_confirm_panel.visible = true

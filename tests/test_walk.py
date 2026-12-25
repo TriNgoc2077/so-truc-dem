@@ -322,6 +322,51 @@ class WalkTest(unittest.TestCase):
         text = (ROOT / "src/main/main.gd").read_text(encoding="utf-8").partition("func _start_night")[2]
         self.assertLess(text.index("_player.respawn()"), text.index(".set_open("))
 
+    def test_area_volumes_follow_the_building(self):
+        """Vùng báo vào khu (scenes/generated/vung_khu.tscn) trên mọi chỗ capsule đứng được."""
+        areas = json.loads((ROOT / "data/anomalies.json").read_text(encoding="utf-8"))["areas"]
+        items = flatten.scene(ROOT / "scenes/generated/vung_khu.tscn")
+        zones = defaultdict(list)
+        for path, item in items.items():
+            if item.kind == "CollisionShape3D":
+                zones[path.partition("/")[0]].append(Solid(path, item.frame, flatten.size_of(item.props["@shape"])))
+        self.assertEqual(set(zones), set(areas))
+        self.assertIn('instance=ExtResource("21_vung_khu")',
+                      (ROOT / "src/main/main.tscn").read_text(encoding="utf-8"))
+        self.assertIn("res://scenes/generated/vung_khu.tscn",
+                      (ROOT / "src/world/area_zones.tscn").read_text(encoding="utf-8"))
+
+        def inside(spot):
+            return {area for area, boxes in zones.items() if any(self.player.touches(spot, b) for b in boxes)}
+
+        every = {(i, j, y): inside((i, j, y)) for (i, j), ys in self.seen.items() for y in ys}
+        self.assertFalse([(s, a) for s, a in every.items() if len(a) > 1][:5])
+        self.assertEqual(every[self.start], {"san"})
+        count = defaultdict(int)
+        for found in every.values():
+            for area in found:
+                count[area] += 1
+        for area in areas:
+            self.assertGreater(count[area], 200, area)          # hơn 2 m2 đứng được trong vùng
+        # lối cầu thang không thuộc khu nào
+        self.assertFalse([(s, a) for s, a in every.items() if a and s[0] * CELL > layout.HALL_X + 0.05])
+        # mỗi đêm, khu chưa mở thì không chạm tới được
+        for night in range(6):
+            later = {area for area, own in areas.items() if own["opens"] > night}
+            found = set().union(*(every[s] for s in self.closed(*later)))
+            self.assertEqual(found, set(areas) - later, night)
+        # đứng giữa từng khu
+        f = layout.FLOOR_2
+        for spot, area in (((0, 0, 0), "san"), ((0, 0, 5), "san"), ((3.35, 0, 6.1), "san"), ((-6, 0, 0), "tret"),
+                           ((0, 0, -5), "tret"), ((6, 0, 3), "tret"), ((-10, 0, 0), "nha_xe"),
+                           ((0, f, -5), "tang2"), ((-0.6, f, -10), "tang2"), ((0, 2 * f, 5), "tang3"),
+                           ((0, 3 * f, 5), "tang4"), ((0, 4 * f, 5), "tang5"), ((0, 5 * f, 5), "san_thuong"),
+                           ((0, 0, 12), "hem")):
+            i, j = round(spot[0] / CELL), round(spot[2] / CELL)
+            feet = [y for y in self.seen.get((i, j), ()) if abs(y - spot[1]) < 0.1]
+            self.assertTrue(feet, spot)
+            self.assertEqual(every[i, j, feet[0]], {area}, spot)
+
     def test_the_walk_notices_mistakes(self):
         # thiếu một tấm chắn thì hụt chân, có gờ 17 cm ở cửa thì không vào được căn đó
         _, falls = Player(solids({"chan_gieng_4_bac"})).explore(0, layout.FLOOR_4, -5)

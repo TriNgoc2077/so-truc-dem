@@ -22,3 +22,10 @@ func test_footer() -> void:
 	eq(LogBook.footer_text(false, ""), "Về bàn trực để chốt sổ", "away")
 	eq(LogBook.footer_text(false, "Tin"), "Tin\nVề bàn trực để chốt sổ", "away with news")
 	eq(LogBook.footer_text(true, "Tin"), "Tin", "news only")
+
+
+func test_shift_notes() -> void:
+	eq(ShiftNotes.text(0), "Đêm nay yên. Đi một vòng cho quen, nhìn kỹ mọi thứ lúc còn bình thường. Bảy.",
+			"training shift")
+	for night in range(1, RunState.LAST_NIGHT + 1):
+		eq(ShiftNotes.text(night).ends_with("Bảy."), true, "night %d" % night)

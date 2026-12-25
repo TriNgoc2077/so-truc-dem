@@ -28,3 +28,11 @@ func test_upper_floors_from_the_alley() -> void:
 
 func test_unknown_area_is_shown() -> void:
 	eq(AreaCull.can_see(&"tret", Vector3(0, 18.6, 0)), true, "not listed")
+
+
+func test_shows_everything_at_the_start_of_a_night() -> void:
+	var cull := AreaCull.new()
+	var eye := Vector3(0.0, 18.0, 0.0)
+	cull.show_all()
+	eq(cull.shows(&"nha_xe", eye), true, "held")
+	cull.free()

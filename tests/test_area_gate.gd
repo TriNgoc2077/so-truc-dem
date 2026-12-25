@@ -31,3 +31,14 @@ func test_blocks_the_player_but_not_the_photo_ray() -> void:
 	eq(body.collision_layer & PhoneCamera.BLOCK_MASK, 0, "photo ray")
 	eq((gate.get_node("Than/Chan") as CollisionShape3D).disabled, false, "solid while closed")
 	gate.free()
+
+
+# Chơi tiếp từ đêm 5: chỉ cổng hẻm kêu, các cổng mở từ đêm trước mở im lặng.
+func test_night_5_only_the_new_gate_sounds() -> void:
+	var db := AnomalyDB.load_file()
+	var loud: Array[StringName] = []
+	for area: StringName in [&"nha_xe", &"tang3", &"tang4", &"tang5", &"san_thuong", &"hem"]:
+		if AreaGate.chimes(db.opens(area), 5):
+			loud.append(area)
+	eq(loud, [&"hem"], "night 5")
+	eq(AreaGate.chimes(0, 0), false, "training shift is silent")

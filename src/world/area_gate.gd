@@ -25,15 +25,21 @@ func _ready() -> void:
 	_apply()
 
 
-## Gọi lại với trạng thái đang có thì không làm gì. Chỉ lúc mở mới có tiếng.
-func set_open(on: bool) -> void:
+## Lúc vào đêm `night`, cổng của khu mở từ đêm `opens` có kêu hay không: chỉ cổng mở
+## đúng đêm đó. Cổng đã mở từ đêm trước thì mở im lặng (chơi tiếp từ đêm sau).
+static func chimes(opens: int, night: int) -> bool:
+	return night > 0 and opens == night
+
+
+## Gọi lại với trạng thái đang có thì không làm gì. Chỉ lúc mở mới có tiếng, trừ khi `quiet`.
+func set_open(on: bool, quiet := false) -> void:
 	if on == is_open:
 		return
 	is_open = on
 	if not is_node_ready():
 		return
 	_apply()
-	if on and is_inside_tree():
+	if on and not quiet and is_inside_tree():
 		_sound.play()
 
 

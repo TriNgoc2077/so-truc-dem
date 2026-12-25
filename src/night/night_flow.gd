@@ -1,18 +1,23 @@
 class_name NightFlow
 extends RefCounted
-## Đang ở đêm nào và đêm đó những sai lệch nào đang lạ. Đêm 0 là ca làm quen.
+## Đêm đang chơi của một lượt: những sai lệch nào đang lạ, sổ của đêm và việc nộp sổ.
+## Số đêm nằm ở RunState, ở đây không giữ bản thứ hai.
 
-var night := 0
+var night: int:
+	get:
+		return _run.night
 
 var _db: AnomalyDB
 var _placed: Array[StringName] = []
-var _last_night := 0
+var _run: RunState
+## Sổ của đêm chưa nộp.
+var _open: NightLog
 
 
-func _init(db: AnomalyDB, placed: Array[StringName], last_night: int) -> void:
+func _init(db: AnomalyDB, placed: Array[StringName], run: RunState) -> void:
 	_db = db
 	_placed.assign(placed)
-	_last_night = last_night
+	_run = run
 
 
 ## Chỉ gồm sai lệch đã đặt trong cảnh: dữ liệu có cả những cái ở khu chưa dựng.
@@ -24,9 +29,23 @@ func active_ids() -> Array[StringName]:
 	return ids
 
 
-## Sang đêm kế. false nếu đang ở đêm cuối, khi đó `night` giữ nguyên.
-func advance() -> bool:
-	if night >= _last_night:
-		return false
-	night += 1
-	return true
+## Sổ mới cho đêm đang chơi.
+func start_night() -> NightLog:
+	_open = NightLog.new(active_ids(), night)
+	return _open
+
+
+## Chấm sổ và ghi vào lượt chơi ngay: sau lời gọi này `night` đã là đêm kế.
+## null nếu sổ này không còn mở (đã nộp).
+func submit(log_of_night: NightLog) -> NightResult:
+	if log_of_night == null or log_of_night != _open:
+		return null
+	_open = null
+	var result := log_of_night.submit()
+	_run.apply(result)
+	return result
+
+
+## true khi đã nộp đêm cuối.
+func is_over() -> bool:
+	return _run.is_over()

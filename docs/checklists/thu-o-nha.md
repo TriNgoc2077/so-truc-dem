@@ -100,7 +100,7 @@ lịch, bảng chìa khoá, quạt bàn; từ ngoài sân nhìn qua cửa kính 
 chập chờn, xe máy hai dãy, vài chiếc phủ bạt, ô số 7 là xe phủ bạt xanh.
 
 **Cổng sắt kéo** chắn các khu chưa mở, nhìn xuyên qua được: nhà xe mở từ đêm 1; tầng 3 đêm 2, tầng 4 đêm 3, tầng 5 và sân
-thượng đêm 4, hẻm đêm 5. Bản này mới chơi tới đêm 1, nên muốn lên tầng 3 trở đi thì **bấm F5**. Mỗi tầng một kiểu:
+thượng đêm 4, hẻm đêm 5. Muốn xem ngay tầng 3 trở đi mà chưa chơi tới đêm đó thì **bấm F5**. Mỗi tầng một kiểu:
 
 - **Tầng 3** còn đông người ở: chuồng cọp sáng đèn, bàn cờ, nhiều dép và ghế. Căn 303 là nhà thợ may, áo cưới dở
   trên ma-nơ-canh giữa phòng.
@@ -126,7 +126,13 @@ màu sang nhau.
 Có tiếng mưa quanh giếng trời, đèn ù khi lại gần, quạt trần trong căn 203, tiếng cổng sắt kéo, cùng bước chân và tiếng chụp ảnh.
 
 Game mở đầu bằng **ca làm quen** (không có gì sai). Chốt sổ xong thì sang **đêm 1** (ba sai lệch ở
-tầng 2). Chốt đêm 1 xong thì quay lại ca làm quen.
+tầng 2), rồi tới **đêm 5**. **Đêm 2 đến 5 chưa đặt sai lệch nào** nên kết quả ghi "Đêm nay không có gì sai lệch"; chỉ có
+cổng mở thêm và ghi chú nhận ca đổi. Chốt đêm 5 xong thì (chưa có kết thúc) quay lại ca làm quen với lượt mới.
+Chưa lưu game: thoát là chơi lại từ đầu.
+
+Trên bàn trực, giữa đèn bàn và cuốn sổ, có **tờ ghi chú nhận ca** của đêm đó; đọc lại được ở trang "Ghi chú nhận ca" trong sổ.
+**Đồng hồ** bắt đầu 22:00, chỉ nhích khi vào một khu lần đầu trong đêm (25 phút) hoặc chụp ảnh (7 phút), dừng ở 04:50.
+Giờ hiện ở góc trên bên phải khi giơ điện thoại và ở đầu sổ.
 
 Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hành lang ở bên trái; ra khỏi cửa rẽ phải là tới cầu thang phía đông.
 
@@ -134,8 +140,8 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 71`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 48`. Không thấy dòng này, hoặc số khác 48, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 76`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 64`. Không thấy dòng này, hoặc số khác 64, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 4`. Mở bốn ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, và giếng trời.
 - [ ] **Đo:** có một dòng `BENCH`, rồi chín dòng `BENCH_KHU ten=... avg_fps=... low1_fps=...` (`san`, `tret`, `tang2`, `tang3`, `tang4`, `tang5`, `nha_xe`,
@@ -271,7 +277,9 @@ Các mục trên có bấm F5, mà F5 mở hết cổng cho tới khi sang đêm
 - [ ] **Ca làm quen:** sáu cổng đều đóng: ra hẻm (nam), nhà xe (tây), và ở chân mỗi vế thang đi lên từ tầng 2, 3, 4, 5. Nhìn xuyên
       qua song được, đẩy, chạy, đi xiên vào đều không lọt. Khi chưa bấm F5 bạn chỉ thấy ba cổng đầu.
 - [ ] **Đêm 1:** hiện "Đêm nay mở thêm: Nhà xe" và nghe tiếng sắt kéo từ phía tây. Cổng nhà xe đã xếp gọn về một bên, đi qua
-      được. Mở sổ: dòng đó ở chân trang. Chốt xong quay lại ca làm quen thì cổng đóng lại, sổ không còn dòng đó.
+      được. Mở sổ: dòng đó ở chân trang.
+- [ ] **Đêm 2 đến 5** (chốt liên tiếp ở bàn trực): mỗi đêm chỉ cổng mới mở của đêm đó có tiếng sắt kéo (đêm 4 là
+      cổng tầng 5 và sân thượng). Chốt đêm 5 xong quay lại ca làm quen: các cổng đóng lại, không tiếng.
 - [ ] Đang đứng **trong nhà xe** mở sổ thì không chốt được, nên không ai bị nhốt sau cổng. Chốt ở bàn trực xong bạn luôn
       về phòng bảo vệ.
 - [ ] Bấm F5: mọi cổng mở. Phần sắt xếp lại nhìn có ra một xấp song sắt không, hay bẹp dúm khó coi.
@@ -371,8 +379,18 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
 - [ ] Chốt ở bàn trực: kết quả ghi số và tên tìm thấy, tên bỏ sót, không tính tấm "Album".
       Lần này xác nhận "Chốt" bằng Enter (chọn bằng mũi tên): trang kết quả hiện ra và không tự nhảy sang đêm kế;
       bấm Enter thêm một lần mới sang.
-- [ ] Sang đêm kế: quay lại "Ca làm quen", ba chỗ trở lại bình thường, sổ trống. Chưa lại bàn trực mà bấm Tab
+- [ ] Sang đêm kế: hiện "Đêm 2", ba chỗ trở lại bình thường, sổ trống. Chưa lại bàn trực mà bấm Tab
       thì không có nút "Chốt sổ".
+
+**Ghi chú và đồng hồ** (mở lại game)
+
+- [ ] Tờ giấy trên bàn: nằm phẳng trên mặt bàn, không chạm đèn hay sổ, chữ xuôi khi đứng phía ghế, đủ dấu, không tràn giấy.
+      Đứng gần có đọc được không, giơ máy lên thì sao.
+- [ ] Lần đầu bấm E ở bàn khi chưa chụp tấm nào: sổ mở ngay trang "Ghi chú nhận ca". Đóng rồi mở lại: mở ở trang ảnh.
+- [ ] Giờ lúc nhận ca là 22:00. Ra hành lang nam: vẫn 22:00 (cùng khu "Sân"). Đi sang dãy hành lang bên: 22:25.
+      Đi đi lại lại không tăng thêm; chụp một tấm tăng 7 phút. Ảnh chụp không dính đồng hồ.
+- [ ] Đi một vòng cả chín khu (đêm sau hoặc bấm F5): giờ chỉ tăng khi tới khu mới, cầu thang không tính.
+- [ ] Đầu mỗi đêm đi nhìn sàn sân ướt, sàn hành lang các tầng và hẻm: ảnh phản chiếu có thiếu cả một mảng khu nào không.
 
 **Các trường hợp khó**
 
@@ -380,7 +398,8 @@ F4 ghi đè trạng thái sai lệch của đêm cho tới khi sang đêm mới.
 - [ ] Mở sổ rồi bấm Esc: sổ đóng, chuột vẫn bị giữ (một lần Esc không làm hai việc).
 - [ ] Alt+Tab lúc đang chơi rồi quay lại: hiện "Bấm chuột trái để chơi tiếp", bấm thì chơi tiếp, không chụp ảnh.
 - [ ] Alt+Tab lúc đang mở sổ rồi quay lại: sổ còn đó; đóng sổ thì chơi được ngay.
-- [ ] Chốt sổ khi chưa chụp tấm nào: hỏi "Báo 0 ảnh sai lệch...", chốt được, không lỗi.
+- [ ] Chốt sổ khi chưa chụp tấm nào: hỏi "Chưa có ảnh nào. Chốt sổ trống?", chốt được, không lỗi.
+- [ ] Bấm thật nhanh hai lần vào "Chốt": chỉ sang một đêm.
 - [ ] Chụp đủ 40 tấm rồi chụp tấm thứ 41: hiện "Sổ đã đầy, bỏ bớt ảnh cũ", **không chớp trắng, không có tiếng chụp**, sổ vẫn 40 tấm. Bỏ một tấm thì chụp được.
 - [ ] Trong sổ chỉ dùng bàn phím (mũi tên, Enter) vẫn chọn được ảnh và bấm được nút.
 - [ ] Đổi tên thư mục `assets\reference` rồi mở game: trang "Lúc bình thường" ghi "Chưa có ảnh khu này",
@@ -507,7 +526,8 @@ Lan can: đạt / không, vì ...
 Căn 203: đạt / không, vì ...
 Lên tới mái và xuống lại: đạt / không, vì ...
 Tầng 3 / 4 / 5: thích / chán chỗ nào:
-Một lượt chơi trọn (ca làm quen, đêm 1): đạt / không, vì ...
+Một lượt chơi trọn (ca làm quen tới đêm 5): đạt / không, vì ...
+Ghi chú và đồng hồ: đạt / không, vì ...
 Các trường hợp khó của sổ: đạt / không, vì ...
 Ảnh đối chiếu (gửi kèm 4 file): rõ / không rõ, vì ...
 Chụp ảnh: đạt / không, vì ...

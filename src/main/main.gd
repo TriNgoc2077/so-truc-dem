@@ -6,8 +6,9 @@ extends Node3D
 ## điện thoại. Đang chơi nghĩa là: không phải công cụ, sổ đóng, chuột chưa bị nhả
 ## (bằng Esc hoặc do cửa sổ mất tiêu điểm).
 
-const LAST_NIGHT := 1
 const MESSAGE_SECONDS := 3.0
+## Khu có chỗ xuất phát (phòng bảo vệ): nhận ca là đã ở đó.
+const START_AREA := &"san"
 
 var _tool_mode := false
 var _released := false
@@ -17,6 +18,10 @@ var _db: AnomalyDB
 var _placed: Array[StringName] = []
 var _flow: NightFlow
 var _log: NightLog
+var _clock: ShiftClock
+var _note := ""
+## Đã mở ghi chú của đêm nay ở bàn trực.
+var _note_shown := false
 ## Dòng "Đêm nay mở thêm: ...", hiện lúc vào đêm và ở chân sổ trực.
 var _news := ""
 var _message_left := 0.0
@@ -27,6 +32,9 @@ var _message_left := 0.0
 @onready var _reference: CaptureReference = $ChupDoiChieu
 @onready var _desk: Area3D = $KhuNha/San/BanTruc/Vung
 @onready var _ui: CanvasLayer = $GiaoDien
+@onready var _cull: AreaCull = $AnKhu
+@onready var _desk_note: Label3D = $KhuNha/San/BanTruc/GhiChu/Chu
+@onready var _time: Label = $GiaoDien/DongHo
 @onready var _count: Label = $GiaoDien/DemAnh
 @onready var _prompt: Label = $GiaoDien/GoiY
 @onready var _resume_hint: Label = $GiaoDien/ChoiTiep
@@ -52,10 +60,12 @@ func _ready() -> void:
 	_book.closed.connect(_on_book_closed)
 	_desk.body_entered.connect(_on_desk.bind(true))
 	_desk.body_exited.connect(_on_desk.bind(false))
+	for zone: Area3D in get_tree().get_nodes_in_group("area_zone"):
+		zone.body_entered.connect(_on_area.bind(zone.name))
 	_db = AnomalyDB.load_file()
 	for anomaly: Anomaly in get_tree().get_nodes_in_group("anomaly"):
 		_placed.append(anomaly.id)
-	_flow = NightFlow.new(_db, _placed, LAST_NIGHT)
+	_start_new_run()
 	_start_night()
 	_sync_input()
 
@@ -64,8 +74,10 @@ func _process(delta: float) -> void:
 	# Chỉ bật tắt từng nhãn: lúc chụp, điện thoại ẩn cả lớp GiaoDien.
 	var playing := _is_playing()
 	_count.visible = playing and _phone.is_raised
+	_time.visible = _count.visible
 	if _count.visible:
 		_count.text = "Ảnh: %d/%d" % [_log.photos.size(), NightLog.MAX_PHOTOS]
+		_time.text = _clock.text()
 	_prompt.visible = playing and _at_desk
 	_resume_hint.visible = _released and not _book.visible
 	if _message_left > 0.0:
@@ -137,15 +149,26 @@ func _is_playing() -> bool:
 	return not (_tool_mode or _released or _book.visible)
 
 
+## Lượt mới từ ca làm quen. Chưa có kết thúc nên lượt đã xong cũng về đây.
+func _start_new_run() -> void:
+	_flow = NightFlow.new(_db, _placed, RunState.new())
+
+
 func _start_night() -> void:
 	var ids := _flow.active_ids()
-	_log = NightLog.new(ids)
+	_log = _flow.start_night()
+	_clock = ShiftClock.new(START_AREA)
+	_note = ShiftNotes.text(_flow.night)
+	_note_shown = false
+	_desk_note.text = _note
+	_cull.show_all()
 	for anomaly: Anomaly in get_tree().get_nodes_in_group("anomaly"):
 		anomaly.set_odd(anomaly.id in ids)
 	# Về chỗ xuất phát trước rồi mới đóng mở cổng: không ai đứng trong ô cổng đang đóng.
 	_player.respawn()
 	for gate: AreaGate in get_tree().get_nodes_in_group("area_gate"):
-		gate.set_open(_db.opens(gate.area) <= _flow.night)
+		var opens := _db.opens(gate.area)
+		gate.set_open(opens <= _flow.night, not AreaGate.chimes(opens, _flow.night))
 	# Đã rời bàn trực; body_exited chỉ tới ở bước vật lý sau.
 	_at_desk = false
 	_news = LogBook.opening_text(_db.opening_on(_flow.night))
@@ -154,13 +177,22 @@ func _start_night() -> void:
 
 
 func _open_book(can_submit: bool) -> void:
-	_book.open(_log, can_submit, _news)
+	# Lần đầu tới bàn trong đêm, chưa chụp gì: mở ngay ghi chú nhận ca.
+	var on_note := can_submit and not _note_shown and _log.photos.is_empty()
+	_note_shown = _note_shown or can_submit
+	_book.open(_log, can_submit, _news, _note, _clock.text(), on_note)
 	_sync_input()
 
 
+# Kết quả được ghi vào lượt chơi và sang đêm ngay lúc nộp, không đợi đóng trang kết quả:
+# thoát game ở trang đó thì không chơi lại, cũng không tính hai lần. Cảnh, đồng hồ và sổ
+# vẫn là của đêm vừa nộp cho tới khi đóng trang.
 func _on_submitted() -> void:
+	var result := _flow.submit(_log)
+	if result == null:
+		return
 	_result_shown = true
-	_book.show_result(_log.submit(), _db)
+	_book.show_result(result, _db)
 
 
 # Sổ đóng khi đang ở trang kết quả nghĩa là đã bấm "Đêm tiếp theo" (Tab và Esc bị
@@ -168,8 +200,8 @@ func _on_submitted() -> void:
 func _on_book_closed() -> void:
 	if _result_shown:
 		_result_shown = false
-		if not _flow.advance():
-			_flow = NightFlow.new(_db, _placed, LAST_NIGHT)
+		if _flow.is_over():
+			_start_new_run()
 		_start_night()
 	_released = false
 	_sync_input()
@@ -179,12 +211,18 @@ func _on_photo_taken(image: Image, ids: Array[StringName]) -> void:
 	if _log.add_photo(image, ids) == null:
 		_show_message("Sổ đã đầy, bỏ bớt ảnh cũ")
 	else:
+		_clock.on_photo()
 		_phone.confirm_shot()
 
 
 func _on_desk(body: Node3D, inside: bool) -> void:
 	if body == _player:
 		_at_desk = inside
+
+
+func _on_area(body: Node3D, area: StringName) -> void:
+	if body == _player:
+		_clock.on_area(area)
 
 
 func _show_message(text: String) -> void:

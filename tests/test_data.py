@@ -1,10 +1,13 @@
 import collections
 import copy
 import json
+import re
 import unittest
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "anomalies.json"
+NOTES = DATA.with_name("shift_notes.json")
+CONTENT = DATA.parents[1] / "docs" / "noi-dung.md"
 
 
 def problems(data):
@@ -61,6 +64,14 @@ class AnomalyDataTest(unittest.TestCase):
         for message, change in cases.items():
             with self.subTest(message):
                 self.assertIn(message, broken(change))
+
+
+class ShiftNotesTest(unittest.TestCase):
+    def test_notes_are_the_quoted_text_of_the_content_file(self):
+        part = CONTENT.read_text(encoding="utf-8").partition("## Ghi chú nhận ca")[2].partition("\n## ")[0]
+        written = re.findall(r'^- \*\*.+?:\*\* "(.+?)"', part, re.M)
+        self.assertEqual(len(written), 6)               # ca làm quen và 5 đêm
+        self.assertEqual(json.loads(NOTES.read_text(encoding="utf-8"))["notes"], written)
 
 
 if __name__ == "__main__":

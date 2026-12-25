@@ -70,6 +70,28 @@ monitorable = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.15)
 shape = SubResource("shape_vung")
 
+; Tờ ghi chú nhận ca, nằm ngửa giữa đèn bàn và cuốn sổ, đọc từ phía ghế. main.gd ghi chữ mỗi đêm.
+[node name="GhiChu" type="Node3D" parent="BanTruc"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.1, 0.7765, 0.03)
+
+[node name="Giay" type="MeshInstance3D" parent="BanTruc/GhiChu"]
+cast_shadow = 0
+gi_mode = 2
+mesh = SubResource("mesh_to")
+
+[node name="Chu" type="Label3D" parent="BanTruc/GhiChu"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0012)
+visibility_range_end = 8.0
+gi_mode = 2
+pixel_size = 0.0004
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.12, 0.14, 1)
+font_size = 40
+outline_size = 0
+autowrap_mode = 3
+width = 480.0
+
 ; Kính cửa sổ: lớp 2, nên chắn người mà không chắn tia chụp ảnh từ ngoài sân nhìn vào ghế.
 [node name="KinhPhong" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 1.5, 6.1)

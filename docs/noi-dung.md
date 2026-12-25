@@ -45,6 +45,10 @@ Cả bốn căn nằm chồng lên nhau, cùng cửa giữa hành lang bắc.
 - **Đêm 4:** "Tầng 5 là nhà tôi, cứ vào. Trên sân thượng đồ của ai quên lấy. Bảy."
 - **Đêm 5:** "Ngoài hẻm có người đợi. Đừng nhìn vào phòng bảo vệ từ ngoài sân. Bảy." Nét chữ đêm này giống chữ của bạn.
 
+## Câu chữ trong sổ
+
+- Chốt sổ khi chưa chụp tấm nào: "Chưa có ảnh nào. Chốt sổ trống?"
+
 ## Hai kết thúc
 
 - **Rời ca** (độ lấn từ 8 trở xuống): trời sáng, cổng mở. Trong sổ có thêm một dòng: "Cảm ơn đã nhìn kỹ. Bảy."

@@ -17,26 +17,54 @@ func eq(actual: Variant, expected: Variant, label: String) -> void:
 const PLACED: Array[StringName] = [&"so_phong_trung", &"dep_quay_ra", &"di_anh_nhin"]
 
 
+func _flow(run := RunState.new()) -> NightFlow:
+	return NightFlow.new(AnomalyDB.load_file(), PLACED, run)
+
+
 func test_night_0_has_no_anomalies() -> void:
-	var flow := NightFlow.new(AnomalyDB.load_file(), PLACED, 1)
+	var flow := _flow()
 	eq(flow.night, 0, "starts at 0")
 	eq(flow.active_ids(), [], "no anomalies")
 
 
 func test_only_placed_ids() -> void:
-	var db := AnomalyDB.load_file()
-	var flow := NightFlow.new(db, PLACED, 1)
-	eq(flow.advance(), true, "to night 1")
-	eq(flow.night, 1, "night 1")
-	eq(&"xe_tren_tran" in db.ids_for_night(1), true, "data has an unplaced one")
+	var run := RunState.new()
+	run.night = 1
+	var flow := _flow(run)
+	eq(flow.night, 1, "night read from the run")
+	eq(&"xe_tren_tran" in AnomalyDB.load_file().ids_for_night(1), true, "data has an unplaced one")
 	eq(flow.active_ids(), PLACED, "placed only")
 
 
-func test_stops_after_last_night() -> void:
-	var flow := NightFlow.new(AnomalyDB.load_file(), PLACED, 1)
-	flow.advance()
-	eq(flow.advance(), false, "past last")
-	eq(flow.night, 1, "night unchanged")
+func test_unplaced_anomalies_are_not_missed() -> void:
+	var run := RunState.new()
+	run.night = 2
+	var flow := _flow(run)
+	eq(flow.submit(flow.start_night()).missed, [], "nothing placed on night 2")
+	eq(run.encroachment, 0, "nothing added")
+
+
+func test_submit_applies_and_advances_once() -> void:
+	var run := RunState.new()
+	run.night = 1
+	var flow := _flow(run)
+	var night_log := flow.start_night()
+	var result := flow.submit(night_log)
+	eq(result.night, 1, "result keeps the submitted night")
+	eq(flow.night, 2, "already on the next night")
+	eq(run.encroachment, 3, "three missed")
+	eq(flow.submit(night_log), null, "second submit")
+	eq(run.encroachment, 3, "not counted twice")
+	eq(flow.night, 2, "not advanced twice")
+
+
+func test_over_after_the_last_night() -> void:
+	var run := RunState.new()
+	run.night = RunState.LAST_NIGHT
+	var flow := _flow(run)
+	eq(flow.is_over(), false, "last night still to play")
+	flow.submit(flow.start_night())
+	eq(flow.is_over(), true, "over")
 
 
 func test_confirm_text_counts() -> void:
@@ -51,7 +79,11 @@ func test_confirm_text_counts() -> void:
 
 func test_confirm_text_no_photos() -> void:
 	eq(LogBook.confirm_text(NightLog.new([]).photos),
-			"Báo 0 ảnh sai lệch. 0 ảnh chưa phân loại sẽ bị bỏ. Chốt sổ?", "empty")
+			"Chưa có ảnh nào. Chốt sổ trống?", "empty")
+	var n := NightLog.new([])
+	n.set_verdict(n.add_photo(null, []).id, PhotoRecord.Verdict.ALBUM)
+	eq(LogBook.confirm_text(n.photos),
+			"Báo 0 ảnh sai lệch. 0 ảnh chưa phân loại sẽ bị bỏ. Chốt sổ?", "album only")
 
 
 func test_result_text_without_anomalies() -> void:

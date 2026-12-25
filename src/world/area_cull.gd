@@ -15,6 +15,9 @@ const PLACES := {
 	&"tang4": ^"KhuNha/Tang4",
 }
 const PARTS: Array[NodePath] = [^"Khung", ^"Do"]
+## Đầu mỗi đêm hiện mọi khu chừng này khung: ReflectionProbe chụp một lần, mất vài khung,
+## khu đang ẩn lúc đó sẽ thiếu trong ảnh phản chiếu.
+const WARMUP_FRAMES: int = 12
 ## Từ tầng 5, sàn hành lang tầng 2 che hết những gì ở sau cổng hẻm. Thấp hơn thì còn thấy một dải nền.
 const ABOVE_GATE := 15.0
 ## Từ độ cao này là sân thượng: nhìn qua tường chắn mái thì thấy hẻm, còn nhà xe thì khuất hẳn.
@@ -25,6 +28,18 @@ const ALLEY_FAR := 12.0
 const ALLEY_HIGH := 3.4
 
 var _state := {}
+## Số khung còn phải hiện mọi khu.
+var _hold := WARMUP_FRAMES
+
+
+## Hiện mọi khu trong WARMUP_FRAMES khung tới, rồi mới ẩn như thường.
+func show_all() -> void:
+	_hold = WARMUP_FRAMES
+
+
+## Ở `eye` lúc này khu có được hiện không.
+func shows(area: StringName, eye: Vector3) -> bool:
+	return _hold > 0 or can_see(area, eye)
 
 
 func _process(_delta: float) -> void:
@@ -32,9 +47,11 @@ func _process(_delta: float) -> void:
 	if camera == null:
 		return
 	for area: StringName in PLACES:
-		var on := can_see(area, camera.global_position)
+		var on := shows(area, camera.global_position)
 		for part in PARTS:
 			_show(area, part, on)
+	if _hold > 0:
+		_hold -= 1
 
 
 func _show(area: StringName, part: NodePath, on: bool) -> void:

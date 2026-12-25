@@ -1,0 +1,167 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="shape_san_1"]
+size = Vector3(9.4, 1.2, 9.6)
+
+[sub_resource type="BoxShape3D" id="shape_san_2"]
+size = Vector3(4, 1.2, 3)
+
+[sub_resource type="BoxShape3D" id="shape_tret_1"]
+size = Vector3(1.7, 1.2, 12)
+
+[sub_resource type="BoxShape3D" id="shape_tret_2"]
+size = Vector3(1.4, 1.2, 12)
+
+[sub_resource type="BoxShape3D" id="shape_tret_3"]
+size = Vector3(9.4, 1.2, 1.7)
+
+[sub_resource type="BoxShape3D" id="shape_nha_xe_1"]
+size = Vector3(9.4, 1.2, 12)
+
+[sub_resource type="BoxShape3D" id="shape_san_thuong_1"]
+size = Vector3(13.7, 1.2, 12)
+
+[sub_resource type="BoxShape3D" id="shape_san_thuong_2"]
+size = Vector3(6, 1.2, 7)
+
+[sub_resource type="BoxShape3D" id="shape_hem_1"]
+size = Vector3(5, 1.2, 39.5)
+
+[sub_resource type="BoxShape3D" id="shape_tang2_1"]
+size = Vector3(13.7, 1.2, 12)
+
+[sub_resource type="BoxShape3D" id="shape_tang2_2"]
+size = Vector3(6, 1.2, 7)
+
+[sub_resource type="BoxShape3D" id="shape_tang3_1"]
+size = Vector3(13.7, 1.2, 12)
+
+[sub_resource type="BoxShape3D" id="shape_tang3_2"]
+size = Vector3(6, 1.2, 7)
+
+[sub_resource type="BoxShape3D" id="shape_tang4_1"]
+size = Vector3(13.7, 1.2, 12)
+
+[sub_resource type="BoxShape3D" id="shape_tang4_2"]
+size = Vector3(6, 1.2, 7)
+
+[sub_resource type="BoxShape3D" id="shape_tang5_1"]
+size = Vector3(13.7, 1.2, 12)
+
+[sub_resource type="BoxShape3D" id="shape_tang5_2"]
+size = Vector3(6, 1.2, 7)
+
+[node name="VungKhu" type="Node3D"]
+
+[node name="san" type="Area3D" parent="." groups=["area_zone"]]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Khoi1" type="CollisionShape3D" parent="san"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 1.1)
+shape = SubResource("shape_san_1")
+
+[node name="Khoi2" type="CollisionShape3D" parent="san"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 0.8, 7.7)
+shape = SubResource("shape_san_2")
+
+[node name="tret" type="Area3D" parent="." groups=["area_zone"]]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Khoi1" type="CollisionShape3D" parent="tret"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.15, 0.8, 0)
+shape = SubResource("shape_tret_1")
+
+[node name="Khoi2" type="CollisionShape3D" parent="tret"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.8, 0)
+shape = SubResource("shape_tret_2")
+
+[node name="Khoi3" type="CollisionShape3D" parent="tret"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -5.15)
+shape = SubResource("shape_tret_3")
+
+[node name="nha_xe" type="Area3D" parent="." groups=["area_zone"]]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Khoi1" type="CollisionShape3D" parent="nha_xe"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.3, 0.8, 0)
+shape = SubResource("shape_nha_xe_1")
+
+[node name="san_thuong" type="Area3D" parent="." groups=["area_zone"]]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Khoi1" type="CollisionShape3D" parent="san_thuong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 17.8, 0)
+shape = SubResource("shape_san_thuong_1")
+
+[node name="Khoi2" type="CollisionShape3D" parent="san_thuong"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.8, -9.5)
+shape = SubResource("shape_san_thuong_2")
+
+[node name="hem" type="Area3D" parent="." groups=["area_zone"]]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Khoi1" type="CollisionShape3D" parent="hem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 26.25)
+shape = SubResource("shape_hem_1")
+
+[node name="tang2" type="Area3D" parent="." groups=["area_zone"]]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Khoi1" type="CollisionShape3D" parent="tang2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 4.2, 0)
+shape = SubResource("shape_tang2_1")
+
+[node name="Khoi2" type="CollisionShape3D" parent="tang2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -9.5)
+shape = SubResource("shape_tang2_2")
+
+[node name="tang3" type="Area3D" parent="." groups=["area_zone"]]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Khoi1" type="CollisionShape3D" parent="tang3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 7.6, 0)
+shape = SubResource("shape_tang3_1")
+
+[node name="Khoi2" type="CollisionShape3D" parent="tang3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, -9.5)
+shape = SubResource("shape_tang3_2")
+
+[node name="tang4" type="Area3D" parent="." groups=["area_zone"]]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Khoi1" type="CollisionShape3D" parent="tang4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 11, 0)
+shape = SubResource("shape_tang4_1")
+
+[node name="Khoi2" type="CollisionShape3D" parent="tang4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, -9.5)
+shape = SubResource("shape_tang4_2")
+
+[node name="tang5" type="Area3D" parent="." groups=["area_zone"]]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Khoi1" type="CollisionShape3D" parent="tang5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 14.4, 0)
+shape = SubResource("shape_tang5_1")
+
+[node name="Khoi2" type="CollisionShape3D" parent="tang5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.4, -9.5)
+shape = SubResource("shape_tang5_2")

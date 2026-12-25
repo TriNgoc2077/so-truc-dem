@@ -8,10 +8,12 @@ var photos: Array[PhotoRecord] = []
 
 var _active_ids: Array[StringName] = []
 var _next_id := 1
+var _night := 0
 
 
-func _init(active_ids: Array[StringName]) -> void:
+func _init(active_ids: Array[StringName], night := 0) -> void:
 	_active_ids.assign(active_ids)
+	_night = night
 
 
 # Returns null when the log is full.
@@ -44,6 +46,7 @@ func remove_photo(photo_id: int) -> void:
 # Only REPORT photos count. One with no active anomaly is wrong.
 func submit() -> NightResult:
 	var result := NightResult.new()
+	result.night = _night
 	var reported := {}
 	for photo in photos:
 		if photo.verdict != PhotoRecord.Verdict.REPORT:

@@ -134,6 +134,13 @@ text = "Ảnh đã chụp"
 layout_mode = 2
 text = "Lúc bình thường"
 
+[node name="TabGhiChu" type="Button" parent="Trang/Cot/DauTrang/CacTrang"]
+layout_mode = 2
+text = "Ghi chú nhận ca"
+
+[node name="DongHo" type="Label" parent="Trang/Cot/DauTrang"]
+layout_mode = 2
+
 [node name="Dong" type="Button" parent="Trang/Cot/DauTrang"]
 layout_mode = 2
 size_flags_horizontal = 8
@@ -194,6 +201,20 @@ size_flags_vertical = 3
 theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 16
 columns = 2
+
+[node name="TrangGhiChu" type="VBoxContainer" parent="Trang/Cot"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+
+[node name="NoiDung" type="Label" parent="Trang/Cot/TrangGhiChu"]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="ChanTrang" type="HBoxContainer" parent="Trang/Cot"]
 layout_mode = 2
