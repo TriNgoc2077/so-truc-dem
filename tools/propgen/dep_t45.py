@@ -258,7 +258,7 @@ def day_tivi():
 
 # --- Hành lang tầng 4 -------------------------------------------------------------------
 
-def dong_ho_dien():
+def dong_ho_dien_t4():
     """Bốn đồng hồ điện của tầng. Dây của 405, 406, 407 đã cắt cụt; dây của 403 vẫn chạy về phía cửa."""
     made = [slab((-0.52, 0.52), (0, 0.36), (0, 0.018), "6a5340", 0.003)]
     for k, number in enumerate(("405", "406", "407", "403")):
@@ -489,7 +489,7 @@ def dau_giuong_bay():
 
 # --- Hành lang tầng 5 -------------------------------------------------------------------
 
-def choi_xo():
+def choi_xo_t5():
     """Chổi đót treo thẳng, ky hốt rác úp vào tường, xô có khăn gấp tư: xếp ngay như đo bằng thước."""
     straw, wood_ = "a98a4e", "8a6a45"
     made = [slab((-0.24, 0.10), (1.235, 1.275), (0, 0.016), "4c3a2c", 0.003),
@@ -526,5 +526,5 @@ def choi_xo():
 
 
 ALL = {f.__name__: f for f in (
-    cap_di_hoc, thau_thuyen, tranh_be_na, day_tivi, dong_ho_dien, vua_rot, hoa_sat, goc_ao_bay, so_ca_bay,
-    dau_giuong_bay, choi_xo)}
+    cap_di_hoc, thau_thuyen, tranh_be_na, day_tivi, dong_ho_dien_t4, vua_rot, hoa_sat, goc_ao_bay, so_ca_bay,
+    dau_giuong_bay, choi_xo_t5)}

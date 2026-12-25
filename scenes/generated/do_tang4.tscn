@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/dep.glb" id="r6"]
 [ext_resource type="PackedScene" path="res://assets/models/ghe_nhua.glb" id="r7"]
 [ext_resource type="PackedScene" path="res://assets/models/ban_tho.glb" id="r8"]
-[ext_resource type="PackedScene" path="res://assets/models/dong_ho_dien.glb" id="r9"]
+[ext_resource type="PackedScene" path="res://assets/models/dong_ho_dien_t4.glb" id="r9"]
 [ext_resource type="PackedScene" path="res://assets/models/vua_rot.glb" id="r10"]
 [ext_resource type="PackedScene" path="res://assets/models/hoa_sat.glb" id="r11"]
 [ext_resource type="PackedScene" path="res://assets/models/den_ong.glb" id="r12"]
@@ -436,10 +436,10 @@ cast_shadow = 0
 visibility_range_end = 30
 visibility_range_end_margin = 1.0
 
-[node name="dong_ho_dien" parent="." instance=ExtResource("r9")]
+[node name="dong_ho_dien_t4" parent="." instance=ExtResource("r9")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.27, 11.45, -6)
 
-[node name="than" parent="dong_ho_dien"]
+[node name="than" parent="dong_ho_dien_t4"]
 gi_mode = 1
 
 [node name="vua_rot_nam" parent="." instance=ExtResource("r10")]
@@ -1013,7 +1013,7 @@ metadata/vat_lieu = "go_cua"
 [editable path="ghe_tay_4"]
 [editable path="chau_chet_bac"]
 [editable path="ban_tho_4"]
-[editable path="dong_ho_dien"]
+[editable path="dong_ho_dien_t4"]
 [editable path="vua_rot_nam"]
 [editable path="vua_rot_tay"]
 [editable path="hoa_sat_4"]

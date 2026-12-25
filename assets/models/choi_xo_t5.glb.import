@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://1icjvrgq2acy"
-path="res://.godot/imported/dong_ho_dien.glb-224f220869b15ea55955694dc7485e90.scn"
+uid="uid://o0wqjmcfn8qg"
+path="res://.godot/imported/choi_xo_t5.glb-929f8f8fbdb70c3e86114da69a5c606f.scn"
 
 [deps]
 
-source_file="res://assets/models/dong_ho_dien.glb"
-dest_files=["res://.godot/imported/dong_ho_dien.glb-224f220869b15ea55955694dc7485e90.scn"]
+source_file="res://assets/models/choi_xo_t5.glb"
+dest_files=["res://.godot/imported/choi_xo_t5.glb-929f8f8fbdb70c3e86114da69a5c606f.scn"]
 
 [params]
 

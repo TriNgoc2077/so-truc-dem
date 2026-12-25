@@ -64,10 +64,10 @@ SIZES = {
     "gach_vo": ((1.0, 1.15), (0.01, 0.035), (0.8, 0.95)),
     "cap_di_hoc": ((0.6, 0.72), (0.36, 0.42), (0.2, 0.26)), "thau_thuyen": ((0.43, 0.45), (0.11, 0.15), (0.43, 0.45)),
     "tranh_be_na": ((1.1, 1.25), (0.3, 0.38), (0.002, 0.006)), "day_tivi": ((0.5, 0.56), (0.3, 0.35), (0.03, 0.05)),
-    "dong_ho_dien": ((1.6, 1.64), (0.85, 0.9), (0.08, 0.11)), "vua_rot": ((0.9, 1.1), (1.3, 1.6), (0.2, 0.34)),
+    "dong_ho_dien_t4": ((1.6, 1.64), (0.85, 0.9), (0.08, 0.11)), "vua_rot": ((0.9, 1.1), (1.3, 1.6), (0.2, 0.34)),
     "hoa_sat": ((0.9, 0.94), (1.15, 1.25), (0.2, 0.3)), "goc_ao_bay": ((1.2, 1.26), (0.75, 0.85), (0.18, 0.25)),
     "so_ca_bay": ((0.4, 0.52), (0.015, 0.025), (0.5, 0.6)), "dau_giuong_bay": ((0.48, 0.58), (0.3, 0.36), (0.003, 0.006)),
-    "choi_xo": ((0.5, 0.56), (1.25, 1.3), (0.25, 0.3)),
+    "choi_xo_t5": ((0.5, 0.56), (1.25, 1.3), (0.25, 0.3)),
     "cong_xep_140": ((1.39, 1.41), (3.1, 3.19), (0.05, 0.1)),
     "cong_xep_200": ((1.99, 2.01), (2.19, 2.21), (0.05, 0.1)),
     "cong_xep_240": ((2.39, 2.41), (2.59, 2.61), (0.05, 0.1)),
@@ -87,7 +87,7 @@ SIZES = {
 }
 WALL_MOUNTED = {"cua_go", "khung_cua", "chuong_cop", "ban_tho", "di_anh_thang",
                 "di_anh_liec", "den_ong", "tuong_anh", "van_cua",
-                "tranh_be_na", "day_tivi", "dong_ho_dien", "vua_rot", "hoa_sat", "goc_ao_bay", "dau_giuong_bay", "choi_xo",
+                "tranh_be_na", "day_tivi", "dong_ho_dien_t4", "vua_rot", "hoa_sat", "goc_ao_bay", "dau_giuong_bay", "choi_xo_t5",
                 *FACADES, "cua_so",
                 "hop_thu", "hop_thu_bao_ve", "cua_cuon", "cua_thang_may", "bang_nut", "bang_nut_sau", "bang_tin", "lich_treo", "bang_chia_khoa"}
 PARTS = {"quat_tran": {"canh"}, **{name: {"man_hinh"} for name in ("tivi", "tivi_nhieu", "tivi_hanh_lang")}, "bang_nut_sau": {"nut", "nut_sang"}, "ban_tho": {"den_do"},

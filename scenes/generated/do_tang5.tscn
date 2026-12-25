@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/chau_cay.glb" id="r4"]
 [ext_resource type="PackedScene" path="res://assets/models/dep.glb" id="r5"]
 [ext_resource type="PackedScene" path="res://assets/models/ghe_go.glb" id="r6"]
-[ext_resource type="PackedScene" path="res://assets/models/choi_xo.glb" id="r7"]
+[ext_resource type="PackedScene" path="res://assets/models/choi_xo_t5.glb" id="r7"]
 [ext_resource type="PackedScene" path="res://assets/models/den_ong.glb" id="r8"]
 [ext_resource type="PackedScene" path="res://assets/models/khung_cua.glb" id="r9"]
 [ext_resource type="PackedScene" path="res://assets/models/canh_cua.glb" id="r10"]
@@ -51,7 +51,7 @@ roughness = 0.65
 [sub_resource type="BoxShape3D" id="khoi_ghe_nhin_xuong"]
 size = Vector3(0.4005, 0.923, 0.4938)
 
-[sub_resource type="BoxShape3D" id="khoi_choi_xo"]
+[sub_resource type="BoxShape3D" id="khoi_choi_xo_t5"]
 size = Vector3(0.536, 1.28, 0.285)
 
 [sub_resource type="StandardMaterial3D" id="son_8f918a"]
@@ -340,10 +340,10 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.9, 13.6, 5.62)
 gi_mode = 1
 gi_lightmap_texel_scale = 0.5
 
-[node name="choi_xo" parent="." instance=ExtResource("r7")]
+[node name="choi_xo_t5" parent="." instance=ExtResource("r7")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 13.6, 6)
 
-[node name="than" parent="choi_xo"]
+[node name="than" parent="choi_xo_t5"]
 gi_mode = 1
 gi_lightmap_texel_scale = 0.6
 
@@ -812,9 +812,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.89975, 14.0615, 5.6669)
 shape = SubResource("khoi_ghe_nhin_xuong")
 metadata/vat_lieu = "go_cua"
 
-[node name="choi_xo" type="CollisionShape3D" parent="than"]
+[node name="choi_xo_t5" type="CollisionShape3D" parent="than"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 14.24, 5.8575)
-shape = SubResource("khoi_choi_xo")
+shape = SubResource("khoi_choi_xo_t5")
 metadata/vat_lieu = "go_cua"
 
 [node name="khung_503" type="CollisionShape3D" parent="than"]
@@ -885,7 +885,7 @@ metadata/vat_lieu = "go_cua"
 [editable path="chau_503_phai"]
 [editable path="dep_501"]
 [editable path="ghe_nhin_xuong"]
-[editable path="choi_xo"]
+[editable path="choi_xo_t5"]
 [editable path="ong_bac_trai_5"]
 [editable path="ong_bac_phai_5"]
 [editable path="ong_nam_5"]

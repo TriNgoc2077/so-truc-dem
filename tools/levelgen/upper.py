@@ -181,7 +181,7 @@ def floor_4():
         Prop("ban_tho_4", "ban_tho", wall(NORTH, 2.9), NORTH, detail=0.6,
              solid=whole("ban_tho")),
         # đồng hồ điện: bốn cái, chỉ dây của 403 còn nối, chạy vào khung cửa
-        Prop("dong_ho_dien", "dong_ho_dien", on_wall(NORTH, -1.27, f + 1.25), NORTH),
+        Prop("dong_ho_dien_t4", "dong_ho_dien_t4", on_wall(NORTH, -1.27, f + 1.25), NORTH),
         # nửa nam và góc tây nam: vữa rụng lòi gạch, khung hoa sắt tháo ra dựng tường
         Prop("vua_rot_nam", "vua_rot", wall(SOUTH, -2.1), SOUTH, solid=LOP_VUA, feel="tuong_voi", detail=0.6),
         Prop("vua_rot_tay", "vua_rot", wall(WEST, 4.6), WEST, solid=LOP_VUA, feel="tuong_voi", detail=0.6,
@@ -243,7 +243,7 @@ def floor_5():
         Prop("dep_501", "dep", (-6.40, f, -1.45), -90, True, paint=NAU),
         # một cái ghế kê sẵn, nhìn xuống giếng trời
         Prop("ghe_nhin_xuong", "ghe_go", (1.9, f, 5.62), 180, solid=whole("ghe_go"), detail=0.5),
-        Prop("choi_xo", "choi_xo", wall(SOUTH, -2.0), SOUTH, solid=whole("choi_xo"), detail=0.6),
+        Prop("choi_xo_t5", "choi_xo_t5", wall(SOUTH, -2.0), SOUTH, solid=whole("choi_xo_t5"), detail=0.6),
         tube_prop("ong_bac_trai_5", NORTH, -3.0, f), tube_prop("ong_bac_phai_5", NORTH, 3.0, f),
         tube_prop("ong_nam_5", SOUTH, -2.0, f), tube_prop("ong_nam_phai_5", SOUTH, 2.0, f, True),
         *doorway(503, f, 88),
