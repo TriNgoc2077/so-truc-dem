@@ -220,6 +220,12 @@ class RealProjectTest(unittest.TestCase):
         for place in places:
             for part in parts:
                 self.assertIn(f"{place}/{part}", scene.nodes)
+        # Hai tầng ẩn cả probe: probe còn hiện mà tầng đang ẩn thì chụp ra ảnh thiếu.
+        probe = re.search(r'^const PROBE := \^"(\w+)"$', text, re.M).group(1)
+        floors = re.findall(r'&"(\w+)"', re.search(r"^const WITH_PROBE.*", text, re.M).group())
+        self.assertEqual(floors, ["tang3", "tang4"])
+        for floor in floors:
+            self.assertIn(f"KhuNha/{floor.capitalize()}/{probe}", scene.nodes)
 
     def test_planted_mistakes(self):
         plants = [
