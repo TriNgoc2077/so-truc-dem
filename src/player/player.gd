@@ -13,6 +13,8 @@ const FALL_LIMIT := -5.0
 
 ## Radian cho mỗi pixel chuột di chuyển.
 @export var mouse_sensitivity := 0.0025
+## Đẩy chuột lên thì nhìn xuống.
+@export var invert_y := false
 
 ## Khi false: không đi, không nhìn, không bật tắt đèn pin. Vẫn chịu trọng lực.
 var input_enabled := true
@@ -67,5 +69,6 @@ func respawn() -> void:
 ## Không nhân delta: quãng chuột đi đã không phụ thuộc số khung hình.
 func _look(motion: Vector2) -> void:
 	rotation.y -= motion.x * mouse_sensitivity
+	var up := motion.y if invert_y else -motion.y
 	_head.rotation.x = clampf(
-			_head.rotation.x - motion.y * mouse_sensitivity, -MAX_PITCH, MAX_PITCH)
+			_head.rotation.x + up * mouse_sensitivity, -MAX_PITCH, MAX_PITCH)

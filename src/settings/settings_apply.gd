@@ -1,0 +1,93 @@
+class_name SettingsApply
+extends RefCounted
+## Đưa GameSettings vào cửa sổ, hình, tiếng và người chơi. Chế độ công cụ (--bench,
+## --capture-reference) không tạo đối tượng này nên luôn đo và chụp theo mặc định.
+
+const RAIN_BUS := &"Mua"
+const EFFECTS_BUS := &"HieuUng"
+## Cỡ bản đồ bóng của đèn và độ mềm mép bóng, theo mức "Bóng đổ". Không có mức tắt: đèn pin sẽ
+## chiếu xuyên tường. Mức 1 là mặc định của Godot.
+const SHADOWS: Array[Dictionary] = [
+	{"atlas": 2048, "filter": RenderingServer.SHADOW_QUALITY_HARD},
+	{"atlas": 4096, "filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW},
+	{"atlas": 4096, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH},
+]
+
+var _player: Player
+var _phone: PhoneCamera
+var _environment: Environment
+var _base_sensitivity: float
+
+
+## Gọi khi cả cảnh đã _ready: tiếng bước chân và màn trập được tạo ở đó.
+func _init(player: Player, phone: PhoneCamera, environment: Environment) -> void:
+	_player = player
+	_phone = phone
+	_environment = environment
+	_base_sensitivity = player.mouse_sensitivity
+	route_effects(player.get_tree().root)
+
+
+func apply(settings: GameSettings) -> void:
+	_apply_window(settings)
+	_apply_picture(settings)
+	_apply_sound(settings)
+	_player.mouse_sensitivity = _base_sensitivity * settings.number(&"sensitivity")
+	_player.invert_y = settings.is_on(&"invert_y")
+	_phone.set_base_fov(settings.number(&"fov"))
+
+
+## Mọi loa còn ở Master chuyển sang bus tiếng động; mưa có bus riêng nên không đổi.
+static func route_effects(top: Node) -> void:
+	if AudioServer.get_bus_index(EFFECTS_BUS) < 0:
+		return
+	for kind: String in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		# Loa tạo bằng code không có owner nên phải tìm cả chúng.
+		for speaker: Node in top.find_children("*", kind, true, false):
+			if speaker.get("bus") == &"Master":
+				speaker.set("bus", EFFECTS_BUS)
+
+
+func _apply_window(settings: GameSettings) -> void:
+	var window := _player.get_window()
+	var full := window.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+	# Chỉ đụng khi cần đổi, để cửa sổ đang phóng to không bị thu lại.
+	if full != settings.is_on(&"window"):
+		window.mode = Window.MODE_WINDOWED if full else Window.MODE_FULLSCREEN
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if settings.is_on(&"vsync")
+			else DisplayServer.VSYNC_DISABLED)
+
+
+func _apply_picture(settings: GameSettings) -> void:
+	var viewport := _player.get_viewport()
+	var scale := settings.number(&"render_scale")
+	viewport.scaling_3d_scale = scale
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR \
+			if settings.is_on(&"fsr") and scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
+	var shadow := SHADOWS[settings.choice(&"shadow")]
+	if viewport.positional_shadow_atlas_size != shadow["atlas"]:
+		viewport.positional_shadow_atlas_size = shadow["atlas"]
+	RenderingServer.positional_soft_shadow_filter_set_quality(shadow["filter"])
+	_environment.glow_enabled = settings.is_on(&"glow")
+
+
+func _apply_sound(settings: GameSettings) -> void:
+	AudioServer.set_bus_volume_db(0, GameSettings.volume_db(settings.number(&"master")))
+	var effects := AudioServer.get_bus_index(EFFECTS_BUS)
+	if effects >= 0:
+		AudioServer.set_bus_volume_db(effects, GameSettings.volume_db(settings.number(&"effects")))
+	# Độ to của bus mưa do RainMuffle giữ, nên phần của người chơi nằm ở hiệu ứng khuếch đại.
+	var gain := rain_gain()
+	if gain != null:
+		gain.volume_db = GameSettings.volume_db(settings.number(&"rain"))
+
+
+static func rain_gain() -> AudioEffectAmplify:
+	var bus := AudioServer.get_bus_index(RAIN_BUS)
+	if bus < 0:
+		return null
+	for i in AudioServer.get_bus_effect_count(bus):
+		var gain := AudioServer.get_bus_effect(bus, i) as AudioEffectAmplify
+		if gain != null:
+			return gain
+	return null

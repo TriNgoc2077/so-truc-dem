@@ -104,6 +104,16 @@ func set_raised(on: bool) -> void:
 		_camera.fov = fov
 
 
+## Góc nhìn khi máy hạ. Góc của điện thoại luôn là PHONE_FOV.
+func set_base_fov(fov: float) -> void:
+	_base_fov = fov
+	if is_raised or not is_node_ready():
+		return
+	if _zoom:
+		_zoom.kill()
+	_camera.fov = fov
+
+
 ## true từ lúc bấm chụp đến khi có ảnh.
 func is_capturing() -> bool:
 	return _capturing
