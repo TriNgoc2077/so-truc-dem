@@ -19,9 +19,11 @@ TOUCH = 0.012                       # được lún vào nhau chừng này (m)
 BODY, HEAD = 0.3, 1.75              # thân người chơi
 # Khối vỏ nhà mà đồ được phép cắm vào: khung cửa các căn x03 nằm trong ô cửa.
 IN_WALL = {"khung_203", "khung_303", "khung_403", "khung_503", "khung_truc", "khung_kinh"}
-ON_WALL = ("cua_go", "chuong_cop", "ban_tho", "den_ong", "van_cua", "tuong_anh", "hop_thu", "cua_cuon",
+ON_WALL = ("gia_rua_mat", "lich_ngay_17", "dong_ho_dien", "tranh_tre_con",
+           "cua_go", "chuong_cop", "ban_tho", "den_ong", "van_cua", "tuong_anh", "hop_thu", "cua_cuon",
            "cua_so", "cua_thang_may", "bang_nut", "bang_tin", "lich_treo", "bang_chia_khoa")
-ON_FLOOR = ("cua_go", "chuong_cop", "ban_tho", "dep", "chau_cay", "ban_tron", "ghe_nhua", "ghe_go",
+ON_FLOOR = ("gau_ghim", "xe_dap", "ke_giay",
+            "cua_go", "chuong_cop", "ban_tho", "dep", "chau_cay", "ban_tron", "ghe_nhua", "ghe_go",
             "ghe_phu_khan", "tham_chan", "khung_cua", "canh_cua",
             "van_cua", "gach_vo", "ma_no_canh", "may_khau", "ban_truc", "cua_cuon", "cua_thang_may",
             "xe_may", "xe_may_phu_bat", "lop_xe", "bon_nuoc", "ghe_xep", "xe_hu_tieu", "ghe_ao_mua", "ong_cong",
@@ -274,6 +276,27 @@ class DressingTest(unittest.TestCase):
             for k in (0, 2):        # nằm gọn trên mặt bàn tròn
                 self.assertLess(max(abs(self.things[name][m][k] - dressing.TABLE[k]) for m in (0, 1)), 0.37)
         self.assertLess(abs(self.things["tivi"][0][1] - self.things["tu_tivi"][1][1]), 0.004)
+
+    def test_small_stories_rest_on_their_furniture(self):
+        for name, under in (("nua_giuong_203", "phan_chieu"), ("ao_cat_do_303", "ban_cat_mat"), ("thiep_303", "ban_cat_mat"),
+                            ("co_tuong_3", "ban_co")):
+            low, high = self.things[name]
+            block = next((b for a in self.areas.values() for b in a.blocks if b.name == under), None)
+            below = dressing.block_bounds(block) if block else self.things[under]
+            self.assertLess(abs(low[1] - below[1][1]), 0.004, name)
+            for k in (0, 2):
+                self.assertTrue(below[0][k] <= low[k] and high[k] <= below[1][k], f"{name} thò ra ngoài")
+
+    def test_invitation_text_lies_on_its_card(self):
+        low, high = self.things["thiep_303"]
+        notes = {n.name: n for a in self.areas.values() for n in a.notes if n.name in ("chu_thiep", "chu_bao_thu")}
+        self.assertEqual(len(notes), 2)
+        for note, wide, tall in ((notes["chu_thiep"], 0.15, 0.20), (notes["chu_bao_thu"], 0.21, 0.08)):
+            lines = note.text.split("\\n")
+            self.assertLess(max(map(len, lines)) * 0.8 * note.high, wide)       # phông mặc định, ước lượng dư
+            self.assertLess(len(lines) * 1.9 * note.high, tall)
+            self.assertTrue(all(low[k] - 0.002 < note.at[k] < high[k] for k in range(3)), note.name)
+        self.assertLess(abs(notes["chu_thiep"].at[0] - low[0]), 0.002)
 
     # --- Lối đi ---
 

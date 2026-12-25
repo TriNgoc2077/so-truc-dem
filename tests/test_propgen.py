@@ -78,8 +78,16 @@ SIZES = {
     "lich_treo": ((0.28, 0.32), (0.44, 0.48), (0.02, 0.04)),
     "bang_chia_khoa": ((0.58, 0.62), (0.43, 0.47), (0.03, 0.05)),
     "quat_ban": ((0.28, 0.34), (0.38, 0.46), (0.14, 0.2)),
+    # tầng 2 và 3 (dep_t23.py)
+    "gia_rua_mat": ((0.44, 0.48), (0.85, 0.95), (0.10, 0.14)), "lich_ngay_17": ((0.22, 0.26), (0.34, 0.38), (0.03, 0.07)),
+    "nua_giuong_trong": ((0.34, 0.38), (0.04, 0.07), (0.6, 0.7)), "ao_cat_do": ((0.9, 1.0), (0.04, 0.06), (0.6, 0.7)),
+    "thiep_cuoi": ((0.55, 0.62), (0.2, 0.23), (0.2, 0.26)), "gau_ghim": ((0.65, 0.75), (0.17, 0.2), (0.5, 0.56)),
+    "dong_ho_dien": ((0.82, 0.86), (1.6, 1.7), (0.09, 0.13)), "xe_dap": ((1.4, 1.5), (0.9, 1.05), (0.25, 0.3)),
+    "gian_treo_cay": ((1.19, 1.21), (1.05, 1.2), (0.3, 0.4)), "ke_giay": ((0.65, 0.7), (0.5, 0.56), (0.25, 0.3)),
+    "tranh_tre_con": ((0.9, 1.05), (0.5, 0.6), (0.002, 0.004)), "co_tuong": ((0.5, 0.6), (0.07, 0.09), (0.38, 0.42)),
 }
-WALL_MOUNTED = {"cua_go", "khung_cua", "chuong_cop", "ban_tho", "di_anh_thang",
+WALL_MOUNTED = {"gia_rua_mat", "lich_ngay_17", "dong_ho_dien", "tranh_tre_con",
+                "cua_go", "khung_cua", "chuong_cop", "ban_tho", "di_anh_thang",
                 "di_anh_liec", "den_ong", "tuong_anh", "van_cua",
                 *FACADES, "cua_so",
                 "hop_thu", "hop_thu_bao_ve", "cua_cuon", "cua_thang_may", "bang_nut", "bang_nut_sau", "bang_tin", "lich_treo", "bang_chia_khoa"}

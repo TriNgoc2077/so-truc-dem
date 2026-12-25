@@ -52,6 +52,10 @@ def corridor():
         Prop("den_bac_trai", "den_ong", on_wall(NORTH, -4.2, F + 2.62), NORTH, detail=0.5),
         Prop("den_bac_phai", "den_ong", on_wall(NORTH, 2.9, F + 2.62), NORTH, detail=0.5),
         Prop("den_nam", "den_ong", on_wall(SOUTH, 2.3, F + 2.62), SOUTH, detail=0.5),
+        # đồ thường ngày: công tơ điện, xe đạp dựng tường đông, giàn cây treo góc đông nam
+        Prop("dong_ho_2", "dong_ho_dien", on_wall(NORTH, -5.5, CEILING_2 - 1.6455), NORTH, detail=0.6),
+        Prop("xe_dap_2", "xe_dap", (HALL_X - 0.14, F, -3.7), EAST, solid=whole("xe_dap"), feel="sat_son", detail=0.6),
+        Prop("gian_treo_2", "gian_treo_cay", (6.55, CEILING_2 - 1.1365, 3.4), WEST, detail=0.5),
     ]
 
 
@@ -74,6 +78,10 @@ def home_203():
              solid=(((-0.24, 0.24), (0, 0.92), (-0.28, 0.24)),), feel="tuong_voi"),
         Prop("dep_nguoi_kia", "dep", (x, y, z - 0.245), 0, True, paint=NAU, under=("ban_an",)),
         Prop("tivi", "tivi", (2.76, F + 0.52, -7.9), EAST, under=("tu_tivi",)),
+        # Bà mất ngày 17 tháng 3: lịch thôi xé, bàn chải của bà khô, kính của ông nằm bên nửa giường trống
+        Prop("lich_203", "lich_ngay_17", (-APARTMENT_X, F + 1.36, -8.2), WEST, detail=0.6),
+        Prop("rua_mat_203", "gia_rua_mat", (APARTMENT_X, F + 0.87, -9.75), EAST, detail=0.6),
+        Prop("nua_giuong_203", "nua_giuong_trong", (2.48, F + 0.4505, -12.42), 0, detail=0.6, under=("phan",)),
     ]
 
 

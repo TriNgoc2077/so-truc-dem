@@ -12,7 +12,7 @@ Chỗ của các sai lệch trong data/anomalies.json, đừng bày thêm gì v�
 """
 from .layout import APARTMENT_X, APARTMENT_Z, FLOOR_3, FLOOR_4, FLOOR_5, HALL_Z, SLAB, STOREY, WALL
 from .pieces import (DO_BAN_THO, EAST, NORTH, SOUTH, TRANG, TRANG_NGA, VANG_AM, WEST, Block, Dressing,
-                     Lamp, Prop, bulb, door_glow, door_props, door_signs, on_wall, tube, turned, whole)
+                     Lamp, Note, Prop, bulb, door_glow, door_props, door_signs, on_wall, tube, turned, whole)
 
 OWNED_SIGNS = {204, 503}            # so_phong_trung và so_503_nguoc tự mang biển của mình
 POT_306 = (0.86, FLOOR_3, 5.74)
@@ -90,6 +90,28 @@ def cartons(name, x, z, floor, sizes):
 
 # --- Tầng 3: còn đông người ở ----------------------------------------------------------------
 
+MANNEQUIN, MANNEQUIN_TURN = (0.55, FLOOR_3, -10.3), 14
+INVITES = (2.16, FLOOR_3 + 0.7805, -8.55)       # cụm thiệp trên bàn cắt, mặt chữ quay ra lối đi
+
+
+def story_303():
+    """Đám cưới năm 1998 không thành: lai áo ghim nửa chừng, áo chú rể cắt mà chưa ráp, thiệp đề tên
+    rồi vẫn nằm trong hộp."""
+    x, y, z = MANNEQUIN
+    dx, _, dz = turned((-0.0057, 0, 0.2023), MANNEQUIN_TURN)     # gốc món ở giữa khung bao, không ở tâm váy
+    props = [
+        Prop("gau_ghim_303", "gau_ghim", (x + dx, y, z + dz), MANNEQUIN_TURN, detail=0.6, under=("ma_no_canh",)),
+        Prop("ao_cat_do_303", "ao_cat_do", (2.42, y + 0.7805, -9.47), 0, detail=0.6),
+        Prop("thiep_303", "thiep_cuoi", INVITES, EAST, detail=0.6),
+    ]
+
+    def note(name, text, at, high):
+        spot = turned(at, EAST)
+        return Note(name, text, tuple(a + b for a, b in zip(INVITES, spot)), EAST, high, "3a2320", 6.0)
+    return props, [
+        note("chu_thiep", "Lễ thành hôn\\nNgọc Hạnh\\n&\\nVăn Toàn\\n12.12.1998", (0.194, 0.107, 0.1172), 0.0135),
+        note("chu_bao_thu", "Kính mời\\nCụ Tư, căn 203", (-0.171, 0.095, 0.0370), 0.012)]
+
 def floor_3():
     f = FLOOR_3
     stool, wall = whole("ghe_nhua"), lambda side, along: on_wall(side, along, f)
@@ -123,13 +145,19 @@ def floor_3():
         tube_prop("ong_bac_trai_3", NORTH, -3.6, f), tube_prop("ong_bac_phai_3", NORTH, 2.9, f),
         tube_prop("ong_nam_trai_3", SOUTH, -2.16, f), tube_prop("ong_nam_phai_3", SOUTH, 2.3, f),
         tube_prop("ong_dong_3", EAST, -3.7, f, dead=True),
+        # đồ thường ngày: ván cờ bỏ dở, kệ giày và tranh con nít cạnh cửa 302, công tơ điện
+        Prop("co_tuong_3", "co_tuong", (-6.58, f + 0.7402, 0.0), 0, detail=0.6, under=("ban_co",)),
+        Prop("ke_giay_302", "ke_giay", (-6.85, f, 3.25), WEST, solid=whole("ke_giay"), feel="sat_son", detail=0.6),
+        Prop("tranh_302", "tranh_tre_con", on_wall(WEST, 3.25, f + 0.80), WEST, detail=0.6),
+        Prop("dong_ho_3", "dong_ho_dien", on_wall(NORTH, -5.3, f + STOREY - SLAB - 1.6455), NORTH, detail=0.6),
         *doorway(303, f, 86),
         # 303, cô Hạnh thợ may: từ cửa thấy ngay chiếc áo cưới đứng giữa nhà
-        Prop("ma_no_canh", "ma_no_canh", (0.55, f, -10.3), 14,
+        Prop("ma_no_canh", "ma_no_canh", MANNEQUIN, MANNEQUIN_TURN,
              solid=(((-0.24, 0.24), (0, 1.5), (-0.24, 0.24)),), feel="tuong_voi"),
         Prop("may_khau", "may_khau", (-APARTMENT_X + 0.24, f, -9.2), WEST, solid=whole("may_khau")),
         Prop("ghe_may", "ghe_nhua", (-2.22, f, -9.32), 10, True, solid=stool, under=("may_khau",)),
     ]
+    story, notes = story_303()
     x, z = 2.42, -8.9
     table = [Block("ban_cat_mat", (x, f + 0.76, z), (1.06, 0.04, 1.90), "go_cua", solid=True,
                    group="ban_cat"),
@@ -151,9 +179,9 @@ def floor_3():
         tube("sang_nam_trai_3", SOUTH, -2.16, f + TUBE_HIGH, 1.8, color=TRANG_NGA),
         tube("sang_nam_phai_3", SOUTH, 2.3, f + TUBE_HIGH, 2.1, -20),
         lamp, stair[1], cage[1], *(l for _, l in glows)]
-    return Dressing("DoTang3", props, table + bolts + bed(303, f) + wardrobe(303, f) + room
+    return Dressing("DoTang3", props + story, table + bolts + bed(303, f) + wardrobe(303, f) + room
                     + [stair[0], cage[0], *(b for b, _ in glows)],
-                    lamps, door_signs(3, OWNED_SIGNS))
+                    lamps, door_signs(3, OWNED_SIGNS), notes)
 
 
 # --- Tầng 4: nửa phía nam bỏ hoang ----------------------------------------------------------
