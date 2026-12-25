@@ -9,6 +9,7 @@ const PAGE_SIZE := 12
 const THUMB_SIZE := Vector2i(240, 135)
 
 var _paths: Array[String] = []
+var _views := Viewpoints.load_file()
 var _page := 0
 ## Tăng mỗi lần đổi trang hay thả ảnh, để lượt nạp dở dang tự bỏ.
 var _load := 0
@@ -51,9 +52,10 @@ static func page_count(photos: int) -> int:
 	return maxi(1, ceili(float(photos) / PAGE_SIZE))
 
 
-static func caption_text(night: int, number: int) -> String:
+static func caption_text(night: int, number: int, view_name := "") -> String:
 	var shift := "Ca làm quen" if night == 0 else "Đêm %d" % night
-	return "%s, tấm %d" % [shift, number]
+	var text := "%s, tấm %d" % [shift, number]
+	return text if view_name == "" else text + "\n" + view_name
 
 
 func _turn(step: int) -> void:
@@ -105,7 +107,7 @@ func _select(path: String) -> void:
 	var image := _read(path)
 	_big.texture = null if image == null else ImageTexture.create_from_image(image)
 	var at := AlbumFiles.parse(path)
-	_caption.text = caption_text(at["night"], at["number"])
+	_caption.text = caption_text(at["night"], at["number"], _views.name_of(at["viewpoint"]))
 
 
 # null nếu file không đọc được.

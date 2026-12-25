@@ -1,13 +1,14 @@
 class_name AlbumFiles
 extends RefCounted
-## Ảnh trong album trên đĩa: `dem<đêm>_<số thứ tự>.jpg`. Không đụng gì tới cảnh.
+## Ảnh trong album trên đĩa: `dem<đêm>_<số thứ tự>.jpg`, ảnh góc ngắm đẹp thì thêm `_<id góc>`
+## trước đuôi. Không đụng gì tới cảnh.
 ##
 ## Số thứ tự của một đêm nối tiếp số lớn nhất đang có, nên lượt chơi mới không ghi đè ảnh cũ.
 
 const DIR := "user://album"
 const MAX_PHOTOS := 200
 const QUALITY := 0.92
-const NAME_PATTERN := "^dem(\\d+)_(\\d+)\\.jpg$"
+const NAME_PATTERN := "^dem(\\d+)_(\\d+)(?:_([a-z][a-z0-9_]*))?\\.jpg$"
 
 
 ## Đường dẫn các ảnh, theo đêm rồi theo số thứ tự. Rỗng nếu chưa có thư mục.
@@ -28,21 +29,23 @@ static func list(dir := DIR) -> Array[String]:
 	return paths
 
 
-## {"night": int, "number": int} của một đường dẫn do `list` trả về.
+## {"night": int, "number": int, "viewpoint": StringName} của một đường dẫn do `list` trả về.
 static func parse(path: String) -> Dictionary:
 	var parts := RegEx.create_from_string(NAME_PATTERN).search(path.get_file())
 	if parts == null:
-		return {"night": 0, "number": 0}
-	return {"night": int(parts.get_string(1)), "number": int(parts.get_string(2))}
+		return {"night": 0, "number": 0, "viewpoint": &""}
+	return {"night": int(parts.get_string(1)), "number": int(parts.get_string(2)),
+			"viewpoint": StringName(parts.get_string(3))}
 
 
-## Cất các ảnh chốt "Album" của đêm `night`. Trả {"saved": int, "full": true nếu có ảnh bị bỏ
+## Cất các ảnh chốt "Album" và các ảnh góc ngắm đẹp không dính sai lệch của đêm `night`. Trả {"saved": int, "full": true nếu có ảnh bị bỏ
 ## lại vì album đã đủ, "failed": true nếu có ảnh không ghi được}. Ảnh cũ không bao giờ bị xóa.
 static func save(photos: Array[PhotoRecord], night: int, dir := DIR) -> Dictionary:
 	var outcome := {"saved": 0, "full": false, "failed": false}
 	var kept: Array[PhotoRecord] = []
 	for photo in photos:
-		if photo.verdict == PhotoRecord.Verdict.ALBUM and photo.image != null:
+		var scenic := photo.viewpoint != &"" and photo.anomaly_ids.is_empty()
+		if (photo.verdict == PhotoRecord.Verdict.ALBUM or scenic) and photo.image != null:
 			kept.append(photo)
 	if kept.is_empty():
 		return outcome
@@ -61,7 +64,8 @@ static func save(photos: Array[PhotoRecord], night: int, dir := DIR) -> Dictiona
 			outcome["full"] = true
 			break
 		number += 1
-		var target := dir.path_join("dem%d_%d.jpg" % [night, number])
+		var tail := "" if photo.viewpoint == &"" else "_%s" % photo.viewpoint
+		var target := dir.path_join("dem%d_%d%s.jpg" % [night, number, tail])
 		if not _put(target, photo.image.save_jpg_to_buffer(QUALITY)):
 			outcome["failed"] = true
 			break

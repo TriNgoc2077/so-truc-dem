@@ -36,6 +36,7 @@ var _load_notice := ""
 ## Khác "" thì lần chơi này không ghi file lưu, và đây là câu giải thích.
 var _save_block := ""
 var _log: NightLog
+var _views := Viewpoints.load_file()
 # Vào thẳng màn hình cuối thì chưa có đêm nào, mà vùng khu vẫn báo.
 var _clock := ShiftClock.new(START_AREA)
 var _note := ""
@@ -403,6 +404,9 @@ func _save_run() -> String:
 # Trả về lời cần nói ở trang kết quả, "" nếu mọi thứ ổn.
 func _keep(result: NightResult) -> String:
 	var lines: Array[String] = []
+	for photo in _log.photos:
+		if photo.viewpoint != &"" and not photo.viewpoint in _run.views:
+			_run.views.append(photo.viewpoint)
 	var problem := _save_run()
 	if problem != "":
 		lines.append(problem)
@@ -425,11 +429,15 @@ func _on_book_closed() -> void:
 
 
 func _on_photo_taken(image: Image, ids: Array[StringName]) -> void:
-	if _log.add_photo(image, ids) == null:
+	var camera: Camera3D = $Player/Head/Camera3D
+	var view := _views.identify(camera.global_transform, camera.fov, _flow.night)
+	if _log.add_photo(image, ids, view) == null:
 		_show_message("Sổ đã đầy, bỏ bớt ảnh cũ")
 	else:
 		_clock.on_photo()
 		_phone.confirm_shot()
+		if view != &"":
+			_show_message(_views.name_of(view))
 
 
 func _on_desk(body: Node3D, inside: bool) -> void:
