@@ -6,7 +6,7 @@ import re
 import unittest
 from dataclasses import replace
 
-from tests.test_anomaly_scene import STANDS, blockers as ray, photos
+from tests.test_anomaly_scene import STANDS, blockers as ray, eye_of, photos
 from tests.test_levelgen import walk
 from tests.test_walk import spawn
 from tools.levelgen import build, dressing, flatten, glb_info, layout, light, lower, roof, upper
@@ -348,8 +348,11 @@ class DressingTest(unittest.TestCase):
         return [name for name, box in self.solid if light.blocked([(*box, None)], start, way, 1.0)]
 
     def test_props_do_not_hide_anomalies(self):
-        # chỗ đứng trong STANDS: test_anomaly_scene.py. Đây là nhiều chỗ khác nữa quanh các sai lệch tầng 2.
-        self.assertGreater(len(STANDS), 3)
+        placed = flatten.anomalies(self.items)
+        self.assertEqual(set(placed), set(STANDS))
+        for ident, own in placed.items():
+            self.assertEqual(self.blockers(eye_of(ident, own.area), self.items[own.target].frame[9:]), [], ident)
+        # nhìn từ nhiều chỗ khác nữa: từng sai lệch tầng 2 không bị khuất ở phần lớn chỗ đứng gần
         for name, spots in {
                 "di_anh_nhin": [(-1, -8.4), (-0.5, -9), (-0.3, -10.6), (-1.5, -11.2), (-0.05, -7.3)],
                 "dep_quay_ra": [(-1.5, 4.6), (1.2, 4.4), (0.6, 5.0), (-2.4, 4.5)],

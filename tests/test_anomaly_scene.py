@@ -21,6 +21,10 @@ STANDS = {"so_phong_trung": (5.0, -4.4), "dep_quay_ra": (0.0, 4.4), "di_anh_nhin
 MISSING = {"so_503_nguoc", "mam_com_them_bat", "quan_ao_nguoc_gio", "bon_nuoc_dau_tay",
            "hu_tieu_khong_bong", "ao_mua_ngoi", "cay_bang_doi_cho", "bong_nguoi_ban_truc"}
 
+# Chỗ lạ không cần có trong ảnh: chỉ cần thấy vật ở chỗ cũ là đủ so (cây bàng sang tận góc kia của sân).
+ONLY_NORMAL = {"cay_bang_doi_cho"}
+SMALLEST = 0.08                         # cạnh dài nhất của vật so với chiều cao ảnh
+
 LOOKS = ("glb", "MeshInstance3D", "Label3D")
 
 
@@ -194,8 +198,8 @@ class AnomalySceneTest(unittest.TestCase):
     def test_target_sits_on_the_odd_thing(self):
         for ident, own in self.found.items():
             point = self.items[own.target].frame[9:]
-            # cửa 304 chỉ biến mất: điểm ngắm ở chỗ cánh cửa cũ
-            items, root = (self.items, own.normal) if ident == "mat_cua_304" else (self.odd[ident], own.odd)
+            # lúc lạ không có gì để thấy (cửa 304 biến mất): điểm ngắm ở chỗ vật cũ
+            items, root = (self.odd[ident], own.odd) if seen(self.odd[ident], own.odd) else (self.items, own.normal)
             near = min(math.dist(point, [min(max(v, lo), hi) for lo, v, hi in zip(low, point, high)])
                        for low, high in (flatten.bounds(i) for i in flatten.under(items, root).values()
                                          if i.kind in ("glb", "MeshInstance3D")))
@@ -213,6 +217,9 @@ class AnomalySceneTest(unittest.TestCase):
         for ident, own in self.found.items():
             i, j = (round(v / walk.CELL) for v in STANDS[ident])
             self.assertTrue(any(abs(y - HIGH[own.area]) < 0.1 for y in seen_from.get((i, j), ())), ident)
+        # xe treo trên trần không chắn ô số 7 đang trống
+        x, z = (round(v / walk.CELL) for v in (-14, -4.86))
+        self.assertIn(0, [round(y, 3) for y in seen_from.get((x, z), ())])
 
     # --- Ảnh lúc bình thường ---
 
@@ -225,24 +232,29 @@ class AnomalySceneTest(unittest.TestCase):
             boxes = solids(self.items)
             self.assertEqual(blockers(boxes, photo["eye"], photo["eye"]), [], photo["slug"])
 
+    def good_photos(self, area, normal, own, points=()):
+        """Ảnh của khu thấy rõ vật lúc bình thường (dưới node `normal`) và cả `points`; `own` là va chạm của chính nó."""
+        things = [flatten.bounds(i) for i in flatten.under(self.items, normal).values() if i.kind == "glb" and i.shown]
+        low, high = ([f(b[side][k] for b in things) for k in range(3)] for side, f in ((0, min), (1, max)))
+        middle = [(a + b) / 2 for a, b in zip(low, high)]
+        boxes, good = solids(self.items, own), []
+        for photo in photos():
+            tall = 2 * math.tan(math.radians(photo["fov"]) / 2) * math.dist(photo["eye"], middle)
+            if photo["area"] == area and max(b - a for a, b in zip(low, high)) / tall >= SMALLEST \
+                    and all(in_frame(photo["eye"], photo["look"], photo["fov"], p)
+                            and not blockers(boxes, photo["eye"], p) for p in (middle, *points)):
+                good.append(photo["slug"])
+        return good
+
     def test_compared_things_are_clear_in_a_reference_photo(self):
         compared = [i for i in self.found if self.data[i]["compare"]]
         self.assertGreaterEqual(len(compared), 4)
         for ident in compared:
-            own, good = self.found[ident], []
-            point = self.items[own.target].frame[9:]
-            things = [flatten.bounds(i) for i in flatten.under(self.items, own.normal).values()
-                      if i.kind == "glb" and i.shown]
-            middle = [(min(b[0][k] for b in things) + max(b[1][k] for b in things)) / 2 for k in range(3)]
-            boxes = solids(self.items, (own.path, own.normal, own.odd))
-            for photo in photos():
-                if photo["area"] != own.area:
-                    continue
-                # cả chỗ vật đứng lúc bình thường lẫn chỗ sẽ lạ đều trong khung, không bị che, và đủ gần
-                if all(in_frame(photo["eye"], photo["look"], photo["fov"], p) and not blockers(boxes, photo["eye"], p)
-                       and math.dist(photo["eye"], p) <= 5 for p in (point, middle)):
-                    good.append(photo["slug"])
-            self.assertTrue(good, ident)
+            own = self.found[ident]
+            points = () if ident in ONLY_NORMAL else (self.items[own.target].frame[9:],)
+            self.assertTrue(self.good_photos(own.area, own.normal, (own.path, own.normal, own.odd), points), ident)
+        # cây bàng ở góc tây bắc: ảnh giếng trời đã đủ cho đêm 5
+        self.assertIn("gieng_troi", self.good_photos("san", "san/Do/cay_bang", ("san/Do/cay_bang",)))
 
     def test_photo_check_notices_a_bad_view(self):
         eye, look = (0, 1.6, 0), (0, 1.6, -5)
