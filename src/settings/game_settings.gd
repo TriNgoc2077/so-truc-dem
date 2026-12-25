@@ -29,7 +29,7 @@ const ITEMS: Dictionary = {
 			"unit": "°"},
 	&"master": {"label": "Âm lượng chung", "default": 1.0, "low": 0.0, "high": 1.0,
 			"step": 0.1, "percent": true},
-	&"rain": {"label": "Tiếng mưa", "default": 1.0, "low": 0.0, "high": 1.0,
+	&"rain": {"label": "Mưa và ngoài trời", "default": 1.0, "low": 0.0, "high": 1.0,
 			"step": 0.1, "percent": true},
 	&"effects": {"label": "Tiếng động", "default": 1.0, "low": 0.0, "high": 1.0,
 			"step": 0.1, "percent": true},

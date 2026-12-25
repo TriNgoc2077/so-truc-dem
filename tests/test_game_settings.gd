@@ -118,6 +118,35 @@ func test_missing_or_bad_file_gives_defaults() -> void:
 	_finish(path)
 
 
+func test_apply_player() -> void:
+	var player := Player.new()
+	var phone := PhoneCamera.new()
+	var settings := GameSettings.new()
+	settings.put(&"sensitivity", 2.0)
+	settings.put(&"invert_y", 1)
+	settings.put(&"fov", 60.0)
+	SettingsApply.apply_player(settings, player, phone, 0.0025)
+	eq(is_equal_approx(player.mouse_sensitivity, 0.005), true, "sensitivity")
+	eq(player.invert_y, true, "invert")
+	eq(phone._base_fov, 60.0, "fov")
+	phone.free()
+	player.free()
+
+
+func test_apply_sound() -> void:
+	var settings := GameSettings.new()
+	settings.put(&"master", 0.5)
+	settings.put(&"rain", 0.0)
+	settings.put(&"effects", 0.2)
+	SettingsApply.apply_sound(settings)
+	var effects := AudioServer.get_bus_index(SettingsApply.EFFECTS_BUS)
+	eq(absf(AudioServer.get_bus_volume_db(0) + 6.02) < 0.01, true, "master")
+	eq(absf(AudioServer.get_bus_volume_db(effects) + 13.98) < 0.01, true, "effects")
+	eq(is_equal_approx(SettingsApply.rain_gain().volume_db, GameSettings.MUTE_DB), true, "rain")
+	SettingsApply.apply_sound(GameSettings.new())
+	eq(AudioServer.get_bus_volume_db(0), 0.0, "back to normal")
+
+
 # Mỗi thanh âm lượng phải có chỗ của nó trong default_bus_layout.tres.
 func test_buses_exist() -> void:
 	eq(AudioServer.get_bus_index(SettingsApply.EFFECTS_BUS) > 0, true, "effects")

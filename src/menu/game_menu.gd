@@ -8,6 +8,8 @@ signal resumed
 ## Người chơi đã xác nhận nếu có lượt cũ.
 signal new_run
 signal quit
+## Rời trang tùy chọn đã mở thẳng từ màn hình cuối.
+signal settings_closed
 
 enum Page {MAIN, CONFIRM, SETTINGS}
 
@@ -17,6 +19,8 @@ const CONTINUE := "Chơi tiếp"
 var at_start := false
 
 var _page := Page.MAIN
+## Chỉ mở trang tùy chọn: rời trang là đóng menu.
+var _only_settings := false
 ## Lượt đang chơi hoặc đang lưu; null nếu chưa có.
 var _run: RunState
 var _saving := true
@@ -63,6 +67,13 @@ func open_pause(run: RunState, notice: String, saving: bool) -> void:
 	_open(run, notice, saving)
 
 
+## Mở thẳng trang tùy chọn, cho màn hình cuối.
+func open_settings() -> void:
+	_only_settings = true
+	visible = true
+	_show_page(Page.SETTINGS)
+
+
 ## Phím Esc: lùi một trang; ở trang đầu thì quay lại chơi, còn lúc mở game thì không làm gì.
 func back() -> void:
 	match _page:
@@ -71,6 +82,11 @@ func back() -> void:
 			_new_button.grab_focus()
 		Page.SETTINGS:
 			_settings.save()
+			if _only_settings:
+				_only_settings = false
+				visible = false
+				settings_closed.emit()
+				return
 			_show_page(Page.MAIN)
 			_settings_button.grab_focus()
 		_:

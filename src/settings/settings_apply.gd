@@ -31,10 +31,15 @@ func _init(player: Player, phone: PhoneCamera, environment: Environment) -> void
 func apply(settings: GameSettings) -> void:
 	_apply_window(settings)
 	_apply_picture(settings)
-	_apply_sound(settings)
-	_player.mouse_sensitivity = _base_sensitivity * settings.number(&"sensitivity")
-	_player.invert_y = settings.is_on(&"invert_y")
-	_phone.set_base_fov(settings.number(&"fov"))
+	apply_sound(settings)
+	apply_player(settings, _player, _phone, _base_sensitivity)
+
+
+static func apply_player(settings: GameSettings, player: Player, phone: PhoneCamera,
+		base_sensitivity: float) -> void:
+	player.mouse_sensitivity = base_sensitivity * settings.number(&"sensitivity")
+	player.invert_y = settings.is_on(&"invert_y")
+	phone.set_base_fov(settings.number(&"fov"))
 
 
 ## Mọi loa còn ở Master chuyển sang bus tiếng động; mưa có bus riêng nên không đổi.
@@ -54,8 +59,11 @@ func _apply_window(settings: GameSettings) -> void:
 	# Chỉ đụng khi cần đổi, để cửa sổ đang phóng to không bị thu lại.
 	if full != settings.is_on(&"window"):
 		window.mode = Window.MODE_WINDOWED if full else Window.MODE_FULLSCREEN
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if settings.is_on(&"vsync")
-			else DisplayServer.VSYNC_DISABLED)
+	# Đặt lại VSync có thể làm khựng một nhịp, nên cũng chỉ khi đổi.
+	var vsync := DisplayServer.VSYNC_ENABLED if settings.is_on(&"vsync") \
+			else DisplayServer.VSYNC_DISABLED
+	if DisplayServer.window_get_vsync_mode() != vsync:
+		DisplayServer.window_set_vsync_mode(vsync)
 
 
 func _apply_picture(settings: GameSettings) -> void:
@@ -71,7 +79,7 @@ func _apply_picture(settings: GameSettings) -> void:
 	_environment.glow_enabled = settings.is_on(&"glow")
 
 
-func _apply_sound(settings: GameSettings) -> void:
+static func apply_sound(settings: GameSettings) -> void:
 	AudioServer.set_bus_volume_db(0, GameSettings.volume_db(settings.number(&"master")))
 	var effects := AudioServer.get_bus_index(EFFECTS_BUS)
 	if effects >= 0:

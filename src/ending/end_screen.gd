@@ -1,9 +1,11 @@
 class_name EndScreen
 extends Control
-## Màn hình cuối: tên game, số sai lệch đã tìm được, chơi ca mới hoặc thoát.
+## Màn hình cuối: tên game, số sai lệch đã tìm được, chơi ca mới, tùy chọn hoặc thoát.
 
 signal new_run
 signal quit
+## Mở trang tùy chọn; cảnh chính lo.
+signal settings
 
 const FADE_SECONDS := 1.5
 
@@ -12,22 +14,25 @@ var _fade: Tween
 @onready var _count: Label = $Cot/DemSaiLech
 @onready var _notice: Label = $Cot/LoiBao
 @onready var _new_button: Button = $Cot/Nut/CaMoi
+@onready var _settings_button: Button = $Cot/Nut/TuyChon
 @onready var _quit_button: Button = $Cot/Nut/Thoat
 
 
 func _ready() -> void:
 	visible = false
 	_new_button.pressed.connect(new_run.emit)
+	_settings_button.pressed.connect(settings.emit)
 	_quit_button.pressed.connect(quit.emit)
 
 
-## `notice` là lời báo về file lưu, thường là rỗng. Hiện rõ hẳn rồi hai nút mới bấm được: phím hay chuột
+## `notice` là lời báo về file lưu, thường là rỗng. Hiện rõ hẳn rồi các nút mới bấm được: phím hay chuột
 ## bấm dở từ lúc đang chơi không được mở ca mới hay thoát.
 func open(found: int, notice := "") -> void:
 	_count.text = count_text(found)
 	_notice.text = notice
 	_notice.visible = notice != ""
 	_new_button.disabled = true
+	_settings_button.disabled = true
 	_quit_button.disabled = true
 	visible = true
 	modulate.a = 0.0
@@ -40,12 +45,19 @@ func open(found: int, notice := "") -> void:
 
 func _allow_buttons() -> void:
 	_new_button.disabled = false
+	_settings_button.disabled = false
 	_quit_button.disabled = false
 	_new_button.grab_focus()
 
 
 func close() -> void:
 	visible = false
+
+
+## Từ trang tùy chọn trở lại: hiện ngay, không mờ dần.
+func return_from_settings() -> void:
+	visible = true
+	_settings_button.grab_focus()
 
 
 static func count_text(found: int) -> String:

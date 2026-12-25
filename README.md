@@ -62,7 +62,7 @@ tới là GTX 1650, 1080p, 60 FPS; con số này chưa được đo.
 | Chuột trái khi đang giơ | Chụp |
 | Tab | Mở, đóng sổ trực |
 | E ở bàn trực | Mở sổ để chốt |
-| Esc | Đóng sổ hoặc nhả chuột |
+| Esc | Đóng sổ, hoặc mở menu (chơi tiếp, ca mới, tùy chọn, thoát) |
 | Alt+F4 | Thoát |
 
 ## Dành cho người đọc mã

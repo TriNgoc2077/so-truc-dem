@@ -94,9 +94,11 @@ func _ready() -> void:
 	_ending.hinted.connect(_show_message.bind(NIGHT_MESSAGE_SECONDS))
 	_end_screen.new_run.connect(_on_new_run)
 	_end_screen.quit.connect(_on_quit)
+	_end_screen.settings.connect(_on_end_settings)
 	_menu.resumed.connect(_on_menu_resumed)
 	_menu.new_run.connect(_on_new_run)
 	_menu.quit.connect(_on_quit)
+	_menu.settings_closed.connect(_end_screen.return_from_settings)
 	_menu.setup(SettingsApply.new(_player, _phone, ($MoiTruong as WorldEnvironment).environment))
 	var has_save := _load_run()
 	# Lượt đã xong thì màn hình cuối đã là menu của nó.
@@ -158,7 +160,8 @@ func _input(event: InputEvent) -> void:
 			_book.close()
 		else:
 			_message.visible = false
-			_menu.open_pause(_run, "" if _ending.running else QUIT_WARNING, _save_block == "")
+			_menu.open_pause(_run, _save_block if _ending.running else _quit_warning(),
+					_save_block == "")
 			_sync_input()
 
 
@@ -254,7 +257,7 @@ func _start_night() -> void:
 	_ending.stop()
 	_phone.enabled = true
 	_book.finished = false
-	_resume_hint.text = RESUME_TEXT + "\n" + QUIT_WARNING
+	_resume_hint.text = RESUME_TEXT + "\n" + _quit_warning()
 	var ids := _flow.active_ids()
 	_log = _flow.start_night()
 	_clock = ShiftClock.new(START_AREA)
@@ -279,8 +282,9 @@ func _start_night() -> void:
 	_news = LogBook.opening_text(_db.opening_on(_flow.night))
 	var title := "Ca làm quen" if _flow.night == 0 else "Đêm %d" % _flow.night
 	var lines: Array[String] = [title]
-	for line: String in [_news, _load_notice, QUIT_WARNING]:
-		if line != "":
+	for line: String in [_news, _load_notice, _quit_warning()]:
+		# Vào thẳng game mà file lưu bị khóa thì hai câu cuối là một.
+		if line != "" and not line in lines:
 			lines.append(line)
 	_load_notice = ""
 	_show_message("\n".join(lines), NIGHT_MESSAGE_SECONDS)
@@ -310,6 +314,11 @@ func _start_ending() -> void:
 	_load_notice = ""
 
 
+## Thoát giữa ca thì sao: chơi lại từ đầu ca, hoặc không lưu gì cả nếu không ghi được file lưu.
+func _quit_warning() -> String:
+	return QUIT_WARNING if _save_block == "" else _save_block
+
+
 func _can_sit() -> bool:
 	return _ending.running and _ending.progress.can_sit()
 
@@ -336,6 +345,12 @@ func _on_menu_resumed() -> void:
 	_message.visible = _message_left > 0.0
 	_released = false
 	_sync_input()
+
+
+# Ẩn màn hình cuối đi để phím mũi tên không nhảy sang nút của nó.
+func _on_end_settings() -> void:
+	_end_screen.visible = false
+	_menu.open_settings()
 
 
 func _on_new_run() -> void:
@@ -429,5 +444,6 @@ func _on_area(body: Node3D, area: StringName) -> void:
 
 func _show_message(text: String, seconds := MESSAGE_SECONDS) -> void:
 	_message.text = text
-	_message.visible = true
+	# Đang mở menu thì đợi đóng menu mới hiện.
+	_message.visible = not _menu.visible
 	_message_left = seconds
