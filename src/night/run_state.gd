@@ -18,6 +18,8 @@ var night := 0
 var encroachment := 0
 ## Id các sai lệch đã tìm được, không trùng.
 var found: Array[StringName] = []
+## Id các góc ngắm đẹp đã chụp được, không trùng. File lưu cũ không có mục này thì là chưa có.
+var views: Array[StringName] = []
 ## Đã xem xong kết thúc. Chỉ đúng khi lượt đã xong; file lưu cũ không có mục này thì là chưa.
 var ended := false
 
@@ -69,8 +71,11 @@ func to_dict() -> Dictionary:
 	var names: Array = []
 	for id in found:
 		names.append(String(id))
+	var seen: Array = []
+	for id in views:
+		seen.append(String(id))
 	return {"night": night, "encroachment": encroachment, "found": names,
-			"ended": ended}
+			"ended": ended, "views": seen}
 
 
 ## null nếu thiếu mục, sai kiểu hoặc ngoài khoảng. Số đọc từ JSON là float.
@@ -89,8 +94,16 @@ static func from_dict(d: Dictionary) -> RunState:
 	var over: Variant = d.get("ended", false)
 	if not over is bool or (over and int(at) <= LAST_NIGHT):
 		return null
+	var seen: Variant = d.get("views", [])
+	if not seen is Array:
+		return null
 	var run := RunState.new()
 	run.ended = over
+	for name: Variant in seen:
+		if not (name is String or name is StringName) or String(name).is_empty() \
+				or StringName(name) in run.views:
+			return null
+		run.views.append(StringName(name))
 	for name: Variant in names:
 		if not (name is String or name is StringName) or String(name).is_empty() \
 				or StringName(name) in run.found:

@@ -50,3 +50,35 @@ func test_the_eight_views_are_found_from_their_stands() -> void:
 	for view in views.views:
 		var camera := _from(view["eye"], view["target"])
 		eq(views.identify(camera, PhoneCamera.PHONE_FOV, int(view["night"])), view["id"], str(view["id"]))
+
+
+func test_a_view_photo_is_never_a_wrong_one() -> void:
+	var active: Array[StringName] = [&"x"]
+	var none: Array[StringName] = []
+	var night_log := NightLog.new(active, 1)
+	var scenic := night_log.add_photo(null, none, &"hop_thu")
+	var plain := night_log.add_photo(null, none)
+	var odd := night_log.add_photo(null, active, &"hop_thu")
+	for photo in [scenic, plain, odd]:
+		night_log.set_verdict(photo.id, PhotoRecord.Verdict.REPORT)
+	var result := night_log.submit()
+	eq(result.wrong_photo_ids.size(), 1, "only the plain one")
+	eq(result.wrong_photo_ids.has(plain.id), true, "plain is wrong")
+	eq(result.found.has(&"x"), true, "anomaly still counts")
+
+
+func test_album_name_keeps_the_view() -> void:
+	eq(AlbumFiles.parse("user://album/dem2_3_hop_thu.jpg")["viewpoint"], &"hop_thu", "view")
+	eq(AlbumFiles.parse("user://album/dem2_3.jpg")["viewpoint"], &"", "old name")
+	eq(AlbumFiles.parse("user://album/dem2_3_hop_thu.jpg")["number"], 3, "number")
+	eq(AlbumPage.caption_text(1, 2, "Góc A"), "Đêm 1, tấm 2\nGóc A", "caption")
+
+
+func test_save_keeps_views() -> void:
+	var run := RunState.new()
+	run.views.append(&"hop_thu")
+	var back := RunState.from_dict(run.to_dict())
+	eq(back.views, run.views, "round trip")
+	var old := run.to_dict()
+	old.erase("views")
+	eq(RunState.from_dict(old).views.size(), 0, "old save loads")

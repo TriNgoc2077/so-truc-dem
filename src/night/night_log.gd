@@ -17,7 +17,7 @@ func _init(active_ids: Array[StringName], night := 0) -> void:
 
 
 # Returns null when the log is full.
-func add_photo(image: Image, ids: Array[StringName]) -> PhotoRecord:
+func add_photo(image: Image, ids: Array[StringName], viewpoint: StringName = &"") -> PhotoRecord:
 	if photos.size() >= MAX_PHOTOS:
 		return null
 	var photo := PhotoRecord.new()
@@ -25,6 +25,7 @@ func add_photo(image: Image, ids: Array[StringName]) -> PhotoRecord:
 	_next_id += 1
 	photo.image = image
 	photo.anomaly_ids.assign(ids)
+	photo.viewpoint = viewpoint
 	photos.append(photo)
 	return photo
 
@@ -43,7 +44,8 @@ func remove_photo(photo_id: int) -> void:
 			return
 
 
-# Only REPORT photos count. One with no active anomaly is wrong.
+# Only REPORT photos count. One with no active anomaly is wrong, unless it is a viewpoint
+# photo showing no anomaly: that one is just an album photo.
 func submit() -> NightResult:
 	var result := NightResult.new()
 	result.night = _night
@@ -56,7 +58,7 @@ func submit() -> NightResult:
 			if anomaly_id in _active_ids:
 				reported[anomaly_id] = true
 				hit = true
-		if not hit:
+		if not hit and (photo.viewpoint == &"" or not photo.anomaly_ids.is_empty()):
 			result.wrong_photo_ids.append(photo.id)
 	for anomaly_id in _active_ids:
 		if anomaly_id in reported:
