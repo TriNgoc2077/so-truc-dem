@@ -92,6 +92,7 @@ class SmoothWalkTest(unittest.TestCase):
     def test_head_moves_every_frame_before_anyone_reads_the_camera(self):
         self.assertIn("process_priority = -1", body(self.PLAYER, "_ready"))
         self.assertIn("Engine.get_physics_interpolation_fraction()", body(self.PLAYER, "_process"))
+        self.assertNotIn("_head.global", body(self.PLAYER, "_process"))     # sai số dồn dần làm nghiêng đầu
         # Docs 4.8 (Engine.physics_jitter_fix): tự nội suy thì phải tắt; nội suy của cả dự án thì không bật.
         self.assertEqual(float(setting("physics", "common/physics_jitter_fix")), 0.0)
         self.assertNotIn("physics_interpolation", read("project.godot"))

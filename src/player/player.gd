@@ -48,10 +48,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Thân chỉ đi 60 lần mỗi giây: màn hình nhanh hơn thì đầu phải lướt giữa hai chỗ đứng gần nhất, không thì
-## hình giật khi đi. Chỉ dời chỗ, hướng nhìn vẫn theo chuột ngay. `_head_rest` nằm trên trục xoay của thân.
+## hình giật khi đi. Chỉ dời chỗ, hướng nhìn vẫn theo chuột ngay. Không đặt `global_position`: nó tính lại cả hướng của đầu.
 func _process(_delta: float) -> void:
-	_head.global_position = _from.lerp(global_position,
-			Engine.get_physics_interpolation_fraction()) + _head_rest
+	var behind := (_from - global_position) * (1.0 - Engine.get_physics_interpolation_fraction())
+	_head.position = _head_rest + global_basis.inverse() * behind
 
 
 func _physics_process(delta: float) -> void:
