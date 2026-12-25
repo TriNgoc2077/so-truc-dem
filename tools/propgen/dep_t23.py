@@ -274,7 +274,7 @@ def gau_ghim():
 
 # --- Hành lang ----------------------------------------------------------------------------
 
-def dong_ho_dien():
+def dong_ho_dien_tang():
     """Bảng gỗ ba công tơ điện, cầu dao, chùm dây chạy lên trần."""
     made, rng = [], random.Random("cong_to")
     for k in range(3):
@@ -300,7 +300,7 @@ def dong_ho_dien():
     return gop("bang_dien", made, wall=True, rough=0.6)
 
 
-def xe_dap():
+def xe_dap_dung():
     """Xe đạp mini dựng sát tường, ghi đông bẻ dọc thân cho gọn, giỏ trước có cuộn dây ràng."""
     made, paint, iron, tyre = [], "39695f", "8d8f8c", "1d1d1e"
     r = 0.235
@@ -492,5 +492,5 @@ def co_tuong():
 
 
 ALL = {f.__name__: f for f in (
-    gia_rua_mat, lich_ngay_17, nua_giuong_trong, ao_cat_do, thiep_cuoi, gau_ghim, dong_ho_dien, xe_dap, gian_treo_cay,
+    gia_rua_mat, lich_ngay_17, nua_giuong_trong, ao_cat_do, thiep_cuoi, gau_ghim, dong_ho_dien_tang, xe_dap_dung, gian_treo_cay,
     ke_giay, tranh_tre_con, co_tuong)}

@@ -149,7 +149,7 @@ def floor_3():
         Prop("co_tuong_3", "co_tuong", (-6.58, f + 0.7402, 0.0), 0, detail=0.6, under=("ban_co",)),
         Prop("ke_giay_302", "ke_giay", (-6.85, f, 3.25), WEST, solid=whole("ke_giay"), feel="sat_son", detail=0.6),
         Prop("tranh_302", "tranh_tre_con", on_wall(WEST, 3.25, f + 0.80), WEST, detail=0.6),
-        Prop("dong_ho_3", "dong_ho_dien", on_wall(NORTH, -5.3, f + STOREY - SLAB - 1.6455), NORTH, detail=0.6),
+        Prop("dong_ho_3", "dong_ho_dien_tang", on_wall(NORTH, -5.3, f + STOREY - SLAB - 1.6455), NORTH, detail=0.6),
         *doorway(303, f, 86),
         # 303, cô Hạnh thợ may: từ cửa thấy ngay chiếc áo cưới đứng giữa nhà
         Prop("ma_no_canh", "ma_no_canh", MANNEQUIN, MANNEQUIN_TURN,

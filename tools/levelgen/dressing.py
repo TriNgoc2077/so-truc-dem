@@ -53,8 +53,8 @@ def corridor():
         Prop("den_bac_phai", "den_ong", on_wall(NORTH, 2.9, F + 2.62), NORTH, detail=0.5),
         Prop("den_nam", "den_ong", on_wall(SOUTH, 2.3, F + 2.62), SOUTH, detail=0.5),
         # đồ thường ngày: công tơ điện, xe đạp dựng tường đông, giàn cây treo góc đông nam
-        Prop("dong_ho_2", "dong_ho_dien", on_wall(NORTH, -5.5, CEILING_2 - 1.6455), NORTH, detail=0.6),
-        Prop("xe_dap_2", "xe_dap", (HALL_X - 0.14, F, -3.7), EAST, solid=whole("xe_dap"), feel="sat_son", detail=0.6),
+        Prop("dong_ho_2", "dong_ho_dien_tang", on_wall(NORTH, -5.5, CEILING_2 - 1.6455), NORTH, detail=0.6),
+        Prop("xe_dap_2", "xe_dap_dung", (HALL_X - 0.14, F, -3.7), EAST, solid=whole("xe_dap_dung"), feel="sat_son", detail=0.6),
         Prop("gian_treo_2", "gian_treo_cay", (6.55, CEILING_2 - 1.1365, 3.4), WEST, detail=0.5),
     ]
 

@@ -19,10 +19,10 @@ TOUCH = 0.012                       # được lún vào nhau chừng này (m)
 BODY, HEAD = 0.3, 1.75              # thân người chơi
 # Khối vỏ nhà mà đồ được phép cắm vào: khung cửa các căn x03 nằm trong ô cửa.
 IN_WALL = {"khung_203", "khung_303", "khung_403", "khung_503", "khung_truc", "khung_kinh"}
-ON_WALL = ("gia_rua_mat", "lich_ngay_17", "dong_ho_dien", "tranh_tre_con",
+ON_WALL = ("gia_rua_mat", "lich_ngay_17", "dong_ho_dien_tang", "tranh_tre_con",
            "cua_go", "chuong_cop", "ban_tho", "den_ong", "van_cua", "tuong_anh", "hop_thu", "cua_cuon",
            "cua_so", "cua_thang_may", "bang_nut", "bang_tin", "lich_treo", "bang_chia_khoa")
-ON_FLOOR = ("gau_ghim", "xe_dap", "ke_giay",
+ON_FLOOR = ("gau_ghim", "xe_dap_dung", "ke_giay",
             "cua_go", "chuong_cop", "ban_tho", "dep", "chau_cay", "ban_tron", "ghe_nhua", "ghe_go",
             "ghe_phu_khan", "tham_chan", "khung_cua", "canh_cua",
             "van_cua", "gach_vo", "ma_no_canh", "may_khau", "ban_truc", "cua_cuon", "cua_thang_may",
