@@ -114,8 +114,9 @@ func test_reference_list() -> void:
 		for night in 6:
 			by_night[night] += int(entry["area"] in db.open_areas(night))
 	eq(slugs, ["hanh_lang_bac", "hanh_lang_nam", "can_203", "gieng_troi", "mieu", "thang_may", "nha_xe",
-			"tang3_bac", "tang3_nam", "tang4_bac", "can_403", "can_503", "san_thuong", "hem"] as Array[String], "slugs")
-	eq(by_night, [6, 7, 9, 11, 13, 14] as Array[int], "photos of open areas each night")
+			"tang3_bac", "tang3_nam", "tang4_bac", "can_403", "can_403_tivi", "can_503", "san_thuong",
+			"hem"] as Array[String], "slugs")
+	eq(by_night, [6, 7, 9, 12, 14, 15] as Array[int], "photos of open areas each night")
 
 
 func test_all_twenty_come_four_a_night_and_leave() -> void:

@@ -128,7 +128,7 @@ Từ mức lấn 1, ghi chú của đêm có thêm đúng một câu này, ngay 
 ## Chú thích ảnh lúc bình thường
 
 Tầng 2, hành lang bắc · Tầng 2, hành lang nam · Căn 203 · Giếng trời · Miếu ngoài sân · Tầng trệt, thang máy · Nhà xe, ô số 7 ·
-Tầng 3, hành lang bắc · Tầng 3, hành lang nam · Tầng 4, hành lang bắc · Căn 403 · Căn 503 · Sân thượng, chỗ phơi đồ · Con hẻm sau cổng
+Tầng 3, hành lang bắc · Tầng 3, hành lang nam · Tầng 4, hành lang bắc · Căn 403 · Căn 403, góc tivi · Căn 503 · Sân thượng, chỗ phơi đồ · Con hẻm sau cổng
 
 ## Hai kết thúc
 

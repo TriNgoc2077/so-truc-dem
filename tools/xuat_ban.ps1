@@ -61,7 +61,7 @@ if ($thieuMau.Count -gt 0) {
 
 # --- Ảnh đối chiếu và ánh sáng đã bake ----------------------------------------
 $anh = @('hanh_lang_bac', 'hanh_lang_nam', 'can_203', 'gieng_troi', 'mieu', 'thang_may', 'nha_xe',
-    'tang3_bac', 'tang3_nam', 'tang4_bac', 'can_403', 'can_503', 'san_thuong', 'hem')
+    'tang3_bac', 'tang3_nam', 'tang4_bac', 'can_403', 'can_403_tivi', 'can_503', 'san_thuong', 'hem')
 $canCo = @($anh | ForEach-Object { "assets\reference\$_.jpg" })
 $canCo += @('src\main\main.lmbake', 'scenes\areas\nha_xe.lmbake', 'scenes\areas\hem.lmbake',
     'scenes\areas\tang4_dai.lmbake')

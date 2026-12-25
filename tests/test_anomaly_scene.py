@@ -293,7 +293,7 @@ class AnomalySceneTest(unittest.TestCase):
     def test_every_open_area_has_a_reference_photo(self):
         listed = photos()
         self.assertEqual(len({p["slug"] for p in listed}), len(listed))
-        self.assertLessEqual(len(listed), 14)
+        self.assertLessEqual(len(listed), 15)
         self.assertGreaterEqual({p["area"] for p in listed}, {own.area for own in self.found.values()})
         for photo in listed:
             boxes = solids(self.items)
@@ -322,6 +322,28 @@ class AnomalySceneTest(unittest.TestCase):
             self.assertTrue(self.good_photos(own.area, own.normal, (own.path, own.normal, own.odd), points), ident)
         # cây bàng ở góc tây bắc: ảnh giếng trời đã đủ cho đêm 5
         self.assertIn("gieng_troi", self.good_photos("san", "san/Do/cay_bang", ("san/Do/cay_bang",)))
+
+    def test_the_normal_tv_static_is_clear_in_its_photo(self):
+        """Tivi nhiễu hạt lúc bình thường trông như sai lệch, nên phải có ảnh cho thấy rõ cả màn hình."""
+        photo = next(p for p in photos() if p["slug"] == "can_403_tivi")
+        own = self.found["tivi_thay_ban"]
+        self.assertEqual(photo["area"], own.area)
+        screen = self.items[own.normal + "/Tivi/man_hinh"]
+        self.assertEqual((screen.source, screen.shown), ("tivi_nhieu", True))
+        low, high = flatten.bounds(screen)
+        # màn hình quay về -X, nhìn không quá chéo
+        toward = [a - b for a, b in zip(photo["eye"], (low[0], (low[1] + high[1]) / 2, (low[2] + high[2]) / 2))]
+        self.assertGreater(-toward[0] / math.hypot(*toward), math.cos(math.radians(40)))
+        tall = 2 * math.tan(math.radians(photo["fov"]) / 2) * math.hypot(*toward)
+        self.assertGreater((high[1] - low[1]) / tall, 0.15)
+        # đồ không có va chạm cũng không được che
+        boxes = solids(self.items, (own.path,)) + [
+            (path, *flatten.bounds(i)) for path, i in self.items.items()
+            if path.startswith("tang4/") and not path.startswith(own.path + "/") and i.shown
+            and (i.kind == "MeshInstance3D" or i.kind == "glb" and not glb_info.is_shell(i.source))]
+        for point in itertools.product((low[0],), (low[1], high[1]), (low[2], high[2])):
+            self.assertTrue(in_frame(photo["eye"], photo["look"], photo["fov"], point), point)
+            self.assertEqual(blockers(boxes, photo["eye"], point), [], point)
 
     def test_photo_check_notices_a_bad_view(self):
         eye, look = (0, 1.6, 0), (0, 1.6, -5)

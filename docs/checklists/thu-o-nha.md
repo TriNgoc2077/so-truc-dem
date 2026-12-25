@@ -39,7 +39,7 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1
 
 Lệnh tự làm sáu việc: nhập tài nguyên, nạp thử mọi file, chạy test, chụp ảnh đối chiếu, nhập ảnh vừa chụp,
 đo tốc độ.
-Mất vài phút, lần đầu lâu hơn. Bước chụp mở một cửa sổ game chừng nửa phút rồi tự đóng; 14 ảnh nằm trong
+Mất vài phút, lần đầu lâu hơn. Bước chụp mở một cửa sổ game chừng nửa phút rồi tự đóng; 15 ảnh nằm trong
 `assets\reference\`. Đến bước đo, cửa sổ game mở lại, tự chạy khoảng hai phút (30 giây đi qua
 tầng 2 và sân, rồi quay một vòng ở từng khu trong chín khu) rồi tự đóng.
 Nếu cửa sổ không tự đóng thì cứ để yên, tối đa 10 phút script sẽ tự tắt nó.
@@ -152,10 +152,10 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
 - [ ] **Nạp file:** có dòng `LOAD OK 101`, và không có dòng nào bắt đầu bằng `FAIL`.
 - [ ] **Test:** có dòng `PASS 139`. Không thấy dòng này, hoặc số khác 139, là **không đạt**.
-- [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 14`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
+- [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 15`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
       (số 1 đến 5), xe phủ bạt ở ô số 7, cửa 304 cùng tấm thảm, chậu cây cạnh cửa 306, trần tầng 4, hai ghế nhỏ trong căn 403,
-      mâm cơm một bát trong căn 503, dây phơi trên sân thượng, ghế phủ áo mưa và xe hủ tiếu trong hẻm. Ảnh nào
+      tivi nhiễu hạt trong căn 403, mâm cơm một bát trong căn 503, dây phơi trên sân thượng, ghế phủ áo mưa và xe hủ tiếu trong hẻm. Ảnh nào
       quá tối hay thiếu vật thì ghi tên file lại.
 - [ ] **Đo:** có một dòng `BENCH`, rồi chín dòng `BENCH_KHU ten=... avg_fps=... low1_fps=...` (`san`, `tret`, `tang2`, `tang3`, `tang4`, `tang5`, `nha_xe`,
       `san_thuong`, `hem`). Thiếu dòng nào là đo dở chừng. Lần đầu là số trước bake.
@@ -501,9 +501,10 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.
       Ảnh mới ghi "Chưa phân loại". Đứng xa bàn trực thì không có nút "Chốt sổ", có dòng "Về bàn trực để chốt sổ".
 - [ ] Trang "Lúc bình thường" ở ca làm quen có sáu ảnh kèm chú thích, chỉ của các khu đang mở (tầng 2, sân, tầng trệt), xếp ba cột. Bấm một
       ảnh: nó phóng to cả trang; bấm lần nữa: hiện lại đủ sáu, không thêm khu chưa mở. Đang phóng to mà đổi trang rồi quay lại cũng vậy.
-      Đêm 1 thêm nhà xe (bảy ảnh), đêm 2 thêm tầng 3 (chín), đêm 3 thêm tầng 4 (mười một), đêm 4 thêm căn 503
-      và sân thượng (mười ba), đêm 5 thêm hẻm (mười bốn): cuộn được tới ảnh cuối, và phóng to
+      Đêm 1 thêm nhà xe (bảy ảnh), đêm 2 thêm tầng 3 (chín), đêm 3 thêm tầng 4 (mười hai), đêm 4 thêm căn 503
+      và sân thượng (mười bốn), đêm 5 thêm hẻm (mười lăm): cuộn được tới ảnh cuối, và phóng to
       ảnh cuối rồi thu lại thì trang vẫn ở chỗ cũ. Dùng mũi tên đi tới ảnh khuất thì trang tự cuộn theo.
+- [ ] Đêm 4 hoặc đêm 5: trang "Lúc bình thường" có ảnh "Căn 403, góc tivi", thấy rõ tivi đang nhiễu hạt, giống tivi thật trong căn 403 đêm đó.
 - [ ] Chụp từ 10 tấm trở lên rồi bấm Tab: thấy ngay tấm mới nhất cùng ba nút của nó, không phải cuộn tay.
 - [ ] Lại bàn trực trong phòng bảo vệ: hiện "E: mở sổ trực".
       Bấm Tab ở đó: sổ có nút "Chốt sổ" và không có dòng "Về bàn trực"; bấm Tab đóng lại.
@@ -771,7 +772,7 @@ Trong bản chép phải có:
 - `scenes\areas\hem.tscn` đã bake, `hem.lmbake`, các ảnh `hem*.exr` và file `.exr.import` cạnh nó;
 - `scenes\areas\tang4_dai.tscn` đã bake, `tang4_dai.lmbake`, các ảnh `tang4_dai*.exr` và file `.exr.import` cạnh nó;
 - các file `assets\models\*.unwrap_cache` và `assets\khung\*.unwrap_cache`;
-- 14 ảnh `assets\reference\*.jpg` và file `.jpg.import` đi kèm;
+- 15 ảnh `assets\reference\*.jpg` và file `.jpg.import` đi kèm;
 - các file `*.gd.uid` Godot tạo cạnh mỗi script, các file `.import` và `project.godot` (Godot có thể đã ghi lại);
 - `ket-qua.txt` và `ket-qua-truoc-bake.txt`.
 
@@ -805,7 +806,7 @@ Rời ca: trời sáng có thấy nhẹ người không, đi ra cổng có hiể
 Ở lại: có tự tìm ra ô thư không, có hiểu mình là ai không:
 Ghi chú và đồng hồ: đạt / không, vì ...
 Các trường hợp khó của sổ: đạt / không, vì ...
-Ảnh đối chiếu (gửi kèm 14 file): rõ / không rõ, vì ...
+Ảnh đối chiếu (gửi kèm 15 file): rõ / không rõ, vì ...
 Chụp ảnh: đạt / không, vì ...
 Di ảnh: thấy / không thấy mắt đổi
 Lún chân ở bậc:
