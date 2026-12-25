@@ -45,6 +45,7 @@ Không thích chi tiết nào thì gạch đi, tôi sửa đồ vật theo.
 
 - [ ] **203:** lịch bloc dừng ở ngày 17 tháng 3, ngụ ý vợ cụ Tư mất hôm đó.
 - [ ] **203:** hai bàn chải, một chiếc khô. Kính lão của ông nằm bên nửa giường trống, cạnh chiếc áo của bà gấp gọn.
+- [ ] **Hành lang tầng 3:** nhà 302 có con nhỏ (kệ giày, tranh trẻ con dán trước cửa).
 - [ ] **303:** chú rể tên **Văn Toàn**, cưới ngày **12.12.1998**. Cô thợ may tên đủ là **Ngọc Hạnh**.
 - [ ] **303:** bao thư trên cùng đã đề tên cụ Tư, căn 203, mà chưa gửi.
 - [ ] **303:** ngụ ý chung: đám cưới năm 1998 không thành.

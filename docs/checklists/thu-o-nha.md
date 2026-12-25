@@ -397,7 +397,9 @@ Món nào làm bạn tưởng là sai lệch phải chụp thì ghi lại.
 
 ### Tám góc ngắm
 
-- [ ] Bấm F5, đứng ở từng góc rồi giơ điện thoại chụp: màn hình hiện tên góc.
+Góc chỉ có tên từ đêm khu đó mở, bấm F5 không đủ. Muốn thử cả tám thì vào thẳng đêm 5 (cách làm ở phần "Lưu game và album"), rồi bấm F5.
+
+- [ ] Đứng ở từng góc rồi giơ điện thoại chụp: màn hình hiện tên góc.
 
       | Tên góc | Đứng ở đâu |
       |---|---|
@@ -451,9 +453,9 @@ sang chỗ khác nếu muốn giữ lượt đang chơi.
 - [ ] **File hỏng:** đóng game, xoá vài chữ cuối trong `luu.json` rồi lưu. Mở game: có câu "đang chơi tiếp từ bản lưu trước",
       thư mục có thêm file `luu-hong-....json`. Làm hỏng cả `luu.json` và `luu.json.bak`: có câu "File lưu bị hỏng...", vào ca
       làm quen, thư mục có thêm hai file `luu-hong-`, không file nào bị mất.
-- [ ] **Album:** đánh dấu hai tấm "Album", chốt sổ. Trang "Album" trong sổ có đúng hai tấm, ảnh không lộn ngược hay sai màu;
+- [ ] **Album:** đánh dấu hai tấm "Album", chốt sổ. Trang "Album" trong sổ có hai tấm đó (cộng ảnh chụp đúng góc ngắm, nếu có), ảnh không lộn ngược hay sai màu;
       bấm một tấm thì hiện lớn kèm "Đêm N, tấm M". Đi được tới nút trong trang bằng mũi tên và Enter. Thư mục `album` có
-      `demN_M.jpg`. Thoát game, mở lại: ảnh vẫn còn. Khi có trên 12 tấm, nút "Trước", "Sau" lật trang và không khựng lâu.
+      `demN_M.jpg` (ảnh góc ngắm có thêm tên góc ở đuôi). Thoát game, mở lại: ảnh vẫn còn. Khi có trên 12 tấm, nút "Trước", "Sau" lật trang và không khựng lâu.
 
 ### Tòa nhà lấn dần (F6)
 
