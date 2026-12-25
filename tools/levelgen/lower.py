@@ -110,11 +110,23 @@ def yard_things():
              solid=(((-BED, BED), (0, 0.34), (-BED, BED)), ((-0.18, 0.24), (0.34, 2.2), (-0.20, 0.24))))]
 
 
+def yard_corners():
+    """Góc tây nam: chỗ giặt. Góc đông bắc: chậu cảnh thấp. Nửa bắc sân: nắp cống. Góc đông nam để trống cho cây."""
+    return [
+        Prop("cho_giat", "cho_giat", (-4.95, 0, 3.20), WEST, detail=0.5, feel="xi_mang",
+             solid=(((-0.56, -0.42), (0, 0.70), (0.03, 0.17)), ((-0.62, -0.22), (0, 0.14), (0.27, 0.67)),
+                    ((0.06, 0.28), (0, 0.25), (0.51, 0.73)))),
+        Prop("chau_hoa_giay", "chau_hoa_giay", (4.25, 0, -3.97), NORTH, detail=0.5, feel="xi_mang",
+             solid=(((-0.57, -0.27), (0, 0.70), (0.11, 0.41)), ((-0.02, 0.22), (0, 0.55), (0.18, 0.42)),
+                    ((0.40, 0.60), (0, 0.45), (0.14, 0.34)))),
+        Prop("cong_thoat_nuoc", "cong_thoat_nuoc", (0.95, 0, -2.30), detail=0.5)]
+
+
 def yard():
     x, _, z = DESK
     return Dressing(
         "DoSan",
-        [*guard_props(), *yard_things(),
+        [*guard_props(), *yard_things(), *yard_corners(),
          Prop("bang_tin", "bang_tin", on_wall(SOUTH, -2.35, 1.10), SOUTH, detail=0.5),
          Prop("chau_cong", "chau_cay", (1.66, 0, HALL_Z - 0.26), 0, detail=0.5, solid=POT),
          Prop("ghe_san", "ghe_nhua", (-1.56, 0, HALL_Z - 0.28), 20, True, solid=whole("ghe_nhua"))],
@@ -178,6 +190,11 @@ def hall():
               solid=(((-0.72, -0.28), (0, 0.76), (0.03, 0.37)), ((-0.24, 0.34), (0, 0.47), (0.05, 0.34)))),
          Prop("bang_gia", "bang_gia", (-3.73, 0, 5.935), SOUTH, detail=0.5, solid=whole("bang_gia"),
               under=("cua_cuon",)),
+         Prop("goc_thu", "goc_thu", (-6.02, 0, -HALL_Z + 0.005), NORTH, detail=0.5,
+              solid=(((-0.36, 0.02), (0, 0.26), (0.04, 0.34)), ((0.06, 0.34), (0, 0.16), (0.06, 0.28)),
+                     ((0.36, 0.41), (0, 0.84), (0.03, 0.25)))),
+         Prop("dong_ho_dien", "dong_ho_dien", on_wall(NORTH, -0.25, 1.30), NORTH, detail=0.5),
+         Prop("choi_xo", "choi_xo", (HALL_X - 0.006, 0, 5.15), EAST, detail=0.5, solid=whole("choi_xo")),
          Prop("ghe_thang_may", "ghe_nhua", (3.25, 0, -5.74), 12, True, solid=whole("ghe_nhua")),
          Prop("ong_tret_bac", "den_ong", on_wall(NORTH, -2.9, TUBE_HIGH), NORTH, detail=0.5),
          Prop("ong_tret_dong", "den_ong", on_wall(NORTH, 4.1, TUBE_HIGH), NORTH, detail=0.5, paint=CHET),
@@ -245,7 +262,12 @@ def garage():
          Prop("ban_giu_xe", "ban_giu_xe", (-HALL_X - WALL - LINING - 0.005, 0, 1.66), EAST, detail=0.5,
               solid=whole("ban_giu_xe")),
          Prop("ke_do_nghe", "ke_do_nghe", (GARAGE_X + 0.005, 0, 1.62), WEST, detail=0.5, solid=whole("ke_do_nghe"),
-              feel="sat_son")],
+              feel="sat_son"),
+         Prop("xe_dap", "xe_dap", (street.slot(12)[0], 0, 4.93), 175, detail=0.5, solid=(((-0.28, 0.28), (0, 1.0), (-0.87, 0.87)),),
+              feel="sat_son"),
+         # hai ô trống còn vết dầu; ô số 7 thì sạch
+         Prop("vet_dau_8", "vet_dau", (street.slot(8)[0], 0.003, -4.75), 180, detail=0.5),
+         Prop("vet_dau_15", "vet_dau", (street.slot(15)[0], 0.003, 4.75), 0, detail=0.5)],
         [box("do_cu_tu", (-16.55, 0, 5.55), (0.80, 1.35, 0.60), kind="go_cua"),
          box("do_cu_thung_1", (-15.70, 0, 5.62), (0.62, 0.46, 0.52)),
          box("do_cu_thung_2", (-15.72, 0.46, 5.64), (0.48, 0.34, 0.42), solid=False),

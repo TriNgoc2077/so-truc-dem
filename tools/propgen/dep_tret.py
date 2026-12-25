@@ -8,15 +8,16 @@ import random
 
 from .common import dyed
 from .glb import linear
-from .mesh import Material, Mesh, ball, box, curve, extrude, grid, lathe, rod, tube
+from .mesh import Material, Mesh, Shape, ball, box, curve, extrude, grid, lathe, rod, tube
 from .yard import damp
 
 CU = Material("do_cu", rough=0.68)              # màu thật nằm ở đỉnh
+LA_CU = Material("la_cu", rough=0.68, two_sided=True)       # cụm có lá mỏng nhìn được từ hai phía
 
 
-def cluster():
+def cluster(material=CU):
     out = Mesh()
-    return out, lambda *shapes: out.add("than", CU, *shapes)
+    return out, lambda *shapes: out.add("than", material, *shapes)
 
 
 def worn(shape, colour, seed=0.0, floor=0.0):
@@ -244,4 +245,269 @@ def ke_do_nghe():
     return out
 
 
-ALL = {f.__name__: f for f in (do_tap_hoa, bang_gia, ke_truc, ban_giu_xe, ke_do_nghe)}
+def lying(x, z, y, size, turn, colour, bend=0.004):
+    """Lá khô nằm trên nền, hơi cong."""
+    half = [(0, -1), (0.42, -0.35), (0.40, 0.25), (0, 1), (-0.40, 0.25), (-0.42, -0.35)]
+    rim = [(size * a, bend * abs(b), size * b) for a, b in half]
+    leaf = Shape(crease=80)
+    for a, b in zip(rim, rim[1:] + rim[:1]):
+        leaf.tri((0, bend * 0.6, 0), b, a)
+    return dyed(leaf.turn("y", turn).move(x, y, z), colour)
+
+
+def cho_giat():
+    """Góc giặt giũ ngoài sân: vòi nước trên trụ, thau nhôm, xô, vòi cao su cuộn, bàn chải. 1,3 x 0,9 m."""
+    out, add = cluster()
+    # trụ vòi nước
+    add(damp(box((-0.56, -0.42), (0, 0.62), (0.03, 0.17), 0.012), "8b857a"),
+        dyed(rod((-0.49, 0.6205, 0.10), (-0.49, 0.70, 0.10), 0.013, 8), "7f8583"),
+        dyed(tube(curve([(-0.49, 0.675, 0.112), (-0.49, 0.680, 0.190), (-0.49, 0.672, 0.245), (-0.49, 0.630, 0.258)], 4), 0.011, 8),
+             "9a8a52"),
+        dyed(rod((-0.522, 0.708, 0.10), (-0.458, 0.708, 0.10), 0.0065, 6), "8f2a20"))
+    # thau nhôm lớn hứng dưới vòi, còn nước
+    basin = lathe([(0, 0), (0.200, 0), (0.212, 0.010), (0.272, 0.135), (0.284, 0.138), (0.284, 0.146), (0.268, 0.146),
+                   (0.236, 0.080), (0, 0.080)], 24)
+    basin.paint(lambda p: 0.30 if abs(p[1] - 0.08) < 1e-6 else 0.82)
+    add(dyed(basin, "a6aaa8").move(-0.42, 0, 0.47))
+    # xô nhựa, quai buông một bên
+    add(worn(lathe([(0, 0), (0.095, 0), (0.100, 0.006), (0.128, 0.235), (0.136, 0.238), (0.136, 0.252), (0.122, 0.252),
+                    (0.112, 0.165), (0, 0.165)], 18).move(0.17, 0, 0.62), "3d5f7d", 2),
+        dyed(tube(curve([(0.17 - 0.134, 0.243, 0.62), (0.13, 0.236, 0.735), (0.21, 0.236, 0.735), (0.17 + 0.134, 0.243, 0.62)], 5),
+                  0.0032, 5), "8d918f"))
+    # vòi cao su: ba vòng cuộn trên nền, đầu buông ra
+    path, rng = [], random.Random("voi cao su")
+    for k in range(64):
+        a, r = math.tau * k / 18, 0.215 - 0.0012 * k + rng.uniform(-0.004, 0.004)
+        path.append((0.40 + r * math.cos(a), 0.0135 + 0.0225 * k / 18, 0.235 + r * 0.92 * math.sin(a)))
+    add(worn(tube(path, 0.0115, 6), "4b6a45", 4, -0.06))
+    # ghế gỗ thấp, bàn chải
+    add(worn(box((-0.02, 0.22), (0.125, 0.150), (0.82, 0.98), 0.004), "7a6248", 3),
+        *(worn(box((x, x + 0.022), (0, 0.1245), (0.835, 0.965), 0.003), "6a5440", x) for x in (0.005, 0.173)),
+        dyed(box((0.04, 0.17), (0.156, 0.174), (0.880, 0.925), 0.005), "a07c50"),
+        dyed(box((0.047, 0.163), (0.1502, 0.1558), (0.886, 0.919)), "d2c8ac"))
+    return out
+
+
+def chau_hoa_giay():
+    """Ba chậu cảnh ở góc sân, hai chậu hoa giấy thấp dưới một mét. 1,4 x 0,55 m."""
+    out, add = cluster(LA_CU)
+    rng = random.Random("hoa giay")
+    for x, z, r, high, grow, bloom in ((-0.42, 0.26, 0.17, 0.27, 0.60, "a8326a"), (0.10, 0.30, 0.14, 0.22, 0.44, "b8527a"),
+                                       (0.50, 0.24, 0.12, 0.19, 0.0, "")):
+        add(damp(lathe([(0, 0), (r * 0.68, 0), (r * 0.74, 0.012), (r * 0.94, high - 0.045), (r, high - 0.040), (r, high),
+                        (r * 0.86, high), (r * 0.84, high - 0.035), (0, high - 0.028)], 18), "9a5a3c", 0.0, 0.16).move(x, 0, z))
+        if not grow:                                    # chậu sả, lá dài
+            for k in range(22):
+                a, lean, tall = rng.uniform(0, math.tau), rng.uniform(0.05, 0.20), rng.uniform(0.26, 0.42)
+                blade = [(0.02 * math.cos(a), high - 0.035, 0.02 * math.sin(a)),
+                         ((0.02 + lean * 0.35) * math.cos(a), high + tall * 0.6, (0.02 + lean * 0.35) * math.sin(a)),
+                         ((0.02 + lean) * math.cos(a), high + tall * 0.85, (0.02 + lean) * math.sin(a))]
+                add(dyed(tube(blade, [0.0055, 0.0045, 0.0008], 3), rng.choice(("5d7a3a", "6f8a44", "4c6a33"))).move(x, 0, z))
+            continue
+        for k in range(5):
+            a = math.tau * k / 5 + rng.uniform(-0.4, 0.4)
+            reach, tall = rng.uniform(0.10, 0.19), grow * rng.uniform(0.75, 1.0)
+            stem = curve([(0.01 * math.cos(a), high - 0.035, 0.01 * math.sin(a)),
+                          (reach * 0.45 * math.cos(a), high + tall * 0.55, reach * 0.45 * math.sin(a)),
+                          (reach * math.cos(a), high + tall * 0.95, reach * math.sin(a)),
+                          (reach * 1.5 * math.cos(a), high + tall * 0.86, reach * 1.5 * math.sin(a))], 4)
+            add(dyed(tube(stem, [0.008 - 0.0004 * i for i in range(len(stem))], 5), "5c4a35").move(x, 0, z))
+            for i in range(26):
+                p = stem[rng.randrange(3, len(stem))]
+                tuft = i % 5 < 2 and p[1] > high + tall * 0.4
+                size = rng.uniform(0.018, 0.027) if tuft else rng.uniform(0.024, 0.036)
+                leaf = lying(0, 0, 0, size, rng.uniform(0, 360), bloom if tuft else rng.choice(("3f5f30", "4f7038", "385228")), 0.006)
+                spot = [v + rng.uniform(-0.055, 0.055) for v in p]
+                add(leaf.turn("x", rng.uniform(-48, 48)).turn("z", rng.uniform(-48, 48))
+                    .move(x + spot[0], max(spot[1], high + 0.05), z + spot[2]))
+    return out
+
+
+def cong_thoat_nuoc():
+    """Nắp cống sắt giữa sân, lá bàng ướt dồn quanh. Dẹt dưới 2 cm, gốc ở giữa."""
+    out, add = cluster()
+    add(dyed(box((-0.29, 0.29), (0.001, 0.005), (-0.20, 0.20)), "141617"))
+    for side in (-1, 1):
+        a, b = sorted((side * 0.265, side * 0.30))
+        add(worn(box((a, b), (0.0, 0.016), (-0.21, 0.21), 0.002), "4a443e", side, -0.1))
+        a, b = sorted((side * 0.185, side * 0.21))
+        add(worn(box((-0.2645, 0.2645), (0.0, 0.016), (a, b), 0.002), "4a443e", side, -0.1))
+    for k in range(9):
+        x = -0.224 + 0.056 * k
+        add(worn(box((x - 0.012, x + 0.012), (0.0055, 0.014), (-0.1845, 0.1845), 0.0015), "4a443e", k, -0.1))
+    rng = random.Random("la ban san")
+    for k in range(34):
+        a, r = rng.uniform(0, math.tau), 0.20 + 0.52 * rng.random() ** 1.6
+        x, z = 1.25 * r * math.cos(a), r * math.sin(a)
+        on = abs(x) < 0.36 and abs(z) < 0.28
+        add(lying(x, z, (0.017 if on else 0.002) + 0.0001 * k, rng.uniform(0.045, 0.085), rng.uniform(0, 360),
+                  rng.choice(("5e3420", "6e4426", "4a2e1e", "7a3a20", "5a5a2e"))))
+    return out
+
+
+def goc_thu():
+    """Cạnh dãy hộp thư: thùng giấy đựng thư không ai nhận, chồng báo buộc dây, cây dù cũ. 0,75 x 0,4 m."""
+    out, add = cluster()
+    # thùng giấy mở nắp
+    add(worn(box((-0.36, 0.02), (0, 0.255), (0.04, 0.34), 0.004), "8a6a45", 1),
+        dyed(box((-0.35, 0.01), (0.2552, 0.2562), (0.05, 0.33)), "2a2018"),
+        worn(box((-0.36, 0.02), (0, 0.004), (0, 0.13), 0).turn("x", 32).move(0, 0.256, 0.342), "94744d", 2, -1))
+    rng = random.Random("thu cu")
+    for k in range(9):
+        x, z = -0.17 + rng.uniform(-0.05, 0.05), 0.19 + rng.uniform(-0.03, 0.03)
+        letter = box((-0.11, 0.11), (0, 0.004), (-0.055, 0.055)).turn("y", rng.uniform(-22, 22))
+        add(dyed(letter.move(x, 0.2565 + 0.0045 * k, z), rng.choice(("cbbf9e", "b9b3a0", "c9b48c", "a9b0ae"))))
+    # chồng báo
+    for k in range(9):
+        add(worn(box((-0.135, 0.135), (0, 0.0165), (-0.10, 0.10), 0.004).turn("y", rng.uniform(-3, 3))
+                 .move(0.20, 0.017 * k, 0.17), rng.choice(("aaa38c", "b8b098", "9f9883")), k, -1))
+    add(dyed(box((0.192, 0.206), (0.153, 0.156), (0.066, 0.274)), "7a3a2a"),
+        dyed(box((0.192, 0.206), (0, 0.1525), (0.2745, 0.277)), "7a3a2a"))
+    # dù xếp dựng vào tường: mũi chạm sàn, cán cong ở trên
+    a, b = (0.395, 0.004, 0.23), (0.37, 0.80, 0.035)
+    at = lambda t: tuple(p + (q - p) * t for p, q in zip(a, b))
+    add(dyed(rod(at(0), at(0.10), 0.0045, 6), "8d918f"),
+        worn(tube([at(0.1005), at(0.16), at(0.45), at(0.70), at(0.74)], [0.012, 0.027, 0.034, 0.024, 0.012], 9), "33424d", 3, -1),
+        dyed(rod(at(0.7405), at(0.90), 0.0055, 6), "8d918f"),
+        dyed(tube(curve([at(0.9005), at(0.99), (0.367, 0.835, 0.040), (0.366, 0.838, 0.075), (0.367, 0.805, 0.088)], 4), 0.010, 8),
+             "4a2f1e"))
+    return out
+
+
+def dong_ho_dien():
+    """Bảng sáu đồng hồ điện của các căn hộ, treo tường: mặt kính mờ, dây chạy lên trần. Gốc ở giữa mép dưới."""
+    out, add = cluster()
+    add(worn(box((-0.46, 0.46), (0, 0.80), (0.0, 0.018), 0.003), "5f4a34", 2, -1))
+    for row in range(2):
+        for k in range(3):
+            x, y = -0.29 + 0.29 * k, 0.07 + 0.39 * row
+            add(worn(box((x - 0.080, x + 0.080), (y, y + 0.235), (0.0185, 0.085), 0.010), "2c2f30", k + row, -1),
+                dyed(lathe([(0, 0), (0.068, 0), (0.068, 0.022), (0.060, 0.030), (0, 0.030)], 18).turn("x", 90)
+                     .move(x, y + 0.145, 0.0852), "8f9a94"),
+                dyed(box((x - 0.036, x + 0.036), (y + 0.150, y + 0.172), (0.1154, 0.1162)), "1b1b1c"),
+                dyed(box((x - 0.030, x + 0.030), (y + 0.112, y + 0.118), (0.1154, 0.1162)), "a34a35"),
+                dyed(box((x - 0.050, x + 0.050), (y + 0.020, y + 0.052), (0.0852, 0.0885), 0.001), "b7ad8e"))
+            for side in (-1, 1):
+                add(dyed(tube(curve([(x + side * 0.03, y + 0.232, 0.045), (x + side * 0.032, y + 0.275, 0.030),
+                                     (x + side * 0.01, y + 0.318, 0.026)], 3), 0.0055, 5), "1f1d1c"))
+            add(dyed(box((x - 0.10, x + 0.10), (y + 0.312, y + 0.330), (0.0185, 0.032), 0.002), "8b8d88"))
+    for x in (-0.30, -0.02, 0.27):                      # ống dẫn lên trần
+        add(worn(rod((x, 0.8005, 0.016), (x, 1.895, 0.016), 0.0125, 8), "8b8d88", x, -1))
+        for y in (1.05, 1.55):
+            add(dyed(box((x - 0.022, x + 0.022), (y, y + 0.014), (0, 0.032), 0.002), "6b6d69"))
+    return out
+
+
+def choi_xo():
+    """Góc để đồ quét dọn: chổi cỏ, cây lau nhà, xô, hốt rác. 0,8 x 0,35 m, cao 1,3 m."""
+    out, add = cluster()
+    # chổi cỏ dựng ngược: cán tì sàn, bông tựa tường
+    a, b = (-0.25, 0.004, 0.26), (-0.27, 0.80, 0.075)
+    add(worn(rod(a, b, 0.012, 8), "9a7a48", 1, -0.05))
+    broom = extrude([(-0.028, 0), (0.028, 0), (0.115, 0.31), (0.060, 0.36), (0, 0.345), (-0.065, 0.365), (-0.125, 0.30)],
+                    -0.022, 0.022, 0.006)
+    add(worn(broom.turn("x", -10).move(-0.27, 0.765, 0.080), "a88a4c", 3, -1),
+        dyed(tube([(-0.299, 0.80, 0.078), (-0.241, 0.80, 0.078)], 0.027, 8), "7a2f26"))
+    # cây lau nhà
+    a, b = (0.10, 0.085, 0.23), (0.14, 1.24, 0.030)
+    add(worn(rod(a, b, 0.0115, 8), "7f8d92", 5, -1),
+        dyed(lathe([(0, 0.082), (0.030, 0.082), (0.034, 0.105), (0.018, 0.120), (0, 0.120)], 12).move(0.10, 0, 0.23), "3d5f7d"))
+    rng = random.Random("cay lau")
+    for k in range(20):
+        t = math.tau * k / 20
+        r = rng.uniform(0.07, 0.11)
+        add(worn(tube([(0.10 + 0.024 * math.cos(t), 0.090, 0.23 + 0.024 * math.sin(t)),
+                       (0.10 + 0.055 * math.cos(t), 0.055, 0.23 + 0.050 * math.sin(t)),
+                       (0.10 + r * math.cos(t), 0.0095, 0.23 + r * math.sin(t))], [0.007, 0.010, 0.008], 5), "8d8a7c", k, -0.04))
+    # xô và hốt rác
+    add(worn(lathe([(0, 0), (0.090, 0), (0.095, 0.006), (0.120, 0.215), (0.128, 0.218), (0.128, 0.232), (0.114, 0.232),
+                    (0.092, 0.030), (0, 0.030)], 18).move(0.35, 0, 0.17), "8f3a2c", 7))
+    pan = [box((-0.13, 0.13), (0, 0.006), (0, 0.22), 0.001), box((-0.13, 0.13), (0.0062, 0.075), (0, 0.006), 0.001),
+           *(box(sorted((s * 0.124, s * 0.13)), (0.0062, 0.050), (0.0065, 0.17), 0.001) for s in (-1, 1)),
+           rod((0, 0.055, -0.0005), (0, 0.075, -0.20), 0.010, 8)]
+    add(*(worn(p.turn("x", 78).move(-0.06, 0.226, 0.045), "4f6f58", 4) for p in pan))
+    return out
+
+
+def xe_dap():
+    """Xe đạp cũ dựng chân chống, đầu xe về +Z, có rổ trước. Dài 1,7 m."""
+    out, add = cluster()
+    frame, chrome, rubber = "2f5660", "9a9c98", "242425"
+    back, front, hub = (0, 0.33, -0.52), (0, 0.33, 0.52), 0.33
+    for z in (-0.52, 0.52):
+        ring = lambda r, n: [(0, hub + r * math.sin(t), z + r * math.cos(t)) for t in (math.tau * k / n for k in range(n))]
+        add(dyed(tube(ring(0.312, 26), 0.018, 6, loop=True), rubber), worn(tube(ring(0.288, 26), 0.009, 5, loop=True), chrome, z, -1),
+            dyed(rod((-0.045, hub, z), (0.045, hub, z), 0.018, 8), chrome))
+        for k in range(14):
+            t = math.tau * k / 14
+            side = 0.025 * (-1) ** k
+            add(dyed(rod((side, hub + 0.016 * math.sin(t + 0.6), z + 0.016 * math.cos(t + 0.6)),
+                         (0, hub + 0.284 * math.sin(t), z + 0.284 * math.cos(t)), 0.0015, 3), chrome))
+        guard = [(0, hub + 0.350 * math.sin(t), z + 0.350 * math.cos(t)) for t in (math.radians(d) for d in range(10, 191, 18))]
+        add(worn(tube(guard, 0.0145, 5), frame, z, -1))
+    crank, seat, head, neck = (0, 0.29, -0.06), (0, 0.76, -0.24), (0, 0.80, 0.33), (0, 0.62, 0.395)
+    for p, q, r in ((crank, seat, 0.0165), (crank, neck, 0.018), ((0, 0.66, -0.202), head, 0.0155), (neck, (0, 0.87, 0.305), 0.021)):
+        add(worn(rod(p, q, r, 8), frame, r * 90, -1))
+    for side in (-0.05, 0.05):
+        add(worn(tube([(side * 0.3, crank[1], crank[2] - 0.02), (side, 0.31, -0.20), (side, back[1], back[2])], 0.0105, 6), frame, 1, -1),
+            worn(tube([(side * 0.3, 0.66, -0.205), (side, 0.60, -0.30), (side, back[1], back[2])], 0.0085, 6), frame, 2, -1),
+            worn(tube([(side * 0.5, 0.64, 0.39), (side, 0.60, 0.41), (side, front[1], front[2])], 0.0115, 6), frame, 3, -1))
+    # ghi đông, yên, yên sau
+    add(dyed(rod((0, 0.8705, 0.305), (0, 0.985, 0.262), 0.012, 8), chrome),
+        dyed(tube(curve([(-0.27, 0.985, 0.115), (-0.235, 1.00, 0.20), (0, 0.985, 0.262), (0.235, 1.00, 0.20), (0.27, 0.985, 0.115)], 4),
+                  0.0105, 7), chrome),
+        *(dyed(rod((s * 0.271, 0.9845, 0.112), (s * 0.288, 0.978, 0.010), 0.0165, 8), rubber) for s in (-1, 1)),
+        dyed(rod((0, 0.7605, -0.2405), (0, 0.845, -0.270), 0.0115, 8), chrome),
+        worn(ball(0.105, 14, 8).scale(0.92, 0.36, 1.0).move(0, 0.878, -0.315), "3a2a20", 4, -1),
+        worn(ball(0.055, 10, 6).scale(0.62, 0.40, 1.9).move(0, 0.880, -0.215), "3a2a20", 5, -1))
+    for x in (-0.055, 0.0, 0.055):
+        add(worn(rod((x, 0.700, -0.80), (x, 0.700, -0.30), 0.0065, 6), chrome, x, -1))
+    for z in (-0.74, -0.55, -0.36):
+        add(worn(rod((-0.068, 0.7135, z), (0.068, 0.7135, z), 0.0065, 6), chrome, z, -1))
+    for side in (-0.055, 0.055):
+        add(worn(rod((side, 0.695, -0.62), (side, 0.345, -0.525), 0.0055, 6), chrome, side, -1))
+    # đùi đĩa, hộp xích, bàn đạp, chân chống
+    add(worn(box((0.030, 0.046), (0.262, 0.372), (-0.545, 0.03), 0.006), frame, 6, -1),
+        dyed(rod((-0.075, 0.29, -0.06), (0.075, 0.29, -0.06), 0.013, 8), chrome),
+        dyed(rod((0.070, 0.29, -0.06), (0.080, 0.185, 0.065), 0.0085, 6), chrome),
+        dyed(rod((-0.070, 0.29, -0.06), (-0.080, 0.395, -0.185), 0.0085, 6), chrome),
+        dyed(box((0.082, 0.165), (0.172, 0.196), (0.033, 0.095), 0.004), rubber),
+        dyed(box((-0.165, -0.082), (0.384, 0.408), (-0.217, -0.155), 0.004), rubber),
+        dyed(rod((-0.020, 0.30, -0.13), (-0.165, 0.008, -0.17), 0.0085, 6), chrome))
+    # rổ sắt trước ghi đông
+    for y, grow in ((0.70, 0.0), (0.78, 0.014), (0.86, 0.028), (0.93, 0.040)):
+        x, z0, z1 = 0.105 + grow, 0.405 - grow * 0.2, 0.60 + grow
+        ring = [(-x, y, z0), (x, y, z0), (x, y, z1), (-x, y, z1)]
+        for p, q in zip(ring, ring[1:] + ring[:1]):
+            add(dyed(rod(p, q, 0.0038, 5), "7f8583"))
+    for k in range(5):
+        u = -1 + 0.5 * k
+        add(dyed(tube([(0.140 * u, 0.93, 0.640), (0.105 * u, 0.70, 0.600), (0.105 * u, 0.70, 0.405), (0.140 * u, 0.93, 0.397)],
+                      0.0026, 4), "7f8583"))
+    for z0 in (0.47, 0.535):
+        add(*(dyed(tube([(-0.140 * s, 0.93, z0), (-0.105 * s, 0.70, z0)], 0.0026, 4), "7f8583") for s in (-1, 1)))
+    return out
+
+
+def vet_dau():
+    """Vết dầu nhớt cũ trên nền hai ô xe trống; đậm ở giữa, mép lẫn vào xi măng."""
+    out, add = cluster()
+    rng = random.Random("vet dau")
+    for x, z, r in ((0, 0, 0.27), (0.19, 0.34, 0.11), (-0.15, -0.40, 0.08), (0.06, -0.62, 0.05)):
+        waves = [(n, rng.uniform(0.03, 0.10), rng.uniform(0, 6)) for n in (2, 3, 5)]
+
+        def at(u, v, x=x, z=z, r=r, waves=waves):
+            a = math.tau * u
+            far = r * (1 - v) * (1 + sum(k * math.sin(n * a + c) for n, k, c in waves))
+            return (x + far * math.cos(-a), 0, z + far * math.sin(-a))
+        stain = grid(at, 26, 5, wrap=True)
+        tone, edge = linear("2e2c29"), linear("6e6b65")
+        stain.corners = [(p, uv, tuple(e + (t - e) * min(1, (1 - uv[1]) * 2.2) for t, e in zip(tone, edge)))
+                         for p, uv, _ in stain.corners]
+        add(stain)
+    return out
+
+
+ALL = {f.__name__: f for f in (
+    do_tap_hoa, bang_gia, ke_truc, ban_giu_xe, ke_do_nghe, cho_giat, chau_hoa_giay, cong_thoat_nuoc, goc_thu, dong_ho_dien,
+    choi_xo, xe_dap, vet_dau)}
