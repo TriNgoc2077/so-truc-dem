@@ -67,7 +67,7 @@ size = Vector3(4.4, 1.05, 0.57)
 size = Vector3(1.19901, 1.016, 1.20791)
 
 [sub_resource type="BoxShape3D" id="khoi_hoa_giay"]
-size = Vector3(0.38, 0.38, 0.38)
+size = Vector3(0.39, 0.38, 0.38)
 
 [sub_resource type="BoxShape3D" id="khoi_chong_ghe"]
 size = Vector3(0.455711, 0.856, 0.455711)
@@ -380,13 +380,13 @@ gi_mode = 1
 gi_lightmap_texel_scale = 0.7
 
 [node name="chong_ghe" parent="." instance=ExtResource("r19")]
-transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -2.02, 0, 31.85)
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -2.02, 0, 32)
 
 [node name="than" parent="chong_ghe"]
 gi_mode = 2
 
 [node name="bong_chong_ghe" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.097485, 0, 0.552863, 0, 1, 0, -0.552863, 0, 0.097485, -2.02, 0.004, 31.85)
+transform = Transform3D(0.097485, 0, 0.552863, 0, 1, 0, -0.552863, 0, 0.097485, -2.02, 0.004, 32)
 cast_shadow = 0
 gi_mode = 0
 mesh = SubResource("mat_phang")
@@ -724,12 +724,12 @@ shape = SubResource("khoi_ong_cong")
 metadata/vat_lieu = "xi_mang"
 
 [node name="hoa_giay" type="CollisionShape3D" parent="than"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.29, 0.19, 9.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.305, 0.19, 9.25)
 shape = SubResource("khoi_hoa_giay")
 metadata/vat_lieu = "xi_mang"
 
 [node name="chong_ghe" type="CollisionShape3D" parent="than"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 0.428, 31.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 0.428, 32)
 shape = SubResource("khoi_chong_ghe")
 metadata/vat_lieu = "go_cua"
 

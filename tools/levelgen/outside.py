@@ -9,7 +9,7 @@ from .stairs import HOUSE_TOP
 DEN_DUONG = (1.0, 0.62, 0.30)       # bóng tròn đèn đường cũ, ngả cam
 CHAU = (((-0.17, 0.17), (0, 0.6), (-0.17, 0.17)),)
 COOP = (((-0.60, 0.60), (0, 1.50), (-0.51, 0.16)),)    # trừ cánh cửa lưới đang mở
-POT = (((-0.81, -0.43), (0, 0.38), (0.02, 0.40)),)      # chỉ chậu của giàn bông giấy
+POT = (((-0.89, -0.51), (0, 0.38), (0, 0.39)),)      # chỉ chậu của giàn bông giấy
 POLE_Z = 23.2                       # cột đèn đứng giữa hai căn, dây điện (propgen/alley.day_dien) chụm về đây
 
 
@@ -97,7 +97,7 @@ def alley():
         Prop("hoa_giay", "hoa_giay", (-ALLEY_X, 0, 8.55), WEST, solid=POT, feel="xi_mang", detail=0.4),
         Prop("tuong_quang_cao", "tuong_quang_cao", (ALLEY_X - LINING, 0.86, 8.25), EAST, detail=0.7),
         # gần xe hủ tiếu: có bóng giả như mọi thứ quanh đó
-        Prop("chong_ghe", "chong_ghe", (-2.02, 0, 31.85), 80, True, solid=whole("chong_ghe")),
+        Prop("chong_ghe", "chong_ghe", (-2.02, 0, 32.0), 80, True, solid=whole("chong_ghe")),
         *(Prop(f"la_rung_{k + 1}", "la_rung", (x, 0.003, z), turn, detail=0.5)
           for k, (x, z, turn) in enumerate(((2.10, 11.9, EAST), (-2.10, 17.2, WEST), (2.10, 34.6, EAST)))),
         # trên mái mấy căn: nhìn xuống từ sân thượng, và in lên trời khi đứng dưới hẻm
