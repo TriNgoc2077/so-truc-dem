@@ -178,7 +178,7 @@ static func confirm_text(photos: Array[PhotoRecord]) -> String:
 			report += 1
 		elif photo.verdict == PhotoRecord.Verdict.PENDING:
 			pending += 1
-	return "Báo %d ảnh sai lệch. %d ảnh chưa phân loại sẽ bị bỏ. Chốt sổ?" % [report, pending]
+	return "Báo %d ảnh sai lệch. %d ảnh chưa phân loại sẽ không được tính. Chốt sổ?" % [report, pending]
 
 
 ## Đêm không có sai lệch nào (ca làm quen) thì `found` và `missed` đều rỗng.

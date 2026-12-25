@@ -437,7 +437,7 @@ func _on_photo_taken(image: Image, ids: Array[StringName]) -> void:
 		_clock.on_photo()
 		_phone.confirm_shot()
 		if view != &"":
-			_show_message(_views.name_of(view))
+			_add_message(_views.name_of(view))
 
 
 func _on_desk(body: Node3D, inside: bool) -> void:
@@ -448,6 +448,14 @@ func _on_desk(body: Node3D, inside: bool) -> void:
 func _on_area(body: Node3D, area: StringName) -> void:
 	if body == _player:
 		_clock.on_area(area)
+
+
+# Tin đang hiện còn lâu (lời đầu đêm) thì nối thêm một dòng, không cắt ngang nó.
+func _add_message(line: String) -> void:
+	if _message_left <= MESSAGE_SECONDS:
+		_show_message(line)
+	elif not _message.text.ends_with(line):
+		_show_message(_message.text + "\n" + line, _message_left)
 
 
 func _show_message(text: String, seconds := MESSAGE_SECONDS) -> void:

@@ -82,3 +82,8 @@ func test_save_keeps_views() -> void:
 	var old := run.to_dict()
 	old.erase("views")
 	eq(RunState.from_dict(old).views.size(), 0, "old save loads")
+	var spoiled := run.to_dict()
+	spoiled["views"] = [3, "", "hop_thu", "hop_thu"]
+	eq(RunState.from_dict(spoiled).views, run.views, "bad entries are skipped")
+	spoiled["views"] = "hop_thu"
+	eq(RunState.from_dict(spoiled).views.size(), 0, "not a list")

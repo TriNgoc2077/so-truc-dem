@@ -150,6 +150,15 @@ class EffectsTest(unittest.TestCase):
             for name, eye, at in self.sights:
                 self.assertGreater(apart(light, eye, at), 0.6, (path, name))
 
+    def test_mist_is_gone_by_daylight(self):
+        script = (flatten.ROOT / "src/world/encroachment.gd").read_text(encoding="utf-8")
+        shader = (flatten.ROOT / "assets/materials/suong_thap.gdshader").read_text(encoding="utf-8")
+        self.assertEqual(re.search(r"const MIST := ([\d.]+)", script)[1], re.search(r"uniform float day = ([\d.]+)", shader)[1])
+        self.assertIn('_mist.set_shader_parameter(&"day", MIST * (1.0 - dawn))', script)
+        text = SCENE.read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(r'type="ShaderMaterial" id="mat_suong"', text)), 1)
+        self.assertEqual(text.count('material = SubResource("mat_suong")'), 2)      # hai cỡ tấm, chung một vật liệu
+
     def test_mist_lies_low_over_a_floor(self):
         for path, ground in (("Hem/SuongGan", 0.0), ("Hem/SuongXa", 0.0), ("Mai/Suong", layout.ROOF)):
             item = self.node(path)

@@ -74,7 +74,7 @@ func test_confirm_text_counts() -> void:
 	n.add_photo(null, [])
 	n.add_photo(null, [])
 	eq(LogBook.confirm_text(n.photos),
-			"Báo 1 ảnh sai lệch. 2 ảnh chưa phân loại sẽ bị bỏ. Chốt sổ?", "counts")
+			"Báo 1 ảnh sai lệch. 2 ảnh chưa phân loại sẽ không được tính. Chốt sổ?", "counts")
 
 
 func test_confirm_text_no_photos() -> void:
@@ -83,7 +83,7 @@ func test_confirm_text_no_photos() -> void:
 	var n := NightLog.new([])
 	n.set_verdict(n.add_photo(null, []).id, PhotoRecord.Verdict.ALBUM)
 	eq(LogBook.confirm_text(n.photos),
-			"Báo 0 ảnh sai lệch. 0 ảnh chưa phân loại sẽ bị bỏ. Chốt sổ?", "album only")
+			"Báo 0 ảnh sai lệch. 0 ảnh chưa phân loại sẽ không được tính. Chốt sổ?", "album only")
 
 
 func test_result_text_without_anomalies() -> void:

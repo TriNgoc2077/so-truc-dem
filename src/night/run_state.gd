@@ -96,13 +96,14 @@ static func from_dict(d: Dictionary) -> RunState:
 		return null
 	var seen: Variant = d.get("views", [])
 	if not seen is Array:
-		return null
+		seen = []
 	var run := RunState.new()
 	run.ended = over
 	for name: Variant in seen:
+		# Góc ngắm chỉ để kỷ niệm: mục hỏng thì bỏ qua, không vì nó mà coi cả file là hỏng.
 		if not (name is String or name is StringName) or String(name).is_empty() \
 				or StringName(name) in run.views:
-			return null
+			continue
 		run.views.append(StringName(name))
 	for name: Variant in names:
 		if not (name is String or name is StringName) or String(name).is_empty() \

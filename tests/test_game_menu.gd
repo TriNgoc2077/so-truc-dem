@@ -28,3 +28,5 @@ func test_question_says_what_happens_to_the_save() -> void:
 	eq(replaced.contains("Đêm 2") and replaced.contains("bị thay"), true, "replaced")
 	var kept := GameMenu.question_text(_run_at(2), false)
 	eq(kept.contains("giữ nguyên") and kept.contains("không được lưu"), true, "kept")
+	eq(replaced.contains("ca này sẽ mất"), false, "between shifts")
+	eq(GameMenu.question_text(_run_at(2), true, true).contains("Ảnh chụp trong ca này sẽ mất."), true, "mid shift")

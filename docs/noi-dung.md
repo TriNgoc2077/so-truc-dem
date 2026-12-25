@@ -70,7 +70,7 @@ Không thích chi tiết nào thì gạch đi, tôi sửa đồ vật theo.
 **Menu và tùy chọn**
 
 - Nút: "Chơi tiếp (Đêm %d)", "Ca mới", "Tùy chọn", "Thoát", "Quay lại", "Bắt đầu ca mới", "Đặt lại mặc định"
-- Hỏi lại khi bỏ lượt cũ: "Bắt đầu ca mới từ ca làm quen? Lượt đang chơi (%s) sẽ bị thay và không chơi tiếp được nữa. Ảnh trong album vẫn còn."
+- Hỏi lại khi bỏ lượt cũ: "Bắt đầu ca mới từ ca làm quen? Lượt đang chơi (%s) sẽ bị thay và không chơi tiếp được nữa. Ảnh trong album vẫn còn." Đang giữa ca thì nói thêm: "Ảnh chụp trong ca này sẽ mất."
 - Khi lượt này không lưu được: "Bắt đầu ca mới? Lượt đang chơi (%s) sẽ bỏ dở. File lưu vẫn được giữ nguyên, ca mới sẽ không được lưu."
 - Tên các tùy chọn nằm ở đầu `src/settings/game_settings.gd`.
 
@@ -94,6 +94,7 @@ Từ mức lấn 1, ghi chú của đêm có thêm đúng một câu này, ngay 
 ## Câu chữ trong sổ
 
 - Chốt sổ khi chưa chụp tấm nào: "Chưa có ảnh nào. Chốt sổ trống?"
+- Chốt sổ khi đã có ảnh: "Báo %d ảnh sai lệch. %d ảnh chưa phân loại sẽ không được tính. Chốt sổ?"
 
 ## Câu chữ khi lưu game và trong album
 

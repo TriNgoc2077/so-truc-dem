@@ -105,8 +105,12 @@ static func continue_text(run: RunState) -> String:
 	return "%s (%s)" % [CONTINUE, place_text(run)]
 
 
-## `saving` là false thì ca mới không đè lên file lưu nào.
-static func question_text(run: RunState, saving: bool) -> String:
+## `saving` là false thì ca mới không đè lên file lưu nào. `playing`: đang giữa ca, ảnh của ca này chưa vào album.
+static func question_text(run: RunState, saving: bool, playing := false) -> String:
+	return _question_about_run(run, saving) + (" Ảnh chụp trong ca này sẽ mất." if playing else "")
+
+
+static func _question_about_run(run: RunState, saving: bool) -> String:
 	if not saving:
 		return "Bắt đầu ca mới? Lượt đang chơi (%s) sẽ bỏ dở. File lưu vẫn được giữ nguyên, ca mới sẽ không được lưu." \
 				% place_text(run)
@@ -149,7 +153,7 @@ func _ask_new_run() -> void:
 	if _run == null:
 		_start_new_run()
 		return
-	_question.text = question_text(_run, _saving)
+	_question.text = question_text(_run, _saving, not at_start and not _run.is_over())
 	_show_page(Page.CONFIRM)
 
 

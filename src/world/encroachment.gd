@@ -34,6 +34,8 @@ const DAWN_FOG_ON_SKY := 0.88
 const DAWN_SKY_ENERGY := 1.4
 const DAWN_AMBIENT_COLOR := Color(0.55, 0.6, 0.68)
 const DAWN_AMBIENT_ENERGY := 0.6
+## Độ dày của sương là là ban đêm, bằng số mặc định trong suong_thap.gdshader.
+const MIST := 0.2
 
 ## Cửa đóng -> khung có cánh hé thay cho nó. Phía sau là hốc tối thật (tools/levelgen/changes.py).
 const DOORS := {
@@ -95,6 +97,8 @@ var _ambient_energy := 0.0
 @onready var _wall_shape: CollisionShape3D = get_node(WALL_SHAPE)
 @onready var _extension: Node3D = get_node(EXTENSION)
 @onready var _far: AudioStreamPlayer3D = $TiengXa
+## Ba tấm sương là là dùng chung một vật liệu, nên chỉnh ở một tấm là đủ.
+@onready var _mist: ShaderMaterial = (($"../HieuUng/Hem/SuongGan" as MeshInstance3D).mesh as PlaneMesh).material
 
 
 func _ready() -> void:
@@ -154,6 +158,8 @@ func set_dawn(to: float) -> void:
 	_air.background_energy_multiplier = lerpf(_sky_energy, DAWN_SKY_ENERGY, dawn)
 	_air.ambient_light_color = _ambient_color.lerp(DAWN_AMBIENT_COLOR, dawn)
 	_air.ambient_light_energy = lerpf(_ambient_energy, DAWN_AMBIENT_ENERGY, dawn)
+	# Màu sương hợp với trời đêm; trời sáng mà còn thì thành vệt tối.
+	_mist.set_shader_parameter(&"day", MIST * (1.0 - dawn))
 
 
 func _open_extension(open: bool) -> void:
