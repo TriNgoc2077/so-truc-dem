@@ -455,6 +455,10 @@ sang chỗ khác nếu muốn giữ lượt đang chơi.
 - [ ] **Album:** đánh dấu hai tấm "Album", chốt sổ. Trang "Album" trong sổ có hai tấm đó (cộng ảnh chụp đúng góc ngắm, nếu có), ảnh không lộn ngược hay sai màu;
       bấm một tấm thì hiện lớn kèm "Đêm N, tấm M". Đi được tới nút trong trang bằng mũi tên và Enter. Thư mục `album` có
       `demN_M.jpg` (ảnh góc ngắm có thêm tên góc ở đuôi). Thoát game, mở lại: ảnh vẫn còn. Khi có trên 12 tấm, nút "Trước", "Sau" lật trang và không khựng lâu.
+      Ở trang đầu nút "Trước" mờ đi, ở trang cuối nút "Sau" mờ đi: vẫn đọc được chữ, vẫn cùng màu giấy.
+- [ ] **Không ghi được file lưu:** đang chơi một đêm (đừng chọn đêm 4 hay đêm 5), bấm Alt+Tab ra tạo một **thư mục** tên `luu.json.tmp` trong thư mục lưu, rồi chốt sổ.
+      Trang kết quả có câu "Không ghi được file lưu...". Sang đêm kế, câu đó hiện ở tin đầu đêm, khi Alt+Tab rồi quay lại và trong menu Esc, thay cho câu
+      "Thoát giữa ca...". Xóa thư mục đó, chốt sổ lần nữa: từ đêm sau lại là câu "Thoát giữa ca...".
 
 ### Tòa nhà lấn dần (F6)
 
@@ -488,6 +492,9 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.
 **Ca làm quen**
 
 - [ ] Vào game thấy chữ "Ca làm quen". Đi một vòng, chụp vài tấm; lúc giơ máy có số "Ảnh: n/40".
+- [ ] Phía dưới màn hình có ba dòng chỉ phím (điện thoại, chụp, đèn pin, chạy, sổ trực), hiện khoảng 25 giây chơi rồi tự mất: đọc kịp không,
+      có che chỗ cần nhìn không. Mở sổ hay menu thì nó đợi. Ảnh chụp lúc đó không dính chữ. Đêm 1 trở đi không hiện nữa.
+- [ ] Bấm Tab ngay khi tin đầu ca còn hiện, đợi mười giây rồi đóng sổ: tin vẫn còn đó thêm vài giây cho đọc nốt.
 - [ ] Bấm Tab: sổ mở ra như trang giấy cũ, chữ tiếng Việt đủ dấu, đọc rõ. Chọn ảnh thì hiện lớn bên phải.
       Ảnh mới ghi "Chưa phân loại". Đứng xa bàn trực thì không có nút "Chốt sổ", có dòng "Về bàn trực để chốt sổ".
 - [ ] Trang "Lúc bình thường" ở ca làm quen có sáu ảnh kèm chú thích, chỉ của các khu đang mở (tầng 2, sân, tầng trệt), xếp ba cột. Bấm một
@@ -550,6 +557,7 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.
 - [ ] Chốt sổ khi chưa chụp tấm nào: hỏi "Chưa có ảnh nào. Chốt sổ trống?", chốt được, không lỗi.
 - [ ] Bấm thật nhanh hai lần vào "Chốt": chỉ sang một đêm.
 - [ ] Chụp đủ 40 tấm rồi chụp tấm thứ 41: hiện "Sổ đã đầy, bỏ bớt ảnh cũ", **không chớp trắng, không có tiếng chụp**, sổ vẫn 40 tấm. Bỏ một tấm thì chụp được.
+      Mở sổ ngay lúc câu đó còn hiện rồi đóng lại: câu đó không hiện lại.
 - [ ] Trong sổ chỉ dùng bàn phím (mũi tên, Enter) vẫn chọn được ảnh và bấm được nút.
 - [ ] Đổi tên thư mục `assets\reference` rồi mở game: trang "Lúc bình thường" ghi "Chưa có ảnh khu này",
       không lỗi. Đổi tên lại sau khi thử.
@@ -608,9 +616,11 @@ dòng dưới đây rồi lưu (không để Notepad thêm `.txt`), mở lại g
 
 Menu đầu chỉ có khi mở không kèm `--choi`: `& "C:\Godot\Godot_v4.8-stable_win64_console.exe" --path .`
 
-- [ ] Chưa có file lưu: menu chỉ có "Ca mới", "Tùy chọn", "Thoát". Thoát ngay thì không có file `luu.json`.
+- [ ] Chưa có file lưu: menu chỉ có các nút "Ca mới", "Tùy chọn", "Thoát". Thoát ngay thì không có file `luu.json`.
 - [ ] Có file lưu: "Chơi tiếp (Đêm ...)" ghi đúng đêm, bấm vào mới hiện tin đầu đêm. "Ca mới" hỏi lại, nút đang chọn là "Quay lại".
 - [ ] Đang chơi bấm Esc: menu hiện, chuột hiện, chữ đọc rõ. "Chơi tiếp" hoặc Esc lần nữa thì chơi tiếp, chuột bị giữ lại.
+- [ ] Dưới các nút của menu (lúc mở game và khi bấm Esc) có ba dòng chỉ phím, nằm gọn trong khung giấy ở cả 1920x1080 lẫn 1280x720, kể cả khi
+      có thêm lời báo về file lưu. Trong hai kết thúc thì không có ba dòng đó, vì điện thoại đã cất.
 - [ ] Chỉ dùng mũi tên, Enter và Esc cũng đi hết được menu và trang tùy chọn; nút đang chọn luôn thấy rõ.
 - [ ] Đổi từng tùy chọn: thấy hoặc nghe được ngay, không khựng. Thoát, mở lại: vẫn còn. "Đặt lại mặc định" đưa hết về như đầu.
 - [ ] "Mưa và ngoài trời" 0%: im cả trong nhà lẫn ngoài sân, tiếng bước chân vẫn còn. "Tiếng động" 0% thì ngược lại.
@@ -679,6 +689,7 @@ Tấm ảnh mới nhất được lưu ở đường dẫn in sau dòng `DEBUG �
       Ghi `trong khung=false` nghĩa là ngắm chưa trúng, chưa thử được gì: ngắm lại.
 - [ ] Đứng xa hơn mức trong bảng, hoặc để sai lệch lọt dưới viền đen của khung: không được tính.
 - [ ] Bấm chuột trái thật nhanh: không lỗi; máy nháy trắng mỗi tấm chụp được.
+- [ ] Bấm chụp là có chớp và tiếng ngay. Bản này còn ghi thêm file PNG để thử nên có thể khựng nhẹ **sau** chớp; bản xuất thì không ghi file này.
 - [ ] Mở file ảnh: không có khung điện thoại, dấu ngắm, chớp trắng hay chữ FPS (thử cả khi đang bật F3).
 - [ ] Số trên biển cửa đọc xuôi, không bị ngược hay chìm vào tường.
 - [ ] Chỗ cửa 304 lúc lạ: mảng tường **sau khi bake** có liền màu với tường hai bên không, có vệt tối hình cánh cửa không. Đi vào
@@ -780,7 +791,7 @@ Rời ca: trời sáng có thấy nhẹ người không, đi ra cổng có hiể
 Ở lại: có tự tìm ra ô thư không, có hiểu mình là ai không:
 Ghi chú và đồng hồ: đạt / không, vì ...
 Các trường hợp khó của sổ: đạt / không, vì ...
-Ảnh đối chiếu (gửi kèm 4 file): rõ / không rõ, vì ...
+Ảnh đối chiếu (gửi kèm 14 file): rõ / không rõ, vì ...
 Chụp ảnh: đạt / không, vì ...
 Di ảnh: thấy / không thấy mắt đổi
 Lún chân ở bậc:

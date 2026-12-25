@@ -255,6 +255,14 @@ class RepoTest(unittest.TestCase):
         self.assertEqual(set(re.findall(r"\bPASS (\d+)", checklist)), {str(tests)})
         self.assertEqual(set(re.findall(r"\bLOAD OK (\d+)", checklist)), {str(loaded)})
 
+    def test_reference_photo_counts_match_the_list(self):
+        photos = str(len(re.findall(r'\{"slug":', self.text("src/night/reference_photos.gd"))))
+        checklist = self.text("docs/checklists/thu-o-nha.md")
+        for phrase in (r"REFERENCE OK (\d+)", r"(\d+) ảnh nằm trong\s+`assets\\reference",
+                       r"(\d+) ảnh `assets\\reference", r"Ảnh đối chiếu \(gửi kèm (\d+) file\)"):
+            with self.subTest(phrase):
+                self.assertEqual(re.findall(phrase, checklist), [photos])
+
     def test_script_for_windows_powershell(self):
         raw = (ROOT / "tools" / "kiem_tra.ps1").read_bytes()
         self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), "PowerShell 5.1 cần BOM")

@@ -14,6 +14,8 @@ signal settings_closed
 enum Page {MAIN, CONFIRM, SETTINGS}
 
 const CONTINUE := "Chơi tiếp"
+## Cách dùng điện thoại và các phím; cảnh chính cũng hiện câu này ở ca làm quen.
+const HELP := "Giữ chuột phải: giơ điện thoại. Chuột trái: chụp.\nF: đèn pin. Shift: chạy. Tab: sổ trực.\nĐứng gần mà chụp, đừng để bị che."
 
 ## Đang là menu lúc mở game: chưa vào lượt nào.
 var at_start := false
@@ -31,6 +33,7 @@ var _saving := true
 @onready var _new_button: Button = $Trang/Cot/Chinh/CaMoi
 @onready var _settings_button: Button = $Trang/Cot/Chinh/TuyChon
 @onready var _quit_button: Button = $Trang/Cot/Chinh/Thoat
+@onready var _help: Label = $Trang/Cot/Chinh/HuongDan
 @onready var _confirm: Control = $Trang/Cot/XacNhan
 @onready var _question: Label = $Trang/Cot/XacNhan/CauHoi
 @onready var _confirm_button: Button = $Trang/Cot/XacNhan/Nut/BatDau
@@ -40,6 +43,7 @@ var _saving := true
 
 func _ready() -> void:
 	visible = false
+	_help.text = HELP
 	_continue_button.pressed.connect(_resume)
 	_new_button.pressed.connect(_ask_new_run)
 	_settings_button.pressed.connect(_show_page.bind(Page.SETTINGS))
@@ -123,6 +127,8 @@ func _open(run: RunState, notice: String, saving: bool) -> void:
 	_saving = saving
 	_notice.text = notice
 	_notice.visible = notice != ""
+	# Sau đêm cuối thì điện thoại đã cất.
+	_help.visible = run == null or not run.is_over()
 	_continue_button.visible = run != null
 	if run != null:
 		_continue_button.text = continue_text(run)

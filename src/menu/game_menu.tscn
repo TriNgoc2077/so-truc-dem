@@ -159,6 +159,11 @@ layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="HuongDan" type="Label" parent="Trang/Cot/Chinh"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="XacNhan" type="VBoxContainer" parent="Trang/Cot"]
 visible = false
 layout_mode = 2

@@ -9,6 +9,9 @@ extends Node3D
 const MESSAGE_SECONDS := 3.0
 ## Tin lúc vào đêm dài hơn nên để lâu hơn.
 const NIGHT_MESSAGE_SECONDS := 8.0
+## Các phím ở ca làm quen: chỉ tính lúc đang chơi, đủ lâu để vừa đọc vừa thử.
+const HELP_SECONDS := 25.0
+const BOOK_FULL := "Sổ đã đầy, bỏ bớt ảnh cũ"
 const RESUME_TEXT := "Bấm chuột trái để chơi tiếp"
 const QUIT_WARNING := "Thoát giữa ca thì lần sau chơi lại từ đầu ca này, ảnh đang chụp sẽ mất."
 const ALBUM_FULL_NOTICE := "Album đã đủ 200 ảnh nên ảnh mới không được cất thêm."
@@ -35,6 +38,8 @@ var _run: RunState
 var _load_notice := ""
 ## Khác "" thì lần chơi này không ghi file lưu, và đây là câu giải thích.
 var _save_block := ""
+## Lời báo của lần ghi file lưu gần nhất, "" nếu ghi được.
+var _save_error := ""
 var _log: NightLog
 var _views := Viewpoints.load_file()
 # Vào thẳng màn hình cuối thì chưa có đêm nào, mà vùng khu vẫn báo.
@@ -47,6 +52,7 @@ var _note_shown := false
 ## Dòng "Đêm nay mở thêm: ...", hiện lúc vào đêm và ở chân sổ trực.
 var _news := ""
 var _message_left := 0.0
+var _help_left := 0.0
 
 @onready var _player: Player = $Player
 @onready var _phone: PhoneCamera = $Player/PhoneCamera
@@ -62,6 +68,7 @@ var _message_left := 0.0
 @onready var _prompt: Label = $GiaoDien/GoiY
 @onready var _resume_hint: Label = $GiaoDien/ChoiTiep
 @onready var _message: Label = $GiaoDien/ThongBao
+@onready var _help: Label = $GiaoDien/HuongDan
 @onready var _book: LogBook = $GiaoDien/LogBook
 @onready var _ending: Ending = $KetThuc
 @onready var _end_screen: EndScreen = $GiaoDien/ManHinhCuoi
@@ -81,6 +88,7 @@ func _ready() -> void:
 		else:
 			_reference.start(flashlight)
 		return
+	_help.text = GameMenu.HELP
 	_phone.photo_taken.connect(_on_photo_taken)
 	_book.submitted.connect(_on_submitted)
 	_book.closed.connect(_on_book_closed)
@@ -122,10 +130,14 @@ func _process(delta: float) -> void:
 		_time.text = _clock.text()
 	if playing:
 		_ending.tick(delta)
+	_help.visible = playing and _help_left > 0.0
+	if _help.visible:
+		_help_left -= delta
 	_prompt.visible = playing and _at_desk
 	_prompt.text = SEAT_PROMPT if _can_sit() else BOOK_PROMPT
 	_resume_hint.visible = _released and not (_book.visible or _end_screen.visible or _menu.visible)
-	if _message_left > 0.0 and not _menu.visible:
+	# Sổ và menu che mất tin nên tin đợi.
+	if _message_left > 0.0 and not (_menu.visible or _book.visible):
 		_message_left -= delta
 		if _message_left <= 0.0:
 			_message.visible = false
@@ -161,7 +173,7 @@ func _input(event: InputEvent) -> void:
 			_book.close()
 		else:
 			_message.visible = false
-			_menu.open_pause(_run, _save_block if _ending.running else _quit_warning(),
+			_menu.open_pause(_run, _save_problem() if _ending.running else _quit_warning(),
 					_save_block == "")
 			_sync_input()
 
@@ -225,6 +237,7 @@ func _load_run() -> bool:
 
 ## Lượt mới từ ca làm quen.
 func _start_new_run() -> void:
+	_save_error = ""
 	_continue_run(RunState.new())
 
 
@@ -265,6 +278,7 @@ func _start_night() -> void:
 	var level := _run.level()
 	_note = ShiftNotes.with_line(ShiftNotes.text(_flow.night), ShiftNotes.level_line(level))
 	_note_shown = false
+	_help_left = HELP_SECONDS if _flow.night == 0 else 0.0
 	_aside = ShiftNotes.aside(_flow.night)
 	_desk_note.text = _note if _aside == "" else _note + "\n\n" + _aside
 	_cull.show_all()
@@ -297,7 +311,8 @@ func _start_ending() -> void:
 	var kind := _run.ending()
 	_phone.enabled = false
 	_book.finished = true
-	_resume_hint.text = RESUME_TEXT
+	var problem := _save_problem()
+	_resume_hint.text = RESUME_TEXT if problem == "" else RESUME_TEXT + "\n" + problem
 	_log = NightLog.new([])
 	_clock = ShiftClock.new(START_AREA)
 	_note = ShiftNotes.ending_text(kind, "note")
@@ -315,9 +330,15 @@ func _start_ending() -> void:
 	_load_notice = ""
 
 
-## Thoát giữa ca thì sao: chơi lại từ đầu ca, hoặc không lưu gì cả nếu không ghi được file lưu.
+## Vì sao lượt chơi chưa nằm trong file lưu, "" nếu không có gì.
+func _save_problem() -> String:
+	return _save_block if _save_block != "" else _save_error
+
+
+## Thoát giữa ca thì sao: chơi lại từ đầu ca, hoặc mất nhiều hơn nếu không ghi được file lưu.
 func _quit_warning() -> String:
-	return QUIT_WARNING if _save_block == "" else _save_block
+	var problem := _save_problem()
+	return QUIT_WARNING if problem == "" else problem
 
 
 func _can_sit() -> bool:
@@ -369,6 +390,10 @@ func _on_quit() -> void:
 
 
 func _open_book(can_submit: bool) -> void:
+	# Mở sổ là đã làm theo hai lời nhắc này: đóng sổ thì không hiện lại.
+	if _message.text == BOOK_FULL or (can_submit and _message.text == EndingProgress.HINT_NOTE):
+		_message.visible = false
+		_message_left = 0.0
 	if _ending.running:
 		# Mở bằng Tab ở xa thì vẫn đọc lại được, nhưng chỉ ở bàn trực mới tính là đã thấy tờ ghi chú.
 		if can_submit:
@@ -397,7 +422,9 @@ func _on_submitted() -> void:
 
 # Trả về lời cần nói với người chơi, "" nếu ghi được.
 func _save_run() -> String:
-	return _save_block if _save_block != "" else SaveFile.write_notice(SaveFile.write(_run))
+	if _save_block == "":
+		_save_error = SaveFile.write_notice(SaveFile.write(_run))
+	return _save_problem()
 
 
 # Ghi file lưu trước, album sau: mất điện giữa chừng thì mất ảnh chứ không mất đêm.
@@ -432,7 +459,7 @@ func _on_photo_taken(image: Image, ids: Array[StringName]) -> void:
 	var camera: Camera3D = $Player/Head/Camera3D
 	var view := _views.identify(camera.global_transform, camera.fov, _flow.night)
 	if _log.add_photo(image, ids, view) == null:
-		_show_message("Sổ đã đầy, bỏ bớt ảnh cũ")
+		_show_message(BOOK_FULL)
 	else:
 		_clock.on_photo()
 		_phone.confirm_shot()
