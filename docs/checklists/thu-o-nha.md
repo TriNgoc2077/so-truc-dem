@@ -677,7 +677,7 @@ tất cả ở trạng thái **bình thường**; bấm **F5** để mở cổng
 | Ghế trực, nhìn từ sân qua kính | ghế trống | có người ngồi; **chỉ thấy khi đứng ngoài phòng** | `bong_nguoi_ban_truc` | 9 m |
 
 Mỗi lần chụp, game in một dòng `PHOTO ids=[...]`: trong ngoặc là những sai lệch ảnh đó **được tính**. Ngay
-trên nó, mỗi sai lệch đang lạ có một dòng cho biết có trong khung không, cách bao xa, có bị che không.
+trên nó, mỗi điểm ngắm của sai lệch đang lạ có một dòng (`tên/điểm`) cho biết có trong khung không, cách bao xa, có bị che không.
 Chơi bằng `-Choi` thì các dòng này nằm trong `ket-qua.txt` sau khi thoát. Muốn xem ngay khi đang chơi thì mở bằng lệnh này thay cho `-Choi` (chữ hiện trong PowerShell):
 
 ```powershell
