@@ -9,6 +9,9 @@ extends Node3D
 const MESSAGE_SECONDS := 3.0
 ## Tin lúc vào đêm dài hơn nên để lâu hơn.
 const NIGHT_MESSAGE_SECONDS := 8.0
+## Các phím ở ca làm quen: chỉ tính lúc đang chơi, đủ lâu để vừa đọc vừa thử.
+const HELP_SECONDS := 25.0
+const BOOK_FULL := "Sổ đã đầy, bỏ bớt ảnh cũ"
 const RESUME_TEXT := "Bấm chuột trái để chơi tiếp"
 const QUIT_WARNING := "Thoát giữa ca thì lần sau chơi lại từ đầu ca này, ảnh đang chụp sẽ mất."
 const ALBUM_FULL_NOTICE := "Album đã đủ 200 ảnh nên ảnh mới không được cất thêm."
@@ -47,6 +50,7 @@ var _note_shown := false
 ## Dòng "Đêm nay mở thêm: ...", hiện lúc vào đêm và ở chân sổ trực.
 var _news := ""
 var _message_left := 0.0
+var _help_left := 0.0
 
 @onready var _player: Player = $Player
 @onready var _phone: PhoneCamera = $Player/PhoneCamera
@@ -62,6 +66,7 @@ var _message_left := 0.0
 @onready var _prompt: Label = $GiaoDien/GoiY
 @onready var _resume_hint: Label = $GiaoDien/ChoiTiep
 @onready var _message: Label = $GiaoDien/ThongBao
+@onready var _help: Label = $GiaoDien/HuongDan
 @onready var _book: LogBook = $GiaoDien/LogBook
 @onready var _ending: Ending = $KetThuc
 @onready var _end_screen: EndScreen = $GiaoDien/ManHinhCuoi
@@ -81,6 +86,7 @@ func _ready() -> void:
 		else:
 			_reference.start(flashlight)
 		return
+	_help.text = GameMenu.HELP
 	_phone.photo_taken.connect(_on_photo_taken)
 	_book.submitted.connect(_on_submitted)
 	_book.closed.connect(_on_book_closed)
@@ -122,6 +128,9 @@ func _process(delta: float) -> void:
 		_time.text = _clock.text()
 	if playing:
 		_ending.tick(delta)
+	_help.visible = playing and _help_left > 0.0
+	if _help.visible:
+		_help_left -= delta
 	_prompt.visible = playing and _at_desk
 	_prompt.text = SEAT_PROMPT if _can_sit() else BOOK_PROMPT
 	_resume_hint.visible = _released and not (_book.visible or _end_screen.visible or _menu.visible)
@@ -265,6 +274,7 @@ func _start_night() -> void:
 	var level := _run.level()
 	_note = ShiftNotes.with_line(ShiftNotes.text(_flow.night), ShiftNotes.level_line(level))
 	_note_shown = false
+	_help_left = HELP_SECONDS if _flow.night == 0 else 0.0
 	_aside = ShiftNotes.aside(_flow.night)
 	_desk_note.text = _note if _aside == "" else _note + "\n\n" + _aside
 	_cull.show_all()

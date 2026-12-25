@@ -488,6 +488,9 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.
 **Ca làm quen**
 
 - [ ] Vào game thấy chữ "Ca làm quen". Đi một vòng, chụp vài tấm; lúc giơ máy có số "Ảnh: n/40".
+- [ ] Phía dưới màn hình có ba dòng chỉ phím (điện thoại, chụp, đèn pin, chạy, sổ trực), hiện khoảng 25 giây chơi rồi tự mất: đọc kịp không,
+      có che chỗ cần nhìn không. Mở sổ hay menu thì nó đợi. Ảnh chụp lúc đó không dính chữ. Đêm 1 trở đi không hiện nữa.
+- [ ] Bấm Tab ngay khi tin đầu ca còn hiện, đợi mười giây rồi đóng sổ: tin vẫn còn đó thêm vài giây cho đọc nốt.
 - [ ] Bấm Tab: sổ mở ra như trang giấy cũ, chữ tiếng Việt đủ dấu, đọc rõ. Chọn ảnh thì hiện lớn bên phải.
       Ảnh mới ghi "Chưa phân loại". Đứng xa bàn trực thì không có nút "Chốt sổ", có dòng "Về bàn trực để chốt sổ".
 - [ ] Trang "Lúc bình thường" ở ca làm quen có sáu ảnh kèm chú thích, chỉ của các khu đang mở (tầng 2, sân, tầng trệt), xếp ba cột. Bấm một
@@ -608,9 +611,11 @@ dòng dưới đây rồi lưu (không để Notepad thêm `.txt`), mở lại g
 
 Menu đầu chỉ có khi mở không kèm `--choi`: `& "C:\Godot\Godot_v4.8-stable_win64_console.exe" --path .`
 
-- [ ] Chưa có file lưu: menu chỉ có "Ca mới", "Tùy chọn", "Thoát". Thoát ngay thì không có file `luu.json`.
+- [ ] Chưa có file lưu: menu chỉ có các nút "Ca mới", "Tùy chọn", "Thoát". Thoát ngay thì không có file `luu.json`.
 - [ ] Có file lưu: "Chơi tiếp (Đêm ...)" ghi đúng đêm, bấm vào mới hiện tin đầu đêm. "Ca mới" hỏi lại, nút đang chọn là "Quay lại".
 - [ ] Đang chơi bấm Esc: menu hiện, chuột hiện, chữ đọc rõ. "Chơi tiếp" hoặc Esc lần nữa thì chơi tiếp, chuột bị giữ lại.
+- [ ] Dưới các nút của menu (lúc mở game và khi bấm Esc) có ba dòng chỉ phím, nằm gọn trong khung giấy ở cả 1920x1080 lẫn 1280x720, kể cả khi
+      có thêm lời báo về file lưu. Trong hai kết thúc thì không có ba dòng đó, vì điện thoại đã cất.
 - [ ] Chỉ dùng mũi tên, Enter và Esc cũng đi hết được menu và trang tùy chọn; nút đang chọn luôn thấy rõ.
 - [ ] Đổi từng tùy chọn: thấy hoặc nghe được ngay, không khựng. Thoát, mở lại: vẫn còn. "Đặt lại mặc định" đưa hết về như đầu.
 - [ ] "Mưa và ngoài trời" 0%: im cả trong nhà lẫn ngoài sân, tiếng bước chân vẫn còn. "Tiếng động" 0% thì ngược lại.

@@ -67,6 +67,12 @@ Không thích chi tiết nào thì gạch đi, tôi sửa đồ vật theo.
 "Trời qua giếng trời" · "Mâm cơm dọn cho hai người" · "Hàng hộp thư" · "Nhà xe lúc khuya" · "Áo cưới còn dang dở" · "Sân nhìn từ tầng năm" ·
 "Phố đêm từ sân thượng" · "Đèn đỏ cuối hẻm"
 
+**Hướng dẫn phím** (hiện ở ca làm quen, đọc lại được trong menu)
+
+- [ ] "Giữ chuột phải: giơ điện thoại. Chuột trái: chụp."
+- [ ] "F: đèn pin. Shift: chạy. Tab: sổ trực."
+- [ ] "Đứng gần mà chụp, đừng để bị che."
+
 **Menu và tùy chọn**
 
 - Nút: "Chơi tiếp (Đêm %d)", "Ca mới", "Tùy chọn", "Thoát", "Quay lại", "Bắt đầu ca mới", "Đặt lại mặc định"
