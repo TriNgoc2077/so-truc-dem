@@ -8,11 +8,18 @@
 [ext_resource type="PackedScene" path="res://assets/models/dep.glb" id="r6"]
 [ext_resource type="PackedScene" path="res://assets/models/ghe_nhua.glb" id="r7"]
 [ext_resource type="PackedScene" path="res://assets/models/ban_tho.glb" id="r8"]
-[ext_resource type="PackedScene" path="res://assets/models/den_ong.glb" id="r9"]
-[ext_resource type="PackedScene" path="res://assets/models/khung_cua.glb" id="r10"]
-[ext_resource type="PackedScene" path="res://assets/models/canh_cua.glb" id="r11"]
-[ext_resource type="Material" path="res://assets/materials/go_cua.tres" id="r12"]
-[ext_resource type="AudioStream" path="res://assets/audio/den_u_lap.wav" id="r13"]
+[ext_resource type="PackedScene" path="res://assets/models/dong_ho_dien_t4.glb" id="r9"]
+[ext_resource type="PackedScene" path="res://assets/models/vua_rot.glb" id="r10"]
+[ext_resource type="PackedScene" path="res://assets/models/hoa_sat.glb" id="r11"]
+[ext_resource type="PackedScene" path="res://assets/models/den_ong.glb" id="r12"]
+[ext_resource type="PackedScene" path="res://assets/models/khung_cua.glb" id="r13"]
+[ext_resource type="PackedScene" path="res://assets/models/canh_cua.glb" id="r14"]
+[ext_resource type="PackedScene" path="res://assets/models/cap_di_hoc.glb" id="r15"]
+[ext_resource type="PackedScene" path="res://assets/models/tranh_be_na.glb" id="r16"]
+[ext_resource type="PackedScene" path="res://assets/models/thau_thuyen.glb" id="r17"]
+[ext_resource type="PackedScene" path="res://assets/models/day_tivi.glb" id="r18"]
+[ext_resource type="Material" path="res://assets/materials/go_cua.tres" id="r19"]
+[ext_resource type="AudioStream" path="res://assets/audio/den_u_lap.wav" id="r20"]
 
 [sub_resource type="PlaneMesh" id="mat_phang"]
 material = ExtResource("r2")
@@ -62,6 +69,15 @@ size = Vector3(0.479003, 0.6, 0.479003)
 
 [sub_resource type="BoxShape3D" id="khoi_ban_tho_4"]
 size = Vector3(1, 1.075, 0.42)
+
+[sub_resource type="BoxShape3D" id="khoi_vua_rot_nam"]
+size = Vector3(0.96, 1.5, 0.012)
+
+[sub_resource type="BoxShape3D" id="khoi_vua_rot_tay"]
+size = Vector3(0.012, 1.5, 0.96)
+
+[sub_resource type="BoxShape3D" id="khoi_hoa_sat_4"]
+size = Vector3(0.92, 1.200256, 0.249693)
 
 [sub_resource type="StandardMaterial3D" id="son_8f918a"]
 albedo_color = Color(0.560784, 0.568627, 0.541176, 1)
@@ -116,7 +132,7 @@ size = Vector3(0.003, 0.007, 0.24)
 
 [sub_resource type="BoxMesh" id="luoi_go_cua_box_0p46_0p52_1"]
 add_uv2 = true
-material = ExtResource("r12")
+material = ExtResource("r19")
 size = Vector3(0.46, 0.52, 1)
 
 [sub_resource type="BoxShape3D" id="khoi_tu_tivi_403"]
@@ -161,7 +177,7 @@ size = Vector3(0.46, 0.34, 0.4)
 
 [sub_resource type="BoxMesh" id="luoi_go_cua_box_1p7_0p08_1p94"]
 add_uv2 = true
-material = ExtResource("r12")
+material = ExtResource("r19")
 size = Vector3(1.7, 0.08, 1.94)
 
 [sub_resource type="BoxShape3D" id="khoi_phan_mat_403"]
@@ -169,12 +185,12 @@ size = Vector3(1.7, 0.08, 1.94)
 
 [sub_resource type="BoxMesh" id="luoi_go_cua_box_1p6_0p36_0p1"]
 add_uv2 = true
-material = ExtResource("r12")
+material = ExtResource("r19")
 size = Vector3(1.6, 0.36, 0.1)
 
 [sub_resource type="BoxMesh" id="luoi_go_cua_box_1p2_1p9_0p52"]
 add_uv2 = true
-material = ExtResource("r12")
+material = ExtResource("r19")
 size = Vector3(1.2, 1.9, 0.52)
 
 [sub_resource type="BoxShape3D" id="khoi_tu_ao_than_403"]
@@ -182,7 +198,7 @@ size = Vector3(1.2, 1.9, 0.52)
 
 [sub_resource type="BoxMesh" id="luoi_go_cua_box_0p565_1p66_0p02"]
 add_uv2 = true
-material = ExtResource("r12")
+material = ExtResource("r19")
 size = Vector3(0.565, 1.66, 0.02)
 
 [sub_resource type="StandardMaterial3D" id="son_bong_den_am"]
@@ -420,7 +436,34 @@ cast_shadow = 0
 visibility_range_end = 30
 visibility_range_end_margin = 1.0
 
-[node name="ong_bac_trai_4" parent="." instance=ExtResource("r9")]
+[node name="dong_ho_dien_t4" parent="." instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.27, 11.45, -6)
+
+[node name="than" parent="dong_ho_dien_t4"]
+gi_mode = 1
+
+[node name="vua_rot_nam" parent="." instance=ExtResource("r10")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.1, 10.2, 6)
+
+[node name="than" parent="vua_rot_nam"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.6
+
+[node name="vua_rot_tay" parent="." instance=ExtResource("r10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 10.2, 4.6)
+
+[node name="than" parent="vua_rot_tay"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.6
+
+[node name="hoa_sat_4" parent="." instance=ExtResource("r11")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.42, 10.2, 6)
+
+[node name="than" parent="hoa_sat_4"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.6
+
+[node name="ong_bac_trai_4" parent="." instance=ExtResource("r12")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 12.82, -6)
 
 [node name="than" parent="ong_bac_trai_4"]
@@ -431,7 +474,7 @@ gi_lightmap_texel_scale = 0.5
 gi_mode = 0
 cast_shadow = 0
 
-[node name="ong_bac_phai_4" parent="." instance=ExtResource("r9")]
+[node name="ong_bac_phai_4" parent="." instance=ExtResource("r12")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 12.82, -6)
 
 [node name="than" parent="ong_bac_phai_4"]
@@ -443,7 +486,7 @@ gi_mode = 1
 gi_lightmap_texel_scale = 0.5
 surface_material_override/0 = SubResource("son_8f918a")
 
-[node name="ong_tay_4" parent="." instance=ExtResource("r9")]
+[node name="ong_tay_4" parent="." instance=ExtResource("r12")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 12.82, 0)
 
 [node name="than" parent="ong_tay_4"]
@@ -455,7 +498,7 @@ gi_mode = 1
 gi_lightmap_texel_scale = 0.5
 surface_material_override/0 = SubResource("son_8f918a")
 
-[node name="ong_nam_trai_4" parent="." instance=ExtResource("r9")]
+[node name="ong_nam_trai_4" parent="." instance=ExtResource("r12")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 12.82, 6)
 
 [node name="than" parent="ong_nam_trai_4"]
@@ -467,7 +510,7 @@ gi_mode = 1
 gi_lightmap_texel_scale = 0.5
 surface_material_override/0 = SubResource("son_8f918a")
 
-[node name="ong_nam_phai_4" parent="." instance=ExtResource("r9")]
+[node name="ong_nam_phai_4" parent="." instance=ExtResource("r12")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 12.82, 6)
 
 [node name="than" parent="ong_nam_phai_4"]
@@ -479,13 +522,13 @@ gi_mode = 1
 gi_lightmap_texel_scale = 0.5
 surface_material_override/0 = SubResource("son_8f918a")
 
-[node name="khung_403" parent="." instance=ExtResource("r10")]
+[node name="khung_403" parent="." instance=ExtResource("r13")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.2, -6.215)
 
 [node name="than" parent="khung_403"]
 gi_mode = 1
 
-[node name="canh_403" parent="." instance=ExtResource("r11")]
+[node name="canh_403" parent="." instance=ExtResource("r14")]
 transform = Transform3D(0.615661, 0, 0.788011, 0, 1, 0, -0.788011, 0, 0.615661, 0.385, 10.2, -6.262)
 
 [node name="than" parent="canh_403"]
@@ -499,6 +542,30 @@ gi_mode = 1
 gi_lightmap_texel_scale = 0.5
 visibility_range_end = 30
 visibility_range_end_margin = 1.0
+
+[node name="cap_di_hoc" parent="." instance=ExtResource("r15")]
+transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, 1.95, 10.64, -11.45)
+
+[node name="than" parent="cap_di_hoc"]
+gi_mode = 1
+
+[node name="tranh_be_na" parent="." instance=ExtResource("r16")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3, 10.86, -10.9)
+
+[node name="than" parent="tranh_be_na"]
+gi_mode = 1
+
+[node name="thau_thuyen" parent="." instance=ExtResource("r17")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.25, 10.2, -12.1)
+
+[node name="than" parent="thau_thuyen"]
+gi_mode = 1
+
+[node name="day_tivi" parent="." instance=ExtResource("r18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3, 10.48, -8.52)
+
+[node name="than" parent="day_tivi"]
+gi_mode = 1
 
 [node name="BienSo" type="Node3D" parent="."]
 
@@ -656,6 +723,19 @@ text = "407"
 font_size = 96
 outline_size = 0
 
+[node name="chieu_cao_na" type="Label3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.998, 11.35, -8.1)
+gi_mode = 2
+pixel_size = 0.000521
+shaded = true
+double_sided = false
+modulate = Color(0.168627, 0.14902, 0.133333, 1)
+text = "Na: 1 m 12"
+font_size = 64
+outline_size = 0
+visibility_range_end = 9
+visibility_range_end_margin = 1.0
+
 [node name="vach_1" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9985, 10.94, -8.1)
 gi_mode = 2
@@ -774,7 +854,7 @@ spot_attenuation = 1.2
 spot_angle = 84
 
 [node name="U" type="AudioStreamPlayer3D" parent="sang_bac_trai_4"]
-stream = ExtResource("r13")
+stream = ExtResource("r20")
 volume_db = -17
 unit_size = 2.0
 autoplay = true
@@ -843,6 +923,21 @@ metadata/vat_lieu = "go_cua"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 10.7375, -5.79)
 shape = SubResource("khoi_ban_tho_4")
 metadata/vat_lieu = "go_cua"
+
+[node name="vua_rot_nam" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 10.95, 5.994)
+shape = SubResource("khoi_vua_rot_nam")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="vua_rot_tay" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.994, 10.95, 4.6)
+shape = SubResource("khoi_vua_rot_tay")
+metadata/vat_lieu = "tuong_voi"
+
+[node name="hoa_sat_4" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.42, 10.800128, 5.875153)
+shape = SubResource("khoi_hoa_sat_4")
+metadata/vat_lieu = "sat_son"
 
 [node name="khung_403" type="CollisionShape3D" parent="than"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4275, 11.25, -6.1)
@@ -918,6 +1013,10 @@ metadata/vat_lieu = "go_cua"
 [editable path="ghe_tay_4"]
 [editable path="chau_chet_bac"]
 [editable path="ban_tho_4"]
+[editable path="dong_ho_dien_t4"]
+[editable path="vua_rot_nam"]
+[editable path="vua_rot_tay"]
+[editable path="hoa_sat_4"]
 [editable path="ong_bac_trai_4"]
 [editable path="ong_bac_phai_4"]
 [editable path="ong_tay_4"]
@@ -926,3 +1025,7 @@ metadata/vat_lieu = "go_cua"
 [editable path="khung_403"]
 [editable path="canh_403"]
 [editable path="gach_vo_403"]
+[editable path="cap_di_hoc"]
+[editable path="tranh_be_na"]
+[editable path="thau_thuyen"]
+[editable path="day_tivi"]

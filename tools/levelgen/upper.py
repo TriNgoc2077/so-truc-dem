@@ -16,6 +16,7 @@ from .pieces import (DO_BAN_THO, EAST, NORTH, SOUTH, TRANG, TRANG_NGA, VANG_AM, 
 
 OWNED_SIGNS = {204, 503}            # so_phong_trung và so_503_nguoc tự mang biển của mình
 POT_306 = (0.86, FLOOR_3, 5.74)
+LOP_VUA = (((-0.48, 0.48), (0, 1.5), (0, 0.012)),)      # vữa vụn thấp nên bước qua được
 CHAIRS_403 = (-0.6, FLOOR_4, -9.6)
 TUBE_HIGH = 2.62
 
@@ -207,12 +208,24 @@ def floor_4():
              paint=HEO),
         Prop("ban_tho_4", "ban_tho", wall(NORTH, 2.9), NORTH, detail=0.6,
              solid=whole("ban_tho")),
+        # đồng hồ điện: bốn cái, chỉ dây của 403 còn nối, chạy vào khung cửa
+        Prop("dong_ho_dien_t4", "dong_ho_dien_t4", on_wall(NORTH, -1.27, f + 1.25), NORTH),
+        # nửa nam và góc tây nam: vữa rụng lòi gạch, khung hoa sắt tháo ra dựng tường
+        Prop("vua_rot_nam", "vua_rot", wall(SOUTH, -2.1), SOUTH, solid=LOP_VUA, feel="tuong_voi", detail=0.6),
+        Prop("vua_rot_tay", "vua_rot", wall(WEST, 4.6), WEST, solid=LOP_VUA, feel="tuong_voi", detail=0.6,
+             under=("gach_vo_4",)),
+        Prop("hoa_sat_4", "hoa_sat", wall(SOUTH, 5.42), SOUTH, solid=whole("hoa_sat"), feel="sat_son", detail=0.6),
         tube_prop("ong_bac_trai_4", NORTH, -4.0, f), tube_prop("ong_bac_phai_4", NORTH, 2.9, f, True),
         tube_prop("ong_tay_4", WEST, 0.0, f, True), tube_prop("ong_nam_trai_4", SOUTH, -2.0, f, True),
         tube_prop("ong_nam_phai_4", SOUTH, 2.0, f, True),
         *doorway(403, f, 52),
         # 403, nhà bé Na: phản trơ, tủ kê tivi, vạch đo chiều cao cạnh cửa
         Prop("gach_vo_403", "gach_vo", (-1.5, f, -11.4), 31, detail=0.5),
+        # cặp đã soạn trên phản trơ; tranh dán ngang tầm em, bức thứ tư đang ở 503; thau thuyền giấy vẫn có nước
+        Prop("cap_di_hoc", "cap_di_hoc", (1.95, f + 0.44, -11.45), -6, under=("phan_403",)),
+        Prop("tranh_be_na", "tranh_be_na", (-APARTMENT_X, f + 0.66, -10.9), WEST),
+        Prop("thau_thuyen", "thau_thuyen", (-0.25, f, -12.1), 20),
+        Prop("day_tivi", "day_tivi", (APARTMENT_X, f + 0.28, -8.52), EAST, under=("tu_tivi_403",)),
     ]
     marks = [Block(f"vach_{k + 1}", (-APARTMENT_X + 0.0015, f + high, -8.1), (0.003, 0.007, wide),
                    "but_chi", dynamic=True, see=9, group="vach_do")
@@ -231,12 +244,14 @@ def floor_4():
         stair[1], Lamp("do_tang4", (2.9, f + 0.62, -HALL_Z + 0.62), DO_BAN_THO, 0.60, 3.8, 1.0), lamp,
         # ánh màn hình tivi, hai trạng thái sáng như nhau nên bake được
         Lamp("hat_tivi_403", (2.30, f + 0.82, -9.0), XANH_TIVI, 0.30, 3.2, 1.0, size=0.3)]
-    return Dressing("DoTang4", props, blocks + room + [stair[0]], lamps, door_signs(4, OWNED_SIGNS))
+    tall = [Note("chieu_cao_na", "Na: 1 m 12", (-APARTMENT_X + 0.002, f + 1.15, -8.1), WEST, 0.024, "2b2622", see=9)]
+    return Dressing("DoTang4", props, blocks + room + [stair[0]], lamps, door_signs(4, OWNED_SIGNS), tall)
 
 
 # --- Tầng 5: ngăn nắp, im -------------------------------------------------------------------
 
 DESK_503 = (2.68, FLOOR_5, -9.5)
+SO_BAY = (-0.206, 0.7755, 0.016)        # giữa cụm sổ và pin so với giữa chân bàn trực
 TABLE_503 = (-1.55, FLOOR_5, -9.3)
 
 
@@ -256,6 +271,7 @@ def floor_5():
         Prop("dep_501", "dep", (-6.40, f, -1.45), -90, True, paint=NAU),
         # một cái ghế kê sẵn, nhìn xuống giếng trời
         Prop("ghe_nhin_xuong", "ghe_go", (1.9, f, 5.62), 180, solid=whole("ghe_go"), detail=0.5),
+        Prop("choi_xo_t5", "choi_xo_t5", wall(SOUTH, -2.0), SOUTH, solid=whole("choi_xo_t5"), detail=0.6),
         tube_prop("ong_bac_trai_5", NORTH, -3.0, f), tube_prop("ong_bac_phai_5", NORTH, 3.0, f),
         tube_prop("ong_nam_5", SOUTH, -2.0, f), tube_prop("ong_nam_phai_5", SOUTH, 2.0, f, True),
         *doorway(503, f, 88),
@@ -265,6 +281,11 @@ def floor_5():
         Prop("ban_truc_503", "ban_truc", DESK_503, EAST, solid=(((-0.6, 0.6), (0, 0.775), (-0.3, 0.3)),)),
         Prop("ghe_truc_503", "ghe_go", (2.10, f, -9.62), 97, solid=whole("ghe_go"),
              under=("ban_truc_503",)),
+        # sổ mở ở đêm thứ năm; vạch đếm và bức vẽ gỡ từ 403 trên đầu giường; áo treo sau cánh cửa, quay ra mới thấy
+        Prop("so_ca_bay", "so_ca_bay", tuple(a + b for a, b in zip(DESK_503, turned(SO_BAY, EAST))), EAST,
+             under=("ban_truc_503",)),
+        Prop("dau_giuong_bay", "dau_giuong_bay", (2.05, f + 0.82, APARTMENT_Z), NORTH),
+        Prop("goc_ao_bay", "goc_ao_bay", (1.9, f + 1.02, -HALL_Z - WALL), SOUTH, detail=1.5),
         Prop("ban_503", "ban_tron", TABLE_503, 0, solid=(((-0.38, 0.38), (0, 0.74), (-0.38, 0.38)),)),
         Prop("ghe_503", "ghe_go", (x, y, z + 0.645), 180, True, solid=whole("ghe_go"), under=("ban_503",)),
     ]
