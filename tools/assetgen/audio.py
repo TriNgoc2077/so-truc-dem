@@ -277,8 +277,38 @@ def cong_keo():
     return finish(room(out, 0.50, 0.16), -5)
 
 
+def cua_ken_xa():
+    """Bản lề khô ở đâu đó trên lầu: một tiếng kẹt kéo dài, đục đi vì xa."""
+    rng = random.Random("ken")
+    count = int(2.4 * RATE)
+    out = [0.0] * count
+    at, gap = 0.10, 0.034
+    while at < 1.45:                                        # bản lề dính rồi nhả, từng nấc một
+        t = (at - 0.10) / 1.35
+        gain = math.sin(math.pi * t) ** 0.7 * rng.uniform(0.6, 1.0)
+        high = 310 + 170 * math.sin(2.6 * t)
+        for times, decay, part in ((1.0, 0.020, 0.6), (2.03, 0.013, 0.35), (3.1, 0.008, 0.15)):
+            ping(out, int(at * RATE), high * times * rng.uniform(0.985, 1.015), decay, part * gain)
+        at += gap * (1 - 0.45 * math.sin(math.pi * t)) * rng.uniform(0.85, 1.15)
+    return finish(biquad(room(out, 0.9, 0.22), "low", 1100), -10)
+
+
+def dong_xa():
+    """Vật nặng đặt xuống sàn ở tầng khác: một tiếng trầm rồi tiếng dội."""
+    rng = random.Random("dong")
+    count = int(1.6 * RATE)
+    out = [0.0] * count
+    thud = biquad(white(count, rng), "band", 160, 0.7)
+    for at, gain in ((0.05, 1.0), (0.29, 0.35)):
+        start = int(at * RATE)
+        ping(out, start, 62, 0.085, 0.9 * gain)
+        ping(out, start, 97, 0.055, 0.5 * gain)
+        burst(out, start, thud, 0.050, 0.25 * gain, attack=0.004)
+    return finish(biquad(room(out, 0.9, 0.22), "low", 420), -10)
+
+
 LOOPS = {"mua_lap": mua_lap, "den_u_lap": den_u_lap, "quat_lap": quat_lap}
-SHOTS = {"chup_anh": chup_anh, "cong_keo": cong_keo}
+SHOTS = {"chup_anh": chup_anh, "cong_keo": cong_keo, "cua_ken_xa": cua_ken_xa, "dong_xa": dong_xa}
 SHOTS |= {f"buoc_gach_{i}": lambda i=i: buoc_gach(i) for i in range(1, 5)}
 SHOTS |= {f"buoc_xi_mang_{i}": lambda i=i: buoc_xi_mang(i) for i in range(1, 5)}
 
