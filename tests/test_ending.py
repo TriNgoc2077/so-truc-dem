@@ -66,6 +66,13 @@ class EndingWiringTest(unittest.TestCase):
         for word in ("submit", "apply(", "found"):          # không gì trong kết thúc đổi được điểm
             self.assertNotIn(word, ending)
 
+    def test_every_gate_is_in_the_group_that_is_opened(self):
+        self.assertIn('[node name="AreaGate" type="Node3D" groups=["area_gate"]]', read("src/world/area_gate.tscn"))
+        for path in ("src/main/main.gd", "src/ending/ending.gd"):
+            self.assertIn('get_nodes_in_group("area_gate")', read(path))
+        self.assertEqual(set(gate_solids()), {"hem", "nha_xe", "tang3", "tang4", "tang5", "san_thuong"})
+        self.assertIn('const EXIT_AREA := &"hem"', read("src/ending/ending.gd"))
+
     def test_finishing_is_saved_before_the_end_screen(self):
         done = read("src/main/main.gd").partition("func _on_ending_finished()")[2].partition("\nfunc ")[0]
         self.assertLess(done.index("_run.ended = true"), done.index("_save_on_quit()"))
@@ -114,8 +121,8 @@ class EndingSceneTest(unittest.TestCase):
     def test_box_is_hidden_unbaked_and_in_the_gap(self):
         own = flatten.under(self.items, flatten.MAILBOX)
         self.assertFalse([p for p, i in own.items() if i.shown])
-        self.assertEqual({i.props["gi_mode"] for i in own.values() if i.kind in ("glb", "MeshInstance3D", "Label3D")
-                          and "gi_mode" in i.props}, {"2"})
+        for name in ("Hop/than", "Ten"):
+            self.assertEqual(own[f"{flatten.MAILBOX}/{name}"].props.get("gi_mode"), "2", name)
         self.assertFalse([p for p, i in own.items() if i.kind == "CollisionShape3D"])
         x, y, z = lower.MAIL_GAP                             # tâm ô; gốc của mô hình ở mép dưới
         for a, b in zip(self.items[flatten.MAILBOX].frame[9:], (x, y - street.BOX_HIGH / 2, z)):
