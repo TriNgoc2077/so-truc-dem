@@ -8,8 +8,8 @@
 4. [ ] Cài mẫu xuất: trong Godot, **Editor > Manage Export Templates > Download and Install** (một lần).
 5. [ ] Tăng `config/version` trong `project.godot` nếu đã từng phát hành số đó.
 6. [ ] Xuất: `powershell -ExecutionPolicy Bypass -File tools\xuat_ban.ps1`. Hai file zip nằm trong `build\`.
-7. [ ] Giải nén từng zip vào thư mục mới, ngoài dự án, rồi chạy: có biểu tượng, vào được đêm đầu, album thấy ảnh đối
-   chiếu, ánh sáng đúng như sau khi bake, thoát rồi mở lại còn lưu.
+7. [ ] Giải nén từng zip vào thư mục mới, ngoài dự án, rồi chạy: có biểu tượng, vào được đêm đầu, trang "Lúc bình thường"
+   trong sổ trực thấy ảnh đối chiếu, ánh sáng đúng như sau khi bake, thoát rồi mở lại còn lưu.
 8. [ ] Bản Linux: chạy thử trên Linux thật (`chmod +x so-truc-dem.x86_64`). Chưa thử được thì ghi rõ trên trang.
 9. [ ] Đo FPS trên GTX 1650 rồi mới điền số vào trang.
 10. [ ] Chụp ảnh trong game cho trang (đừng chụp chỗ lạ). Đừng dùng các hình phác trong `docs/xem-truoc/`.

@@ -74,7 +74,7 @@ Xuất bản chơi cho Windows và Linux: `tools\xuat_ban.ps1`, xem [các bướ
 | `src/` | Mã game, viết bằng GDScript |
 | `scenes/` | Các khu của tòa nhà; `scenes/generated/` do script sinh ra |
 | `tools/` | Script Python sinh khung nhà, đồ vật, bề mặt, âm thanh và thành phố |
-| `data/` | Danh sách điểm sai lệch |
+| `data/` | Danh sách điểm sai lệch, ghi chú nhận ca, góc ngắm |
 | `tests/` | Test Python và GDScript |
 | `docs/` | Thiết kế, kế hoạch, nội dung |
 
