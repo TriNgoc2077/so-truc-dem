@@ -76,9 +76,9 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | Chuột trái khi đang giơ | chụp |
 | Tab | mở, đóng sổ trực (ở đâu cũng được; chỉ chốt được khi đứng cạnh bàn trực) |
 | E | đứng cạnh bàn trực trong phòng bảo vệ: mở sổ để chốt |
-| F4 | (chỉ để thử) đổi mọi sai lệch giữa bình thường và lạ |
+| F4 | (chỉ để thử) đổi mọi sai lệch giữa bình thường và lạ; ở hai kết thúc thì không làm gì |
 | F5 | (chỉ để thử) mở mọi cổng khu cho tới khi sang đêm mới |
-| F6 | (chỉ để thử) chuyển mức lấn 0, 1, 2, 3 rồi về 0, cho tới khi sang đêm mới |
+| F6 | (chỉ để thử) chuyển mức lấn 0, 1, 2, 3 rồi về 0, cho tới khi sang đêm mới; ở hai kết thúc thì không làm gì |
 | F3 | hiện FPS và VRAM |
 | Esc | đang mở sổ: đóng sổ; đang chơi: nhả chuột; ở trang kết quả: không làm gì |
 | Chuột trái sau khi Esc hay Alt+Tab | giữ chuột lại |
@@ -151,7 +151,7 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
 - [ ] **Nạp file:** có dòng `LOAD OK 90`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 107`. Không thấy dòng này, hoặc số khác 107, là **không đạt**.
+- [ ] **Test:** có dòng `PASS 110`. Không thấy dòng này, hoặc số khác 110, là **không đạt**.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 14`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
       (số 1 đến 5), xe phủ bạt ở ô số 7, cửa 304 cùng tấm thảm, chậu cây cạnh cửa 306, trần tầng 4, hai ghế nhỏ trong căn 403,
@@ -185,8 +185,11 @@ Lần nhập tài nguyên đầu tiên lâu hơn trước vì phải nén 16 ả
 ### Bake ánh sáng (bốn cảnh, làm sau khi chạy xong lệnh kiểm tra lần đầu)
 
 **Bản bake của mốc 1 không dùng được nữa**: khung nhà, đồ và đèn đã đổi. Nếu chép `main.lmbake` hay `main*.exr` cũ sang
-thì xóa đi. Đây là bản đã xong mốc 2, nên **bản bake lần này là bản để giữ**: bake đủ cả bốn cảnh dưới đây, rồi mang kết quả
-về máy làm việc (mục 8).
+thì xóa đi. Đây là bản đã xong mốc 3: bake đủ cả bốn cảnh dưới đây, rồi mang kết quả về máy làm việc (mục 8). Mốc 4 sẽ bày lại đồ
+đạc nên sau đó còn phải bake lại; lần này để xem ánh sáng và đo tốc độ.
+
+**Bản bake và ảnh đối chiếu chụp trước khi bảng nút thang máy sáng lên cũng bỏ:** chỗ đó có thêm một đèn, nên bake cũ và ảnh
+`assets\reference\thang_may.jpg` cũ không còn khớp. Bake lại rồi chạy lại lệnh kiểm tra thì cả hai đều mới.
 
 Bake là để Godot tính sẵn ánh sáng và bóng rồi ghi vào file. Ước chừng vài phút tới nửa giờ trên GTX 1650 (chưa đo).
 
@@ -228,12 +231,17 @@ con hẻm (`hem.tscn`), lần bốn là đoạn hành lang tầng 4 dài thêm (
 
 8. Cũng trong `scenes`, `areas`, bấm đúp **`hem.tscn`**. Khung **Scene**: bấm vào **LightmapGI** (mục cuối cùng trong `Hem`), rồi
    **Bake Lightmaps**. Để nguyên tên `hem.lmbake` trong `scenes/areas`, bấm **Save**, chờ xong, **Ctrl+S**.
-9. Đóng Godot. Chạy lại lệnh kiểm tra ở mục 3: các ảnh đối chiếu và số `BENCH` lần này mới là số dùng được.
-   Rồi đi dạo lại bằng `-Choi` và chụp đúng những chỗ đã chụp ở trên để so.
+
+**Lần bốn, đoạn hành lang tầng 4 dài thêm:**
 
 9. Cũng trong `scenes`, `areas`, bấm đúp **`tang4_dai.tscn`**. Khung **Scene**: bấm vào **LightmapGI** (mục cuối cùng trong `Tang4Dai`),
    rồi **Bake Lightmaps**. Để nguyên tên `tang4_dai.lmbake` trong `scenes/areas`, bấm **Save**, chờ xong, **Ctrl+S**. Đoạn này nhỏ nên nhanh.
    Trong `main.tscn` nó bị ẩn sẵn (chỉ hiện ở mức lấn 3): để nguyên như vậy.
+
+**Xong cả bốn lần:**
+
+10. Đóng Godot. Chạy lại lệnh kiểm tra ở mục 3: các ảnh đối chiếu và số `BENCH` lần này mới là số dùng được.
+    Rồi đi dạo lại bằng `-Choi` và chụp đúng những chỗ đã chụp ở trên để so.
 
 Bake tạo `main.lmbake` và ảnh `main*.exr` trong `src\main\`, `nha_xe.lmbake`, `hem.lmbake`, `tang4_dai.lmbake` và ảnh `nha_xe*.exr`, `hem*.exr`, `tang4_dai*.exr` trong `scenes\areas\`, và sửa
 `main.tscn`, `nha_xe.tscn`, `hem.tscn`, `tang4_dai.tscn`: giữ lại hết, và mang cả
@@ -280,6 +288,8 @@ Sau này đèn hay đồ đạc đổi chỗ thì phải bake lại.
 - [ ] Từ giữa sân nhìn vào cửa kính: thấy rõ ghế sau bàn. Kính gần như trong, không đục, không nhấp nháy; không đi xuyên qua được.
 - [ ] Bảng tin: đọc được tờ thông báo cúp nước ở giữa. Hộp thư: tên nằm gọn trong ô nhãn, đủ dấu; góc trên bên phải dãy
       thiếu một hộp (cố ý). Bảng nút thang máy: 1 ở dưới tới 5. Biển "TẠP HÓA CÔ BA" và "BẢO VỆ" không chìm, không tràn khung.
+- [ ] Bảng nút thang máy giờ sáng hơn trước (thêm một đèn yếu, lạnh ở cạnh nó): tắt đèn pin vẫn đọc được số, mà chỗ đó vẫn là một góc
+      tối của hành lang, không thành vũng sáng lạ. Ảnh "Lúc bình thường" của thang máy sáng giống như khi đứng đó.
 - [ ] Biển số 101 đến 106 đúng cửa, chữ xuôi.
 - [ ] Nhà xe (đêm 1, hoặc F5): số ô đọc xuôi khi đứng ở lối đi giữa, số 7 trước xe phủ bạt xanh. Xe đứng trên nền, có bóng
       dưới bánh, không lún. Trần thấp nhưng không cụng. Đèn chớp dễ chịu; lúc nó tắt vẫn thấy lối đi.
@@ -515,7 +525,8 @@ dòng dưới đây rồi lưu (không để Notepad thêm `.txt`), mở lại g
 - [ ] Bước qua cổng một hai bước rồi quay vào: chưa hết. Đi hẳn vào hẻm (khoảng 4 m sau cổng) khi trời đã sáng: hiện màn hình cuối. Đi ra ngay từ đầu,
       lúc trời còn tối: đứng ngoài đó vài giây trời sáng nhanh rồi mới hết.
 - [ ] Đứng yên trong phòng một phút: hiện "Cổng ra hẻm đang mở, về được rồi.", không có gì khác xảy ra.
-- [ ] Màn hình cuối: "Sổ Trực Đêm", "Đã tìm được 3 trên 20 sai lệch", nút "Ca mới" đang được chọn. Mũi tên và Enter dùng được, chuột hiện ra; Esc không làm gì.
+- [ ] Màn hình cuối: "Sổ Trực Đêm", "Đã tìm được 3 trên 20 sai lệch", hiện dần trong khoảng một giây rưỡi. Hiện rõ hẳn thì nút "Ca mới" mới được chọn;
+      trước đó bấm Enter, Space hay chuột vào hai nút đều không có gì xảy ra, và màu nút không đổi đột ngột. Mũi tên và Enter dùng được, chuột hiện ra; Esc không làm gì.
 
 **Ở lại**
 
@@ -527,7 +538,7 @@ dòng dưới đây rồi lưu (không để Notepad thêm `.txt`), mở lại g
 - [ ] Tờ giấy trên bàn là lời nhắn cho người trực sau, bên dưới có "Đây là chữ của bạn." Chữ không tràn giấy. Mở sổ đọc lại được.
 - [ ] Dãy hộp thư ở hành lang bắc tầng trệt có thêm một ô ở trên cùng, bên phải, thẻ ghi "Bảo vệ ca đêm": đọc rõ, liền với dãy, cùng màu, không chớp,
       không hở. Ở mọi đêm khác và ở Rời ca, chỗ đó chỉ có tường và hai lỗ vít.
-- [ ] Đọc ghi chú (mở sổ) **và** nhìn thẳng ô thư từ gần khoảng một giây, thứ tự nào cũng được, rồi về bàn trực: dòng "E: mở sổ trực" đổi thành
+- [ ] Đọc ghi chú (mở sổ **ở bàn trực**; mở bằng Tab ở chỗ khác thì đọc được nhưng chưa tính) **và** nhìn thẳng ô thư từ gần khoảng một giây, thứ tự nào cũng được, rồi về bàn trực: dòng "E: mở sổ trực" đổi thành
       "E: ngồi vào ghế trực". Bấm E: hiện màn hình cuối. Thiếu một trong hai thì E chỉ mở sổ.
 - [ ] Đi ra hẻm: không hết game, hiện ngay một câu gợi ý về việc còn lại.
 
@@ -536,6 +547,10 @@ dòng dưới đây rồi lưu (không để Notepad thêm `.txt`), mở lại g
 - [ ] Alt+F4 giữa kết thúc rồi mở lại: vẫn vào kết thúc đó, trời sáng lại từ đầu.
 - [ ] Ở màn hình cuối bấm "Thoát", mở lại: hiện ngay màn hình cuối, đúng số cũ. Bấm "Ca mới": ca làm quen, trời đêm, màu và sương như cũ, điện thoại giơ
       được, cổng đóng, ô thư biến mất, album còn nguyên ảnh.
+- [ ] Rời ca: đợi trời sáng hẳn, đi các tầng và lên mái một vòng, rồi ra hẻm cho hết. Bấm "Ca mới", bấm F5: nhìn vũng nước ngoài sân, trên mái, trong
+      hẻm và sàn gạch các hành lang. Chúng soi trời **đêm**, không còn mảng sáng trắng của buổi sáng.
+- [ ] Không ghi được file lưu lúc hết kết thúc (thử được thì thử: đang ở kết thúc, bấm Alt+Tab ra tạo một **thư mục** tên `luu.json.tmp` trong thư mục
+      lưu, rồi đi hết kết thúc): màn hình cuối có câu "Không ghi được file lưu...". Xong thì xóa thư mục đó.
 - [ ] Từ đêm 5 thật: chốt sổ, nút ở trang kết quả ghi "Đợi trời sáng". Alt+F4 ngay ở trang đó rồi mở lại: vào kết thúc.
 
 ### Chụp ảnh

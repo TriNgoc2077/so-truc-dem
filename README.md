@@ -30,7 +30,7 @@ giống bình thường, rồi về phòng bảo vệ chốt sổ trực.
 |---|---|---|
 | 1 | Góc tầng 2: chụp ảnh, sổ trực, ca làm quen và đêm 1 | Đã viết, chờ chạy thử |
 | 2 | Dựng cả tòa nhà, sân thượng, hẻm và thành phố phía xa | Đã viết, chờ chạy thử |
-| 3 | Đủ năm đêm, 20 điểm sai lệch, các kết thúc, lưu game | Đang lên kế hoạch |
+| 3 | Đủ năm đêm, 20 điểm sai lệch, các kết thúc, lưu game | Đã viết, chờ chạy thử |
 | 4 | Bày đồ, câu chuyện cư dân, âm thanh từng khu | Chưa làm |
 | 5 | Menu, tùy chọn, bản xuất cho Windows và Linux | Chưa làm |
 

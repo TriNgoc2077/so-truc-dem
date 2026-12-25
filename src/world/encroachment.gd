@@ -49,6 +49,11 @@ const PROBES: Array[NodePath] = [
 	^"../KhuNha/Tang2/PhanChieuBac", ^"../KhuNha/Tang4/PhanChieuBac", ^"../KhuNha/Tang5/PhanChieuBac",
 	^"../NhaXe/PhanChieu",
 ]
+## Các probe còn lại: không thấy thứ gì đổi theo mức, nhưng cũng soi trời và sương.
+const OTHER_PROBES: Array[NodePath] = [
+	^"../KhuNha/San/PhanChieuSan", ^"../KhuNha/Tang3/PhanChieuBac", ^"../KhuNha/SanThuong/PhanChieuMai",
+	^"../Hem/PhanChieu",
+]
 ## Mảng tường đông của hành lang bắc tầng 4, mở ra ở mức 3.
 const WALL_MESH := ^"../KhuNha/Tang4/Khung/tuong_mo_tang4"
 const WALL_SHAPE := ^"../KhuNha/Tang4/Khung/than/tuong_mo_tang4"
@@ -118,6 +123,8 @@ func _process(delta: float) -> void:
 ## chỗ xuất phát: đoạn hành lang mức 3 vừa hiện ra vừa có va chạm. Trời thì về lại đêm.
 func set_level(to: int) -> void:
 	var before := level
+	# Probe chụp lúc trời sáng thì còn giữ trời sáng, dù mức không đổi.
+	var was_dawn := dawn > 0.0
 	level = clampi(to, 0, TOP)
 	set_dawn(0.0)
 	_lamp_floor_2.strength = LAMP_FLOOR_2[level]
@@ -131,7 +138,7 @@ func set_level(to: int) -> void:
 	_wait = next_wait(_rng)
 	set_process(level >= AJAR)
 	_open_extension(level >= LONGER)
-	if level != before:
+	if level != before or was_dawn:
 		_recapture()
 
 
@@ -158,9 +165,10 @@ func _open_extension(open: bool) -> void:
 
 
 ## Probe chỉ chụp một lần, và chụp lại khi nó đổi chỗ: dời 1 mm, lần sau dời về. Đầu đêm người chơi ở
-## phòng bảo vệ và AreaCull đang hiện mọi khu, nên ảnh mới có đủ mọi thứ.
+## phòng bảo vệ và AreaCull đang hiện mọi khu, nên ảnh mới có đủ mọi thứ. Lần nào cũng dời đủ mọi probe:
+## chúng dùng chung `_nudge`, dời lẻ thì có cái trôi dần.
 func _recapture() -> void:
-	for path: NodePath in PROBES:
+	for path: NodePath in PROBES + OTHER_PROBES:
 		(get_node(path) as ReflectionProbe).position.y += _nudge
 	_nudge = -_nudge
 
