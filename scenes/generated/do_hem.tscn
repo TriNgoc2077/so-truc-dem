@@ -16,6 +16,12 @@
 [ext_resource type="PackedScene" path="res://assets/models/rao_cong_truong.glb" id="r14"]
 [ext_resource type="PackedScene" path="res://assets/models/ong_cong.glb" id="r15"]
 [ext_resource type="PackedScene" path="res://assets/models/vung_nuoc.glb" id="r16"]
+[ext_resource type="PackedScene" path="res://assets/models/hoa_giay.glb" id="r17"]
+[ext_resource type="PackedScene" path="res://assets/models/tuong_quang_cao.glb" id="r18"]
+[ext_resource type="PackedScene" path="res://assets/models/chong_ghe.glb" id="r19"]
+[ext_resource type="PackedScene" path="res://assets/models/la_rung.glb" id="r20"]
+[ext_resource type="PackedScene" path="res://assets/models/mai_nha_ton.glb" id="r21"]
+[ext_resource type="PackedScene" path="res://assets/models/mai_nha_ang_ten.glb" id="r22"]
 
 [sub_resource type="BoxShape3D" id="khoi_cot_den"]
 size = Vector3(0.32, 3, 0.32)
@@ -59,6 +65,12 @@ size = Vector3(4.4, 1.05, 0.57)
 
 [sub_resource type="BoxShape3D" id="khoi_ong_cong"]
 size = Vector3(1.19901, 1.016, 1.20791)
+
+[sub_resource type="BoxShape3D" id="khoi_hoa_giay"]
+size = Vector3(0.38, 0.38, 0.38)
+
+[sub_resource type="BoxShape3D" id="khoi_chong_ghe"]
+size = Vector3(0.455711, 0.856, 0.455711)
 
 [sub_resource type="StandardMaterial3D" id="son_bong_den_am"]
 albedo_color = Color(1, 0.941176, 0.784314, 1)
@@ -353,6 +365,81 @@ gi_mode = 2
 visibility_range_end = 30
 visibility_range_end_margin = 1.0
 
+[node name="hoa_giay" parent="." instance=ExtResource("r17")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0, 8.55)
+
+[node name="than" parent="hoa_giay"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.4
+
+[node name="tuong_quang_cao" parent="." instance=ExtResource("r18")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.45, 0.86, 8.25)
+
+[node name="than" parent="tuong_quang_cao"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.7
+
+[node name="chong_ghe" parent="." instance=ExtResource("r19")]
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -2.02, 0, 31.85)
+
+[node name="than" parent="chong_ghe"]
+gi_mode = 2
+
+[node name="bong_chong_ghe" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.097485, 0, 0.552863, 0, 1, 0, -0.552863, 0, 0.097485, -2.02, 0.004, 31.85)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("mat_phang")
+
+[node name="la_rung_1" parent="." instance=ExtResource("r20")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.1, 0.003, 11.9)
+
+[node name="than" parent="la_rung_1"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
+
+[node name="la_rung_2" parent="." instance=ExtResource("r20")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.1, 0.003, 17.2)
+
+[node name="than" parent="la_rung_2"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
+
+[node name="la_rung_3" parent="." instance=ExtResource("r20")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.1, 0.003, 34.6)
+
+[node name="than" parent="la_rung_3"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.5
+
+[node name="mai_nha_9" parent="." instance=ExtResource("r21")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.3, 6.95, 11.7)
+
+[node name="than" parent="mai_nha_9"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.3
+
+[node name="mai_nha_2" parent="." instance=ExtResource("r22")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.45, 10.15, 16.75)
+
+[node name="than" parent="mai_nha_2"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.3
+
+[node name="mai_nha_3" parent="." instance=ExtResource("r21")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.3, 6.85, 21.35)
+
+[node name="than" parent="mai_nha_3"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.3
+
+[node name="mai_nha_12" parent="." instance=ExtResource("r22")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.45, 10.35, 25.5)
+
+[node name="than" parent="mai_nha_12"]
+gi_mode = 1
+gi_lightmap_texel_scale = 0.3
+
 [node name="chu_chung_cu" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.175, 3.625, 6.332)
 gi_mode = 2
@@ -636,6 +723,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.62, 0.508, 44.25)
 shape = SubResource("khoi_ong_cong")
 metadata/vat_lieu = "xi_mang"
 
+[node name="hoa_giay" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.29, 0.19, 9.17)
+shape = SubResource("khoi_hoa_giay")
+metadata/vat_lieu = "xi_mang"
+
+[node name="chong_ghe" type="CollisionShape3D" parent="than"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 0.428, 31.85)
+shape = SubResource("khoi_chong_ghe")
+metadata/vat_lieu = "go_cua"
+
 [editable path="day_nha_tay_1"]
 [editable path="day_nha_tay_2"]
 [editable path="day_nha_dong_1"]
@@ -658,3 +755,13 @@ metadata/vat_lieu = "xi_mang"
 [editable path="vung_hem_1"]
 [editable path="vung_hem_2"]
 [editable path="vung_hem_3"]
+[editable path="hoa_giay"]
+[editable path="tuong_quang_cao"]
+[editable path="chong_ghe"]
+[editable path="la_rung_1"]
+[editable path="la_rung_2"]
+[editable path="la_rung_3"]
+[editable path="mai_nha_9"]
+[editable path="mai_nha_2"]
+[editable path="mai_nha_3"]
+[editable path="mai_nha_12"]

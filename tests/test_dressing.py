@@ -20,12 +20,13 @@ BODY, HEAD = 0.3, 1.75              # thân người chơi
 # Khối vỏ nhà mà đồ được phép cắm vào: khung cửa các căn x03 nằm trong ô cửa.
 IN_WALL = {"khung_203", "khung_303", "khung_403", "khung_503", "khung_truc", "khung_kinh"}
 ON_WALL = ("cua_go", "chuong_cop", "ban_tho", "den_ong", "van_cua", "tuong_anh", "hop_thu", "cua_cuon",
-           "cua_so", "cua_thang_may", "bang_nut", "bang_tin", "lich_treo", "bang_chia_khoa")
+           "cua_so", "cua_thang_may", "bang_nut", "bang_tin", "lich_treo", "bang_chia_khoa", "tuong_quang_cao")
 ON_FLOOR = ("cua_go", "chuong_cop", "ban_tho", "dep", "chau_cay", "ban_tron", "ghe_nhua", "ghe_go",
             "ghe_phu_khan", "tham_chan", "khung_cua", "canh_cua",
             "van_cua", "gach_vo", "ma_no_canh", "may_khau", "ban_truc", "cua_cuon", "cua_thang_may",
             "xe_may", "xe_may_phu_bat", "lop_xe", "bon_nuoc", "ghe_xep", "xe_hu_tieu", "ghe_ao_mua", "ong_cong",
-            "gian_phoi", "cot_den", "mieu")
+            "gian_phoi", "cot_den", "mieu",
+            "vuon_thung_xop", "chuong_bo_cau", "ton_gach", "hoa_giay", "chong_ghe")
 
 
 # Mặt tiền gộp nhiều căn: hộp bao của nó trùm cả hẻm, nên xét từng mảnh rời.
