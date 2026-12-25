@@ -532,7 +532,7 @@ class AnomalySceneTest(unittest.TestCase):
         for night in range(1, 6):
             ids = [i for i in self.found if self.data[i]["night"] == night]
             items = flatten.with_odd(self.items, *ids)
-            self.assertLess(sum(map(light.surfaces_of, items.values())), 1500, night)
+            self.assertLess(sum(map(light.surfaces_of, items.values())) + light.draws_beside(), 1500, night)
 
     # --- Biển số tầng 2 ---
 

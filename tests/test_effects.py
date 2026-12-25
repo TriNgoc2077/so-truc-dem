@@ -6,7 +6,7 @@ import unittest
 from tests import test_dressing
 from tests.test_anomaly_scene import STANDS, eye_of, photos
 from tools.levelgen import flatten, layout
-from tools.levelgen.light import surfaces_of
+from tools.levelgen.light import draws_beside, surfaces_of
 
 SCENE = flatten.ROOT / "scenes/areas/hieu_ung.tscn"
 DRAWN = ("CPUParticles3D", "GPUParticles3D", "MeshInstance3D", "MultiMeshInstance3D")
@@ -57,6 +57,9 @@ class EffectsTest(unittest.TestCase):
     def test_draws_stay_in_the_quota_and_nothing_costs_more(self):
         drawn = [i for i in self.made.values() if i.kind in DRAWN]
         self.assertEqual(len(drawn), 7)
+        # trần 1500 chung có tính cảnh này, cùng mưa theo người (2) và thành phố xa (1)
+        self.assertEqual(sum(map(surfaces_of, drawn)), 7)
+        self.assertEqual(draws_beside(), 10)
         self.assertLessEqual(len(drawn), QUOTA)
         self.assertEqual({i.kind for i in self.made.values()} - set(DRAWN), {"Node3D"}, "không đèn, không va chạm")
         for item in drawn:

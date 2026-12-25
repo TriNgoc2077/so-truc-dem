@@ -210,7 +210,7 @@ class EndingSceneTest(unittest.TestCase):
         self.assertEqual(len(light.lights(self.shown)), len(light.lights(self.items)))
         for level in STAY_LEVELS:
             made = light.budget(flatten.at_level(self.shown, level))
-            self.assertLess(sum(surfaces for _, surfaces, _ in made.values()), 1500, level)
+            self.assertLess(sum(surfaces for _, surfaces, _ in made.values()) + light.draws_beside(), 1500, level)
 
 
 if __name__ == "__main__":

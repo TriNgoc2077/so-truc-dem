@@ -708,7 +708,7 @@ class DressingTest(unittest.TestCase):
         for area, eye in light.bench_eyes().items():
             shown, near = light.seen_from(self.items, eye)
             self.assertTrue(0 < near <= shown <= whole, area)
-            self.assertLess(near, 1500, area)
+            self.assertLess(near + light.draws_beside(), 1500, area)
         self.assertLess(light.seen_from(self.items, light.bench_eyes()["san_thuong"])[0], whole)
 
     def test_unbaked_things_take_light_from_their_own_bake(self):
@@ -885,7 +885,7 @@ class DressingTest(unittest.TestCase):
     def test_draw_budget(self):
         made = light.budget(self.items)
         self.assertEqual(set(made), set(layout.AREAS))
-        self.assertLess(sum(surfaces for _, surfaces, _ in made.values()), 1500)
+        self.assertLess(sum(surfaces for _, surfaces, _ in made.values()) + light.draws_beside(), 1500)
 
     def test_generated_scenes_name_real_children(self):
         for area in self.areas:

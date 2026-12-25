@@ -259,7 +259,7 @@ class EncroachmentTest(unittest.TestCase):
         data = json.loads((ROOT / "data/anomalies.json").read_text(encoding="utf-8"))["anomalies"]
         for level, night in itertools.product(range(4), range(6)):
             items = flatten.at_level(flatten.with_odd(self.items, *(a["id"] for a in data if a["night"] == night)), level)
-            self.assertLess(sum(map(light.surfaces_of, items.values())), 1500, (level, night))
+            self.assertLess(sum(map(light.surfaces_of, items.values())) + light.draws_beside(), 1500, (level, night))
         for items in self.levels:
             live = [l for l in items.values() if l.kind in ("OmniLight3D", "SpotLight3D") and l.shown
                     and l.props.get("light_bake_mode") != "1"]

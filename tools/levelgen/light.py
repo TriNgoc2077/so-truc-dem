@@ -8,6 +8,7 @@ import math
 import random
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 
 from . import batch, changes, flatten, glb_info, layout
 from ..propgen.build import UNBAKED as UNBAKED_MODELS
@@ -386,7 +387,15 @@ def surfaces_of(item):
         return 0
     if item.kind == "glb":
         return glb_info.parts(item.source)[item.path.rpartition("/")[2]].surfaces
-    return int(item.kind in ("MeshInstance3D", "Label3D"))
+    return int(item.kind in ("MeshInstance3D", "Label3D", "MultiMeshInstance3D", "GPUParticles3D", "CPUParticles3D"))
+
+
+@lru_cache(maxsize=None)
+def draws_beside():
+    """Số lượt vẽ của những gì main.tscn đặt cạnh các khu: thành phố xa, mưa theo người, hiệu ứng nhỏ."""
+    areas = ("KhuNha/", *(f"{name}/" for name in flatten.AREAS.values()))
+    return sum(surfaces_of(item) for path, item in flatten.scene(flatten.ROOT / "src/main/main.tscn").items()
+               if not path.startswith(areas))
 
 
 def cull_levels():
@@ -419,7 +428,8 @@ def seen_from(items, eye):
             continue
         shown += count
         end = item.number("visibility_range_end")
-        box = flatten.bounds(item) if end and item.kind != "Label3D" else (item.frame[9:],) * 2
+        own = flatten.bounds(item) if end and item.kind != "Label3D" else None
+        box = own or (item.frame[9:],) * 2              # chữ và hạt: lấy ngay gốc của node
         if not end or math.dist(eye, [(a + b) / 2 for a, b in zip(*box)]) <= end:
             near += count
     return shown, near
@@ -492,6 +502,7 @@ def main():
         print(f"  {size[0]:5} x {size[1]:<5} {name}")
     for area, (faces, surfaces, lamps) in budget(items).items():
         print(f"{area}: {faces} tam giác, {surfaces} lượt vẽ, {lamps} đèn (mức trần, chưa bỏ gì)")
+    print(f"ngoài các khu: {draws_beside()} lượt vẽ")
     whole = sum(map(surfaces_of, items.values()))
     for area, eye in bench_eyes().items():
         print("đứng ở {}: {} lượt vẽ, ẩn khu còn {}, thêm tầm nhìn còn {}".format(area, whole, *seen_from(items, eye)))
