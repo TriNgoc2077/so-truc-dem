@@ -47,7 +47,7 @@ bus = &"Mua"
 autoplay = true
 
 [node name="TuLanh" type="AudioStreamPlayer3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.45, 0.8, 3.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0.8, -6.45)
 stream = ExtResource("tu_lanh_lap")
 volume_db = -12.0
 max_db = -12.0
@@ -79,14 +79,14 @@ min_wait = 35.0
 max_wait = 90.0
 
 [node name="GiotNuoc" type="AudioStreamPlayer3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 10.3, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 11.4, 5)
 stream = ExtResource("giot_nuoc")
 volume_db = -10.0
 max_db = -10.0
-unit_size = 2.0
-max_distance = 8.0
+unit_size = 1.0
+max_distance = 6.0
 script = ExtResource("thua")
-points = PackedVector3Array(6, 10.3, 5, -6, 10.3, 4.5)
+points = PackedVector3Array(6, 11.4, 5, -6, 11.4, 4.5)
 min_wait = 5.0
 max_wait = 14.0
 
@@ -112,6 +112,6 @@ unit_size = 3.0
 max_distance = 16.0
 bus = &"Mua"
 script = ExtResource("thua")
-points = PackedVector3Array(1.5, 1.5, 46.4, -15.5, 2.7, 4, -4, 15, 7.4)
+points = PackedVector3Array(1.5, 1.5, 46.4, -17.6, 2.7, 4, -4, 15, 7.4)
 min_wait = 30.0
 max_wait = 80.0

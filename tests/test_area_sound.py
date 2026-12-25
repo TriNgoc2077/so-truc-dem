@@ -5,7 +5,7 @@ import unittest
 
 from tests.test_assetgen import db, samples_of
 from tools.assetgen import audio, build
-from tools.levelgen import flatten, zones
+from tools.levelgen import flatten, geometry as g, zones
 
 SCENE = flatten.ROOT / "scenes/areas/am_thanh.tscn"
 # Bước chân nhỏ nhất: đỉnh -14 dBFS, trừ 1,5 dB ngẫu nhiên (src/audio/footsteps.gd).
@@ -16,6 +16,51 @@ WHERE = {"Tivi": ["tang3"], "Mai": ["san_thuong"], "De": ["san"], "TuLanh": ["tr
          "TonLong": ["hem", "nha_xe", "tang5"]}
 # Nồi nước lèo nằm trên xe hủ tiếu: tiếng như nhau dù xe có bóng hay không.
 NEAR_ANOMALY_OK = {("NoiNuocLeo", "hu_tieu_khong_bong")}
+# Tiếng của riêng một tầng: sang tầng kề phải nhỏ đi thấy rõ (Godot không chặn âm qua sàn).
+ONE_FLOOR = ("Tivi", "TuLanh", "GiotNuoc")
+
+
+def rooms_holding(point):
+    """Các khu mà điểm này nằm lọt trong lòng phòng, theo tường thật; rỗng là trong tường hay ngoài nhà."""
+    x, y, z = point
+    if g.GARAGE_X < x < -g.HALL_X - g.WALL and abs(z) < g.HALL_Z and y < g.GARAGE_HIGH:
+        return {"nha_xe"}
+    if g.GUARD_X[0] < x < g.GUARD_X[1] and g.GUARD_Z[0] < z < g.GUARD_Z[1] and y < g.GUARD_HIGH:
+        return {"san"}
+    if abs(x) < g.ALLEY_X and g.HALL_Z + g.WALL < z < g.ALLEY_END:
+        return {"hem"}
+    core = abs(x) < g.HALL_X and abs(z) < g.HALL_Z
+    flat = abs(x) < g.APARTMENT_X and g.APARTMENT_Z < z <= -g.HALL_Z and y > g.STOREY
+    if not (core or flat):
+        return set()
+    storey = int(y // g.STOREY) + 1
+    if storey == 1:
+        return {"san", "tret"}
+    return {f"tang{storey}"} if storey in g.FLOORS else {"san_thuong"}
+
+
+def level(props, point, ear):
+    """Độ lớn (dB, chưa tính bộ lọc) theo cách Godot giảm âm: nghịch đảo khoảng cách, chặn ở max_db,
+    rồi nhân thêm 1 - d / max_distance."""
+    d = max(math.dist(point, ear), 0.1)
+    far = float(props["max_distance"])
+    if d >= far:
+        return -math.inf
+    near = float(props["volume_db"]) + 20 * math.log10(float(props["unit_size"]) / d)
+    return min(near, float(props["max_db"])) + 20 * math.log10(1 - d / far)
+
+
+def loudest(props, point, area, storeys_away):
+    """Chỗ nghe to nhất khi đứng trong khu `area`, hay đúng chỗ đó ở tầng cách `storeys_away`."""
+    best = -math.inf
+    for (x0, x1), (z0, z1), base in zones.volumes()[area]:
+        ear = base + 1.6 + storeys_away * g.STOREY
+        if ear < 0:
+            continue
+        xs = [x0 + (x1 - x0) * k / 60 for k in range(61)] + [min(max(point[0], x0), x1)]
+        zs = [z0 + (z1 - z0) * k / 60 for k in range(61)] + [min(max(point[2], z0), z1)]
+        best = max(best, max(level(props, point, (x, ear, z)) for x in xs for z in zs))
+    return best
 
 
 def players():
@@ -60,6 +105,30 @@ class AreaSoundTest(unittest.TestCase):
                     self.assertNotIn("autoplay", props)
                     low, high = float(props["min_wait"]), float(props["max_wait"])
                     self.assertTrue(5 <= low < high)
+                    # thiếu script thì không bao giờ phát; script phải đứng trước các biến của nó
+                    keys = list(props)
+                    self.assertEqual(props.get("script"), 'ExtResource("thua")')
+                    self.assertLess(keys.index("script"), keys.index("points"))
+
+    def test_outdoor_sounds_are_muffled_indoors(self):
+        for name, (_, props, _) in players().items():
+            self.assertEqual(props.get("bus"), None if name in ONE_FLOOR else '&"Mua"', name)
+
+    def test_not_inside_a_room_of_another_area(self):
+        for name, (_, _, points) in players().items():
+            for point, area in zip(points, WHERE[name]):
+                held = rooms_holding(point)
+                self.assertTrue(not held or area in held, f"{name} {point} nằm trong {held}")
+
+    def test_one_floor_away_is_much_quieter(self):
+        for name in ONE_FLOOR:
+            _, props, points = players()[name]
+            for point, area in zip(points, WHERE[name]):
+                own = loudest(props, point, area, 0)
+                self.assertGreater(own, -30, name)
+                for away in (-1, 1):
+                    with self.subTest(name, point=point, away=away):
+                        self.assertGreaterEqual(own - loudest(props, point, area, away), 8)
 
     def test_quieter_than_footsteps(self):
         for name, (stream, props, _) in players().items():

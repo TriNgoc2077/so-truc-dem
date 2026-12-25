@@ -1,7 +1,8 @@
 class_name OccasionalSound
 extends AudioStreamPlayer3D
 ## Một tiếng thỉnh thoảng mới có: sau một quãng nghỉ dài ngẫu nhiên thì phát từ một trong các chỗ cố
-## định. Mọi chỗ đều ở nơi người chơi không tới nhìn được cho ra cái gì (sau tường, ngoài rào, khe tối).
+## định. Chỗ phát là sau tường, ngoài rào hay khe tối; riêng giọt nước rơi ngay trong hành lang tầng bỏ trống,
+## nơi không ai lấy làm lạ khi không thấy vũng.
 
 ## Toạ độ thế giới: cha của node này phải nằm ở gốc.
 @export var points := PackedVector3Array()
