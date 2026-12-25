@@ -112,7 +112,9 @@ class EffectsTest(unittest.TestCase):
                     low, high = flatten.bounds(item)
                     t = (low[1] - eye[1]) / (at[1] - eye[1]) if at[1] != eye[1] else -1
                     x, z = (a + (b - a) * t for a, b in ((eye[0], at[0]), (eye[2], at[2])))
-                    self.assertFalse(0 <= t <= 1 and low[0] < x < high[0] and low[2] < z < high[2], (name, path))
+                    # vật ngắm sát nền (cái bóng dưới xe hủ tiếu) thì tính tiếp tia cho tới nền
+                    end = math.inf if 0 < at[1] - low[1] < 0.5 else 1
+                    self.assertFalse(0 <= t <= end and low[0] < x < high[0] and low[2] < z < high[2], (name, path))
 
     def moths(self, path):
         """Hộp bay của cả đàn."""
