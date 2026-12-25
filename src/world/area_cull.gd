@@ -15,9 +15,10 @@ const PLACES := {
 	&"tang4": ^"KhuNha/Tang4",
 }
 const PARTS: Array[NodePath] = [^"Khung", ^"Do"]
-## Đầu mỗi đêm hiện mọi khu chừng này khung: ReflectionProbe chụp một lần, mất vài khung,
-## khu đang ẩn lúc đó sẽ thiếu trong ảnh phản chiếu.
-const WARMUP_FRAMES: int = 12
+## Đầu mỗi đêm hiện mọi khu chừng này khung: khu đang ẩn lúc ReflectionProbe chụp sẽ thiếu trong
+## ảnh phản chiếu. Tám probe chụp lần lượt, mỗi cái chừng 8 khung, nên cả lượt mất chừng 64 khung
+## tính từ lúc probe đầu tiên lọt vào tầm nhìn.
+const WARMUP_FRAMES: int = 80
 ## Từ tầng 5, sàn hành lang tầng 2 che hết những gì ở sau cổng hẻm. Thấp hơn thì còn thấy một dải nền.
 const ABOVE_GATE := 15.0
 ## Từ độ cao này là sân thượng: nhìn qua tường chắn mái thì thấy hẻm, còn nhà xe thì khuất hẳn.
