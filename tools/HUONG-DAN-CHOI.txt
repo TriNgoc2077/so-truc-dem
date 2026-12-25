@@ -1,0 +1,18 @@
+SỔ TRỰC ĐÊM
+
+Windows: giải nén cả file zip rồi chạy so-truc-dem.exe.
+Linux:   giải nén, rồi: chmod +x so-truc-dem.x86_64 && ./so-truc-dem.x86_64
+File .pck phải nằm cạnh file chạy.
+
+W A S D           đi
+Shift             chạy
+Chuột             nhìn
+F                 bật, tắt đèn pin
+Giữ chuột phải    giơ điện thoại
+Chuột trái        chụp (khi đang giơ)
+Tab               mở, đóng sổ trực
+E ở bàn trực      mở sổ để chốt
+Esc               đóng sổ; đang chơi thì mở menu tạm dừng (chơi tiếp, tùy chọn, thoát)
+Alt+F4            thoát
+
+Giấy phép: xem LICENSE.md, thư mục LICENSES và GIAY-PHEP-GODOT.txt.
