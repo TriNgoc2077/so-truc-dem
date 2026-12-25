@@ -110,7 +110,7 @@ def story_303():
         spot = turned(at, EAST)
         return Note(name, text, tuple(a + b for a, b in zip(INVITES, spot)), EAST, high, "3a2320", 6.0)
     return props, [
-        note("chu_thiep", "Lễ thành hôn\\nNgọc Hạnh\\n&\\nVăn Toàn\\n12.12.1998", (0.194, 0.107, 0.1172), 0.0135),
+        note("chu_thiep", "Lễ vu quy\\nNgọc Hạnh\\n&\\nVăn Toàn\\n12.12.1998", (0.194, 0.107, 0.1172), 0.0135),
         note("chu_bao_thu", "Kính mời\\nCụ Tư, căn 203", (-0.171, 0.095, 0.0370), 0.012)]
 
 def floor_3():
