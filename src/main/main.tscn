@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://scenes/areas/tang4_dai.tscn" id="23_tang4_dai"]
 [ext_resource type="PackedScene" path="res://src/ending/ending.tscn" id="24_ket_thuc"]
 [ext_resource type="PackedScene" path="res://src/ending/end_screen.tscn" id="25_cuoi"]
+[ext_resource type="PackedScene" path="res://scenes/areas/am_thanh.tscn" id="26_am_thanh"]
 
 [sub_resource type="PanoramaSkyMaterial" id="sky_material"]
 panorama = ExtResource("18_may")
@@ -126,6 +127,9 @@ max_distance = 45.0
 
 ; Hai kết thúc: chỗ tính là đã ra khỏi cổng. Ô thư "Bảo vệ ca đêm" nằm trong scenes/areas/tret.tscn.
 [node name="KetThuc" parent="." instance=ExtResource("24_ket_thuc")]
+
+; Tiếng riêng của từng khu; ngoài KhuNha, không có gì để vẽ.
+[node name="AmThanh" parent="." instance=ExtResource("26_am_thanh")]
 
 [node name="Bench" type="Node" parent="."]
 script = ExtResource("5_bench")

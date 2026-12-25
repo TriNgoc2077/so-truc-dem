@@ -317,3 +317,159 @@ def render(name):
     if name in LOOPS:
         return wav(LOOPS[name](), loop=True)
     return wav(SHOTS[name]())
+
+
+# --- Tiếng từng khu (scenes/areas/am_thanh.tscn) ---------------------------------------
+
+def cycle(count, at, times):
+    """Sin đúng `times` chu kỳ trong cả vòng `count` mẫu, nên khép kín."""
+    return math.sin(TAU * times * at / count)
+
+
+def tivi_lap(seconds=8.0):
+    """Tivi sau cánh cửa đóng: giọng rì rầm theo từng âm tiết, không ra chữ nào."""
+    count = round(seconds * RATE)
+    rng = random.Random("tivi")
+    out = [0.0] * count
+    at = 0
+    while at < count:
+        size = int(rng.uniform(0.09, 0.24) * RATE)
+        pitch = rng.uniform(115, 235)
+        weights = [rng.uniform(0.2, 1.0) / k for k in range(1, 7)]
+        gain = rng.uniform(0.4, 1.0)
+        for i in range(size):
+            window = math.sin(math.pi * i / size) ** 2
+            phase = TAU * pitch * (1 + 0.08 * i / size) * i / RATE
+            out[(at + i) % count] += gain * window * sum(w * math.sin(k * phase)
+                                                         for k, w in enumerate(weights, 1))
+        at += int(size * rng.uniform(0.7, 1.0)) + (int(0.35 * RATE) if rng.random() < 0.08 else 0)
+    voice = biquad(biquad(out, "low", 750, loop=True), "high", 180, loop=True)
+    set_noise = biquad(white(count, rng), "band", 500, 0.6, True)
+    return finish(mix((voice, 1.0), (set_noise, 0.12)), -14, loop=True)
+
+
+def mai_lap(seconds=12.0):
+    """Trên mái: gió từng cơn, vải phơi đập phần phật, phố ù ở xa bên dưới."""
+    count = round(seconds * RATE)
+    rng = random.Random("mai")
+    noise = white(count, rng)
+    wind = biquad(noise, "band", 420, 0.9, True)
+    wind = [w * (1 + 0.55 * cycle(count, i, 2) + 0.3 * cycle(count, i, 5)) for i, w in enumerate(wind)]
+    city = biquad(white(count, rng), "low", 130, loop=True)
+    hum = [cycle(count, i, round(98 * seconds)) + 0.6 * cycle(count, i, round(147 * seconds))
+           for i in range(count)]
+    cloth = [0.0] * count
+    snap = biquad(white(count, rng), "band", 1100, 0.7, True)
+    for gust in (1.4, 6.9, 9.6):                            # mỗi cơn gió một tràng đập
+        at = gust
+        for _ in range(rng.randint(5, 8)):
+            start, gain = int(at * RATE), rng.uniform(0.4, 1.0)
+            for i in range(int(0.12 * RATE)):
+                t = i / RATE
+                cloth[(start + i) % count] += gain * snap[(start + i) % count] \
+                    * math.exp(-t / 0.022) * min(1.0, t / 0.004)
+            at += rng.uniform(0.09, 0.22)
+    return finish(mix((wind, 1.0), (city, 0.8), (hum, 0.12), (cloth, 0.45)), -12, loop=True)
+
+
+def de_lap(seconds=6.0):
+    """Dế trong sân: hai con, mỗi con một nhịp, số tiếng nguyên trong cả vòng."""
+    count = round(seconds * RATE)
+    rng = random.Random("de")
+    out = [0.0] * count
+    for freq, chirps, gain in ((4300, 7, 1.0), (3750, 5, 0.55)):
+        shift = rng.random()
+        for n in range(chirps):
+            start = int((n + shift) * count / chirps)
+            for pulse in range(3):
+                ping(out, start + int(pulse * 0.032 * RATE), freq, 0.006, gain, loop=True)
+    air = biquad(white(count, rng), "band", 3000, 0.5, True)
+    level = rms(air)
+    return finish([o + 0.006 * a / level for o, a in zip(out, air)], -14, loop=True)
+
+
+def tu_lanh_lap(seconds=4.0):
+    """Tủ lạnh cũ: máy nén ù 50 Hz và bội số, vỏ tôn rung lạch cạch."""
+    count = round(seconds * RATE)
+    rng = random.Random("tu_lanh")
+    hum = [0.0] * count
+    for freq, gain in ((50, 0.7), (100, 1.0), (150, 0.35), (200, 0.3), (300, 0.12)):
+        hum = [h + gain * cycle(count, i, round(freq * seconds)) for i, h in enumerate(hum)]
+    buzz = biquad(white(count, rng), "band", 900, 1.2, True)
+    buzz = [b * abs(cycle(count, i, round(50 * seconds))) ** 3 * (1 + 0.4 * cycle(count, i, 3))
+            for i, b in enumerate(buzz)]
+    return finish(mix((hum, 1.0), (buzz, 0.22)), -14, loop=True)
+
+
+def noi_lap(seconds=6.0):
+    """Nồi nước lèo sôi liu riu: bong bóng vỡ lục bục trên nền xì của bếp."""
+    count = round(seconds * RATE)
+    rng = random.Random("noi")
+    out = [0.0] * count
+    for _ in range(int(seconds * 16)):
+        ping(out, rng.randrange(count), rng.uniform(230, 650), rng.uniform(0.008, 0.022),
+             rng.uniform(0.3, 1.0), bend=0.5, loop=True)
+    fire = biquad(white(count, rng), "band", 1600, 0.4, True)
+    return finish(mix((out, 1.0), (fire, 0.3)), -12, loop=True)
+
+
+def xe_may_qua(seconds=6.0):
+    """Một chiếc xe máy chạy ngang ở con đường xa: to dần, hạ giọng khi đi qua rồi mất hẳn."""
+    count = round(seconds * RATE)
+    rng = random.Random("xe_may")
+    road = biquad(white(count, rng), "low", 600)
+    level = rms(road)
+    out, phase = [], 0.0
+    for i in range(count):
+        t = i / RATE - seconds / 2
+        phase += TAU * 68 * (1 - 0.07 * math.tanh(2 * t)) / RATE
+        engine = sum(math.sin(k * phase) / k for k in (1, 2, 3, 4, 5, 7))
+        engine *= 0.75 + 0.25 * math.sin(phase / 2)         # máy bốn thì nổ cách vòng
+        swell = math.exp(-(t / 1.2) ** 2) * math.sin(math.pi * i / count) ** 2
+        out.append(swell * (engine + 0.35 * road[i] / level))
+    return finish(biquad(out, "low", 900), -12)
+
+
+def giot_nuoc():
+    """Một giọt nước rơi xuống vũng ở tầng bỏ trống, dội trong hành lang."""
+    rng = random.Random("giot")
+    count = int(0.9 * RATE)
+    out = [0.0] * count
+    ping(out, 44, rng.uniform(700, 800), 0.025, 1.0, bend=0.5)
+    ping(out, 44, 2900, 0.004, 0.35)
+    ping(out, int(0.11 * RATE), 1150, 0.012, 0.25, bend=0.4)
+    return finish(room(out, 0.7, 0.18), -12)
+
+
+def thach_sung():
+    """Thạch sùng tặc lưỡi: một tràng thưa dần."""
+    rng = random.Random("thach_sung")
+    count = int(1.6 * RATE)
+    out = [0.0] * count
+    snap = biquad(white(count, rng), "band", 2400, 2.0)
+    at, gap = 0.02, 0.13
+    for n in range(7):
+        gain = 1.0 - 0.09 * n
+        burst(out, int(at * RATE), snap, 0.006, 0.2 * gain)
+        ping(out, int(at * RATE), rng.uniform(1900, 2100), 0.009, 0.5 * gain)
+        at, gap = at + gap, gap * 1.09
+    return finish(out, -14)
+
+
+def ton_long():
+    """Tấm tôn lỏng trên rào công trường bị gió đập hai ba cái."""
+    rng = random.Random("ton")
+    count = int(2.6 * RATE)
+    out = [0.0] * count
+    rattle = biquad(white(count, rng), "band", 1500, 0.8)
+    for at, gain in ((0.05, 1.0), (0.34, 0.5), (0.52, 0.3)):
+        start = int(at * RATE)
+        for freq, decay, part in ((173, 0.20, 0.7), (419, 0.16, 0.5), (931, 0.11, 0.3), (1667, 0.07, 0.2)):
+            ping(out, start, freq * rng.uniform(0.98, 1.02), decay, part * gain, bend=-0.02)
+        burst(out, start, rattle, 0.050, 0.2 * gain)
+    return finish(out, -12)
+
+
+LOOPS |= {"tivi_lap": tivi_lap, "mai_lap": mai_lap, "de_lap": de_lap, "tu_lanh_lap": tu_lanh_lap,
+          "noi_lap": noi_lap}
+SHOTS |= {"xe_may_qua": xe_may_qua, "giot_nuoc": giot_nuoc, "thach_sung": thach_sung, "ton_long": ton_long}
