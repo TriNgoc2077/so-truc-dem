@@ -134,7 +134,8 @@ func _process(delta: float) -> void:
 	_prompt.visible = playing and _at_desk
 	_prompt.text = SEAT_PROMPT if _can_sit() else BOOK_PROMPT
 	_resume_hint.visible = _released and not (_book.visible or _end_screen.visible or _menu.visible)
-	if _message_left > 0.0 and not _menu.visible:
+	# Sổ và menu che mất tin nên tin đợi.
+	if _message_left > 0.0 and not (_menu.visible or _book.visible):
 		_message_left -= delta
 		if _message_left <= 0.0:
 			_message.visible = false
@@ -379,6 +380,10 @@ func _on_quit() -> void:
 
 
 func _open_book(can_submit: bool) -> void:
+	# Mở sổ là đã làm theo hai lời nhắc này: đóng sổ thì không hiện lại.
+	if _message.text == BOOK_FULL or (can_submit and _message.text == EndingProgress.HINT_NOTE):
+		_message.visible = false
+		_message_left = 0.0
 	if _ending.running:
 		# Mở bằng Tab ở xa thì vẫn đọc lại được, nhưng chỉ ở bàn trực mới tính là đã thấy tờ ghi chú.
 		if can_submit:
@@ -442,7 +447,7 @@ func _on_photo_taken(image: Image, ids: Array[StringName]) -> void:
 	var camera: Camera3D = $Player/Head/Camera3D
 	var view := _views.identify(camera.global_transform, camera.fov, _flow.night)
 	if _log.add_photo(image, ids, view) == null:
-		_show_message("Sổ đã đầy, bỏ bớt ảnh cũ")
+		_show_message(BOOK_FULL)
 	else:
 		_clock.on_photo()
 		_phone.confirm_shot()

@@ -553,6 +553,7 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.
 - [ ] Chốt sổ khi chưa chụp tấm nào: hỏi "Chưa có ảnh nào. Chốt sổ trống?", chốt được, không lỗi.
 - [ ] Bấm thật nhanh hai lần vào "Chốt": chỉ sang một đêm.
 - [ ] Chụp đủ 40 tấm rồi chụp tấm thứ 41: hiện "Sổ đã đầy, bỏ bớt ảnh cũ", **không chớp trắng, không có tiếng chụp**, sổ vẫn 40 tấm. Bỏ một tấm thì chụp được.
+      Mở sổ ngay lúc câu đó còn hiện rồi đóng lại: câu đó không hiện lại.
 - [ ] Trong sổ chỉ dùng bàn phím (mũi tên, Enter) vẫn chọn được ảnh và bấm được nút.
 - [ ] Đổi tên thư mục `assets\reference` rồi mở game: trang "Lúc bình thường" ghi "Chưa có ảnh khu này",
       không lỗi. Đổi tên lại sau khi thử.
