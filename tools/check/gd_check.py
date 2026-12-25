@@ -96,7 +96,7 @@ MEMBERS = {
 SIGNALS = {"pressed": 0, "button_down": 0, "button_up": 0, "toggled": 1, "body_entered": 1, "body_exited": 1,
            "area_entered": 1, "area_exited": 1, "focus_entered": 0, "focus_exited": 0, "mouse_entered": 0,
            "mouse_exited": 0, "timeout": 0, "ready": 0, "tree_entered": 0, "tree_exiting": 0, "tree_exited": 0,
-           "visibility_changed": 0, "resized": 0, "value_changed": 1, "text_changed": 1, "gui_input": 1}
+           "visibility_changed": 0, "resized": 0, "value_changed": 1, "gui_input": 1}
 # Hàm và phương thức có sẵn trả về Variant: `var x :=` từ đó là lỗi.
 VARIANT_CALLS = set("""max min clamp abs sign lerp snapped wrap floor ceil round str_to_var bytes_to_var""".split())
 VARIANT_METHODS = {"Array": set("back front pop_back pop_front pop_at pick_random reduce max min get".split()),
@@ -143,6 +143,7 @@ class Script:
     enums: set = field(default_factory=set)
     shared: set = field(default_factory=set)        # các `static var`
     declared: list = field(default_factory=list)
+    inner: list = field(default_factory=list)       # các đoạn token của lớp lồng, không soát
 
 
 def closing(tokens, start):
@@ -276,6 +277,8 @@ def read_script(name, masked, strings):
             if export:
                 s.exports[own] = kind
             s.declared.append((own, lines[start]))
+        elif word == "class":
+            s.inner.append((start, after))
         elif word == "signal":
             end = closing(tokens, i + 2) if tokens[i + 2] == "(" else 0
             s.signals[tokens[i + 1]] = len(split_args(tokens, i + 2, end)) if end else 0
@@ -388,6 +391,14 @@ class Linked(Project):
         return any(name in getattr(each, table) for each in self.lineage(script)[0]
                    for table in ("vars", "funcs", "signals", "consts", "enums"))
 
+    def surely_missing(self, script, name):
+        """Bảng thành viên có sẵn không đủ, nên chỉ chắc khi tên có "_" ở đầu, gần giống một hàm, hoặc gốc RefCounted."""
+        if self.has(script, name) or name in self.native(script):
+            return False
+        chain, base = self.lineage(script)
+        return (name[0] == "_" or base == "RefCounted"
+                or bool(get_close_matches(name, [f for each in chain for f in each.funcs], 1, 0.8)))
+
     def is_a(self, node, wanted):
         """True, False, hoặc None nếu không biết chắc."""
         if wanted in self.classes:
@@ -495,7 +506,8 @@ class Linked(Project):
     def check_value(self, name, scene, at, prop, kind, value, listed, strings):
         where = f'node "{at}": {prop} = {value}'
         path = re.fullmatch(r'NodePath\("(\d+)"\)', value)
-        if kind and (kind in self.classes or "Node" in ancestors(kind)):
+        base = self.lineage(self.script_of(kind))[1] if kind in self.classes else kind
+        if "Node" in ancestors(base):
             if not path or prop not in listed:
                 self.error(name, f"{where}: thiếu {prop} trong node_paths của node này")
                 return
@@ -528,7 +540,7 @@ class Linked(Project):
             return
         func = self.find(script, "funcs", method)
         if not func:
-            if method not in self.native(script):
+            if self.surely_missing(script, method):
                 self.error(name, f"connection: {script.name} không có hàm {method}")
             return
         giver = source and self.scripts.get((source.script or "").removeprefix("res://"))
@@ -576,7 +588,7 @@ class Linked(Project):
                         self.error(name, f'bus "{strings[int(n)]}" không có trong default_bus_layout.tres')
         for script in self.scripts.values():
             self.check_declared(script)
-            covered = []
+            covered = list(script.inner)
             for func in script.funcs.values():
                 self.check_body(script, func.span, func.params, func)
                 covered.append((func.head, func.span[1]))
@@ -648,6 +660,8 @@ class Linked(Project):
                 return False
             if depth == 0 and tokens[i] in OPERATORS and i > start:
                 operands.append(i + 1)
+        if "null" in tokens[start:stop]:        # so với null thì luôn ra bool
+            return False
         for i in operands if len(operands) > 1 else []:
             if re.match(r"[^\W\d]", tokens[i]):
                 found |= self.chain(script, scope, i, stop)[0] == "Variant"
@@ -888,7 +902,7 @@ class Linked(Project):
         if func and not func.takes(count):
             self.report(script, line, f"tín hiệu đưa {count} đối số (kể cả bind), "
                                       f"{part[-1]}() nhận {self.expected(func)}")
-        elif not func and not self.has(owner, part[-1]) and part[-1] not in self.native(owner):
+        elif not func and self.surely_missing(owner, part[-1]):
             self.report(script, line, f"không có hàm nhận tín hiệu {part[-1]}")
 
     def named_call(self, script, name, i, line, check):

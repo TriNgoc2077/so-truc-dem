@@ -74,9 +74,9 @@ func _stop() -> void:
 
 
 class SnippetTest(unittest.TestCase):
-    def check(self, *swaps, scene=()):
+    def check(self, *swaps, scene=(), more={}):
         """Lỗi của dự án nhỏ sau khi thay từng cặp (cũ, mới)."""
-        texts = {"thing.gd": THING, "thing.tscn": SCENE, "project.godot": PROJECT}
+        texts = {"thing.gd": THING, "thing.tscn": SCENE, "project.godot": PROJECT, **more}
         for name, pairs in (("thing.gd", swaps), ("thing.tscn", scene)):
             for old, new in pairs:
                 self.assertEqual(texts[name].count(old), 1, old)
@@ -113,6 +113,17 @@ class SnippetTest(unittest.TestCase):
         self.assertCaught("emit() cần 2", ('emit("a", false)', 'emit("a")'))
         self.assertCaught("lambda nhận 1", ("func(what: String, _loud: bool)", "func(what: String)"))
 
+    def test_unknown_native_names_are_not_reported(self):
+        player = ("extends Node3D\n", "extends AudioStreamPlayer3D\n")
+        scene = [('name="Root" type="Node3D"', 'name="Root" type="AudioStreamPlayer3D"')]
+        self.assertEqual(self.check(player, ("connect(_stop)", "connect(play)"), scene=scene), [])
+
+    def test_resource_exports_and_inner_classes(self):
+        self.assertEqual(self.check(
+            ("@export var other: Node3D", "@export var other: Data"),
+            ("signal done\n", "signal done\n\nclass Inner:\n\tvar _own := 1\n\tfunc _go(_x: int) -> int:\n\t\treturn _own + _x\n\n"),
+            scene=[('NodePath("Leaf")', 'SubResource("d")')], more={"data.gd": "class_name Data\nextends Resource\n"}), [])
+
     def test_connection_sections(self):
         good = '[connection signal="body_entered" from="Zone" to="." method="_on_body" binds= [true]]\n'
         leaf = '[node name="Zone" type="Area3D" parent="."]\n'
@@ -148,7 +159,8 @@ class SnippetTest(unittest.TestCase):
             self.assertEqual(self.check(('first: Variant = _table["a"]', f"first := {value}")), [])
         for value in ('_table["a"] == 1', '1 + _table["a"]', '_table.get("a") > 2'):
             self.assertCaught("Variant", ('first: Variant = _table["a"]', f"first := {value}"))
-        for value in ('_table["a"] == 1 and true', 'not _table["a"]', '_table.size() == 1', "_names.size() + 1"):
+        for value in ('_table["a"] == 1 and true', 'not _table["a"]', '_table.size() == 1', "_names.size() + 1",
+                      '_table.get("a") == null', '_table["a"] != null'):
             self.assertEqual(self.check(('first: Variant = _table["a"]', f"first := {value}")), [])
 
     def test_types(self):
