@@ -9,7 +9,7 @@ from .stairs import HOUSE_TOP
 DEN_DUONG = (1.0, 0.62, 0.30)       # bóng tròn đèn đường cũ, ngả cam
 CHAU = (((-0.17, 0.17), (0, 0.6), (-0.17, 0.17)),)
 COOP = (((-0.60, 0.60), (0, 1.50), (-0.51, 0.16)),)    # trừ cánh cửa lưới đang mở
-POT = (((-0.81, -0.43), (0, 0.38), (0.02, 0.40)),)      # chỉ chậu của giàn bông giấy
+POT = (((-0.89, -0.51), (0, 0.38), (0, 0.39)),)      # chỉ chậu của giàn bông giấy
 POLE_Z = 23.2                       # cột đèn đứng giữa hai căn, dây điện (propgen/alley.day_dien) chụm về đây
 
 

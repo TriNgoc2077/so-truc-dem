@@ -67,7 +67,7 @@ size = Vector3(4.4, 1.05, 0.57)
 size = Vector3(1.19901, 1.016, 1.20791)
 
 [sub_resource type="BoxShape3D" id="khoi_hoa_giay"]
-size = Vector3(0.38, 0.38, 0.38)
+size = Vector3(0.39, 0.38, 0.38)
 
 [sub_resource type="BoxShape3D" id="khoi_chong_ghe"]
 size = Vector3(0.455711, 0.856, 0.455711)
@@ -724,7 +724,7 @@ shape = SubResource("khoi_ong_cong")
 metadata/vat_lieu = "xi_mang"
 
 [node name="hoa_giay" type="CollisionShape3D" parent="than"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.29, 0.19, 9.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.305, 0.19, 9.25)
 shape = SubResource("khoi_hoa_giay")
 metadata/vat_lieu = "xi_mang"
 

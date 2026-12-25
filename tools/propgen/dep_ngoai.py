@@ -284,9 +284,9 @@ def hoa_giay():
         made.append(dyed(tube(path, 0.007, 5), "5d5238"))
         for p in path[2:]:
             spot = (p[0], p[1], max(p[2], 0.13))
-            made += bush(rng, spot, 13, 0.085, 0.075, 0.05, LA_XANH, (-50, 60))
+            made += bush(rng, spot, 13, 0.11, 0.11, 0.075, LA_XANH, (-50, 60))
             if rng.random() < 0.72:
-                made += bush(rng, (spot[0], spot[1] + 0.02, spot[2] + 0.03), 9, 0.055, 0.05, 0.042, HOA_GIAY, (-40, 70))
+                made += bush(rng, (spot[0], spot[1] + 0.02, spot[2] + 0.03), 9, 0.075, 0.08, 0.066, HOA_GIAY, (-40, 70))
     for s in made:                                                    # không lá nào xuyên tường
         s.warp(lambda p: (p[0], p[1], p[2] if p[2] > 0.02 else 0.02 + (p[2] - 0.02) * 0.05))
     for _ in range(26):                                               # bông rụng dưới chân
