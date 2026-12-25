@@ -8,7 +8,7 @@ import math
 import random
 
 from . import mesh as m
-from . import alley, odd, roof, street, yard
+from . import alley, dep_ngoai, dep_t23, dep_t45, dep_tret, odd, roof, street, yard
 from .common import (SON_CUA, GO_SAM, TOI, SAT_XANH, SAT_DEN, THEP, INOX, DONG, TON,
                      SU, SON_DO, SON_MAI, HOI_VAN, NHU_VANG, MEN_LAM, VAI_TRANG, NHUA_DO, NHUA_DEN,
                      LA, HOA_VANG, GIAY, DAT, dyed, rust, wood, Joiner)
@@ -1603,4 +1603,5 @@ ALL = {f.__name__: f for f in (
     cua_go, khung_cua, canh_cua, chuong_cop, ban_tho, di_anh_thang, di_anh_liec, dep, chau_cay,
     ban_tron, ghe_nhua, ghe_go, ghe_be, ghe_phu_khan, mam_com, tivi, tivi_nhieu, tivi_hanh_lang,
     quat_tran, den_ong, tham_chan, mam_mot_bat,
-    ban_truc, ma_no_canh, may_khau, tuong_anh, van_cua, gach_vo, dau_chan_uot)} | street.ALL | alley.ALL | roof.ALL | yard.ALL | odd.ALL
+    ban_truc, ma_no_canh, may_khau, tuong_anh, van_cua, gach_vo, dau_chan_uot)} | street.ALL | alley.ALL | roof.ALL | yard.ALL | odd.ALL \
+    | dep_tret.ALL | dep_t23.ALL | dep_t45.ALL | dep_ngoai.ALL

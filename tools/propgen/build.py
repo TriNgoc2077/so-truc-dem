@@ -22,7 +22,8 @@ MANIFEST = HERE / "manifest.json"
 # và cách ghi PNG của các ảnh nhúng. assetgen/build.py chỉ góp uid của file .import, và
 # bộ test so thẳng chữ trong file .import.
 SOURCES = ("build.py", "common.py", "glb.py", "mesh.py", "pictures.py", "props.py", "street.py",
-           "alley.py", "houses.py", "roof.py", "yard.py", "odd.py", "../assetgen/textures.py")
+           "alley.py", "houses.py", "roof.py", "yard.py", "odd.py",
+           "dep_tret.py", "dep_t23.py", "dep_t45.py", "dep_ngoai.py", "../assetgen/textures.py")
 
 STATIC_LIGHTMAPS, DYNAMIC = 2, 3
 # Không bake: món đổi trạng thái (tầng 2, bảng nút, xe máy, cổng) và quạt đang quay. Các món khác đều có UV2;
