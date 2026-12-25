@@ -176,19 +176,29 @@ func _ids_in_shot() -> Array[StringName]:
 	var view := get_viewport().get_visible_rect().size
 	var eye := _camera.global_position
 	for anomaly: Anomaly in get_tree().get_nodes_in_group("anomaly"):
-		if not anomaly.is_odd or anomaly.target == null or not anomaly.is_visible_in_tree():
+		if not anomaly.is_odd or not anomaly.is_visible_in_tree():
 			continue
-		var point := anomaly.target.global_position
+		if _sees(anomaly, eye, view):
+			ids.append(anomaly.id)
+	return ids
+
+
+## Một điểm phải tự đạt cả ba điều kiện: không ghép khung hình của điểm này với khoảng cách của điểm kia.
+func _sees(anomaly: Anomaly, eye: Vector3, view: Vector2) -> bool:
+	var far := _db.max_distance(anomaly.id)
+	var seen := false
+	for marker in anomaly.aim_points():
+		var point := marker.global_position
 		var in_frame := not _camera.is_position_behind(point) \
 				and in_photo(_camera.unproject_position(point), view)
 		var distance := eye.distance_to(point)
 		var blocked := _is_blocked(eye, point, anomaly)
-		if counts(in_frame, distance, _db.max_distance(anomaly.id), blocked):
-			ids.append(anomaly.id)
+		if counts(in_frame, distance, far, blocked):
+			seen = true
 		if OS.is_debug_build():
-			print("  %s: trong khung=%s, cách %.1f/%.1f m, bị che=%s" % [
-					anomaly.id, in_frame, distance, _db.max_distance(anomaly.id), blocked])
-	return ids
+			print("  %s/%s: trong khung=%s, cách %.1f/%.1f m, bị che=%s" % [
+					anomaly.id, marker.name, in_frame, distance, far, blocked])
+	return seen
 
 
 func _is_blocked(from: Vector3, to: Vector3, anomaly: Anomaly) -> bool:

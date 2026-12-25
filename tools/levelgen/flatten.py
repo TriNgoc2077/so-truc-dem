@@ -201,12 +201,15 @@ def building():
 
 @dataclass
 class Anomaly:
-    """Một node gắn anomaly.gd: đường dẫn tới hai trạng thái và điểm ngắm, "" nếu không có."""
+    """Một node gắn anomaly.gd: đường dẫn tới hai trạng thái và điểm ngắm, "" nếu không có.
+
+    `targets` là mọi điểm ngắm, `target` đứng đầu, như aim_points() trong anomaly.gd."""
     path: str
     area: str
     normal: str
     odd: str
     target: str
+    targets: tuple = ()
 
 
 def anomalies(items):
@@ -222,7 +225,10 @@ def anomalies(items):
             return posixpath.normpath(f"{path}/{text[len('NodePath(') + 1:-2]}") if text else ""
         ident = item.props["id"][2:-1]
         assert ident not in made, f"trùng id {ident}"
-        made[ident] = Anomaly(path, path.partition("/")[0], spot("normal_node"), spot("odd_node"), spot("target"))
+        target = spot("target")
+        more = [p for p, i in items.items() if i.kind == "Marker3D" and p.rpartition("/")[0] == path and p != target]
+        made[ident] = Anomaly(path, path.partition("/")[0], spot("normal_node"), spot("odd_node"), target,
+                              (*([target] if target else []), *more))
     return made
 
 

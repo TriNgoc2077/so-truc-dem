@@ -47,3 +47,22 @@ func test_set_odd() -> void:
 	anomaly.set_odd(true)
 	eq(odd.visible, true, "one state only")
 	anomaly.free()
+
+
+func test_aim_points() -> void:
+	var anomaly := Anomaly.new()
+	eq(anomaly.aim_points().size(), 0, "none")
+	var extra := Marker3D.new()
+	var target := Marker3D.new()
+	var odd := Node3D.new()
+	var inside := Marker3D.new()
+	anomaly.add_child(extra)
+	anomaly.add_child(target)
+	anomaly.add_child(odd)
+	odd.add_child(inside)
+	anomaly.target = target
+	var points := anomaly.aim_points()
+	eq(points.size(), 2, "direct markers only, target once")
+	eq(points[0], target, "target first")
+	eq(points[1], extra, "then the extra one")
+	anomaly.free()
