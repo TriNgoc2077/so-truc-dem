@@ -41,6 +41,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		print("DEBUG sai lệch: %s" % ("lạ" if odd else "bình thường"))
 
 
+# Ghi PNG làm khựng một nhịp: đợi khung có chớp sáng được vẽ ra đã.
 func _save(image: Image, _ids: Array[StringName]) -> void:
+	await RenderingServer.frame_post_draw
 	if image.save_png(PHOTO_PATH) == OK:
 		print("DEBUG ảnh: %s" % ProjectSettings.globalize_path(PHOTO_PATH))

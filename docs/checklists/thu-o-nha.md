@@ -679,6 +679,7 @@ Tấm ảnh mới nhất được lưu ở đường dẫn in sau dòng `DEBUG �
       Ghi `trong khung=false` nghĩa là ngắm chưa trúng, chưa thử được gì: ngắm lại.
 - [ ] Đứng xa hơn mức trong bảng, hoặc để sai lệch lọt dưới viền đen của khung: không được tính.
 - [ ] Bấm chuột trái thật nhanh: không lỗi; máy nháy trắng mỗi tấm chụp được.
+- [ ] Bấm chụp là có chớp và tiếng ngay. Bản này còn ghi thêm file PNG để thử nên có thể khựng nhẹ **sau** chớp; bản xuất thì không ghi file này.
 - [ ] Mở file ảnh: không có khung điện thoại, dấu ngắm, chớp trắng hay chữ FPS (thử cả khi đang bật F3).
 - [ ] Số trên biển cửa đọc xuôi, không bị ngược hay chìm vào tường.
 - [ ] Chỗ cửa 304 lúc lạ: mảng tường **sau khi bake** có liền màu với tường hai bên không, có vệt tối hình cánh cửa không. Đi vào
