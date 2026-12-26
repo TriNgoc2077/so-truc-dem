@@ -29,8 +29,24 @@ Spec: `docs/superpowers/specs/2026-12-24-ma-trong-chung-cu-design.md`. Nội dun
 | **1. Góc tầng 2** | 1A nền tảng và bộ kiểm tra; 1B sai lệch và chụp ảnh; 1C sổ trực và chuyển đêm; 1D bề mặt và âm thanh; 1E đồ vật; 1F bày đồ và ánh sáng | Chơi trọn đêm 1 ở tầng 2 (3 sai lệch), hình gần bản cuối |
 | **2. Cả tòa nhà** | 2A tầng 3 đến 5 đi được, cầu thang lên tới mái; 2B sân, tầng trệt, phòng bảo vệ, nhà xe; 2C sân thượng, hẻm, thành phố xa; 2D che khuất và đường đo FPS mới | Đi từ hẻm lên sân thượng không màn hình tải |
 | **3. Đủ cách chơi** | 3A mở khu theo đêm, đồng hồ, ghi chú nhận ca; 3B đủ 20 sai lệch; 3C độ lấn và tòa nhà biến đổi; 3D hai kết thúc; 3E lưu game và album | Chơi được từ ca làm quen tới kết thúc |
-| **4. Làm đẹp** | 4A bày đồ từng khu; 4B bốn câu chuyện; 4C âm thanh theo khu; 4D 8 góc ngắm, mưa, hiệu ứng | Khu nào cũng có thứ đáng nhìn |
+| **4. Làm đẹp** | 4A bày đồ từng khu; 4B bốn câu chuyện; 4C âm thanh theo khu; 4D 8 góc ngắm, mưa, hiệu ứng; 4E thêm tương tác; 4F chi tiết động gây rợn | Khu nào cũng có thứ đáng nhìn |
 | **5. Phát hành** | 5A menu và tùy chọn; 5B cấu hình xuất Windows và Linux; 5C tối ưu, trang giới thiệu, `CREDITS.md` | Có bản xuất. Đưa lên itch.io là việc của người dùng |
+
+## Góp ý sau lần chơi thử đầu (2026-12-26)
+
+Người dùng chơi thử ở máy nhà (Arch Linux, GTX 1650 Max-Q, chưa bake): cảm giác, đồ họa, lượt chơi và đi hết tòa nhà đều ổn. Đã duyệt bản thiết kế, `docs/noi-dung.md` và kế hoạch mốc 3. Còn thiếu ba điểm, làm về sau:
+
+| Điểm | Người dùng muốn | Làm ở |
+|---|---|---|
+| Menu tùy chọn | Chỉnh được độ nhạy chuột, âm thanh, FPS và các cấu hình khác như game thông thường | 5A. Lần chơi thử là bản `main` cũ; nhánh này đã có menu 13 tùy chọn, còn thiếu giới hạn FPS và hiện FPS |
+| Tương tác | Hiện chỉ có E để mở sổ. Cần thêm thứ để tương tác khi đi quanh | 4E |
+| Chi tiết động gây rợn | Ví dụ: bóng người chạy qua; nhìn lên hoặc xuống một chỗ thấy điều lạ, tới tận nơi thì bình thường | 4F |
+
+Cần chốt khi viết kế hoạch 4E và 4F:
+
+- Tương tác được với những gì, và có ảnh hưởng tới cách chơi không.
+- Chi tiết động không được lẫn với 20 sai lệch cần chụp: chụp trúng nó thì tính thế nào.
+- Spec ghi "không phải vì hù giật". Hai ví dụ trên vẫn hợp với câu này; muốn hù giật thật thì phải sửa spec và README.
 
 ## Chỉ làm được ở máy nhà
 
