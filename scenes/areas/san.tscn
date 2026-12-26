@@ -24,7 +24,10 @@ roughness = 0.95
 size = Vector3(1.2, 0.775, 0.6)
 
 [sub_resource type="BoxShape3D" id="shape_vung"]
-size = Vector3(2.6, 2, 2)
+size = Vector3(2.6, 2, 1.2)
+
+[sub_resource type="BoxShape3D" id="shape_ben_ban"]
+size = Vector3(0.8, 2, 0.8)
 
 [sub_resource type="BoxMesh" id="mesh_kinh"]
 material = ExtResource("5_kinh")
@@ -96,8 +99,13 @@ collision_mask = 4
 monitorable = false
 
 [node name="Khoi" type="CollisionShape3D" parent="BanTruc/Vung"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.55)
 shape = SubResource("shape_vung")
+
+; Chừa lối giữa cửa kính và bàn để với tới quạt.
+[node name="BenBan" type="CollisionShape3D" parent="BanTruc/Vung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1, -0.45)
+shape = SubResource("shape_ben_ban")
 
 ; Tờ ghi chú nhận ca, nằm ngửa giữa đèn bàn và cuốn sổ, đọc từ phía ghế. main.gd ghi chữ mỗi đêm.
 [node name="GhiChu" type="Node3D" parent="BanTruc"]

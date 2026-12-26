@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/bang_tin.glb" id="r16"]
 [ext_resource type="PackedScene" path="res://assets/models/chau_cay.glb" id="r17"]
 [ext_resource type="Material" path="res://assets/materials/go_cua.tres" id="r18"]
+[ext_resource type="Script" path="res://src/world/interactable.gd" id="r19"]
 
 [sub_resource type="BoxShape3D" id="khoi_khung_truc"]
 size = Vector3(0.045, 2.1, 0.23)
@@ -183,6 +184,12 @@ radius = 0.03
 height = 0.08
 radial_segments = 12
 rings = 6
+
+[sub_resource type="BoxShape3D" id="khoi_tam_board"]
+size = Vector3(1.324, 0.874, 0.056)
+
+[sub_resource type="BoxShape3D" id="khoi_tam_fan"]
+size = Vector3(0.384, 0.459, 0.344)
 
 [node name="DoSan" type="Node3D"]
 
@@ -495,6 +502,32 @@ light_size = 0.04
 light_bake_mode = 1
 omni_range = 4.5
 omni_attenuation = 1
+
+[node name="Vung" type="Area3D" parent="bang_tin"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("r19")
+kind = &"board"
+source = NodePath("../../../bang_tin_ngay_mai")
+
+[node name="Khoi" type="CollisionShape3D" parent="bang_tin/Vung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0.016)
+shape = SubResource("khoi_tam_board")
+metadata/vat_lieu = "go_cua"
+
+[node name="Vung" type="Area3D" parent="tu_quat"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("r19")
+kind = &"fan"
+source = NodePath("../../../QuatBan")
+
+[node name="Khoi" type="CollisionShape3D" parent="tu_quat/Vung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.5925, -0.02)
+shape = SubResource("khoi_tam_fan")
+metadata/vat_lieu = "go_cua"
 
 [node name="than" type="StaticBody3D" parent="."]
 collision_mask = 0

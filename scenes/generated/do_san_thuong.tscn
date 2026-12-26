@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/ton_gach.glb" id="r13"]
 [ext_resource type="PackedScene" path="res://assets/models/cua_so.glb" id="r14"]
 [ext_resource type="PackedScene" path="res://assets/models/chuong_cop.glb" id="r15"]
+[ext_resource type="Script" path="res://src/world/interactable.gd" id="r16"]
 
 [sub_resource type="BoxShape3D" id="khoi_bon_nuoc"]
 size = Vector3(1.56, 1.57, 1.72)
@@ -79,6 +80,9 @@ radius = 0.03
 height = 0.08
 radial_segments = 12
 rings = 6
+
+[sub_resource type="BoxShape3D" id="khoi_tam_chair"]
+size = Vector3(0.594, 0.928857, 0.890238)
 
 [node name="DoSanThuong" type="Node3D"]
 
@@ -294,6 +298,18 @@ light_size = 0.05
 light_bake_mode = 1
 omni_range = 9
 omni_attenuation = 1
+
+[node name="Vung" type="Area3D" parent="ghe_xep_mai"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("r16")
+kind = &"chair"
+
+[node name="Khoi" type="CollisionShape3D" parent="ghe_xep_mai/Vung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.452428, 0)
+shape = SubResource("khoi_tam_chair")
+metadata/vat_lieu = "go_cua"
 
 [node name="than" type="StaticBody3D" parent="."]
 collision_mask = 0

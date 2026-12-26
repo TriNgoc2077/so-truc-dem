@@ -184,3 +184,20 @@ func test_route_effects_leaves_the_rain() -> void:
 	eq(lamp.bus, SettingsApply.EFFECTS_BUS, "lamp")
 	eq(rain.bus, SettingsApply.RAIN_BUS, "rain")
 	top.free()
+
+
+func test_fps_in_old_and_new_files() -> void:
+	var path := _start()
+	var old := ConfigFile.new()
+	old.set_value(GameSettings.SECTION, "vsync", 0)
+	eq(old.save(path), OK, "file cũ")
+	var settings := GameSettings.load_file(path)
+	eq(settings.is_on(&"vsync"), false, "giữ tùy chọn cũ")
+	eq(settings.is_on(&"show_fps"), false, "mặc định ẩn")
+	for name in ["Không", "30", "60", "120"]:
+		eq(settings.text(&"fps_limit"), name, "giới hạn")
+		settings.step(&"fps_limit", 1)
+	settings.step(&"show_fps", 1)
+	eq(settings.save_file(path), OK, "ghi")
+	_same(settings, GameSettings.load_file(path), "đọc lại")
+	_finish(path)

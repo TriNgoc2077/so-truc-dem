@@ -19,6 +19,7 @@ const ALBUM_FAILED_NOTICE := "Không ghi được ảnh vào album."
 const TO_ENDING := "Đợi trời sáng"
 const DAWN_TEXT := "Trời sáng dần. Hết ca rồi, điện thoại đã cất đi."
 const BOOK_PROMPT := "E: mở sổ trực"
+const STAND_PROMPT := "Bấm phím đi để đứng dậy"
 const SEAT_PROMPT := "E: ngồi vào ghế trực"
 ## Khu có chỗ xuất phát (phòng bảo vệ): nhận ca là đã ở đó.
 const START_AREA := &"san"
@@ -72,6 +73,9 @@ var _stops: Dictionary[int, Area3D] = {}
 @onready var _desk_note: Label3D = $KhuNha/San/BanTruc/GhiChu/Chu
 @onready var _time: Label = $GiaoDien/DongHo
 @onready var _count: Label = $GiaoDien/DemAnh
+@onready var _fps: Label = $GiaoDien/FPS
+@onready var _paper: ColorRect = $GiaoDien/Giay
+@onready var _camera: Camera3D = $Player/Head/Camera3D
 @onready var _prompt: Label = $GiaoDien/GoiY
 @onready var _resume_hint: Label = $GiaoDien/ChoiTiep
 @onready var _message: Label = $GiaoDien/ThongBao
@@ -97,6 +101,8 @@ func _ready() -> void:
 		else:
 			_reference.start(flashlight)
 		return
+	for item: Interactable in get_tree().get_nodes_in_group("interactable"):
+		item.read_paper.connect(_read_paper)
 	for stop: Area3D in $VungKhu/ThangMay.get_children():
 		var number: int = stop.get_meta("tang")
 		_stops[number] = stop
@@ -122,7 +128,7 @@ func _ready() -> void:
 	_menu.new_run.connect(_on_new_run)
 	_menu.quit.connect(_on_quit)
 	_menu.settings_closed.connect(_end_screen.return_from_settings)
-	_menu.setup(SettingsApply.new(_player, _phone, ($MoiTruong as WorldEnvironment).environment))
+	_menu.setup(SettingsApply.new(_player, _phone, ($MoiTruong as WorldEnvironment).environment, _fps))
 	var has_save := _load_run()
 	# Lượt đã xong thì màn hình cuối đã là menu của nó.
 	if args.has("--choi") or _run.phase() == &"het":
@@ -135,6 +141,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _fps.visible:
+		_fps.text = "%d FPS" % Engine.get_frames_per_second()
 	# Chỉ bật tắt từng nhãn: lúc chụp, điện thoại ẩn cả lớp GiaoDien.
 	var playing := _is_playing()
 	_count.visible = playing and _phone.is_raised
@@ -149,11 +157,10 @@ func _process(delta: float) -> void:
 		if Input.is_action_pressed("crouch"):
 			_finish_step(TutorialSteps.Step.CROUCH)
 		_help.text = _tutorial.hint()
-	_prompt.visible = playing and (_at_desk or _floor != 0)
-	if _floor != 0:
-		_prompt.text = Elevator.prompt(Elevator.destinations(_db, _flow.night, _floor))
-	else:
-		_prompt.text = SEAT_PROMPT if _can_sit() else BOOK_PROMPT
+	_prompt.text = _hint() if _can_interact() else ""
+	if playing and _player.seated and not _phone.is_raised:
+		_prompt.text = STAND_PROMPT
+	_prompt.visible = _prompt.text != ""
 	_resume_hint.visible = _released and not (_book.visible or _end_screen.visible or _menu.visible)
 	# Sổ và menu che mất tin nên tin đợi.
 	if _message_left > 0.0 and not (_menu.visible or _book.visible):
@@ -167,6 +174,13 @@ func _process(delta: float) -> void:
 # và không làm gì: sổ đã chốt chỉ đóng bằng nút đi tiếp. Ở màn hình cuối thì Tab chuyển
 # tiêu điểm như thường, Esc không làm gì. Ở menu cũng vậy, nhưng Esc lùi một trang.
 func _input(event: InputEvent) -> void:
+	if _paper.visible:
+		if event is InputEventKey and event.pressed and not event.echo \
+				and event.physical_keycode in [KEY_E, KEY_ESCAPE]:
+			_paper.hide()
+			_sync_input()
+		get_viewport().set_input_as_handled()
+		return
 	if _riding:
 		get_viewport().set_input_as_handled()
 		return
@@ -208,20 +222,56 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_released = false
 		_sync_input()
-	elif event is InputEventKey and event.pressed and not event.echo and _floor != 0 \
-			and _is_playing() and not _phone.is_raised and not _phone.is_capturing():
-		var number := Elevator.floor_key(event.physical_keycode)
-		if number != 0 and number != _floor:
-			if number in Elevator.destinations(_db, _flow.night, _floor):
-				_ride(_stops[number])
-			else:
-				_show_message(Elevator.locked(number))
-	elif event.is_action_pressed("interact") and _is_playing() and _at_desk \
-			and not _phone.is_capturing():
-		if _can_sit():
-			_ending.progress.sit()
-		else:
-			_open_book(true)
+	elif event is InputEventKey and event.pressed and not event.echo and _can_interact():
+		if event.is_action_pressed("interact"):
+			# Vật đang nhìn thẳng vào đi trước: quạt nằm trong tầm bàn trực.
+			var item := Interactable.aimed(_camera)
+			if item:
+				item.use(_player, _flow.night)
+			elif _at_desk:
+				if _can_sit():
+					_ending.progress.sit()
+				else:
+					_open_book(true)
+		elif _floor != 0:
+			var number := Elevator.floor_key(event.physical_keycode)
+			if number != 0 and number != _floor:
+				if number in Elevator.destinations(_db, _flow.night, _floor):
+					_ride(_stops[number])
+				else:
+					_show_message(Elevator.locked(number))
+
+
+func _can_interact() -> bool:
+	return _is_playing() and not (_phone.is_raised or _phone.is_capturing() or _player.seated)
+
+
+func _hint() -> String:
+	var item := Interactable.aimed(_camera)
+	if item:
+		return item.prompt()
+	if _at_desk:
+		return SEAT_PROMPT if _can_sit() else BOOK_PROMPT
+	if _floor != 0:
+		return Elevator.prompt(Elevator.destinations(_db, _flow.night, _floor))
+	return ""
+
+
+func _read_paper(text: String, page: MeshInstance3D) -> void:
+	$GiaoDien/Giay/Nen/Chu.text = text
+	# Sổ 503 là nét bút trong lưới, phóng thẳng mặt trang lên.
+	$GiaoDien/Giay/Nen/So.visible = page != null
+	if page:
+		$GiaoDien/Giay/Nen/So/Trang/SoBay.mesh = page.mesh
+		$GiaoDien/Giay/Nen/So/Trang/SoBay.transform = page.transform
+	_paper.show()
+	_sync_input()
+
+
+func _reset_interactions() -> void:
+	_paper.hide()
+	_prompt.hide()
+	get_tree().call_group("interactable", "reset")
 
 
 # Mất tiêu điểm thì nhả chuột: quay lại phải bấm chuột trái.
@@ -247,7 +297,7 @@ func _sync_input() -> void:
 
 
 func _is_playing() -> bool:
-	return not (_riding or _tool_mode or _released or _book.visible or _end_screen.visible or _menu.visible)
+	return not (_paper.visible or _riding or _tool_mode or _released or _book.visible or _end_screen.visible or _menu.visible)
 
 
 ## Lấy lại lượt trong file lưu, kể cả lượt đã xong; chưa có hoặc hỏng thì lượt mới.
@@ -298,6 +348,7 @@ func _save_on_quit() -> void:
 
 
 func _start_night() -> void:
+	_reset_interactions()
 	_ending.stop()
 	_phone.enabled = true
 	_book.finished = false
@@ -339,6 +390,7 @@ func _start_night() -> void:
 ## Sau đêm cuối. Không còn gì để chốt nên không gì ở đây đổi được điểm; mỗi lần mở lại game thì
 ## trời sáng lại từ đầu.
 func _start_ending() -> void:
+	_reset_interactions()
 	var kind := _run.ending()
 	_phone.enabled = false
 	_book.finished = true
@@ -385,6 +437,7 @@ func _on_ending_finished() -> void:
 
 ## `notice` là lời báo về file lưu, "" nếu không có gì.
 func _show_end_screen(notice: String) -> void:
+	_reset_interactions()
 	_message.visible = false
 	_message_left = 0.0
 	_end_screen.open(_run.found.size(), notice)
@@ -491,8 +544,7 @@ func _on_book_closed() -> void:
 
 
 func _on_photo_taken(image: Image, ids: Array[StringName]) -> void:
-	var camera: Camera3D = $Player/Head/Camera3D
-	var view := _views.identify(camera.global_transform, camera.fov, _flow.night)
+	var view := _views.identify(_camera.global_transform, _camera.fov, _flow.night)
 	if _log.add_photo(image, ids, view) == null:
 		_show_message(BOOK_FULL)
 	else:

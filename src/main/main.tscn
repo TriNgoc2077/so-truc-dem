@@ -270,5 +270,72 @@ color = Color(0, 0, 0, 0)
 
 [node name="ManHinhCuoi" parent="GiaoDien" instance=ExtResource("25_cuoi")]
 
+[node name="Giay" type="ColorRect" parent="GiaoDien"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.015, 0.015, 0.02, 0.75)
+
+[node name="Nen" type="ColorRect" parent="GiaoDien/Giay"]
+anchor_left = 0.22
+anchor_right = 0.78
+anchor_top = 0.10
+anchor_bottom = 0.9
+color = Color(0.94, 0.90, 0.79, 1)
+
+[node name="Chu" type="Label" parent="GiaoDien/Giay/Nen"]
+anchor_right = 1.0
+anchor_bottom = 0.92
+theme_override_colors/font_color = Color(0.15, 0.12, 0.1, 1)
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="So" type="SubViewportContainer" parent="GiaoDien/Giay/Nen"]
+anchor_left = 0.05
+anchor_top = 0.04
+anchor_right = 0.95
+anchor_bottom = 0.89
+stretch = true
+
+[node name="Trang" type="SubViewport" parent="GiaoDien/Giay/Nen/So"]
+own_world_3d = true
+transparent_bg = true
+render_target_update_mode = 0
+
+[node name="Mat" type="Camera3D" parent="GiaoDien/Giay/Nen/So/Trang"]
+position = Vector3(-0.03, 1, 0.13)
+rotation = Vector3(-1.570796, 0, 0)
+projection = 1
+size = 0.36
+
+[node name="Sang" type="DirectionalLight3D" parent="GiaoDien/Giay/Nen/So/Trang"]
+rotation = Vector3(-1.570796, 0, 0)
+
+[node name="SoBay" type="MeshInstance3D" parent="GiaoDien/Giay/Nen/So/Trang"]
+
+[node name="Dong" type="Label" parent="GiaoDien/Giay/Nen"]
+anchor_top = 0.9
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(0.32, 0.25, 0.2, 1)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "E hoặc Esc để đóng"
+
+[node name="FPS" type="Label" parent="GiaoDien"]
+visible = false
+z_index = 10
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -200.0
+offset_right = -16.0
+offset_top = 12.0
+horizontal_alignment = 2
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+mouse_filter = 2
+
 ; Sau cùng để nằm trên mọi giao diện khác.
 [node name="GameMenu" parent="GiaoDien" instance=ExtResource("menu_game")]

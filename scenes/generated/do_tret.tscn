@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/choi_xo.glb" id="r15"]
 [ext_resource type="PackedScene" path="res://assets/models/den_ong.glb" id="r16"]
 [ext_resource type="AudioStream" path="res://assets/audio/den_u_lap.wav" id="r17"]
+[ext_resource type="Script" path="res://src/world/interactable.gd" id="r18"]
 
 [sub_resource type="BoxShape3D" id="khoi_cua_cuon"]
 size = Vector3(2.6, 2.87, 0.27)
@@ -116,6 +117,9 @@ size = Vector3(0.44, 0.27, 0.32)
 [sub_resource type="BoxMesh" id="luoi_bia_thung_box_0p36_0p2_0p28"]
 material = SubResource("son_bia_thung")
 size = Vector3(0.36, 0.2, 0.28)
+
+[sub_resource type="BoxShape3D" id="khoi_tam_door"]
+size = Vector3(0.924, 2.124, 0.099)
 
 [node name="DoTret" type="Node3D"]
 
@@ -814,6 +818,84 @@ light_size = 0.3
 light_bake_mode = 1
 omni_range = 5
 omni_attenuation = 1
+
+[node name="Vung" type="Area3D" parent="cua_101"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("r18")
+kind = &"door"
+room = 101
+
+[node name="Khoi" type="CollisionShape3D" parent="cua_101/Vung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.0375)
+shape = SubResource("khoi_tam_door")
+metadata/vat_lieu = "go_cua"
+
+[node name="Vung" type="Area3D" parent="cua_102"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("r18")
+kind = &"door"
+room = 102
+
+[node name="Khoi" type="CollisionShape3D" parent="cua_102/Vung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.0375)
+shape = SubResource("khoi_tam_door")
+metadata/vat_lieu = "go_cua"
+
+[node name="Vung" type="Area3D" parent="cua_103"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("r18")
+kind = &"door"
+room = 103
+
+[node name="Khoi" type="CollisionShape3D" parent="cua_103/Vung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.0375)
+shape = SubResource("khoi_tam_door")
+metadata/vat_lieu = "go_cua"
+
+[node name="Vung" type="Area3D" parent="cua_104"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("r18")
+kind = &"door"
+room = 104
+
+[node name="Khoi" type="CollisionShape3D" parent="cua_104/Vung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.0375)
+shape = SubResource("khoi_tam_door")
+metadata/vat_lieu = "go_cua"
+
+[node name="Vung" type="Area3D" parent="cua_105"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("r18")
+kind = &"door"
+room = 105
+
+[node name="Khoi" type="CollisionShape3D" parent="cua_105/Vung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.0375)
+shape = SubResource("khoi_tam_door")
+metadata/vat_lieu = "go_cua"
+
+[node name="Vung" type="Area3D" parent="cua_106"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("r18")
+kind = &"door"
+room = 106
+
+[node name="Khoi" type="CollisionShape3D" parent="cua_106/Vung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.0375)
+shape = SubResource("khoi_tam_door")
+metadata/vat_lieu = "go_cua"
 
 [node name="than" type="StaticBody3D" parent="."]
 collision_mask = 0

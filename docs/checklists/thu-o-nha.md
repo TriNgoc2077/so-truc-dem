@@ -77,7 +77,9 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | Giữ chuột phải | giơ điện thoại, thả ra thì hạ |
 | Chuột trái khi đang giơ | chụp |
 | Tab | mở, đóng sổ trực (ở đâu cũng được; chỉ chốt được khi đứng cạnh bàn trực) |
-| E | đứng cạnh bàn trực trong phòng bảo vệ: mở sổ để chốt |
+| E | mở sổ ở bàn trực, ngồi ghế trực khi được nhắc. Nhìn gần để gõ cửa, đọc giấy, bật tắt quạt hoặc ngồi ghế bố |
+| E hoặc Esc khi đọc | đóng giấy |
+| WASD khi ngồi ghế bố | đứng dậy |
 | F4 | (chỉ để thử) đổi mọi sai lệch giữa bình thường và lạ; ở hai kết thúc thì không làm gì |
 | F5 | (chỉ để thử) mở mọi cổng khu cho tới khi sang đêm mới |
 | F6 | (chỉ để thử) chuyển mức lấn 0, 1, 2, 3 rồi về 0, cho tới khi sang đêm mới; ở hai kết thúc thì không làm gì |
@@ -152,8 +154,8 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 105`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 146`. Không thấy dòng này, hoặc số khác 146, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 106`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 149`. Không thấy dòng này, hoặc số khác 149, là **không đạt**.
 - [ ] Chạy `godot --path . -- --check-photos` có cửa sổ thật, thấy `PHOTO_CHECK OK 20` và 22 ảnh trong `user://kiem_tra_anh/`.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 15`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
@@ -170,6 +172,15 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 - [ ] **Lan can:** ở **mỗi tầng** cố lọt qua lan can quanh giếng trời: không rơi xuống.
 - [ ] **Căn 303, 403, 503:** cửa mở, vào được, đi quanh đồ đạc không bị kẹt.
 - [ ] **Căn 203:** lên tầng 2, vào được (cửa giữa hành lang bắc, đang mở).
+
+### Tương tác và FPS
+
+- [ ] Mục Phím trong Hướng dẫn có E. Nhìn vật trong 1,8 m, thử lùi xa và đứng sau tường. Chỉ có một gợi ý. Thử E khi giơ máy, đi thang, mở sổ và menu.
+- [ ] Thử cửa gỗ cả năm tầng. Ca làm quen chỉ nghe tiếng mình gõ. Cùng đêm cùng cửa cho cùng kiểu đáp, đa số im. Nghe nhỏ sau cửa. Không gõ được khi 304 biến mất hoặc 404, 504 hé.
+- [ ] So chữ bảng tin cả hai trạng thái đêm 2, thiệp và bao thư 303, nét bút đang dở ở sổ 503. Chữ to giữa màn hình. WASD không đi khi đọc. E và Esc đóng mà không mở menu.
+- [ ] Đứng giữa bàn và cửa kính, nhìn quạt. Thử tắt, bật giữa chừng, đợi dừng hẳn. Cánh và tiếng cùng chậm, nhỏ dần. Về bên bàn vẫn mở sổ và ngồi ghế trực được.
+- [ ] Ghế bố hạ mắt nhìn ra phố, quay đầu và chụp được. Thử từng phím WASD để về chỗ cũ. Qua đêm, vào kết thúc và chọn ca mới đều đứng bình thường, quạt bật lại.
+- [ ] Trong bản xuất, tắt VSync, thử Giới hạn FPS lần lượt Không, 30, 60, 120 và Hiện FPS Tắt, Bật. Đổi có hiệu lực ngay, mở lại game vẫn giữ. Kiểm tra ảnh không có số FPS. Trả giới hạn về Không trước khi đo.
 
 ### Bề mặt
 

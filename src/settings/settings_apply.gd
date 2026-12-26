@@ -20,6 +20,7 @@ const ANTIALIAS: Array[Dictionary] = [
 	{"screen": Viewport.SCREEN_SPACE_AA_SMAA, "msaa": Viewport.MSAA_2X},
 ]
 
+var _fps: Label
 var _player: Player
 var _phone: PhoneCamera
 var _environment: Environment
@@ -27,7 +28,8 @@ var _base_sensitivity: float
 
 
 ## Gọi khi cả cảnh đã _ready: tiếng bước chân và màn trập được tạo ở đó.
-func _init(player: Player, phone: PhoneCamera, environment: Environment) -> void:
+func _init(player: Player, phone: PhoneCamera, environment: Environment, fps: Label) -> void:
+	_fps = fps
 	_player = player
 	_phone = phone
 	_environment = environment
@@ -36,6 +38,8 @@ func _init(player: Player, phone: PhoneCamera, environment: Environment) -> void
 
 
 func apply(settings: GameSettings) -> void:
+	Engine.max_fps = [0, 30, 60, 120][settings.choice(&"fps_limit")]
+	_fps.visible = settings.is_on(&"show_fps")
 	_apply_window(settings)
 	_apply_picture(settings)
 	apply_sound(settings)

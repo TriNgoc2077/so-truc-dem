@@ -1,6 +1,6 @@
 {
  "sources": {
-  "audio.py": "be952cc2757f1ee274f379249e877a77374cb35991ef6ff417c3b7f3b14407da",
+  "audio.py": "6b3e3224d5cb2d5c11daefff245eae1239b5c3120ed3d91a2664ccb186a05a2a",
   "build.py": "36dd89d4133ced730495025b39d4bafb2d7cadff9182f8df32f5cc116e7918a4",
   "textures.py": "2b5cbc8abae8d3d554dd673f8a458e443ef771f88906fb8450f64c791733bcc1"
  },
@@ -20,6 +20,10 @@
   "assets/audio/den_u_lap.wav": "36f3b0b773e9d7c4464c177241297a6c69e305327873e6c87e82e7651551dad3",
   "assets/audio/dong_xa.wav": "44548b89385aac0ce8918f44ddafab50986ccc8921a08503de4dfe58186a1e9b",
   "assets/audio/giot_nuoc.wav": "de54b308b0ab53ee9fec3ec5852a2587dc19ab8fd5ab31a7d977661c96bd4a14",
+  "assets/audio/go_cua.wav": "632807f6adb00c446634091e29fe6c336c8115368f0e79559548c6a1e401251d",
+  "assets/audio/go_dap.wav": "d67eb5076844c14edf6f5796868889a7b737fdfc83a1fe559cbadd2eedb11726",
+  "assets/audio/go_dep.wav": "64a6960a84a2a9b0bf8d300c0175529a81c9425aecd4fa0c0ae6636d62559c65",
+  "assets/audio/go_tivi.wav": "3ecaa3af89961794fe2bcfd2e4f507a59af2e5c7624f17aa1be74f939338a425",
   "assets/audio/mai_lap.wav": "96fde1508b93c7f8977d19a2a1a819665da7c8e1e7e006e690cbee0196cba929",
   "assets/audio/mua_lap.wav": "6d1bfe8dd999ab012050d829fdae4100dba5e27e6ea048419215b25e1af6170a",
   "assets/audio/noi_lap.wav": "5d6d10920fffac90599e66ff2e02d442ba2914a7bb3181d8eaa60283df65ebaf",

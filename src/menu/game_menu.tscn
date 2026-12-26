@@ -23,9 +23,9 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.36, 0.23, 0.12, 1)
 content_margin_left = 10.0
-content_margin_top = 10.0
+content_margin_top = 6.0
 content_margin_right = 10.0
-content_margin_bottom = 10.0
+content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="nut_re"]
 bg_color = Color(0.93, 0.87, 0.7, 1)
@@ -35,9 +35,9 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.36, 0.23, 0.12, 1)
 content_margin_left = 10.0
-content_margin_top = 10.0
+content_margin_top = 6.0
 content_margin_right = 10.0
-content_margin_bottom = 10.0
+content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="nut_bam"]
 bg_color = Color(0.66, 0.55, 0.36, 1)
@@ -47,9 +47,9 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.36, 0.23, 0.12, 1)
 content_margin_left = 10.0
-content_margin_top = 10.0
+content_margin_top = 6.0
 content_margin_right = 10.0
-content_margin_bottom = 10.0
+content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="nut_chon"]
 bg_color = Color(0, 0, 0, 0)
@@ -59,9 +59,9 @@ border_width_right = 5
 border_width_bottom = 5
 border_color = Color(0.55, 0.1, 0.05, 1)
 content_margin_left = 10.0
-content_margin_top = 10.0
+content_margin_top = 6.0
 content_margin_right = 10.0
-content_margin_bottom = 10.0
+content_margin_bottom = 6.0
 
 [sub_resource type="Theme" id="chu"]
 default_font_size = 26
@@ -229,7 +229,7 @@ autowrap_mode = 3
 [node name="Chu1" type="Label" parent="Trang/Cot/TrangHuongDan"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "WASD để đi, chuột để nhìn. Shift chạy, giữ Ctrl trái để ngồi, F bật tắt đèn pin. Esc mở menu hoặc quay lại."
+text = "WASD để đi, chuột để nhìn. Shift chạy, giữ Ctrl trái để ngồi, F bật tắt đèn pin. Esc mở menu hoặc quay lại.\nE để tương tác. Khi đọc giấy, bấm E hoặc Esc để đóng."
 autowrap_mode = 3
 
 [node name="Muc2" type="Label" parent="Trang/Cot/TrangHuongDan"]

@@ -499,3 +499,26 @@ def thang_may():
 
 
 SHOTS["thang_may"] = thang_may
+
+
+def knock(reply=""):
+    """Hai nhịp gõ nhẹ, chừa một khoảng yên trước tiếng trong nhà."""
+    out = [0.0] * (3 * RATE)
+    for t, gain in ((0.04, 1), (0.23, 0.8), (1.37, 0.42), (1.66, 0.35)):
+        if t > 1 and reply != "go":
+            break
+        for freq, weight in ((156, 1), (321, 0.48), (670, 0.2)):
+            ping(out, int(t * RATE), freq, 0.045, gain * weight)
+    if reply == "dep":
+        rng = random.Random("dep")
+        for t, gain in ((1.05, 0.16), (1.55, 0.12), (2.13, 0.08)):
+            noise = biquad(white(RATE // 3, rng), "low", 1200)
+            burst(out, int(t * RATE), noise, 0.07, gain, attack=0.025)
+    if reply == "tivi":
+        for i, sample in enumerate(tivi_lap(2.0)):
+            out[i + RATE] += sample * min(1, i / (0.15 * RATE), 2 - i / RATE)
+    return finish(room(out, 0.15), -14)
+
+
+SHOTS |= {"go_cua": knock, "go_dep": lambda: knock("dep"), "go_tivi": lambda: knock("tivi"),
+          "go_dap": lambda: knock("go")}

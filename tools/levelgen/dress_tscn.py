@@ -101,6 +101,18 @@ def render(area):
         into.append(node(label or name, "CollisionShape3D", body,
                          place_line(middle), f"shape = {shape}", f'metadata/vat_lieu = "{feel}"'))
 
+    def interaction(parent, kind, low, high, *extra):
+        script = outside("Script", "res://src/world/interactable.gd")
+        links = {"fan": ("../../../QuatBan",), "board": ("../../../bang_tin_ngay_mai",),
+                 "invite": ("../../chu_thiep", "../../chu_bao_thu"), "journal": ("../than",)}
+        paths = [f'{key} = NodePath("{path}")'
+                 for key, path in zip(("source", "envelope"), links.get(kind, ()))]
+        nodes.append(node("Vung", "Area3D", parent, "collision_layer = 8", "collision_mask = 0",
+                          "monitoring = false", f"script = {script}", f'kind = &"{kind}"', *paths, *extra))
+        # Nhô ra khỏi khối chặn người để tia gặp vùng trước.
+        solid("tam_" + kind, tuple(v - 0.012 for v in low), tuple(v + 0.012 for v in high),
+              "go_cua", parent + "/Vung", nodes, "Khoi")
+
     def plate():
         return inside("mat_bien", "\n".join([
             '[sub_resource type="BoxMesh" id="mat_bien"]',
@@ -214,6 +226,21 @@ def render(area):
                               "stream = " + outside("AudioStream", "res://assets/audio/den_u_lap.wav"),
                               f"volume_db = {number(lamp.hum)}", "unit_size = 2.0",
                               "autoplay = true", "max_distance = 9.0"))
+    # Vùng theo món, nên mất cửa thì cũng mất chỗ gõ.
+    kinds = {"cua_go": "door", "bang_tin": "board", "thiep_cuoi": "invite",
+             "so_ca_bay": "journal", "ghe_xep": "chair"}
+    for prop in area.props:
+        if prop.model not in kinds:
+            continue
+        kind = kinds[prop.model]
+        low, high = glb_info.bounds(prop.model)
+        if kind == "journal":                    # bỏ hàng pin phía sau
+            low = (-0.234, 0, -0.015)
+            high = (0.175, 0.04, 0.278)
+        extra = [f"room = {prop.name[4:]}"] if kind == "door" else []
+        interaction(prop.name, kind, low, high, *extra)
+    if any(b.name == "tu_quat" for b in area.blocks):
+        interaction("tu_quat", "fan", (-0.15, 0.375, -0.18), (0.21, 0.81, 0.14))
     if shapes:
         nodes += [node("than", "StaticBody3D", ".", "collision_mask = 0"), *shapes]
     head = [f'[ext_resource type="{kind}" path="{path}" id="{ident}"]'
