@@ -37,7 +37,7 @@ Thứ nhìn thấy từ xa mà tới nơi thì không còn gì.
 | Người bên kia giếng trời | Hành lang tầng 2, 3 | Một bóng đứng ở lan can đối diện, tầng trên | 1 |
 | Chạy ngang cuối hành lang | Hành lang tầng 3, 4 | Bóng băng qua góc rẽ, có tiếng chân trần nhỏ dần | 2 |
 | Nhìn xuống sân | Lan can tầng 3 đến 5 | Có người đứng giữa sân mưa, ngửa mặt lên | 3 |
-| Nhìn lên cầu thang | Chân các vế thang | Bàn tay trên lan can vế trên rút vào | 3 |
+| Nhìn lên cầu thang | Hành lang tây tầng 2 đến 4 | Có người ló ra từ mép tường cầu thang tầng trên, đứng nhìn rồi rút vào | 3 |
 | Trên sân thượng nhìn từ hẻm | Con hẻm | Một bóng đứng sát tường chắn trên mái | 5 |
 
 **Luật**

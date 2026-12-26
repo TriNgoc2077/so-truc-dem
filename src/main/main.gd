@@ -31,6 +31,7 @@ var _result_shown := false
 var _db: AnomalyDB
 var _placed: Array[StringName] = []
 var _flow: NightFlow
+@onready var _glimpses := GlimpseDirector.new()
 ## Lượt đang chơi, cũng là thứ được ghi vào file lưu: số đêm chỉ tăng lúc chốt sổ, nên giữa đêm
 ## đây vẫn là trạng thái đầu đêm.
 var _run: RunState
@@ -87,6 +88,8 @@ var _stops: Dictionary[int, Area3D] = {}
 
 
 func _ready() -> void:
+	_glimpses.name = "GlimpseDirector"
+	add_child(_glimpses)
 	var args := OS.get_cmdline_user_args()
 	_tool_mode = args.has("--bench") or args.has("--capture-reference") or args.has("--check-photos")
 	if _tool_mode:
@@ -128,7 +131,9 @@ func _ready() -> void:
 	_menu.new_run.connect(_on_new_run)
 	_menu.quit.connect(_on_quit)
 	_menu.settings_closed.connect(_end_screen.return_from_settings)
-	_menu.setup(SettingsApply.new(_player, _phone, ($MoiTruong as WorldEnvironment).environment, _fps))
+	var settings := SettingsApply.new(_player, _phone, ($MoiTruong as WorldEnvironment).environment, _fps)
+	settings.glimpses_changed.connect(_glimpses.set_enabled)
+	_menu.setup(settings)
 	var has_save := _load_run()
 	# Lượt đã xong thì màn hình cuối đã là menu của nó.
 	if args.has("--choi") or _run.phase() == &"het":
@@ -145,6 +150,7 @@ func _process(delta: float) -> void:
 		_fps.text = "%d FPS" % Engine.get_frames_per_second()
 	# Chỉ bật tắt từng nhãn: lúc chụp, điện thoại ẩn cả lớp GiaoDien.
 	var playing := _is_playing()
+	_glimpses.tick(delta, playing, _camera, _player.global_position, _phone)
 	_count.visible = playing and _phone.is_raised
 	_time.visible = _count.visible
 	if _count.visible:
@@ -269,6 +275,7 @@ func _read_paper(text: String, page: MeshInstance3D) -> void:
 
 
 func _reset_interactions() -> void:
+	_glimpses.stop()
 	_paper.hide()
 	_prompt.hide()
 	get_tree().call_group("interactable", "reset")
@@ -355,6 +362,7 @@ func _start_night() -> void:
 	_resume_hint.text = RESUME_TEXT + "\n" + _quit_warning()
 	var ids := _flow.active_ids()
 	_log = _flow.start_night()
+	_glimpses.start(_flow.night, _db.open_areas(_flow.night))
 	_clock = ShiftClock.new(START_AREA)
 	var level := _run.level()
 	_note = ShiftNotes.with_line(ShiftNotes.text(_flow.night), ShiftNotes.level_line(level))
@@ -503,6 +511,7 @@ func _on_submitted() -> void:
 	if result == null:
 		return
 	_finish_step(TutorialSteps.Step.SUBMIT)
+	_glimpses.stop()
 	_result_shown = true
 	_book.show_result(result, _db, _keep(result),
 			TO_ENDING if _run.is_over() else LogBook.NEXT_NIGHT)
@@ -592,6 +601,7 @@ func _on_stop(body: Node3D, number: int, inside: bool) -> void:
 
 
 func _ride(stop: Area3D) -> void:
+	_glimpses.cancel()
 	_riding = true
 	_sync_input()
 	var trip := create_tween()

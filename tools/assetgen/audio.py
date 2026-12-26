@@ -522,3 +522,17 @@ def knock(reply=""):
 
 SHOTS |= {"go_cua": knock, "go_dep": lambda: knock("dep"), "go_tivi": lambda: knock("tivi"),
           "go_dap": lambda: knock("go")}
+
+
+def chan_tran():
+    """Gan bàn chân đập nhẹ rồi miết trên gạch."""
+    rng = random.Random("chan_tran")
+    out = [0.0] * RATE * 2
+    for i in range(6):
+        at, gain = int((0.08 + 0.245 * i) * RATE), 0.74 ** i
+        ping(out, at, rng.uniform(93, 118), 0.044, gain)
+        burst(out, at + 390, biquad(white(RATE // 4, rng), "low", 1850), 0.057, gain, attack=0.009)
+    return finish(room(out, 0.18), -16)
+
+
+SHOTS["chan_tran"] = chan_tran

@@ -1,6 +1,6 @@
 {
  "sources": {
-  "audio.py": "6b3e3224d5cb2d5c11daefff245eae1239b5c3120ed3d91a2664ccb186a05a2a",
+  "audio.py": "aeaac327f3698167fd173d6aa683f91053dfcd4f2a28d50074365e254911aab5",
   "build.py": "36dd89d4133ced730495025b39d4bafb2d7cadff9182f8df32f5cc116e7918a4",
   "textures.py": "2b5cbc8abae8d3d554dd673f8a458e443ef771f88906fb8450f64c791733bcc1"
  },
@@ -13,6 +13,7 @@
   "assets/audio/buoc_xi_mang_2.wav": "ac0477c7276c6ccdeb31c6c67da74530eeed3b002e0927f03a911d9c479c8c57",
   "assets/audio/buoc_xi_mang_3.wav": "de64c9466d484a50313f01d3c0215b7b610c4066993b605dfe9cc5cfabbb59c4",
   "assets/audio/buoc_xi_mang_4.wav": "a272b563c809a561290254334e0c1b06020922915cf1560e24ea2ddd8a4fa579",
+  "assets/audio/chan_tran.wav": "5522c0410a386e74da0c8450c3ae2289d1b656d387d750ef1345d7345737080a",
   "assets/audio/chup_anh.wav": "94194632220700174c2507982c13cf3e2980b464149ae348e855033e68de88d1",
   "assets/audio/cong_keo.wav": "d0bc0d351554331accb9a70eb80b8722c72cd3e2f36e63a83960493250cb2174",
   "assets/audio/cua_ken_xa.wav": "af79dbff0f31a9d2a947e9510b17d71d46009441b60f9bdff29ee4a6a5b8e6f9",

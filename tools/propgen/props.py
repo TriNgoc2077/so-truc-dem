@@ -1605,3 +1605,24 @@ ALL = {f.__name__: f for f in (
     quat_tran, den_ong, tham_chan, mam_mot_bat,
     ban_truc, ma_no_canh, may_khau, tuong_anh, van_cua, gach_vo, dau_chan_uot)} | street.ALL | alley.ALL | roof.ALL | yard.ALL | odd.ALL \
     | dep_tret.ALL | dep_t23.ALL | dep_t45.ALL | dep_ngoai.ALL
+
+
+def bong_gay():
+    out = Mesh()
+    out.add("than", TOI, lathe([(0, .79), (.145, .8), (.13, 1.04), (.18, 1.37),
+                                (.067, 1.45), (.055, 1.54), (0, 1.55)], 10).scale(1, 1, .68))
+    out.part("dau", (0, 1.48, 0))
+    out.add("dau", TOI, m.ball(.109, 10, 6, 1.3).scale(.84, 1, 1).move(y=1.6))
+    for side in (-1, 1):
+        x, name = side * .08, "trai" if side < 0 else "phai"
+        out.part("chan_" + name, (x, .86, 0))
+        out.add("chan_" + name, TOI,
+                tube([(x, .88, 0), (x, .45, .02), (x, .055, -.035)], [.073, .055, .04]),
+                m.ball(.05, 8, 4).scale(1, 1, 2.35).move(x, .05, 0))
+        out.part("tay_" + name, (2*x, 1.36, 0))
+        out.add("tay_" + name, TOI,
+                tube([(2*x, 1.38, 0), (2.54*x, 1.08, -.03), (2.6*x, .74, .05)], [.061, .045, .034]))
+    return out
+
+
+ALL.update(bong_gay=bong_gay)

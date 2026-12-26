@@ -22,6 +22,7 @@ const ITEMS: Dictionary = {
 	&"vsync": {"label": "Đồng bộ dọc (VSync)", "default": 1, "names": ["Tắt", "Bật"]},
 	&"fps_limit": {"label": "Giới hạn FPS", "default": 0, "names": ["Không", "30", "60", "120"]},
 	&"show_fps": {"label": "Hiện FPS", "default": 0, "names": ["Tắt", "Bật"]},
+	&"glimpses": {"label": "Bóng thoáng qua", "default": 1, "names": ["Tắt", "Bật"]},
 	&"render_scale": {"label": "Độ nét khung cảnh", "default": 1.0, "low": 0.6, "high": 1.0,
 			"step": 0.05, "percent": true},
 	&"fsr": {"label": "Làm nét khi giảm (FSR)", "default": 0, "names": ["Tắt", "Bật"]},

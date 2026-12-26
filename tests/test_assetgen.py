@@ -188,7 +188,7 @@ class AudioTest(unittest.TestCase):
         steps = {f"buoc_{k}_{i}" for k in ("gach", "xi_mang") for i in range(1, 5)}
         khu = {"tivi_lap", "mai_lap", "de_lap", "tu_lanh_lap", "noi_lap", "xe_may_qua", "giot_nuoc", "thach_sung", "ton_long"}
         knocks = {"go_cua", "go_dep", "go_tivi", "go_dap"}
-        self.assertEqual(set(files), {"mua_lap", "den_u_lap", "quat_lap", "chup_anh", "cong_keo", "thang_may", "cua_ken_xa", "dong_xa"} | khu | steps | knocks)
+        self.assertEqual(set(files), {"chan_tran", "mua_lap", "den_u_lap", "quat_lap", "chup_anh", "cong_keo", "thang_may", "cua_ken_xa", "dong_xa"} | khu | steps | knocks)
         for name, data in files.items():
             self.assertEqual(struct.unpack("<I", data[4:8])[0], len(data) - 8, name)
             self.assertEqual(struct.unpack("<HHIIHH", wav_parts(data)[b"fmt "]),

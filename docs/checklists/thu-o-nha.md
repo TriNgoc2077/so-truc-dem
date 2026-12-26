@@ -74,7 +74,7 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | 1 đến 5 (hàng trên hoặc bàn phím số) | chọn tầng khi đứng trước cửa thang máy, 1 là trệt |
 | Chuột | nhìn |
 | F | bật, tắt đèn pin |
-| Giữ chuột phải | giơ điện thoại, thả ra thì hạ |
+| Giữ chuột phải | giơ điện thoại, bóng thoáng qua mờ đi trong tối đa 0,2 giây. Thả ra để hạ |
 | Chuột trái khi đang giơ | chụp |
 | Tab | mở, đóng sổ trực (ở đâu cũng được; chỉ chốt được khi đứng cạnh bàn trực) |
 | E | mở sổ ở bàn trực, ngồi ghế trực khi được nhắc. Nhìn gần để gõ cửa, đọc giấy, bật tắt quạt hoặc ngồi ghế bố |
@@ -154,8 +154,8 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 106`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 149`. Không thấy dòng này, hoặc số khác 149, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 108`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 152`. Không thấy dòng này, hoặc số khác 152, là **không đạt**.
 - [ ] Chạy `godot --path . -- --check-photos` có cửa sổ thật, thấy `PHOTO_CHECK OK 20` và 22 ảnh trong `user://kiem_tra_anh/`.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 15`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
@@ -172,6 +172,23 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 - [ ] **Lan can:** ở **mỗi tầng** cố lọt qua lan can quanh giếng trời: không rơi xuống.
 - [ ] **Căn 303, 403, 503:** cửa mở, vào được, đi quanh đồ đạc không bị kẹt.
 - [ ] **Căn 203:** lên tầng 2, vào được (cửa giữa hành lang bắc, đang mở).
+
+### Bóng thoáng qua
+
+Không có phím gọi bóng. Trong bản thử có thể gọi `$GlimpseDirector.force(&"gieng")` từ main.gd khi đang chơi, thay mã theo bảng. Đứng đúng vùng, nhìn ngược hướng đích rồi quay lại. Tọa độ dưới đây là (X, Z) theo mét, chân trên sàn tầng ghi trong bảng.
+
+| Mã | Chỗ thử | Cần thấy |
+|---|---|---|
+| gieng | Đêm 2, tầng 2 ở (-5.4, 0), nhìn sang đông. Thử lại tầng 3 từ đêm 3 | Bóng ở lan can cao hơn một tầng. Đêm 1 tầng 3 còn khóa nên chưa hiện |
+| chay | Đêm 2 tầng 3 hoặc đêm 3 tầng 4 ở (0, 5), nhìn qua giếng vào cửa x03 | Chạy ngang ô cửa rồi khuất sau tường, chân tay đánh nhịp, tiếng chân trần nhỏ dần |
+| san | Đêm 3–4, tầng 3 đến 5 đã mở ở (-5.5, 0.5), nhìn xuống giữa sân | Người bạc màu đứng trong mưa ngửa mặt lên |
+| nup | Từ đêm 3, hành lang tây tầng 2–4 ở (-5.4, 0.5), nhìn sang cầu thang tầng trên khi tầng đó đã mở | Có người ló ra từ mép tường, đứng nhìn rồi rút vào |
+| mai | Đêm 5, hẻm ở (0, 25), nhìn lên mép mái phía nam | Bóng sát tường chắn. Về phòng bảo vệ vẫn chụp được người ngồi bàn trực |
+
+- [ ] Ca làm quen không có bóng. Khi không gọi thử, chờ ít nhất 90 giây chơi, tối đa hai lần mỗi đêm, cách ít nhất 180 giây chơi và khác mã. Mở sổ hoặc Esc không chạy đồng hồ này.
+- [ ] Thử cả 21:9. Nhìn sẵn vào đích thì không hiện. Nhìn chưa đủ 0,3 giây rồi rời vùng hoặc chờ quá 25 giây thì không tính. Nhìn đủ rồi quay đi và quay lại thì bóng đã mất.
+- [ ] Lại gần dưới 8 m hoặc giữ chuột phải thì mờ nhanh. Bấm trái ngay khi vừa giơ, kiểm ảnh trong Album. Đi thang, chốt sổ, vào kết thúc và chơi lại không mang bóng theo.
+- [ ] Esc mở Tùy chọn, chuyển Bóng thoáng qua từ Bật sang Tắt khi đang thấy bóng. Bóng mất ngay. Mở lại game vẫn Tắt. Khôi phục mặc định thì Bật.
 
 ### Tương tác và FPS
 

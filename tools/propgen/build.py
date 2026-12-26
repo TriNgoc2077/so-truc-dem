@@ -28,7 +28,7 @@ SOURCES = ("build.py", "common.py", "glb.py", "mesh.py", "pictures.py", "props.p
 STATIC_LIGHTMAPS, DYNAMIC = 2, 3
 # Không bake: món đổi trạng thái (tầng 2, bảng nút, xe máy, cổng) và quạt đang quay. Các món khác đều có UV2;
 # chỗ nào là sai lệch (cửa 304, tivi, mâm, ghế...) thì cảnh đặt gi_mode = 2 cho riêng nó.
-UNBAKED = {"dep", "di_anh_thang", "di_anh_liec", "quat_tran", "quat_ban", "bang_nut", "xe_may", "xe_may_phu_bat",
+UNBAKED = {"bong_gay", "dep", "di_anh_thang", "di_anh_liec", "quat_tran", "quat_ban", "bang_nut", "xe_may", "xe_may_phu_bat",
            "cong_xep_140", "cong_xep_200", "cong_xep_240",
            "xe_hu_tieu", "ghe_ao_mua", "day_dien", "do_phoi", "ao_dai", "vung_nuoc", "cay_bang", "lua_mieu", "lua_mieu_xanh",
            "bang_nut_sau", "tivi_nhieu", "tivi_hanh_lang", "ghe_be", "dau_chan_uot",

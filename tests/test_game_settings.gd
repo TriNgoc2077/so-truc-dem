@@ -194,6 +194,9 @@ func test_fps_in_old_and_new_files() -> void:
 	var settings := GameSettings.load_file(path)
 	eq(settings.is_on(&"vsync"), false, "giữ tùy chọn cũ")
 	eq(settings.is_on(&"show_fps"), false, "mặc định ẩn")
+	eq(settings.text(&"glimpses"), "Bật", "file cũ thiếu mục bóng")
+	settings.step(&"glimpses", -1)
+	eq(settings.text(&"glimpses"), "Tắt", "tắt bóng")
 	for name in ["Không", "30", "60", "120"]:
 		eq(settings.text(&"fps_limit"), name, "giới hạn")
 		settings.step(&"fps_limit", 1)

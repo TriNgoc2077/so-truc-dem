@@ -3,6 +3,8 @@ extends RefCounted
 ## Đưa GameSettings vào cửa sổ, hình, tiếng và người chơi. Chế độ công cụ (--bench,
 ## --capture-reference) không tạo đối tượng này nên luôn đo và chụp theo mặc định.
 
+signal glimpses_changed(on: bool)
+
 const RAIN_BUS := &"Mua"
 const EFFECTS_BUS := &"HieuUng"
 ## Cỡ bản đồ bóng của đèn và độ mềm mép bóng, theo mức "Bóng đổ". Không có mức tắt: đèn pin sẽ
@@ -38,6 +40,7 @@ func _init(player: Player, phone: PhoneCamera, environment: Environment, fps: La
 
 
 func apply(settings: GameSettings) -> void:
+	glimpses_changed.emit(settings.is_on(&"glimpses"))
 	Engine.max_fps = [0, 30, 60, 120][settings.choice(&"fps_limit")]
 	_fps.visible = settings.is_on(&"show_fps")
 	_apply_window(settings)
