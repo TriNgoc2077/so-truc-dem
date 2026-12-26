@@ -70,6 +70,8 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 |---|---|
 | W A S D | đi |
 | Shift | chạy |
+| Giữ Ctrl trái | ngồi, thả để đứng |
+| 1 đến 5 (hàng trên hoặc bàn phím số) | chọn tầng khi đứng trước cửa thang máy, 1 là trệt |
 | Chuột | nhìn |
 | F | bật, tắt đèn pin |
 | Giữ chuột phải | giơ điện thoại, thả ra thì hạ |
@@ -97,7 +99,7 @@ một ống đèn sắp hỏng, chớp vài cái rồi yên. Căn 203 là nhà c
 trên mâm cơm hai người. Cửa đóng không mở được.
 
 **Mặt trệt:** hành lang quanh sân ướt, đèn ống xanh lạnh: sáu cửa đóng (101 đến 106), tiệm tạp hoá kéo cửa cuốn, dãy hộp thư
-dán tên, bảng tin, thang máy hư có bảng nút 1 đến 5. **Phòng bảo vệ** ở phía nam là chỗ ấm duy nhất: bàn trực, ghế, giường xếp,
+dán tên, bảng tin, thang máy có bảng nút 1 đến 5. **Phòng bảo vệ** ở phía nam là chỗ ấm duy nhất: bàn trực, ghế, giường xếp,
 lịch, bảng chìa khoá, quạt bàn; từ ngoài sân nhìn qua cửa kính thấy cái ghế. **Nhà xe** ở phía tây: thấp, dài, một ống đèn
 chập chờn, xe máy hai dãy, vài chiếc phủ bạt, ô số 7 là xe phủ bạt xanh.
 
@@ -150,8 +152,8 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 102`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 139`. Không thấy dòng này, hoặc số khác 139, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 105`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 146`. Không thấy dòng này, hoặc số khác 146, là **không đạt**.
 - [ ] Chạy `godot --path . -- --check-photos` có cửa sổ thật, thấy `PHOTO_CHECK OK 20` và 22 ảnh trong `user://kiem_tra_anh/`.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 15`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
@@ -495,8 +497,15 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.
 **Ca làm quen**
 
 - [ ] Vào game thấy chữ "Ca làm quen". Đi một vòng, chụp vài tấm; lúc giơ máy có số "Ảnh: n/40".
-- [ ] Phía dưới màn hình có ba dòng chỉ phím (điện thoại, chụp, đèn pin, chạy, sổ trực), hiện khoảng 25 giây chơi rồi tự mất: đọc kịp không,
-      có che chỗ cần nhìn không. Mở sổ hay menu thì nó đợi. Ảnh chụp lúc đó không dính chữ. Đêm 1 trở đi không hiện nữa.
+- [ ] Lời nhắc ở lại đến khi làm xong từng việc. Lại bàn bấm E đọc ghi chú, ra ngoài chụp, giữ Ctrl, Tab đánh dấu ảnh, về bàn bấm E chốt sổ.
+      Thử ngồi và chụp trước khi đọc ghi chú. Các bước đã làm được bỏ qua. Đêm 1 trở đi không hiện nữa.
+- [ ] Giữ Ctrl trái, mắt và đèn pin hạ từ 1,6 xuống 0,9 m trong 0,15 giây. Đi 1,1 m/s cả khi giữ Shift, bước thưa hơn.
+      Vẫn chụp được, không lọt lan can hay cổng. Mở sổ hoặc menu giữ tư thế, thả Ctrl rồi đóng lại thì đứng. Sang ca đứng ngay.
+- [ ] Ra hành lang bắc từng tầng, thử cả hai dãy số. Ca đầu chỉ đi trệt và tầng 2. Tầng 3 mở đêm 2, tầng 4 đêm 3, tầng 5 đêm 4.
+      Gợi ý bỏ tầng hiện tại. Tầng khóa báo chưa mở, phím 6 luôn im kể cả đêm 3. Hai kết thúc đi được cả năm tầng.
+- [ ] Đang giơ máy hay chụp thì không gọi được thang. Đi thang tối dần, tiếng máy kéo và cửa xếp êm, sáng lại sau khoảng 2,6 giây.
+      Thử đi, nhìn, chụp, Tab, Esc trong chuyến đều không được. Alt+Tab rồi quay lại vẫn chơi tiếp được.
+      Đến nơi đứng yên nhìn ra hành lang, tư thế được giữ, đồng hồ chỉ cộng 25 phút lần đầu vào khu. Kiểm tra chậu cây, bàn thờ và đèn không chắn cửa.
 - [ ] Bấm Tab ngay khi tin đầu ca còn hiện, đợi mười giây rồi đóng sổ: tin vẫn còn đó thêm vài giây cho đọc nốt.
 - [ ] Bấm Tab: sổ mở ra như trang giấy cũ, chữ tiếng Việt đủ dấu, đọc rõ. Chọn ảnh thì hiện lớn bên phải.
       Ảnh mới ghi "Chưa phân loại". Đứng xa bàn trực thì không có nút "Chốt sổ", có dòng "Về bàn trực để chốt sổ".
@@ -625,8 +634,9 @@ dòng dưới đây rồi lưu (không để Notepad thêm `.txt`), mở lại g
 
 Menu đầu chỉ có khi mở không kèm `--choi`: `& "C:\Godot\Godot_v4.8-stable_win64_console.exe" --path .`
 
+- [ ] Mở "Hướng dẫn" từ menu đầu và menu Esc. Đọc đủ năm mục ở 1280×720, thử Esc và "Quay lại" để về đúng menu.
 - [ ] **Chữ tiếng Việt:** nhìn menu và một trang sổ: đủ dấu, không chữ nào thành ô vuông hay khác kiểu chữ bên cạnh.
-- [ ] Chưa có file lưu: menu chỉ có các nút "Ca mới", "Tùy chọn", "Thoát". Thoát ngay thì không có file `luu.json`.
+- [ ] Chưa có file lưu: menu chỉ có các nút "Ca mới", "Hướng dẫn", "Tùy chọn", "Thoát". Thoát ngay thì không có file `luu.json`.
 - [ ] Có file lưu: "Chơi tiếp (Đêm ...)" ghi đúng đêm, bấm vào mới hiện tin đầu đêm. "Ca mới" hỏi lại, nút đang chọn là "Quay lại".
 - [ ] Đang chơi bấm Esc: menu hiện, chuột hiện, chữ đọc rõ. "Chơi tiếp" hoặc Esc lần nữa thì chơi tiếp, chuột bị giữ lại.
 - [ ] Dưới các nút của menu (lúc mở game và khi bấm Esc) có ba dòng chỉ phím, nằm gọn trong khung giấy ở cả 1920x1080 lẫn 1280x720, kể cả khi

@@ -316,6 +316,15 @@ class DressingTest(unittest.TestCase):
         low, high = (x - half, feet + 0.05, z - half), (x + half, feet + HEAD, z + half)
         return [name for name, box in self.solid if overlap((low, high), box) > 1e-6]
 
+    def test_elevator_doors_and_panels(self):
+        for number in range(1, 6):
+            area = self.areas["tret" if number == 1 else f"tang{number}"]
+            y = layout.base_of(number)
+            parts = [(p.model, p.at) for p in area.props if p.model.startswith(("cua_thang_may", "bang_nut"))]
+            self.assertEqual(parts, [("cua_thang_may", (1.6, y, -6)), ("bang_nut", (2.56, y + 1.05, -6))])
+            space = ((0.8, y + 0.01, -5.7), (2.4, y + 1.8, -4.3))
+            self.assertEqual([name for name, box in self.things.items() if overlap(space, box) > 1e-6], [])
+
     def test_walkways_stay_wide(self):
         # Ô vuông rộng 0,9 m đi hết các lối này mà không chạm gì có va chạm.
         # Tâm hành lang nằm giữa chỗ đồ dựa tường và tấm chắn lan can (dày 5 cm mỗi bên).

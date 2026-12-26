@@ -139,6 +139,13 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 32
 text = "Ca mới"
 
+[node name="CachChoi" type="Button" parent="Trang/Cot/Chinh"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Hướng dẫn"
+
 [node name="TuyChon" type="Button" parent="Trang/Cot/Chinh"]
 custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
@@ -193,3 +200,74 @@ text = "Bắt đầu ca mới"
 [node name="TrangTuyChon" parent="Trang/Cot" instance=ExtResource("2_tuy_chon")]
 visible = false
 layout_mode = 2
+
+[node name="TrangHuongDan" type="VBoxContainer" parent="Trang/Cot"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Muc0" type="Label" parent="Trang/Cot/TrangHuongDan"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Việc của bạn"
+autowrap_mode = 3
+
+[node name="Chu0" type="Label" parent="Trang/Cot/TrangHuongDan"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Đọc ghi chú nhận ca, đi tuần và tìm điều khác lạ. Mở “Lúc bình thường” trong sổ để so sánh với ảnh cũ."
+autowrap_mode = 3
+
+[node name="Muc1" type="Label" parent="Trang/Cot/TrangHuongDan"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Phím"
+autowrap_mode = 3
+
+[node name="Chu1" type="Label" parent="Trang/Cot/TrangHuongDan"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "WASD để đi, chuột để nhìn. Shift chạy, giữ Ctrl trái để ngồi, F bật tắt đèn pin. Esc mở menu hoặc quay lại."
+autowrap_mode = 3
+
+[node name="Muc2" type="Label" parent="Trang/Cot/TrangHuongDan"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Chụp ảnh"
+autowrap_mode = 3
+
+[node name="Chu2" type="Label" parent="Trang/Cot/TrangHuongDan"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Giữ chuột phải để giơ điện thoại, bấm chuột trái để chụp. Đứng gần sao cho thấy rõ vật, không bị che."
+autowrap_mode = 3
+
+[node name="Muc3" type="Label" parent="Trang/Cot/TrangHuongDan"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Sổ trực"
+autowrap_mode = 3
+
+[node name="Chu3" type="Label" parent="Trang/Cot/TrangHuongDan"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Bấm Tab mở sổ. Chỉ ảnh đánh dấu “Sai lệch” mới được tính. “Album” chỉ để giữ ảnh. Về bàn trực bấm E để chốt sổ và lưu tiến độ. Bỏ sót hoặc báo nhầm thì tòa nhà đổi dần. Đèn mờ, cửa hé thì khỏi chụp."
+autowrap_mode = 3
+
+[node name="Muc4" type="Label" parent="Trang/Cot/TrangHuongDan"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Đi lại"
+autowrap_mode = 3
+
+[node name="Chu4" type="Label" parent="Trang/Cot/TrangHuongDan"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Trước thang máy, bấm số tầng đang mở (1 là tầng trệt). Đi bộ tới nhà xe và lên sân thượng."
+autowrap_mode = 3
+
+[node name="QuayLai" type="Button" parent="Trang/Cot/TrangHuongDan"]
+layout_mode = 2
+text = "Quay lại"

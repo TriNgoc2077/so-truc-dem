@@ -5,6 +5,7 @@ bán kính 0,3 m, nên hai khu kề nhau cách nhau ít nhất 0,6 m, lối cầ
 và khu sau cổng bắt đầu cách tường một đoạn. tests/test_walk.py soát điều đó trên mọi chỗ đi tới được.
 """
 from . import tscn
+from .pieces import LIFT_X
 from .geometry import (ALLEY_END, ALLEY_X, APARTMENT_X, APARTMENT_Z, FLOORS, GARAGE_X, GUARD_X, GUARD_Z,
                        HALL_X, HALL_Z, ROOF, WALL, WELL_X, WELL_Z, base_of)
 
@@ -51,3 +52,17 @@ def render():
                 f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {tscn.vector(spot)[8:-1]})",
                 f'shape = SubResource("{shape}")'))
     return "\n\n".join(["[gd_scene format=3]", *sub, *nodes]) + "\n"
+
+
+def elevators():
+    """Gốc vùng ở ngay chỗ đặt chân khi ra khỏi thang."""
+    nodes = ['[gd_scene format=3]', '[sub_resource type="BoxShape3D" id="vung"]\nsize = Vector3(1.6, 1.4, 1.4)',
+             tscn.node("ThangMay", "Node3D")]
+    for k in (1, *FLOORS):
+        name = f"Tang{k}"
+        spot = (LIFT_X, base_of(k), -HALL_Z + 1)
+        nodes.append(tscn.node(name, "Area3D", ".", f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {tscn.vector(spot)[8:-1]})",
+                               "collision_layer = 0", "collision_mask = 4", f"metadata/tang = {k}"))
+        nodes.append(tscn.node("Vung", "CollisionShape3D", name, "position = Vector3(0, 0.8, 0)",
+                               'shape = SubResource("vung")'))
+    return "\n\n".join(nodes) + "\n"

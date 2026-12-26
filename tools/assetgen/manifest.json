@@ -1,6 +1,6 @@
 {
  "sources": {
-  "audio.py": "533e9a230bbcd2bfc0af5349a1e62c01918256c66776906c2caffac533a0acad",
+  "audio.py": "be952cc2757f1ee274f379249e877a77374cb35991ef6ff417c3b7f3b14407da",
   "build.py": "36dd89d4133ced730495025b39d4bafb2d7cadff9182f8df32f5cc116e7918a4",
   "textures.py": "2b5cbc8abae8d3d554dd673f8a458e443ef771f88906fb8450f64c791733bcc1"
  },
@@ -25,6 +25,7 @@
   "assets/audio/noi_lap.wav": "5d6d10920fffac90599e66ff2e02d442ba2914a7bb3181d8eaa60283df65ebaf",
   "assets/audio/quat_lap.wav": "a7f2f7d9d2c7d96c23c700234f8b4e8ca549278fe38483f4c2fb58a5ab483fc0",
   "assets/audio/thach_sung.wav": "a506a61e35791a919f0c89468ce597fb829dc617f662667b5b60022575112831",
+  "assets/audio/thang_may.wav": "cc90727a248f13d940a8bf11401a7efff4d43f1ea478805c52c2aaf551b23057",
   "assets/audio/tivi_lap.wav": "2b388ff6a7c4e1588c21c71e6c5407f4e280369fd8d93c760cf0ac89b906ff52",
   "assets/audio/ton_long.wav": "2eaeb43567a1f3c99adac230dc002b23d790e040176ed55822a11e7562b633be",
   "assets/audio/tu_lanh_lap.wav": "ab8d343c222749dc18bc89c2b09b8da7ff868e61a93e1b406c66d3ba09b314a5",

@@ -1,6 +1,6 @@
 # Tương tác và chi tiết động: bản thiết kế
 
-Ngày: 2026-12-26. Trạng thái: chờ duyệt.
+Ngày: 2026-12-26. Trạng thái: đã duyệt ngày 2026-12-26.
 
 Bổ sung cho `2026-12-24-ma-trong-chung-cu-design.md`, theo góp ý sau lần chơi thử đầu: game chỉ có phím E ở bàn trực, và thiếu chi tiết động gây rợn.
 
@@ -19,11 +19,14 @@ Nhìn vào một vật trong tầm 1,8 m thì hiện dòng "E: ...". Bấm E đ�
 |---|---|---|
 | Gõ cửa | Các cửa đóng ở mọi tầng | Phần lớn im lặng. Vài cửa có tiếng dép, tiếng tivi nhỏ lại, hoặc gõ đáp. Mỗi đêm mỗi khác |
 | Đọc giấy | Bảng tin, thiệp cưới ở 303, sổ của chú Bảy ở 503 | Hiện chữ to dễ đọc. Dùng đúng chữ đã có trong cảnh |
-| Bấm thang máy | Tầng trệt | Nút không sáng. Từ đêm 3, lát sau có tiếng máy kéo ở tầng trên rồi im |
 | Bật, tắt quạt bàn | Phòng bảo vệ | Quạt chậm dần rồi dừng, tiếng cũng dừng |
 | Ngồi nghỉ | Ghế bố trên sân thượng | Hạ tầm nhìn, ngắm thành phố. Bấm phím đi để đứng dậy |
 
 Bảng tin là chỗ có sai lệch ở đêm 2, nên chữ hiện ra phải theo đúng tờ đang dán, và không nhắc rằng nó lạ.
+
+Thang máy nay chạy được, dùng phím số: xem `2026-12-26-ngoi-thang-may-huong-dan.md`. Tương tác, bóng người và thang máy không được chồng nhau: đang đi thang thì không tương tác, và bóng đang hiện thì mất khi bắt đầu đi thang.
+
+Trang "Hướng dẫn" có thêm một dòng về phím E. Không nhắc gì tới bóng người.
 
 ## 3. Thoáng thấy (4F)
 

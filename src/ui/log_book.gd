@@ -7,6 +7,7 @@ extends Control
 ## Người chơi đã xác nhận chốt sổ.
 signal submitted
 signal closed
+signal marked
 
 enum Page {PHOTOS, NORMAL, NOTE, ALBUM}
 
@@ -302,6 +303,7 @@ func _select(photo_id: int) -> void:
 
 func _set_verdict(photo_id: int, verdict: PhotoRecord.Verdict) -> void:
 	_log.set_verdict(photo_id, verdict)
+	marked.emit()
 	_cards[photo_id]["status"].text = VERDICT_TEXT[verdict]
 	_select(photo_id)
 

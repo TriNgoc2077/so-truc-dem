@@ -26,6 +26,7 @@ def generate():
     made[f"scenes/generated/{changes.EXTENSION}.tscn"] = tscn.render(
         changes.ROOT, changes.extension(), hides=False).encode()
     made[zones.SCENE] = zones.render().encode()
+    made["scenes/generated/thang_may.tscn"] = zones.elevators().encode()
     return made
 
 

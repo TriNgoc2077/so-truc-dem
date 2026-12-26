@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="vung"]
+size = Vector3(1.6, 1.4, 1.4)
+
+[node name="ThangMay" type="Node3D"]
+
+[node name="Tang1" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -5)
+collision_layer = 0
+collision_mask = 4
+metadata/tang = 1
+
+[node name="Vung" type="CollisionShape3D" parent="Tang1"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("vung")
+
+[node name="Tang2" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 3.4, -5)
+collision_layer = 0
+collision_mask = 4
+metadata/tang = 2
+
+[node name="Vung" type="CollisionShape3D" parent="Tang2"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("vung")
+
+[node name="Tang3" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 6.8, -5)
+collision_layer = 0
+collision_mask = 4
+metadata/tang = 3
+
+[node name="Vung" type="CollisionShape3D" parent="Tang3"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("vung")
+
+[node name="Tang4" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 10.2, -5)
+collision_layer = 0
+collision_mask = 4
+metadata/tang = 4
+
+[node name="Vung" type="CollisionShape3D" parent="Tang4"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("vung")
+
+[node name="Tang5" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 13.6, -5)
+collision_layer = 0
+collision_mask = 4
+metadata/tang = 5
+
+[node name="Vung" type="CollisionShape3D" parent="Tang5"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("vung")

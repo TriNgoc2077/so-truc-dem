@@ -67,10 +67,10 @@ Bạn đã đọc và duyệt hết các mục dưới đây.
 "Trời qua giếng trời" · "Mâm cơm dọn cho hai người" · "Hàng hộp thư" · "Nhà xe lúc khuya" · "Áo cưới còn dang dở" · "Sân nhìn từ tầng năm" ·
 "Phố đêm từ sân thượng" · "Đèn đỏ cuối hẻm"
 
-**Hướng dẫn phím** (hiện ở ca làm quen, đọc lại được trong menu)
+**Hướng dẫn phím** (trong menu, bên dưới nút Hướng dẫn)
 
 - [x] "Giữ chuột phải: giơ điện thoại. Chuột trái: chụp."
-- [x] "F: đèn pin. Shift: chạy. Tab: sổ trực."
+- [x] "F: đèn pin. Shift: chạy. Ctrl: ngồi. Tab: sổ trực."
 - [x] "Đứng gần mà chụp, đừng để bị che."
 
 **Menu và tùy chọn**
@@ -85,7 +85,7 @@ Bạn đã đọc và duyệt hết các mục dưới đây.
 - **Ca làm quen:** "Đêm nay yên. Đi một vòng cho quen, nhìn kỹ mọi thứ lúc còn bình thường. Bảy."
 - **Đêm 1:** "Dưới nhà xe có tiếng nổ máy. Tầng 2 cụ Tư nói có ai đứng ngoài cửa. Bảy."
 - **Đêm 2:** "Miếu ngoài sân ai thắp nến vậy? Tầng 3 đếm lại cửa giùm tôi. Bảy."
-- **Đêm 3:** "Tầng 4 không còn ai ở. Thang máy hư, đừng bấm. Bảy."
+- **Đêm 3:** "Tầng 4 không còn ai ở. Thang máy chỉ có năm tầng thôi. Bảy."
 - **Đêm 4:** "Tầng 5 là nhà tôi, cứ vào. Trên sân thượng đồ của ai quên lấy. Bảy."
 - **Đêm 5:** "Ngoài hẻm có người đợi. Đừng nhìn vào phòng bảo vệ từ ngoài sân. Bảy." Nét chữ đêm này giống chữ của bạn.
 

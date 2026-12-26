@@ -473,3 +473,29 @@ def ton_long():
 LOOPS |= {"tivi_lap": tivi_lap, "mai_lap": mai_lap, "de_lap": de_lap, "tu_lanh_lap": tu_lanh_lap,
           "noi_lap": noi_lap}
 SHOTS |= {"xe_may_qua": xe_may_qua, "giot_nuoc": giot_nuoc, "thach_sung": thach_sung, "ton_long": ton_long}
+
+
+def thang_may():
+    """Máy kéo lên vòng rồi chậm lại, cửa sắt xếp lúc tới nơi."""
+    rng = random.Random("thang_may")
+    out = [0.0] * (2 * RATE)
+    phase = 0.0
+    for i in range(int(1.6 * RATE)):
+        t = i / RATE
+        speed = min(1, t / 0.32, (1.6 - t) / 0.4)
+        phase += TAU * (48 + 25 * speed) / RATE
+        out[i] = speed * (0.17 * math.sin(phase) + 0.07 * math.sin(2 * phase))
+    rail = biquad(white(RATE, rng), "band", 950)
+    burst(out, int(1.28 * RATE), rail, 0.22, 0.09, attack=0.10)
+    for k in range(8):
+        at = int((1.32 + k * 0.09 - k * k * 0.003) * RATE)
+        for freq in (450, 1270, 2560):
+            ping(out, at, freq * rng.uniform(0.94, 1.06), 0.025, 0.072)
+    echo = room(out, 0.25)
+    fade = RATE // 5
+    for i in range(fade):
+        echo[-1 - i] *= (i / fade) ** 2
+    return finish(echo, -10)
+
+
+SHOTS["thang_may"] = thang_may

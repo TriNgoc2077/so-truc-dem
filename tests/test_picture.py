@@ -103,10 +103,12 @@ class SmoothWalkTest(unittest.TestCase):
 
     def test_respawn_does_not_slide_across_the_map(self):
         reset = body(self.PLAYER, "respawn")
-        moved, taken, said = (reset.index(part) for part in (
-            "global_transform = _start_transform", "_from = global_position", "respawned.emit()"))
+        self.assertLess(reset.index("_crouch = 0.0"), reset.index("place(_start_transform, _start_head_rotation)"))
+        place = body(self.PLAYER, "place")
+        moved, taken, said = (place.index(part) for part in (
+            "global_transform = at", "_from = global_position", "respawned.emit()"))
         self.assertTrue(moved < taken < said)
-        self.assertLess(reset.index("_head.position = _head_rest"), said)
+        self.assertLess(place.index("_head.position = _eye()"), said)
 
 
 if __name__ == "__main__":

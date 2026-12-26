@@ -212,6 +212,18 @@ class WalkTest(unittest.TestCase):
         return any(abs(y - feet) < 0.1 for a in range(-n, n + 1) for b in range(-n, n + 1)
                    for y in self.seen.get((i + a, j + b), ()))
 
+    def test_elevator_landings(self):
+        stops = flatten.scene(ROOT / "scenes/generated/thang_may.tscn")
+        floors = {int(item.props["metadata/tang"]): item for item in stops.values() if item.kind == "Area3D"}
+        self.assertEqual(set(floors), set(range(1, 6)))
+        for number, stop in floors.items():
+            x, y, z = stop.frame[9:]
+            self.assertEqual((x, y, z), (1.6, layout.base_of(number), -5))
+            feet, obstacle = self.player.stand(round(x / CELL), round(z / CELL), y)
+            self.assertIsNone(obstacle)
+            self.assertAlmostEqual(feet, y)
+            self.assertTrue(self.reached(x, y, z, within=0))
+
     def test_every_floor_and_apartment_is_reachable(self):
         for storey in range(1, 6):
             base = layout.base_of(storey)

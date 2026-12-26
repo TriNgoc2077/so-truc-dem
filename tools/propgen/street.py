@@ -410,17 +410,18 @@ def cua_cuon():
 
 
 def cua_thang_may():
-    """Thang máy hư: khung cửa sắt, cửa kéo mắt cáo khép kín trước giếng tối, mặt đồng hồ chỉ tầng."""
+    """Thang máy: khung cửa sắt, cửa kéo mắt cáo khép kín trước giếng tối, mặt đồng hồ chỉ tầng."""
     out = Mesh()
     frame, tint = Material("khung_thang", "4b4f50", 0.45, 0.35), rust("thang_may", 0.0)
     for side in (-1, 1):
         out.add("than", frame, box(sorted((side * 0.55, side * 0.68)), (0, 2.30), (0, 0.11), 0.008).paint(tint))
     out.add("than", frame, box((-0.55, 0.55), (2.12, 2.30), (0, 0.11), 0.008).paint(tint),
             box((-0.55, 0.55), (0, 0.018), (0, 0.10), 0.003).paint(tint))
-    out.add("than", TOI, box((-0.55, 0.55), (0.018, 2.12), (0, 0.006)))
+    # Vách và giếng tối chung một lượt vẽ ở mỗi tầng.
+    wall = Material("vach_buong", "2d2a26", 0.8)
+    out.add("than", wall, box((-0.55, 0.55), (0.018, 2.12), (0, 0.006)).paint(lambda p: (0.23, 0.21, 0.20)))
     for x in (-0.30, 0.02, 0.34):                            # vách buồng thang và dây cáp mờ trong tối
-        out.add("than", Material("vach_buong", "2d2a26", 0.8), box((x - 0.14, x + 0.14), (0.05, 2.05),
-                                                                 (0.0062, 0.012)))
+        out.add("than", wall, box((x - 0.14, x + 0.14), (0.05, 2.05), (0.0062, 0.012)))
     brass = Material("cua_mat_cao", "6f6a55", 0.4, 0.5)
     count = 11
     xs = [-0.535 + 1.07 * k / count for k in range(count + 1)]

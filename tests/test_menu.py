@@ -92,6 +92,7 @@ class HelpTest(unittest.TestCase):
         for words, action, event in (("Giữ chuột phải: giơ điện thoại", "phone", '"button_index":2,'),
                                      ("Chuột trái: chụp", "shoot", '"button_index":1,'),
                                      ("F: đèn pin", "flashlight", '"physical_keycode":70,'),
+                                     ("Ctrl: ngồi", "crouch", '"physical_keycode":4194326,'),
                                      ("Shift: chạy", "run", '"physical_keycode":4194325,'),
                                      ("Tab: sổ trực", "log_book", '"physical_keycode":4194306,')):
             with self.subTest(action):
@@ -101,10 +102,11 @@ class HelpTest(unittest.TestCase):
     def test_shown_on_the_first_shift_and_in_the_menu(self):
         main = read("src/main/main.gd")
         night = main.partition("func _start_night()")[2].partition("\nfunc ")[0]
-        self.assertIn("_help_left = HELP_SECONDS if _flow.night == 0 else 0.0", night)
-        self.assertIn("_help.text = GameMenu.HELP", main)
-        self.assertIn("\t_help.visible = playing and _help_left > 0.0\n"
-                      "\tif _help.visible:\n\t\t_help_left -= delta\n", main)
+        self.assertIn("_tutorial = TutorialSteps.new() if _flow.night == 0 else null", night)
+        self.assertIn("_help.visible = playing and _tutorial != null", main)
+        self.assertIn("_help.text = _tutorial.hint()", main)
+        for step in ("NOTE", "PHOTO", "CROUCH", "MARK", "SUBMIT"):
+            self.assertIn("TutorialSteps.Step." + step, main)
         self.assertIn("_help.visible = run == null or not run.is_over()\n", self.menu)
         self.assertIn("_help.text = HELP", self.menu)
         # con trực tiếp của GiaoDien, cả lớp đó ẩn lúc chụp

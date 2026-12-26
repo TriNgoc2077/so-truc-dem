@@ -241,3 +241,16 @@ def door_signs(storey, skip=()):
         if number not in skip:
             made.append(Sign(str(number), tuple(round(a + b, 6) for a, b in zip(at, aside)), turn))
     return made
+
+
+LIFT_X = 1.6
+
+
+def elevator(storey):
+    floor = base_of(storey)
+    suffix = "" if storey == 1 else f"_{storey}"
+    return [
+        Prop("cua_thang_may" + suffix, "cua_thang_may", on_wall(NORTH, LIFT_X, floor), NORTH,
+             detail=0.6, solid=whole("cua_thang_may")),
+        Prop("bang_nut" + suffix, "bang_nut", on_wall(NORTH, 2.56, floor + 1.05), NORTH, True, shadow=False),
+    ]

@@ -12,7 +12,7 @@ Chỗ của các sai lệch trong data/anomalies.json, đừng bày thêm gì v�
 """
 from .layout import APARTMENT_X, APARTMENT_Z, FLOOR_3, FLOOR_4, FLOOR_5, HALL_Z, SLAB, STOREY, WALL
 from .pieces import (DO_BAN_THO, EAST, NORTH, SOUTH, TRANG, TRANG_NGA, VANG_AM, WEST, Block, Dressing,
-                     Lamp, Note, Prop, bulb, door_glow, door_props, door_signs, on_wall, tube, turned, whole)
+                     Lamp, Note, Prop, bulb, door_glow, door_props, door_signs, elevator, on_wall, tube, turned, whole)
 
 OWNED_SIGNS = {204, 503}            # so_phong_trung và so_503_nguoc tự mang biển của mình
 POT_306 = (0.86, FLOOR_3, 5.74)
@@ -116,7 +116,7 @@ def story_303():
 def floor_3():
     f = FLOOR_3
     stool, wall = whole("ghe_nhua"), lambda side, along: on_wall(side, along, f)
-    props = door_props(3, dynamic={302, 306}, apart={304}) + [
+    props = door_props(3, dynamic={302, 306}, apart={304}) + elevator(3) + [
         # nam: chuồng cọp chen giữa cửa 305 và 306
         Prop("chuong_cop_3", "chuong_cop", wall(SOUTH, -2.16), SOUTH, solid=whole("chuong_cop"),
              feel="sat_son", detail=0.6, paint={"do_phoi": {5: "a8685e", 6: "c9c2a4"}}),
@@ -190,7 +190,7 @@ def floor_3():
 def floor_4():
     f = FLOOR_4
     wall = lambda side, along: on_wall(side, along, f)
-    props = door_props(4, dynamic={402, 404}) + [
+    props = door_props(4, dynamic={402, 404}) + elevator(4) + [
         # nam: ván đóng ba cửa, gạch vỡ, không đèn nào còn cháy; gạch vỡ thấp nên không va chạm
         *(Prop(f"van_{number}", "van_cua", wall(SOUTH, x), SOUTH, under=(f"cua_{number}",))
           for number, x in ((405, -4.0), (406, 0.0), (407, 4.0))),
@@ -206,7 +206,7 @@ def floor_4():
              paint=GHE_BAC),
         Prop("chau_chet_bac", "chau_cay", (-2.40, f, -5.74), 140, solid=POT, detail=0.5,
              paint=HEO),
-        Prop("ban_tho_4", "ban_tho", wall(NORTH, 2.9), NORTH, detail=0.6,
+        Prop("ban_tho_4", "ban_tho", wall(NORTH, 3.25), NORTH, detail=0.6,
              solid=whole("ban_tho")),
         # đồng hồ điện: bốn cái, chỉ dây của 403 còn nối, chạy vào khung cửa
         Prop("dong_ho_dien_t4", "dong_ho_dien_t4", on_wall(NORTH, -1.27, f + 1.25), NORTH),
@@ -241,7 +241,7 @@ def floor_4():
     room, lamp = hanging("403", 0.4, -10.6, f, 0.42, 5.5, 2.45)
     lamps = [
         tube("sang_bac_trai_4", NORTH, -4.0, f + TUBE_HIGH, 1.8, -17),
-        stair[1], Lamp("do_tang4", (2.9, f + 0.62, -HALL_Z + 0.62), DO_BAN_THO, 0.60, 3.8, 1.0), lamp,
+        stair[1], Lamp("do_tang4", (3.25, f + 0.62, -HALL_Z + 0.62), DO_BAN_THO, 0.60, 3.8, 1.0), lamp,
         # ánh màn hình tivi, hai trạng thái sáng như nhau nên bake được
         # Lớp 3 dành riêng cho tivi để ánh hắt không làm trắng màn hình.
         Lamp("hat_tivi_403", (2.30, f + 0.82, -9.0), XANH_TIVI, 0.30, 3.2, 1.0, size=0.3, exclude_layers=4)]
@@ -260,7 +260,7 @@ def floor_5():
     f = FLOOR_5
     wall = lambda side, along, y=0.0: on_wall(side, along, f + y)
     x, y, z = TABLE_503
-    props = door_props(5, dynamic={504, 505}) + [
+    props = door_props(5, dynamic={504, 505}) + elevator(5) + [
         # mọi thứ thẳng hàng: năm tấm thảm, ba chậu cây giữa tường tây, hai chậu hai bên cửa 503
         *(Prop(f"tham_{number}", "tham_chan", at, turn) for number, at, turn in (
             (501, (-6.72, f, -2.0), 90), (502, (-6.72, f, 2.0), 90), (504, (5.0, f, -5.72), 0),
@@ -268,7 +268,7 @@ def floor_5():
         *(Prop(f"chau_tay_5{k}", "chau_cay", (-6.72, f, 0.62 * k - 0.62), 35 * k, k == 1,
                solid=POT, detail=0.5) for k in range(3)),
         Prop("chau_503_trai", "chau_cay", (-1.15, f, -5.74), 60, solid=POT, detail=0.5),
-        Prop("chau_503_phai", "chau_cay", (1.30, f, -5.74), 150, True, solid=POT),
+        Prop("chau_503_phai", "chau_cay", (3.05, f, -5.74), 150, True, solid=POT),
         Prop("dep_501", "dep", (-6.40, f, -1.45), -90, True, paint=NAU),
         # một cái ghế kê sẵn, nhìn xuống giếng trời
         Prop("ghe_nhin_xuong", "ghe_go", (1.9, f, 5.62), 180, solid=whole("ghe_go"), detail=0.5),

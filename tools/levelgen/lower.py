@@ -13,7 +13,7 @@ from . import flatten
 from .layout import (FRONT_X, GARAGE_HIGH, GARAGE_X, GUARD_DOOR, GUARD_HIGH, GUARD_WINDOW,
                      GUARD_WINDOW_Y, GUARD_X, GUARD_Z, HALL_X, HALL_Z, LINING, WALL)
 from .pieces import (EAST, NORTH, SOUTH, VANG_AM, WEST, Block, Dressing, Lamp, Note, Prop, bulb, door_props,
-                     door_signs, on_wall, tube, whole)
+                     door_signs, elevator, on_wall, tube, whole)
 
 LANH = (0.62, 1.0, 0.80)                    # ống huỳnh quang cũ, ngả xanh
 PHO = (1.0, 0.62, 0.30)                     # đèn đường natri lọt qua lỗ thông gió
@@ -175,9 +175,7 @@ def hall():
          Prop("cua_cuon", "cua_cuon", on_wall(SOUTH, -4.7, 0), SOUTH, detail=0.5, solid=whole("cua_cuon")),
          Prop("hop_thu", "hop_thu", MAILBOX, NORTH, detail=0.5,
               solid=(((-0.917, 0.917), (0, street.BOX_HIGH * 5), (0, 0.16)),)),
-         Prop("cua_thang_may", "cua_thang_may", on_wall(NORTH, 1.6, 0), NORTH, detail=0.6,
-              solid=whole("cua_thang_may")),
-         Prop("bang_nut", "bang_nut", on_wall(NORTH, 2.56, 1.05), NORTH, True, shadow=False),
+         *elevator(1),
          # đồ sinh hoạt
          Prop("tham_103", "tham_chan", (-1.70, 0, -5.72), 2, True),
          Prop("dep_104", "dep", (5.02, 0, -5.64), 205, True, paint=HONG),

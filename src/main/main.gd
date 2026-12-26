@@ -10,8 +10,6 @@ const CheckPhotos := preload("res://src/debug/check_photos.gd")
 const MESSAGE_SECONDS := 3.0
 ## Tin lúc vào đêm dài hơn nên để lâu hơn.
 const NIGHT_MESSAGE_SECONDS := 8.0
-## Các phím ở ca làm quen: chỉ tính lúc đang chơi, đủ lâu để vừa đọc vừa thử.
-const HELP_SECONDS := 25.0
 const BOOK_FULL := "Sổ đã đầy, bỏ bớt ảnh cũ"
 const RESUME_TEXT := "Bấm chuột trái để chơi tiếp"
 const QUIT_WARNING := "Thoát giữa ca thì lần sau chơi lại từ đầu ca này, ảnh đang chụp sẽ mất."
@@ -53,7 +51,14 @@ var _note_shown := false
 ## Dòng "Đêm nay mở thêm: ...", hiện lúc vào đêm và ở chân sổ trực.
 var _news := ""
 var _message_left := 0.0
-var _help_left := 0.0
+var _tutorial: TutorialSteps
+var _riding := false
+var _floor := 0
+var _stops: Dictionary[int, Area3D] = {}
+
+@onready var _dark: ColorRect = $GiaoDien/Toi
+@onready var _motor: AudioStreamPlayer = $TiengThang
+@onready var _guard_room: Area3D = $KhuNha/San/TrongNha
 
 @onready var _player: Player = $Player
 @onready var _phone: PhoneCamera = $Player/PhoneCamera
@@ -92,7 +97,12 @@ func _ready() -> void:
 		else:
 			_reference.start(flashlight)
 		return
-	_help.text = GameMenu.HELP
+	for stop: Area3D in $VungKhu/ThangMay.get_children():
+		var number: int = stop.get_meta("tang")
+		_stops[number] = stop
+		stop.body_entered.connect(_on_stop.bind(number, true))
+		stop.body_exited.connect(_on_stop.bind(number, false))
+	_book.marked.connect(_finish_step.bind(TutorialSteps.Step.MARK))
 	_phone.photo_taken.connect(_on_photo_taken)
 	_book.submitted.connect(_on_submitted)
 	_book.closed.connect(_on_book_closed)
@@ -134,11 +144,16 @@ func _process(delta: float) -> void:
 		_time.text = _clock.text()
 	if playing:
 		_ending.tick(delta)
-	_help.visible = playing and _help_left > 0.0
+	_help.visible = playing and _tutorial != null
 	if _help.visible:
-		_help_left -= delta
-	_prompt.visible = playing and _at_desk
-	_prompt.text = SEAT_PROMPT if _can_sit() else BOOK_PROMPT
+		if Input.is_action_pressed("crouch"):
+			_finish_step(TutorialSteps.Step.CROUCH)
+		_help.text = _tutorial.hint()
+	_prompt.visible = playing and (_at_desk or _floor != 0)
+	if _floor != 0:
+		_prompt.text = Elevator.prompt(Elevator.destinations(_db, _flow.night, _floor))
+	else:
+		_prompt.text = SEAT_PROMPT if _can_sit() else BOOK_PROMPT
 	_resume_hint.visible = _released and not (_book.visible or _end_screen.visible or _menu.visible)
 	# Sổ và menu che mất tin nên tin đợi.
 	if _message_left > 0.0 and not (_menu.visible or _book.visible):
@@ -152,6 +167,9 @@ func _process(delta: float) -> void:
 # và không làm gì: sổ đã chốt chỉ đóng bằng nút đi tiếp. Ở màn hình cuối thì Tab chuyển
 # tiêu điểm như thường, Esc không làm gì. Ở menu cũng vậy, nhưng Esc lùi một trang.
 func _input(event: InputEvent) -> void:
+	if _riding:
+		get_viewport().set_input_as_handled()
+		return
 	if _tool_mode or _end_screen.visible:
 		return
 	if _menu.visible:
@@ -190,6 +208,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_released = false
 		_sync_input()
+	elif event is InputEventKey and event.pressed and not event.echo and _floor != 0 \
+			and _is_playing() and not _phone.is_raised and not _phone.is_capturing():
+		var number := Elevator.floor_key(event.physical_keycode)
+		if number != 0 and number != _floor:
+			if number in Elevator.destinations(_db, _flow.night, _floor):
+				_ride(_stops[number])
+			else:
+				_show_message(Elevator.locked(number))
 	elif event.is_action_pressed("interact") and _is_playing() and _at_desk \
 			and not _phone.is_capturing():
 		if _can_sit():
@@ -221,7 +247,7 @@ func _sync_input() -> void:
 
 
 func _is_playing() -> bool:
-	return not (_tool_mode or _released or _book.visible or _end_screen.visible or _menu.visible)
+	return not (_riding or _tool_mode or _released or _book.visible or _end_screen.visible or _menu.visible)
 
 
 ## Lấy lại lượt trong file lưu, kể cả lượt đã xong; chưa có hoặc hỏng thì lượt mới.
@@ -282,13 +308,14 @@ func _start_night() -> void:
 	var level := _run.level()
 	_note = ShiftNotes.with_line(ShiftNotes.text(_flow.night), ShiftNotes.level_line(level))
 	_note_shown = false
-	_help_left = HELP_SECONDS if _flow.night == 0 else 0.0
+	_tutorial = TutorialSteps.new() if _flow.night == 0 else null
 	_aside = ShiftNotes.aside(_flow.night)
 	_desk_note.text = _note if _aside == "" else _note + "\n\n" + _aside
 	_cull.show_all()
 	for anomaly: Anomaly in get_tree().get_nodes_in_group("anomaly"):
 		anomaly.set_odd(anomaly.id in ids)
 	# Về chỗ xuất phát trước rồi mới đóng mở cổng: không ai đứng trong ô cổng đang đóng.
+	_floor = 0
 	_player.respawn()
 	# Cũng sau khi đưa người về: đoạn hành lang dài thêm không đóng lại quanh ai.
 	_encroachment.set_level(level)
@@ -325,6 +352,7 @@ func _start_ending() -> void:
 	_desk_note.text = _note if _aside == "" else _note + "\n\n" + _aside
 	_cull.show_all()
 	get_tree().call_group("anomaly", "set_odd", false)
+	_floor = 0
 	_player.respawn()
 	_ending.start(kind, _run.level())
 	_at_desk = false
@@ -406,7 +434,9 @@ func _open_book(can_submit: bool) -> void:
 		_sync_input()
 		return
 	# Lần đầu tới bàn trong đêm, chưa chụp gì: mở ngay ghi chú nhận ca.
-	var on_note := can_submit and not _note_shown and _log.photos.is_empty()
+	var on_note := can_submit and not _note_shown and (_tutorial != null or _log.photos.is_empty())
+	if on_note:
+		_finish_step(TutorialSteps.Step.NOTE)
 	_note_shown = _note_shown or can_submit
 	_book.open(_log, can_submit, _news, _note, _clock.text(), on_note, _aside)
 	_sync_input()
@@ -419,6 +449,7 @@ func _on_submitted() -> void:
 	var result := _flow.submit(_log)
 	if result == null:
 		return
+	_finish_step(TutorialSteps.Step.SUBMIT)
 	_result_shown = true
 	_book.show_result(result, _db, _keep(result),
 			TO_ENDING if _run.is_over() else LogBook.NEXT_NIGHT)
@@ -465,6 +496,8 @@ func _on_photo_taken(image: Image, ids: Array[StringName]) -> void:
 	if _log.add_photo(image, ids, view) == null:
 		_show_message(BOOK_FULL)
 	else:
+		if not _guard_room.overlaps_body(_player):
+			_finish_step(TutorialSteps.Step.PHOTO)
 		_clock.on_photo()
 		_phone.confirm_shot()
 		if view != &"":
@@ -494,3 +527,27 @@ func _show_message(text: String, seconds := MESSAGE_SECONDS) -> void:
 	# Đang mở menu thì đợi đóng menu mới hiện.
 	_message.visible = not _menu.visible
 	_message_left = seconds
+
+
+func _finish_step(step: TutorialSteps.Step) -> void:
+	if _tutorial != null:
+		_tutorial.finish(step)
+
+
+func _on_stop(body: Node3D, number: int, inside: bool) -> void:
+	if body == _player and (inside or _floor == number):
+		_floor = number if inside else 0
+
+
+func _ride(stop: Area3D) -> void:
+	_riding = true
+	_sync_input()
+	var trip := create_tween()
+	trip.tween_property(_dark, "color:a", 1.0, 0.3)
+	trip.tween_callback(_motor.play)
+	trip.tween_interval(2.0)
+	trip.tween_callback(_player.place.bind(Transform3D(Basis(Vector3.UP, PI), stop.global_position)))
+	trip.tween_property(_dark, "color:a", 0.0, 0.3)
+	await trip.finished
+	_riding = false
+	_sync_input()

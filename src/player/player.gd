@@ -3,11 +3,13 @@ extends CharacterBody3D
 ## Người chơi góc nhìn thứ nhất: đi, nhìn quanh, đèn pin.
 ## Gốc thân ở dưới chân. Chế độ chuột do cảnh chính quản lý.
 
-## Vừa được đưa về chỗ xuất phát.
+## Vừa được đưa tới chỗ đứng mới.
 signal respawned
 
 const WALK_SPEED := 2.2
 const RUN_SPEED := 3.8
+const CROUCH_SPEED := 1.1
+const CROUCH_SECONDS := 0.15
 const MAX_PITCH := deg_to_rad(85.0)
 const FALL_LIMIT := -5.0
 
@@ -24,6 +26,7 @@ var _start_head_rotation: Vector3
 ## Chỗ đứng trước bước vật lý mới nhất.
 var _from: Vector3
 var _head_rest: Vector3
+var _crouch := 0.0
 
 @onready var _head: Node3D = $Head
 @onready var _flashlight: SpotLight3D = $Head/Flashlight
@@ -47,11 +50,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		_look(event.screen_relative)
 
 
+static func speed(crouching: bool, running: bool) -> float:
+	if crouching:
+		return CROUCH_SPEED
+	return RUN_SPEED if running else WALK_SPEED
+
+
 ## Thân chỉ đi 60 lần mỗi giây: màn hình nhanh hơn thì đầu phải lướt giữa hai chỗ đứng gần nhất, không thì
 ## hình giật khi đi. Chỉ dời chỗ, hướng nhìn vẫn theo chuột ngay. Không đặt `global_position`: nó tính lại cả hướng của đầu.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_advance_crouch(delta)
 	var behind := (_from - global_position) * (1.0 - Engine.get_physics_interpolation_fraction())
-	_head.position = _head_rest + global_basis.inverse() * behind
+	_head.position = _eye() + global_basis.inverse() * behind
+
+
+func _advance_crouch(delta: float) -> void:
+	if input_enabled:
+		var target := 1.0 if Input.is_action_pressed("crouch") else 0.0
+		_crouch = move_toward(_crouch, target, delta / CROUCH_SECONDS)
+
+
+func _eye() -> Vector3:
+	return _head_rest + Vector3.DOWN * 0.7 * smoothstep(0.0, 1.0, _crouch)
 
 
 func _physics_process(delta: float) -> void:
@@ -62,8 +82,8 @@ func _physics_process(delta: float) -> void:
 	var move := Vector3.ZERO
 	if input_enabled:
 		var axes := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-		var speed := RUN_SPEED if Input.is_action_pressed("run") else WALK_SPEED
-		move = global_transform.basis * Vector3(axes.x, 0.0, axes.y) * speed
+		var pace := speed(Input.is_action_pressed("crouch"), Input.is_action_pressed("run"))
+		move = global_transform.basis * Vector3(axes.x, 0.0, axes.y) * pace
 	velocity.x = move.x
 	velocity.z = move.z
 
@@ -75,11 +95,17 @@ func _physics_process(delta: float) -> void:
 
 ## Về chỗ đứng và hướng nhìn lúc _ready, vận tốc bằng 0.
 func respawn() -> void:
-	global_transform = _start_transform
-	_head.rotation = _start_head_rotation
+	_crouch = 0.0
+	place(_start_transform, _start_head_rotation)
+
+
+## Đi thang thì giữ tư thế và nhìn thẳng ra hành lang.
+func place(at: Transform3D, head_rotation := Vector3.ZERO) -> void:
+	global_transform = at
+	_head.rotation = head_rotation
 	# Tới nơi ngay, không lướt qua cả khu nhà.
 	_from = global_position
-	_head.position = _head_rest
+	_head.position = _eye()
 	velocity = Vector3.ZERO
 	respawned.emit()
 

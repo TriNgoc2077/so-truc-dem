@@ -9,7 +9,7 @@ from .dress_tscn import render  # noqa: F401  (build.py và test lấy từ đâ
 from .lower import DESK  # noqa: F401
 from .layout import APARTMENT_X, APARTMENT_Z, FLOOR_2, FLOOR_3, HALL_X, HALL_Z, SLAB, WALL
 from .pieces import (DO_BAN_THO, EAST, NORTH, SOUTH, VANG_AM, WEST, Block, Dressing, Lamp, Prop,
-                     block_bounds, bulb, door_glow, door_props, on_wall, prop_bounds, tube, turned,
+                     block_bounds, bulb, door_glow, door_props, elevator, on_wall, prop_bounds, tube, turned,
                      whole)
 
 CEILING_2 = FLOOR_3 - SLAB
@@ -39,7 +39,7 @@ def corridor():
         Prop("chau_goc", "chau_cay", (-6.68, F, -5.68), 0, True, solid=pot),
         Prop("ghe_bac", "ghe_nhua", (-2.35, F, -5.74), 5, True, solid=stool),
         Prop("tham_203", "tham_chan", (0.02, F, -5.74), 3, True),
-        Prop("chau_bac", "chau_cay", (2.35, F, -5.74), 110, solid=pot, detail=0.5),
+        Prop("chau_bac", "chau_cay", (3.05, F, -5.74), 110, solid=pot, detail=0.5),
         Prop("dep_204", "dep", (5.12, F, -5.64), 212, True, paint=XANH),
         # nam
         Prop("tham_205", "tham_chan", (-4.0, F, 5.70), 178),
@@ -156,7 +156,7 @@ def build():
     """{khu: Dressing}"""
     return {
         **lower.build(),
-        "tang2": Dressing("DoTang2", door_props(2) + corridor() + home_203(),
+        "tang2": Dressing("DoTang2", door_props(2) + elevator(2) + corridor() + home_203(),
                           joinery_203() + [b for b, _ in GLOWS + BULBS], lamps_2()),
         **upper.build(),
         **outside.build(),

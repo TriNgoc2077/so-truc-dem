@@ -11,11 +11,11 @@ signal quit
 ## Rời trang tùy chọn đã mở thẳng từ màn hình cuối.
 signal settings_closed
 
-enum Page {MAIN, CONFIRM, SETTINGS}
+enum Page {MAIN, CONFIRM, SETTINGS, GUIDE}
 
 const CONTINUE := "Chơi tiếp"
-## Cách dùng điện thoại và các phím; cảnh chính cũng hiện câu này ở ca làm quen.
-const HELP := "Giữ chuột phải: giơ điện thoại. Chuột trái: chụp.\nF: đèn pin. Shift: chạy. Tab: sổ trực.\nĐứng gần mà chụp, đừng để bị che."
+## Phím thường dùng.
+const HELP := "Giữ chuột phải: giơ điện thoại. Chuột trái: chụp.\nF: đèn pin. Shift: chạy. Ctrl: ngồi. Tab: sổ trực.\nĐứng gần mà chụp, đừng để bị che."
 
 ## Đang là menu lúc mở game: chưa vào lượt nào.
 var at_start := false
@@ -34,6 +34,9 @@ var _saving := true
 @onready var _settings_button: Button = $Trang/Cot/Chinh/TuyChon
 @onready var _quit_button: Button = $Trang/Cot/Chinh/Thoat
 @onready var _help: Label = $Trang/Cot/Chinh/HuongDan
+@onready var _guide_button: Button = $Trang/Cot/Chinh/CachChoi
+@onready var _guide: Control = $Trang/Cot/TrangHuongDan
+@onready var _back: Button = $Trang/Cot/TrangHuongDan/QuayLai
 @onready var _confirm: Control = $Trang/Cot/XacNhan
 @onready var _question: Label = $Trang/Cot/XacNhan/CauHoi
 @onready var _confirm_button: Button = $Trang/Cot/XacNhan/Nut/BatDau
@@ -45,6 +48,8 @@ func _ready() -> void:
 	visible = false
 	_help.text = HELP
 	_continue_button.pressed.connect(_resume)
+	_guide_button.pressed.connect(_show_page.bind(Page.GUIDE))
+	_back.pressed.connect(back)
 	_new_button.pressed.connect(_ask_new_run)
 	_settings_button.pressed.connect(_show_page.bind(Page.SETTINGS))
 	_quit_button.pressed.connect(quit.emit)
@@ -81,6 +86,9 @@ func open_settings() -> void:
 ## Phím Esc: lùi một trang; ở trang đầu thì quay lại chơi, còn lúc mở game thì không làm gì.
 func back() -> void:
 	match _page:
+		Page.GUIDE:
+			_show_page(Page.MAIN)
+			_guide_button.grab_focus()
 		Page.CONFIRM:
 			_show_page(Page.MAIN)
 			_new_button.grab_focus()
@@ -141,7 +149,10 @@ func _show_page(page: Page) -> void:
 	_main.visible = page == Page.MAIN
 	_confirm.visible = page == Page.CONFIRM
 	_settings.visible = page == Page.SETTINGS
+	_guide.visible = page == Page.GUIDE
 	match page:
+		Page.GUIDE:
+			_back.grab_focus()
 		Page.MAIN:
 			(_continue_button if _run != null else _new_button).grab_focus()
 		Page.CONFIRM:
