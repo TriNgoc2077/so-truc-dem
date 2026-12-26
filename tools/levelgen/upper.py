@@ -243,7 +243,8 @@ def floor_4():
         tube("sang_bac_trai_4", NORTH, -4.0, f + TUBE_HIGH, 1.8, -17),
         stair[1], Lamp("do_tang4", (2.9, f + 0.62, -HALL_Z + 0.62), DO_BAN_THO, 0.60, 3.8, 1.0), lamp,
         # ánh màn hình tivi, hai trạng thái sáng như nhau nên bake được
-        Lamp("hat_tivi_403", (2.30, f + 0.82, -9.0), XANH_TIVI, 0.30, 3.2, 1.0, size=0.3)]
+        # Lớp 3 dành riêng cho tivi để ánh hắt không làm trắng màn hình.
+        Lamp("hat_tivi_403", (2.30, f + 0.82, -9.0), XANH_TIVI, 0.30, 3.2, 1.0, size=0.3, exclude_layers=4)]
     tall = [Note("chieu_cao_na", "Na: 1 m 12", (-APARTMENT_X + 0.002, f + 1.15, -8.1), WEST, 0.024, "2b2622", see=9)]
     return Dressing("DoTang4", props, blocks + room + [stair[0]], lamps, door_signs(4, OWNED_SIGNS), tall)
 

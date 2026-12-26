@@ -64,7 +64,7 @@
    "area": "tang2",
    "night": 1,
    "compare": true,
-   "max_distance": 4,
+   "max_distance": 5,
    "normal": "Di ảnh trong căn 203 nhìn thẳng",
    "odd": "Mắt liếc về phía cửa ra vào"
   },

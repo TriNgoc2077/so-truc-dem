@@ -171,6 +171,11 @@ func _capture() -> void:
 	photo_taken.emit(image, ids)
 
 
+## Kiểm tra khung hình hiện tại mà không phát tín hiệu chụp hay ghi vào album.
+func ids_in_view() -> Array[StringName]:
+	return _ids_in_shot()
+
+
 func _ids_in_shot() -> Array[StringName]:
 	var ids: Array[StringName] = []
 	var view := get_viewport().get_visible_rect().size

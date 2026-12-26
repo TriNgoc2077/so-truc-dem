@@ -184,11 +184,13 @@ script = ExtResource("man_hinh")
 noisy = true
 
 [node name="than" parent="tivi_thay_ban/Thuong/Tivi"]
+layers = 4
 gi_mode = 2
 visibility_range_end = 16.0
 visibility_range_end_margin = 1.0
 
 [node name="man_hinh" parent="tivi_thay_ban/Thuong/Tivi"]
+layers = 4
 gi_mode = 0
 cast_shadow = 0
 visibility_range_end = 16.0
@@ -201,11 +203,13 @@ visible = false
 script = ExtResource("man_hinh")
 
 [node name="than" parent="tivi_thay_ban/Lech/Tivi"]
+layers = 4
 gi_mode = 2
 visibility_range_end = 16.0
 visibility_range_end_margin = 1.0
 
 [node name="man_hinh" parent="tivi_thay_ban/Lech/Tivi"]
+layers = 4
 gi_mode = 0
 cast_shadow = 0
 visibility_range_end = 16.0

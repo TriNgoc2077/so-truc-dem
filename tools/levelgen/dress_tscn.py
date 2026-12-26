@@ -205,6 +205,7 @@ def render(area):
                           aim_line(lamp.at, lamp.aim) if lamp.aim else place_line(lamp.at),
                           f"light_color = Color({', '.join(map(number, lamp.color))}, 1)",
                           f"light_energy = {number(lamp.energy)}", f"light_size = {number(lamp.size)}",
+                          *([f"light_cull_mask = {0xfffff & ~lamp.exclude_layers}"] if lamp.exclude_layers else []),
                           "light_bake_mode = 1", f"{word}_range = {number(lamp.reach)}",
                           f"{word}_attenuation = {number(lamp.fade)}",
                           *([f"spot_angle = {number(lamp.angle)}"] if lamp.aim else [])))

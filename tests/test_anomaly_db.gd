@@ -23,7 +23,7 @@ func test_night_1():
 
 func test_lookup() -> void:
 	var db := AnomalyDB.load_file()
-	eq(db.max_distance(&"di_anh_nhin"), 4.0, "distance")
+	eq(db.max_distance(&"di_anh_nhin"), 5.0, "distance")
 	eq(db.area_of(&"xe_tren_tran"), &"nha_xe", "area")
 	eq(db.name_of(&"khong_co"), "", "unknown name")
 	eq(db.max_distance(&"khong_co"), 0.0, "unknown distance")

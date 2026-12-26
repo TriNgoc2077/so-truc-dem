@@ -150,8 +150,9 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 101`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Nạp file:** có dòng `LOAD OK 102`, và không có dòng nào bắt đầu bằng `FAIL`.
 - [ ] **Test:** có dòng `PASS 139`. Không thấy dòng này, hoặc số khác 139, là **không đạt**.
+- [ ] Chạy `godot --path . -- --check-photos` có cửa sổ thật, thấy `PHOTO_CHECK OK 20` và 22 ảnh trong `user://kiem_tra_anh/`.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 15`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
       (số 1 đến 5), xe phủ bạt ở ô số 7, cửa 304 cùng tấm thảm, chậu cây cạnh cửa 306, trần tầng 4, hai ghế nhỏ trong căn 403,
@@ -659,7 +660,7 @@ tất cả ở trạng thái **bình thường**; bấm **F5** để mở cổng
 |---|---|---|---|---|
 | Biển số ở cửa bên phải căn 203 | 204 | 203 | `so_phong_trung` | 6 m |
 | Đôi dép trước cửa 206 (đối diện căn 203, bên kia giếng trời) | quai đỏ (mũi) phía cửa | mũi quay ra hành lang | `dep_quay_ra` | 5 m |
-| Di ảnh trên tường trái trong căn 203 | mắt nhìn thẳng | mắt liếc về phía cửa ra vào | `di_anh_nhin` | 4 m |
+| Di ảnh trên tường trái trong căn 203 | mắt nhìn thẳng | mắt liếc về phía cửa ra vào | `di_anh_nhin` | 5 m |
 | Ô số 7 trong nhà xe | xe phủ bạt đứng dưới đất | xe treo ngược trên trần, ô trống | `xe_tren_tran` | 9 m |
 | Miếu ngoài sân, cạnh cây bàng | hai lửa nến vàng, cháy lên | lửa xanh chúc xuống dưới | `mieu_lua_xanh` | 6 m |
 | Bảng tin ở hành lang nam tầng trệt | thông báo cúp nước | cáo phó viền đen, ghi ngày mai | `bang_tin_ngay_mai` | 4 m |

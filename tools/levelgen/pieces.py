@@ -96,6 +96,7 @@ class Lamp:
     aim: tuple = None               # có hướng thì là SpotLight3D
     angle: float = 80.0
     size: float = 0.05              # đèn càng to, bóng bake càng mềm
+    exclude_layers: int = 0         # các lớp không nhận ánh sáng của đèn này
     hum: float = None               # dB của tiếng ù
 
 

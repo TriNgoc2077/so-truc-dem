@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/debug/bench.gd" id="5_bench"]
 [ext_resource type="Script" path="res://src/debug/debug_odd.gd" id="6_debug_odd"]
 [ext_resource type="Script" path="res://src/debug/capture_reference.gd" id="7_capture"]
+[ext_resource type="Script" path="res://src/debug/check_photos.gd" id="7_check"]
 [ext_resource type="PackedScene" path="res://src/ui/log_book.tscn" id="8_so"]
 [ext_resource type="PackedScene" path="res://scenes/areas/tang3.tscn" id="9_tang3"]
 [ext_resource type="PackedScene" path="res://scenes/areas/tang4.tscn" id="10_tang4"]
@@ -144,6 +145,9 @@ script = ExtResource("6_debug_odd")
 
 [node name="ChupDoiChieu" type="Node" parent="."]
 script = ExtResource("7_capture")
+
+[node name="KiemTraAnh" type="Node" parent="."]
+script = ExtResource("7_check")
 
 [node name="GiaoDien" type="CanvasLayer" parent="." groups=["hide_in_photo"]]
 layer = 2

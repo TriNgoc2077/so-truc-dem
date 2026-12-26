@@ -323,6 +323,21 @@ class AnomalySceneTest(unittest.TestCase):
         # cây bàng ở góc tây bắc: ảnh giếng trời đã đủ cho đêm 5
         self.assertIn("gieng_troi", self.good_photos("san", "san/Do/cay_bang", ("san/Do/cay_bang",)))
 
+    def test_tv_glow_skips_only_the_tv(self):
+        own = self.found["tivi_thay_ban"]
+        layer, all_layers = 4, (1 << 20) - 1
+        for state in (own.normal, own.odd):
+            meshes = {path for path, item in flatten.under(self.items, state).items()
+                      if item.kind in ("glb", "MeshInstance3D")}
+            self.assertEqual(meshes, {state + "/Tivi/than", state + "/Tivi/man_hinh"})
+            for path in meshes:
+                self.assertEqual(self.items[path].number("layers", 1), layer, path)
+        glow = "tang4/Do/hat_tivi_403"
+        self.assertEqual(self.items[glow].number("light_cull_mask", all_layers), all_layers ^ layer)
+        for path, item in self.items.items():
+            if path != glow and item.kind.endswith("Light3D"):
+                self.assertTrue(int(item.number("light_cull_mask", all_layers)) & layer, path)
+
     def test_the_normal_tv_static_is_clear_in_its_photo(self):
         """Tivi nhiễu hạt lúc bình thường trông như sai lệch, nên phải có ảnh cho thấy rõ cả màn hình."""
         photo = next(p for p in photos() if p["slug"] == "can_403_tivi")

@@ -892,6 +892,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 11.02, -9)
 light_color = Color(0.62, 0.82, 1, 1)
 light_energy = 0.3
 light_size = 0.3
+light_cull_mask = 1048571
 light_bake_mode = 1
 omni_range = 3.2
 omni_attenuation = 1

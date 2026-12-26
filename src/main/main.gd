@@ -1,11 +1,12 @@
 extends Node3D
 ## Cảnh chính: ghép người chơi, sổ trực và chuyển đêm; hoặc chạy công cụ khi có
-## `-- --bench` hay `-- --capture-reference`. `-- --choi` thì vào thẳng game, bỏ qua menu đầu.
+## `-- --bench`, `-- --capture-reference` hay `-- --check-photos`. `-- --choi` thì vào thẳng game, bỏ qua menu đầu.
 ##
 ## `_sync_input()` là chỗ duy nhất quyết định chế độ chuột, `input_enabled` và
 ## điện thoại. Đang chơi nghĩa là: không phải công cụ, sổ và menu đóng, chuột chưa
 ## bị nhả (do cửa sổ mất tiêu điểm), chưa tới màn hình cuối.
 
+const CheckPhotos := preload("res://src/debug/check_photos.gd")
 const MESSAGE_SECONDS := 3.0
 ## Tin lúc vào đêm dài hơn nên để lâu hơn.
 const NIGHT_MESSAGE_SECONDS := 8.0
@@ -58,6 +59,7 @@ var _help_left := 0.0
 @onready var _phone: PhoneCamera = $Player/PhoneCamera
 @onready var _bench: Bench = $Bench
 @onready var _reference: CaptureReference = $ChupDoiChieu
+@onready var _check_photos: CheckPhotos = $KiemTraAnh
 @onready var _desk: Area3D = $KhuNha/San/BanTruc/Vung
 @onready var _ui: CanvasLayer = $GiaoDien
 @onready var _cull: AreaCull = $AnKhu
@@ -77,7 +79,7 @@ var _help_left := 0.0
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	_tool_mode = args.has("--bench") or args.has("--capture-reference")
+	_tool_mode = args.has("--bench") or args.has("--capture-reference") or args.has("--check-photos")
 	if _tool_mode:
 		get_tree().call_group("area_gate", "set_open", true)
 		_ui.visible = false
@@ -85,6 +87,8 @@ func _ready() -> void:
 		var flashlight: SpotLight3D = $Player/Head/Flashlight
 		if args.has("--bench"):
 			_bench.start(flashlight)
+		elif args.has("--check-photos"):
+			_check_photos.start(_player, _phone, _cull)
 		else:
 			_reference.start(flashlight)
 		return
@@ -257,7 +261,7 @@ func _enter_phase() -> void:
 			_show_end_screen(_load_notice)
 
 
-# Công cụ (--bench, --capture-reference) không có lượt nào nên không ghi gì. Còn ở menu đầu
+# Công cụ (--bench, --capture-reference, --check-photos) không có lượt nào nên không ghi gì. Còn ở menu đầu
 # (chưa có sổ) cũng vậy: chưa chơi gì thì không tạo file lưu.
 func _save_on_quit() -> void:
 	if _tool_mode or _run == null or _log == null or _save_block != "":

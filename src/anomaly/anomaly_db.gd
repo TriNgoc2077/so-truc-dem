@@ -50,6 +50,10 @@ static func load_file(path := "res://data/anomalies.json") -> AnomalyDB:
 	return db
 
 
+func all_ids() -> Array[StringName]:
+	return _order.duplicate()
+
+
 func ids_for_night(night: int) -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for id in _order:
