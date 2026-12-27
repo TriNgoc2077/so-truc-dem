@@ -301,6 +301,18 @@ size = Vector3(0.924, 2.124, 0.099)
 [sub_resource type="BoxShape3D" id="khoi_tam_invite"]
 size = Vector3(0.616, 0.239, 0.2569)
 
+[sub_resource type="StandardMaterial3D" id="Trang"]
+albedo_color = Color(0.890196, 0.788235, 0.588235, 1)
+metallic = 0
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="mesh_Trang"]
+material = SubResource("Trang")
+size = Vector3(0.22, 0.003, 0.29)
+
+[sub_resource type="BoxShape3D" id="khoi_tam_303"]
+size = Vector3(0.244, 0.034, 0.314)
+
 [node name="DoTang3" type="Node3D"]
 
 [node name="cua_301" parent="." instance=ExtResource("r1")]
@@ -1376,6 +1388,28 @@ envelope = NodePath("../../chu_bao_thu")
 [node name="Khoi" type="CollisionShape3D" parent="thiep_303/Vung"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1075, 0)
 shape = SubResource("khoi_tam_invite")
+metadata/vat_lieu = "go_cua"
+
+[node name="GiayCu" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.58, 7.252, -11.56)
+visible = false
+
+[node name="Trang" type="MeshInstance3D" parent="GiayCu"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+gi_mode = 2
+mesh = SubResource("mesh_Trang")
+
+[node name="Vung" type="Area3D" parent="GiayCu"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("r25")
+kind = &"303"
+
+[node name="Khoi" type="CollisionShape3D" parent="GiayCu/Vung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
+shape = SubResource("khoi_tam_303")
 metadata/vat_lieu = "go_cua"
 
 [node name="than" type="StaticBody3D" parent="."]

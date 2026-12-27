@@ -45,6 +45,8 @@ var _log: NightLog
 var _views := Viewpoints.load_file()
 # Vào thẳng màn hình cuối thì chưa có đêm nào, mà vùng khu vẫn báo.
 var _clock := ShiftClock.new(START_AREA)
+var _papers := ShiftNotes.papers()
+var _journal: MeshInstance3D
 var _note := ""
 ## Lời ghi thêm dưới ghi chú đêm nay, thường là rỗng.
 var _aside := ""
@@ -107,6 +109,10 @@ func _ready() -> void:
 		return
 	for item: Interactable in get_tree().get_nodes_in_group("interactable"):
 		item.read_paper.connect(_read_paper)
+		item.read_story.connect(_read_story)
+		if item.kind == &"journal":
+			_journal = item.get_node(item.source)
+	_book.reread.connect(_show_story)
 	_book.marked.connect(_finish_step.bind(TutorialSteps.Step.MARK))
 	_phone.photo_taken.connect(_on_photo_taken)
 	_book.submitted.connect(_on_submitted)
@@ -188,8 +194,10 @@ func _process(delta: float) -> void:
 # tiêu điểm như thường, Esc không làm gì. Ở menu cũng vậy, nhưng Esc lùi một trang.
 func _input(event: InputEvent) -> void:
 	if _paper.visible:
-		if event is InputEventKey and event.pressed and not event.echo \
-				and event.physical_keycode in [KEY_E, KEY_ESCAPE]:
+		var key: bool = event is InputEventKey and event.pressed and not event.echo \
+				and event.physical_keycode in [KEY_E, KEY_ESCAPE]
+		var click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+		if key or click:
 			_paper.hide()
 			_sync_input()
 		get_viewport().set_input_as_handled()
@@ -276,13 +284,65 @@ func _hint() -> String:
 	return _lift.hint(_db, _flow.night)
 
 
-func _read_paper(text: String, page: MeshInstance3D) -> void:
+func _refresh_papers() -> void:
+	for item: Interactable in get_tree().get_nodes_in_group("interactable"):
+		var place := item.paper_place()
+		if place == "":
+			continue
+		var paper := ShiftNotes.next_paper(_papers, place, _run.night, _run.papers)
+		if place == "503":
+			# Sổ luôn nằm trên bàn, chỉ bật vùng đọc khi căn đã mở.
+			item.visible = not paper.is_empty()
+			continue
+		item.get_parent().visible = not paper.is_empty()
+		if item.has_node("../Moi"):
+			item.get_node("../Moi").visible = not paper.is_empty() and not paper.id in _run.papers
+
+
+func _read_story(place: String) -> void:
+	var paper := ShiftNotes.next_paper(_papers, place, _run.night, _run.papers)
+	if paper.is_empty():
+		return
+	var notice := ""
+	if not paper.id in _run.papers:
+		_run.papers.append(paper.id)
+		_refresh_papers()
+		notice = "Đã cất vào mục Giấy tờ (Tab)."
+		var problem := _save_run()
+		if problem != "":
+			notice += "\n" + problem
+	_show_story(paper, notice)
+
+
+func _show_story(paper: Dictionary, notice := "") -> void:
+	_fill_story(paper, notice)
+	if paper.place == "503":
+		$GiaoDien/Giay/Nen/So/Trang/SoBay.mesh = _journal.mesh
+		$GiaoDien/Giay/Nen/So/Trang/SoBay.transform = _journal.transform
+	_paper.show()
+	_sync_input()
+
+
+func _fill_story(paper: Dictionary, notice: String) -> void:
+	var journal: bool = paper.place == "503"
+	$GiaoDien/Giay/Nen/Chu.hide()
+	$GiaoDien/Giay/Nen/So.visible = journal
+	$GiaoDien/Giay/Nen/Ten.text = paper.title
+	$GiaoDien/Giay/Nen/Truyen.anchor_right = 0.65 if journal else 0.94
+	$GiaoDien/Giay/Nen/Truyen.text = paper.text
+	$GiaoDien/Giay/Nen/Bao.text = notice
+	$GiaoDien/Giay/Nen/Ten.show()
+	$GiaoDien/Giay/Nen/Truyen.show()
+	$GiaoDien/Giay/Nen/Bao.show()
+
+
+func _read_paper(text: String) -> void:
 	$GiaoDien/Giay/Nen/Chu.text = text
-	# Sổ 503 là nét bút trong lưới, phóng thẳng mặt trang lên.
-	$GiaoDien/Giay/Nen/So.visible = page != null
-	if page:
-		$GiaoDien/Giay/Nen/So/Trang/SoBay.mesh = page.mesh
-		$GiaoDien/Giay/Nen/So/Trang/SoBay.transform = page.transform
+	$GiaoDien/Giay/Nen/Chu.show()
+	$GiaoDien/Giay/Nen/So.hide()
+	$GiaoDien/Giay/Nen/Ten.hide()
+	$GiaoDien/Giay/Nen/Truyen.hide()
+	$GiaoDien/Giay/Nen/Bao.hide()
 	_paper.show()
 	_sync_input()
 
@@ -372,6 +432,7 @@ func _save_on_quit() -> void:
 
 
 func _start_night() -> void:
+	_refresh_papers()
 	_reset_interactions()
 	_ending.stop()
 	_phone.enabled = true
@@ -414,6 +475,7 @@ func _start_night() -> void:
 ## Sau đêm cuối. Không còn gì để chốt nên không gì ở đây đổi được điểm; mỗi lần mở lại game thì
 ## trời sáng lại từ đầu.
 func _start_ending() -> void:
+	_refresh_papers()
 	_reset_interactions()
 	_phone.enabled = false
 	var kind := _run.ending()
@@ -533,6 +595,7 @@ func _on_quit() -> void:
 
 
 func _open_book(can_submit: bool) -> void:
+	_book.set_papers(_papers, _run.papers)
 	# Mở sổ là đã làm theo hai lời nhắc này: đóng sổ thì không hiện lại.
 	if _message.text == BOOK_FULL or (can_submit and _message.text == EndingProgress.HINT_NOTE):
 		_message.visible = false

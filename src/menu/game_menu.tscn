@@ -205,7 +205,7 @@ layout_mode = 2
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 alignment = 1
 
 [node name="Muc0" type="Label" parent="Trang/Cot/TrangHuongDan"]
@@ -253,7 +253,7 @@ autowrap_mode = 3
 [node name="Chu3" type="Label" parent="Trang/Cot/TrangHuongDan"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "Bấm Tab mở sổ. Chỉ ảnh đánh dấu “Sai lệch” mới được tính. “Album” chỉ để giữ ảnh. Về bàn trực bấm E để chốt sổ và lưu tiến độ. Bỏ sót hoặc báo nhầm thì tòa nhà đổi dần. Đèn mờ, cửa hé thì khỏi chụp."
+text = "Bấm Tab mở sổ. Chỉ ảnh đánh dấu “Sai lệch” mới được tính. “Album” chỉ để giữ ảnh. Về bàn trực bấm E để chốt sổ và lưu tiến độ. Bỏ sót hoặc báo nhầm thì tòa nhà đổi dần. Đèn mờ, cửa hé thì khỏi chụp. Đọc giấy trên bàn trực, trong hộp thư và trong các căn để biết chuyện gì đã xảy ra. Đọc lại ở mục Giấy tờ trong sổ."
 autowrap_mode = 3
 
 [node name="Muc4" type="Label" parent="Trang/Cot/TrangHuongDan"]

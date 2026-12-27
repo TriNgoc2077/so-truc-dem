@@ -129,6 +129,7 @@ class Dressing:
     lamps: list
     signs: list = field(default_factory=list)
     notes: list = field(default_factory=list)
+    paper: tuple = ()
 
 
 # (màu sRGB, độ nhám, kim loại, màu phát sáng, độ sáng)

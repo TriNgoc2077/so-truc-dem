@@ -77,8 +77,9 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | Giữ chuột phải | giơ điện thoại, hủy lần bị đuổi, bóng thoáng qua mờ đi trong tối đa 0,2 giây. Thả ra để hạ |
 | Chuột trái khi đang giơ | chụp |
 | Tab | mở, đóng sổ trực (ở đâu cũng được; chỉ chốt được khi đứng cạnh bàn trực) |
-| E | mở sổ ở bàn trực, ngồi ghế trực khi được nhắc. Mở thang máy, mở hoặc đóng cửa 207. Nhìn gần để gõ cửa, đọc giấy, bật tắt quạt hoặc ngồi ghế bố |
-| E hoặc Esc khi đọc | đóng giấy |
+| E | mở sổ ở bàn trực, ngồi ghế trực khi được nhắc. Mở thang máy, mở hoặc đóng cửa 207. Nhìn gần để gõ cửa, đọc giấy, xem hộp thư, bật tắt quạt hoặc ngồi ghế bố |
+| E, Esc hoặc chuột trái khi đọc | đóng giấy |
+| Mũi tên và Enter trong sổ | chọn Giấy tờ, mở tờ đã cất. Dùng chuột cũng được |
 | WASD khi ngồi ghế bố | đứng dậy |
 | F4 | (chỉ để thử) đổi mọi sai lệch giữa bình thường và lạ; ở hai kết thúc thì không làm gì |
 | F5 | (chỉ để thử) mở mọi cổng khu cho tới khi sang đêm mới |
@@ -137,7 +138,7 @@ tầng 2, một ở nhà xe), **đêm 2** (hai ở sân, hai ở tầng 3), **đ
 (hai ở tầng 5, hai ở sân thượng) và **đêm 5** (hai ở hẻm, hai ở sân). Đủ hai mươi sai lệch. Chốt đêm 5 xong thì trời sáng, và là một trong **hai kết thúc**:
 bỏ sót và báo nhầm ít thì "Rời ca" (tòa nhà bình thường trở lại, đi ra cổng hẻm là hết), nhiều thì "Ở lại". Hết thì hiện thắng hoặc thua, lời kết, tên game,
 số sai lệch đã tìm được trên 20, nút "Ca mới", "Tùy chọn" và "Thoát".
-Game **tự lưu** khi chốt sổ và khi đóng cửa sổ; mở lại thì vào đầu đêm đang dở. Thoát giữa ca thì lần sau chơi lại từ đầu ca
+Game **tự lưu** khi đọc tờ mới, khi chốt sổ và khi đóng cửa sổ; mở lại thì vào đầu đêm đang dở. Thoát giữa ca thì lần sau chơi lại từ đầu ca
 đó và ảnh đang chụp mất; game nói trước điều này lúc vào đêm và khi nhả chuột. Ảnh đánh dấu "Album" được cất khi chốt sổ,
 xem ở trang "Album" trong sổ (tối đa 200 tấm), lượt chơi mới không xoá.
 
@@ -156,7 +157,7 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
 - [ ] **Nạp file:** có dòng `LOAD OK 117`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 162`. Không thấy dòng này, hoặc số khác 162, là **không đạt**.
+- [ ] **Test:** có dòng `PASS 165`. Không thấy dòng này, hoặc số khác 165, là **không đạt**.
 - [ ] Chạy `godot --path . -- --check-photos` có cửa sổ thật, thấy `PHOTO_CHECK OK 20` và 22 ảnh trong `user://kiem_tra_anh/`.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 15`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
@@ -201,6 +202,19 @@ Không thêm phím. Để thử lại ngay, gọi `$GlimpseDirector.force(&"duoi
 - [ ] Không quay lại thì nghe thở rồi im sau 6 giây. Thử chuột phải, Tab, Esc và đi thang trước và sau khi thấy. Hủy ngay, chỉ tính nếu đã thấy. Kiểm ảnh không có bóng và tùy chọn Tắt chặn cả tiếng bám theo.
 
 ### Tương tác và FPS
+
+**Giấy tờ và cốt truyện**
+
+- [ ] Ca làm quen không có giấy ở mép phải bàn, không có gợi ý ở hộp thư hay mâm cơm 203. Tab → Giấy tờ ghi “Đã tìm được 0 trên 14 tờ”.
+- [ ] Đêm 1, kiểm tra lời nhắc mới trước chữ ký Bảy và hướng dẫn trong menu. Nhìn thẳng trang bên phải bút thấy “E: đọc trang sổ cũ”. Nhìn chỗ trống ở bàn thấy “E: mở sổ trực”.
+- [ ] Đi bộ đến dãy hộp thư hành lang bắc tầng trệt và cả bốn căn. Thử E trong 1,8 m và ngoài tầm. Kiểm tra tờ dưới mâm 203, sổ trên chiếu 303, vở bên cặp 403, chữ và nét bút sổ mở 503.
+- [ ] Mỗi đêm thêm một tờ ở bàn và một ở hộp thư. Đêm 1–4 lần lượt thêm giấy 203, 303, 403, 503. Nếu nhặt đủ thì tổng từng đêm là 3, 6, 9, 12, 14.
+- [ ] Để dồn vài đêm. Mở lần lượt từ cũ đến mới, hết thì mở tờ mới nhất. Mép trắng ở bàn và hộp thư chỉ hiện khi còn tờ chưa đọc. Không có chữ nổi. Ô thư kết thúc Ở lại vẫn trống trước khi trời sáng.
+- [ ] Lần đầu có “Đã cất vào mục Giấy tờ (Tab).” Mở Tab bằng phím, dùng mũi tên và Enter rồi thử chuột. Chỉ hiện tờ đã đọc, theo đêm. So từng tờ với `docs/noi-dung.md` ở 1280×720, đủ tiêu đề và dòng cuối, không cuộn.
+- [ ] Thử file lưu cũ thiếu `papers`. Đọc giữa đêm rồi mở lại, giấy còn, số đêm và độ lấn không đổi. Ca mới xóa giấy và giữ album. Thử cả hai kết thúc khi bỏ qua giấy.
+- [ ] Đối chiếu chữ thắng, thua và ba dòng cuối phim với `docs/noi-dung.md`.
+
+**Các tương tác khác**
 
 - [ ] Mục Phím trong Hướng dẫn có E. Nhìn vật trong 1,8 m, thử lùi xa và đứng sau tường. Chỉ có một gợi ý. Thử E khi giơ máy, đi thang, mở sổ và menu.
 - [ ] Thử cửa gỗ cả năm tầng. Ca làm quen chỉ nghe tiếng mình gõ. Cùng đêm cùng cửa cho cùng kiểu đáp, đa số im. Ba tiếng gõ rõ trên mưa, cánh và camera rung đúng nhịp rồi dừng, ảnh không lệch. Tiếng đáp nhỏ hơn nhưng nghe rõ. Không gõ được khi 304 biến mất hoặc 404, 504 hé.
@@ -601,7 +615,7 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.
 
 - [ ] Tờ giấy trên bàn: nằm phẳng trên mặt bàn, không chạm đèn hay sổ, chữ xuôi khi đứng phía ghế, đủ dấu, không tràn giấy.
       Đứng gần có đọc được không, giơ máy lên thì sao.
-- [ ] Lần đầu bấm E ở bàn khi chưa chụp tấm nào: sổ mở ngay trang "Ghi chú nhận ca". Đóng rồi mở lại: mở ở trang ảnh.
+- [ ] Lần đầu bấm E ở bàn khi không nhìn trang sổ cũ và chưa chụp tấm nào: sổ mở ngay trang "Ghi chú nhận ca". Đóng rồi mở lại: mở ở trang ảnh.
 - [ ] Giờ lúc nhận ca là 22:00. Ra hành lang nam: vẫn 22:00 (cùng khu "Sân"). Đi sang dãy hành lang bên: 22:25.
       Đi đi lại lại không tăng thêm; chụp một tấm tăng 7 phút. Ảnh chụp không dính đồng hồ.
 - [ ] Đi một vòng cả chín khu (đêm sau hoặc bấm F5): giờ chỉ tăng khi tới khu mới, cầu thang không tính.

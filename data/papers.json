@@ -1,0 +1,100 @@
+[
+  {
+    "id": "ban_1",
+    "night": 1,
+    "place": "ban_truc",
+    "title": "Trang sổ cũ: luật trực",
+    "text": "Ai nhận ca này thì nhớ giùm tôi mấy điều.\nNhà này hay đổi đồ. Đổi đồ là sắp có chuyện.\nThấy cái gì khác thì chụp, rồi ghi vào sổ. Thứ gì đã ghi thì nó không lấy được.\nNó chỉ lấy thứ không ai để ý. Người cũng vậy.\nBảy."
+  },
+  {
+    "id": "thu_1",
+    "night": 1,
+    "place": "hop_thu",
+    "title": "Đơn của cụ Tư, căn 203",
+    "text": "Kính gửi ban quản lý,\nĐêm 11 tháng 12 năm 1998, tôi thấy cậu Toàn, chồng sắp cưới của cô Hạnh, bước vào thang máy. Cậu ấy bấm số 6. Nhà mình chỉ có năm tầng.\nCửa đóng lại, rồi không ai thấy cậu ấy nữa. Sáng ra hỏi, cả nhà đều nói không có ai tên Toàn.\nTôi già nhưng chưa lẫn. Xe của cậu ấy còn ở ô số 7.\n(Bút đỏ bên lề: Không có người này. Không giải quyết.)"
+  },
+  {
+    "id": "can_203",
+    "night": 1,
+    "place": "203",
+    "title": "Giấy dưới đĩa, căn 203",
+    "text": "Bà nó à,\nCả nhà này có mình bà tin tôi. Bà nói để bà đi tìm cậu Toàn, chắc cậu ấy còn quanh đây.\nBà đi lúc hơn ba giờ sáng ngày 17 tháng 3. Tới giờ tôi vẫn nghe nước trong bồn trên mái có tiếng đập.\nTôi dọn cơm hai người. Ngày nào còn dọn thì ngày đó tôi còn nhớ mặt bà."
+  },
+  {
+    "id": "ban_2",
+    "night": 2,
+    "place": "ban_truc",
+    "title": "Trang sổ cũ: 3 giờ 40",
+    "text": "Tôi lật hết sổ cũ. Ba lần có người mất ở nhà này.\nCậu Toàn, 303. Bà Tư, 203. Bé Na, 403.\nCả ba lần đều lúc 3 giờ 40 sáng. Hôm trước đó, bảng tin đều có một tờ cáo phó để trống tên.\nTờ đó không phải báo người đã mất. Nó báo người sắp mất."
+  },
+  {
+    "id": "thu_2",
+    "night": 2,
+    "place": "hop_thu",
+    "title": "Thư trả lại, căn 303",
+    "text": "Anh Toàn,\nEm gửi thư này về nhà ba mẹ anh ở quê. Mai là tròn một tháng rồi.\nÁo cưới em còn cái lai chưa lên xong. Anh về thử áo sơ mi rồi em ráp tay.\nNgười ta nói em tự nghĩ ra anh. Vậy chiếc xe dưới ô số 7 là của ai?\nHạnh.\n(Dấu bưu điện: Trả lại người gửi. Địa chỉ không có ai tên này.)"
+  },
+  {
+    "id": "can_303",
+    "night": 2,
+    "place": "303",
+    "title": "Sổ tay của cô Hạnh",
+    "text": "11 tháng 12. Anh Toàn nói xuống lấy bó hoa để quên trên xe, đi năm phút.\n12 tháng 12. Không ai tới. Má hỏi em may áo cưới cho khách nào.\n13 tháng 12. Trong hình chụp chung, chỗ anh đứng chỉ còn bức tường.\nEm không gửi thiệp nữa. Chỉ có cụ Tư còn nhớ anh, em để tấm của cụ lên trên cùng.\nHôm nay em cố nhớ mặt anh mà không ra."
+  },
+  {
+    "id": "ban_3",
+    "night": 3,
+    "place": "ban_truc",
+    "title": "Trang sổ cũ: lỗi của tôi",
+    "text": "Đêm đó tôi mệt quá nên ngủ quên trên ghế này. Tivi phòng 403 đổi hình mà tôi không ghi.\nTỉnh dậy là 3 giờ 45. Cửa 403 mở, hai cái ghế nhỏ còn quay vào nhau.\nBé Na sợ tối nên hay ngồi chờ tôi đi tuần ngang qua. Đêm đó tôi không đi.\nTrang sổ ngày đó để trống. Lỗi này của tôi."
+  },
+  {
+    "id": "thu_3",
+    "night": 3,
+    "place": "hop_thu",
+    "title": "Giấy của trường",
+    "text": "Kính gửi phụ huynh em Na, căn 403,\nEm Na nghỉ học đã hai tuần không phép. Nhà trường gọi nhiều lần không được.\nKhi cô chủ nhiệm hỏi thì các bạn trong lớp đều nói lớp không có ai tên Na. Trong sổ điểm, dòng của em cũng đang mờ dần.\nMong gia đình liên lạc sớm, trước khi nhà trường phải gạch tên em."
+  },
+  {
+    "id": "can_403",
+    "night": 3,
+    "place": "403",
+    "title": "Vở tập viết của Na",
+    "text": "Đề bài: Em hãy tả một người mà em quý.\nEm quý chú Bảy bảo vệ. Ba mẹ em làm ca đêm nên chú hay lên coi tivi với em. Chú đo cho em, em cao 1 mét 12.\nChú dặn nếu có ai đứng ngoài hành lang thì đừng mở cửa.\nNhưng người đó không có mặt nên em không biết là ai. Người đó biết tên em."
+  },
+  {
+    "id": "ban_4",
+    "night": 4,
+    "place": "ban_truc",
+    "title": "Trang sổ cũ: gửi người trực sau",
+    "text": "Tôi nhận ca lại để tìm Na. Tôi chụp hết cả nhà, dán kín phòng tôi trên tầng 5. Cứ vào coi.\nMấy cái bóng cậu thấy là người bị quên. Không ai nhớ mặt thì họ không còn mặt. Có người không còn cả cái đầu.\nHọ chạy theo vì muốn được nhìn thấy. Nhìn họ rồi thì họ đi.\nNgười trực cũng nằm trong số nó muốn lấy. Đừng bỏ sót.\nBảy."
+  },
+  {
+    "id": "thu_4",
+    "night": 4,
+    "place": "hop_thu",
+    "title": "Thư nhà gửi chú Bảy",
+    "text": "Anh Bảy,\nSao lâu quá anh không về? Tháng trước em gọi lên, người ta nói phòng bảo vệ bỏ trống từ lâu rồi, không có ai tên Bảy.\nMà đêm nào em cũng nhận được tin nhắn của anh, lúc 3 giờ 40, chỉ có một câu: \"Đêm nay yên.\"\nAnh còn ở đó thì về nhà đi.\nEm Tám."
+  },
+  {
+    "id": "can_503",
+    "night": 4,
+    "place": "503",
+    "title": "Sổ trực của chú Bảy",
+    "text": "Đêm 1. Ghi đủ. Nghe tiếng con nít cười trên trần tầng 4.\nĐêm 2. Ghi đủ. Cáo phó lại treo lên, để trống tên.\nĐêm 3. Sót hai chỗ. Đèn mờ đi.\nĐêm 4. Sót nhiều. Soi gương thấy mặt mình nhòe.\nĐêm 5. Na đứng ngoài cửa kính, vẫy tôi. Tôi biết không phải nó, nhưng lỡ đâu. Tôi ra mở cửa, bây giờ là 3 giờ 4"
+  },
+  {
+    "id": "ban_5",
+    "night": 5,
+    "place": "ban_truc",
+    "title": "Cáo phó",
+    "text": "CÁO PHÓ\nKhu nhà đau đớn báo tin người trực ca đêm của chúng tôi là\nB_o v_ c_ đ_m\nđã mất lúc 3 giờ 40 sáng ngày mai.\n(Chữ ở chỗ tên còn ướt, đang hiện ra từng nét. Nét chữ giống của bạn.)"
+  },
+  {
+    "id": "thu_5",
+    "night": 5,
+    "place": "hop_thu",
+    "title": "Thư gửi bảo vệ ca đêm",
+    "text": "Gửi bảo vệ ca đêm,\nTôi không viết được tên cậu, vì nó đang làm cho tôi quên.\nGhi chú cậu nhận mỗi đêm là tôi viết, hay cậu viết, tôi cũng không chắc nữa. Tôi ở trong này lâu rồi.\nĐêm nay chụp cho đủ. Sáng ra cổng mở thì đi luôn, đừng quay lại nhìn phòng bảo vệ.\nGặp ai hỏi thì kể giùm: Toàn, bà Tư, Na, Bảy."
+  }
+]

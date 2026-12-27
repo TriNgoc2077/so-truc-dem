@@ -250,6 +250,27 @@ def render(area, movable=False):
         interaction(prop.name, kind, low, high, *extra)
     if any(b.name == "tu_quat" for b in area.blocks):
         interaction("tu_quat", "fan", (-0.15, 0.375, -0.18), (0.21, 0.81, 0.14))
+    if area.paper:
+        kind, at, w, d = area.paper
+        nodes.append(node("GiayCu", "Node3D", ".", place_line(at), "visible = false"))
+
+        def sheet(name, size, offset, colour):
+            paint = inside(name, material_text(name, (colour, 0.9, 0, None, 0)))
+            mesh = inside("mesh_" + name, "\n".join([
+                f'[sub_resource type="BoxMesh" id="mesh_{name}"]',
+                f"material = {paint}", f"size = {vector(size)}"]))
+            nodes.append(node(name, "MeshInstance3D", "GiayCu", place_line(offset),
+                              "cast_shadow = 0", "gi_mode = 2", f"mesh = {mesh}"))
+
+        if kind == "hop_thu":
+            sheet("Moi", (w, 0.004, d), (0, 0, 0), "fffefa")
+            # Chừa cột bên phải cho ô thư ở kết thúc.
+            interaction("GiayCu", kind, (-0.89, -0.60, -0.04), (0.63, 0.19, 0.04))
+        else:
+            sheet("Trang", (w, 0.003, d), (0, 0, 0), "e3c996")
+            if kind == "ban_truc":
+                sheet("Moi", (0.064, 0.002, 0.055), (0.04, 0.003, 0.087), "fffcf0")
+            interaction("GiayCu", kind, (-w / 2, 0, -d / 2), (w / 2, 0.01, d / 2))
     if shapes:
         nodes += [node("than", "StaticBody3D", ".", "collision_mask = 0",
                        *(["collision_layer = 2"] if movable else [])), *shapes]

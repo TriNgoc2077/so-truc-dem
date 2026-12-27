@@ -154,10 +154,20 @@ def lamps_2():
 
 def build():
     """{khu: Dressing}"""
-    return {
+    areas = {
         **lower.build(),
         "tang2": Dressing("DoTang2", door_props(2) + elevator(2) + corridor() + home_203(),
                           joinery_203() + [b for b, _ in GLOWS + BULBS], lamps_2()),
         **upper.build(),
         **outside.build(),
     }
+    # Mép phải bàn trực, dưới mâm, trên chiếu và cạnh cặp của Na.
+    x, y, z = DESK
+    areas["san"].paper = ("ban_truc", (x + 0.46, y + 0.777, z - 0.17), 0.18, 0.20)
+    x, y, z = lower.mail_spot(1, 3)
+    areas["tret"].paper = ("hop_thu", (x, y + 0.045, z + 0.202), 0.12, 0.09)
+    x, y, z = TABLE
+    areas["tang2"].paper = ("203", (x - 0.285, y + 0.736, z), 0.17, 0.15)
+    areas["tang3"].paper = ("303", (1.58, FLOOR_3 + 0.452, -11.56), 0.22, 0.29)
+    areas["tang4"].paper = ("403", (1.48, upper.FLOOR_4 + 0.442, -11.84), 0.22, 0.29)
+    return areas

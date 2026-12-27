@@ -2,7 +2,8 @@ class_name Interactable
 extends Area3D
 ## Vùng dưới món đồ. Chỉ tia tương tác mới thấy lớp 4.
 
-signal read_paper(text: String, page: MeshInstance3D)
+signal read_paper(text: String)
+signal read_story(place: String)
 
 const Spin := preload("res://src/fx/spin.gd")
 const REACH := 1.8
@@ -71,8 +72,21 @@ static func aimed(camera: Camera3D) -> Interactable:
 	return item if item and item.is_visible_in_tree() else null
 
 
+func paper_place() -> String:
+	match kind:
+		&"journal":
+			return "503"
+		&"ban_truc", &"hop_thu", &"203", &"303", &"403":
+			return String(kind)
+	return ""
+
+
 func prompt() -> String:
 	match kind:
+		&"ban_truc":
+			return "E: đọc trang sổ cũ"
+		&"hop_thu":
+			return "E: xem hộp thư"
 		&"door":
 			if home:
 				return "E: đóng cửa" if home.opened else "E: mở cửa"
@@ -105,9 +119,9 @@ func use(player: Player, night: int) -> void:
 		&"invite":
 			var card: Label3D = get_node(source)
 			var cover: Label3D = get_node(envelope)
-			read_paper.emit(card.text + "\n\n" + cover.text, null)
-		&"journal":
-			read_paper.emit("", get_node(source))
+			read_paper.emit(card.text + "\n\n" + cover.text)
+		_:
+			read_story.emit(paper_place())
 
 
 func _read(paper: Node3D) -> void:
@@ -115,7 +129,7 @@ func _read(paper: Node3D) -> void:
 	for child in paper.get_children():
 		if child is Label3D:
 			lines.append(child.text)
-	read_paper.emit("\n\n".join(lines), null)
+	read_paper.emit("\n\n".join(lines))
 
 
 func _process(_delta: float) -> void:

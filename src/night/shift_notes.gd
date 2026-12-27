@@ -61,3 +61,18 @@ static func _load(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
 		return null
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
+
+
+static func papers() -> Array:
+	return _load("res://data/papers.json")
+
+
+## File xếp theo đêm. Hết giấy mới thì xem lại tờ gần nhất.
+static func next_paper(all: Array, place: String, night: int, read_ids: Array) -> Dictionary:
+	var latest := {}
+	for paper: Dictionary in all:
+		if paper.place == place and paper.night <= night:
+			if not paper.id in read_ids:
+				return paper
+			latest = paper
+	return latest

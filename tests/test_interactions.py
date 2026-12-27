@@ -29,7 +29,8 @@ class InteractionTest(unittest.TestCase):
 
     def test_sources(self):
         expected = {"fan": ["QuatBan"], "board": ["bang_tin_ngay_mai"],
-                    "invite": ["chu_thiep", "chu_bao_thu"], "journal": ["than"], "chair": []}
+                    "invite": ["chu_thiep", "chu_bao_thu"], "journal": ["than"], "chair": [],
+                    "ban_truc": [], "hop_thu": [], "203": [], "303": [], "403": []}
         for path, item in self.areas.items():
             kind = item.props["kind"][2:-1]
             if kind == "door":

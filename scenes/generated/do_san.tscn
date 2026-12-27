@@ -191,6 +191,27 @@ size = Vector3(1.324, 0.874, 0.056)
 [sub_resource type="BoxShape3D" id="khoi_tam_fan"]
 size = Vector3(0.384, 0.459, 0.344)
 
+[sub_resource type="StandardMaterial3D" id="Trang"]
+albedo_color = Color(0.890196, 0.788235, 0.588235, 1)
+metallic = 0
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="mesh_Trang"]
+material = SubResource("Trang")
+size = Vector3(0.18, 0.003, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="Moi"]
+albedo_color = Color(1, 0.988235, 0.941176, 1)
+metallic = 0
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="mesh_Moi"]
+material = SubResource("Moi")
+size = Vector3(0.064, 0.002, 0.055)
+
+[sub_resource type="BoxShape3D" id="khoi_tam_ban_truc"]
+size = Vector3(0.204, 0.034, 0.224)
+
 [node name="DoSan" type="Node3D"]
 
 [node name="khung_truc" parent="." instance=ExtResource("r1")]
@@ -527,6 +548,34 @@ source = NodePath("../../../QuatBan")
 [node name="Khoi" type="CollisionShape3D" parent="tu_quat/Vung"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.5925, -0.02)
 shape = SubResource("khoi_tam_fan")
+metadata/vat_lieu = "go_cua"
+
+[node name="GiayCu" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.56, 0.777, 6.98)
+visible = false
+
+[node name="Trang" type="MeshInstance3D" parent="GiayCu"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+gi_mode = 2
+mesh = SubResource("mesh_Trang")
+
+[node name="Moi" type="MeshInstance3D" parent="GiayCu"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.003, 0.087)
+cast_shadow = 0
+gi_mode = 2
+mesh = SubResource("mesh_Moi")
+
+[node name="Vung" type="Area3D" parent="GiayCu"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("r19")
+kind = &"ban_truc"
+
+[node name="Khoi" type="CollisionShape3D" parent="GiayCu/Vung"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
+shape = SubResource("khoi_tam_ban_truc")
 metadata/vat_lieu = "go_cua"
 
 [node name="than" type="StaticBody3D" parent="."]

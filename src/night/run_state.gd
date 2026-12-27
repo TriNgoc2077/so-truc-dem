@@ -14,6 +14,7 @@ const LEAVE_MAX := 8
 const PER_NIGHT := 4
 const TOTAL := LAST_NIGHT * PER_NIGHT
 
+var papers: Array[String] = []
 var night := 0
 var encroachment := 0
 ## Id các sai lệch đã tìm được, không trùng.
@@ -75,7 +76,7 @@ func to_dict() -> Dictionary:
 	for id in views:
 		seen.append(String(id))
 	return {"night": night, "encroachment": encroachment, "found": names,
-			"ended": ended, "views": seen}
+			"ended": ended, "views": seen, "papers": papers.duplicate()}
 
 
 ## null nếu thiếu mục, sai kiểu hoặc ngoài khoảng. Số đọc từ JSON là float.
@@ -99,6 +100,10 @@ static func from_dict(d: Dictionary) -> RunState:
 		seen = []
 	var run := RunState.new()
 	run.ended = over
+	if d.get("papers") is Array:
+		for id: Variant in d["papers"]:
+			if id is String and not id in run.papers:
+				run.papers.append(id)
 	for name: Variant in seen:
 		# Góc ngắm chỉ để kỷ niệm: mục hỏng thì bỏ qua, không vì nó mà coi cả file là hỏng.
 		if not (name is String or name is StringName) or String(name).is_empty() \

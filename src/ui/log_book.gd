@@ -8,8 +8,9 @@ extends Control
 signal submitted
 signal closed
 signal marked
+signal reread(paper: Dictionary)
 
-enum Page {PHOTOS, NORMAL, NOTE, ALBUM}
+enum Page {PHOTOS, NORMAL, NOTE, ALBUM, PAPERS}
 
 const VERDICT_TEXT := {
 	PhotoRecord.Verdict.PENDING: "Chưa phân loại",
@@ -41,6 +42,9 @@ var _reference_scroll := 0
 @onready var _photos_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabAnh
 @onready var _normal_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabThuong
 @onready var _note_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabGhiChu
+@onready var _paper_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabGiay
+@onready var _papers: Control = $Trang/Cot/TrangGiay
+@onready var _list: GridContainer = $Trang/Cot/TrangGiay/DanhSach
 @onready var _album_tab: Button = $Trang/Cot/DauTrang/CacTrang/TabAlbum
 @onready var _album: AlbumPage = $Trang/Cot/TrangAlbum
 @onready var _clock: Label = $Trang/Cot/DauTrang/DongHo
@@ -74,6 +78,7 @@ func _ready() -> void:
 	_photos_tab.pressed.connect(_show_page.bind(Page.PHOTOS))
 	_normal_tab.pressed.connect(_show_page.bind(Page.NORMAL))
 	_note_tab.pressed.connect(_show_page.bind(Page.NOTE))
+	_paper_tab.pressed.connect(_show_page.bind(Page.PAPERS))
 	_album_tab.pressed.connect(_show_page.bind(Page.ALBUM))
 	_close_button.pressed.connect(close)
 	_submit_button.pressed.connect(_ask_confirm)
@@ -141,6 +146,7 @@ func show_result(result: NightResult, db: AnomalyDB, notice := "",
 	_photos_page.visible = false
 	_normal_page.visible = false
 	_note_page.visible = false
+	_papers.hide()
 	_album.release()
 	_footer.visible = false
 	_confirm_panel.visible = false
@@ -213,6 +219,7 @@ func _show_page(page: Page) -> void:
 	_photos_page.visible = page == Page.PHOTOS
 	_normal_page.visible = page == Page.NORMAL
 	_note_page.visible = page == Page.NOTE
+	_papers.visible = page == Page.PAPERS
 	_footer.visible = true
 	_confirm_panel.visible = false
 	_tabs.visible = true
@@ -230,6 +237,8 @@ func _show_page(page: Page) -> void:
 		_note_tab.grab_focus()
 	elif page == Page.ALBUM:
 		_album_tab.grab_focus()
+	elif page == Page.PAPERS:
+		_paper_tab.grab_focus()
 	elif _cards.has(_selected):
 		_cards[_selected]["thumb"].grab_focus()
 	else:
@@ -240,6 +249,7 @@ func _ask_confirm() -> void:
 	_photos_page.visible = false
 	_normal_page.visible = false
 	_note_page.visible = false
+	_papers.hide()
 	_album.release()
 	_footer.visible = false
 	_tabs.visible = false
@@ -427,3 +437,15 @@ func _zoom_reference(only: Control) -> void:
 ## Bốn ảnh trở xuống thì vừa một trang hai cột; nhiều hơn thì ba cột và cuộn.
 static func reference_columns(count: int) -> int:
 	return 1 if count <= 1 else 2 if count <= 4 else 3
+
+
+func set_papers(all: Array, read_ids: Array) -> void:
+	_clear_children(_list)
+	for paper: Dictionary in all:
+		if paper.id in read_ids:
+			var button := Button.new()
+			button.text = paper.title
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button.pressed.connect(reread.emit.bind(paper))
+			_list.add_child(button)
+	$Trang/Cot/TrangGiay/Dem.text = "Đã tìm được %d trên %d tờ" % [_list.get_child_count(), all.size()]

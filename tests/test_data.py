@@ -67,6 +67,15 @@ class AnomalyDataTest(unittest.TestCase):
 
 
 class ShiftNotesTest(unittest.TestCase):
+    def test_papers_match_story(self):
+        spec = CONTENT.parent / "superpowers/specs/2026-12-27-cot-truyen.md"
+        rows = re.findall(r'### (\w+) \(đêm (\d), (\w+)\) "(.*?)"\n(.*?)\n\n',
+                          spec.read_text(encoding="utf-8"), re.S)
+        expected = [dict(id=key, night=int(n), place=place, title=title, text=text)
+                    for key, n, place, title, text in rows]
+        self.assertEqual(len(expected), 14)
+        self.assertEqual(json.loads(DATA.with_name("papers.json").read_text(encoding="utf-8")), expected)
+
     def test_notes_are_the_quoted_text_of_the_content_file(self):
         part = CONTENT.read_text(encoding="utf-8").partition("## Ghi chú nhận ca")[2].partition("\n## ")[0]
         written = re.findall(r'^- \*\*.+?:\*\* "(.+?)"', part, re.M)

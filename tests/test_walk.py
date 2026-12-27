@@ -212,6 +212,23 @@ class WalkTest(unittest.TestCase):
         return any(abs(y - feet) < 0.1 for a in range(-n, n + 1) for b in range(-n, n + 1)
                    for y in self.seen.get((i + a, j + b), ()))
 
+    def test_paper_reach(self):
+        items = flatten.building()
+        areas = json.loads((ROOT / "data/anomalies.json").read_text(encoding="utf-8"))["areas"]
+        # Đêm mở và ô đứng nhìn thẳng vào tờ giấy, đơn vị 10 cm.
+        nights = {"ban_truc": (1, 56, 83), "hop_thu": (1, -46, -48), "203": (1, -3, -94),
+                  "303": (2, 6, -116), "403": (3, 6, -118), "journal": (4, 16, -104)}
+        for path, item in items.items():
+            kind = item.props.get("kind", "")[2:-1]
+            if kind not in nights:
+                continue
+            night, x, z = nights.pop(kind)
+            target = items[path + "/Khoi"].frame[9:]
+            spots = self.closed(*(a for a, d in areas.items() if d["opens"] > night))
+            self.assertTrue(any(math.dist((i * CELL, y + 1.6, j * CELL), target) <= 1.8
+                                for i, j, y in spots if (i, j) == (x, z)), path)
+        self.assertFalse(nights)
+
     def test_open_interiors(self):
         # Chỉ bỏ đúng những khối tạm nhường đường khi cửa mở.
         def check(scene, at, remove, path, sealed):

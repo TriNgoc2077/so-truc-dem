@@ -309,3 +309,19 @@ func test_failed_write_keeps_the_old_save() -> void:
 	eq(FileAccess.get_file_as_bytes(path), before, "old save untouched")
 	eq(FileAccess.file_exists(path + ".bak"), false, "nothing rotated")
 	_finish()
+
+
+func test_papers_mid_shift() -> void:
+	var path := _start()
+	_put(path, '{"version":1,"night":3,"encroachment":5,"found":["a"]}')
+	var run: RunState = SaveFile.read(path)["state"]
+	eq(run.papers, [], "file cũ")
+	run.papers.append("thu_1")
+	eq(SaveFile.write(run, path), OK, "lưu giữa đêm")
+	var back: RunState = SaveFile.read(path)["state"]
+	eq(back.papers, ["thu_1"], "đã đọc")
+	eq(back.night, 3, "không sang đêm")
+	eq(back.encroachment, 5, "không cộng lấn")
+	eq(back.found, [&"a"], "giữ sai lệch")
+	eq(RunState.new().papers, [], "ca mới")
+	_finish()
