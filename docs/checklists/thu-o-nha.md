@@ -563,6 +563,7 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.
       Thử đổi ca và hai kết thúc. Kiểm đồng hồ chỉ cộng 25 phút lần đầu vào khu.
 - [ ] Ca đầu bấm E ở 207, nghe bản lề, vào phòng xem giường chiếu, tủ, bàn ấm chén, ghế, lịch, dép và đèn vàng. Đóng mở từ hai phía.
       Thử đứng ngay ngưỡng và cạnh cánh. Làm lại với 307, 407, 507. Rời tầng đó, ra hẻm nhìn lên trên phòng bảo vệ, không thấy phòng, ánh đèn hay khe tường.
+- [ ] Ở trong từng căn, nhìn cánh cửa hoặc ô cửa rồi bấm E để đóng, đứng trong phòng kín, bấm E mở lại đi ra. Đứng vướng cánh thì mình tự lùi nhẹ một bước rồi cửa mới quay.
 - [ ] Vào căn 407 rồi quay ra nhìn: một bóng đàn ông tóc ngắn đứng bên hành lang bắc, nhìn về phía mình. Khoảng một giây sau nó chạy vụt sang trái, 0,5 giây là tới tường cuối hành lang rồi mất. Mỗi đêm một lần, không tính vào hai lần bóng thoáng qua. Tắt bóng trong Tùy chọn thì không có.
 - [ ] Bấm Tab ngay khi tin đầu ca còn hiện, đợi mười giây rồi đóng sổ: tin vẫn còn đó thêm vài giây cho đọc nốt.
 - [ ] Bấm Tab: sổ mở ra như trang giấy cũ, chữ tiếng Việt đủ dấu, đọc rõ. Chọn ảnh thì hiện lớn bên phải.

@@ -12,6 +12,8 @@ const INTERIORS := {
 
 @export var number := 207
 
+const STEP_BACK := 1.8                      # m/s
+
 var opened := false
 var _gap := 0.0
 var _player: Player
@@ -25,6 +27,8 @@ var _barrier: CollisionShape3D
 var _glow: Array[Node3D] = []
 var _leaf: Node3D
 var _body: StaticBody3D
+## Vùng bấm E trên cánh đang mở: nhìn cánh cửa mà đóng, không phải tìm ô cửa trống.
+var _handle := CollisionShape3D.new()
 
 @onready var _sound: AudioStreamPlayer3D = $BanLe
 
@@ -46,6 +50,11 @@ func setup(player: Player, floor_node: Node3D, alley: Node3D) -> void:
 	_barrier = floor_node.get_node("Khung/chan/chan_bit_%d" % number)
 	var item: Interactable = floor_node.get_node("Do/cua_%d/Vung" % number)
 	item.home = self
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.12, 1.9, 0.84)
+	_handle.shape = box
+	item.add_child(_handle)
+	_handle.global_transform = global_transform * Transform3D(Basis(), Vector3(4.4, 0.95, 6.66))
 	for part in ["khe", "hat"]:
 		var glow: Node3D = floor_node.get_node_or_null("Do/%s_%d" % [part, number])
 		if glow:
@@ -68,11 +77,15 @@ static func clear_to_swing(at: Vector3) -> bool:
 	return at.z < 6 or Vector2(at.x - 4.4, at.z - 6.24).length() > 1.16
 
 
+## Chỗ đứng nhường cánh cửa: ở ngoài thì lùi ra hành lang, ở trong thì nép về phía tây cửa.
+static func aside(at: Vector3) -> Vector3:
+	return Vector3(at.x, at.y, 5.5) if at.z < 6.2 else Vector3(3.3, at.y, 7.0)
+
+
 func toggle() -> void:
-	if clear_to_swing(to_local(_player.global_position)):
-		opened = not opened
-		_sound.play()
-		_show_room(true)
+	# Đang đứng vướng thì tick() dắt người chơi tránh ra rồi cánh mới quay.
+	opened = not opened
+	_show_room(true)
 
 
 func tick(delta: float, playing: bool) -> void:
@@ -84,8 +97,13 @@ func tick(delta: float, playing: bool) -> void:
 		opened = false
 	if wide_open():
 		return
-	if clear_to_swing(at):
-		_gap = move_toward(_gap, float(opened), delta / 0.9)
+	if _gap != float(opened):
+		if clear_to_swing(at):
+			if _gap == 0 or _gap == 1:
+				_sound.play()
+			_gap = move_toward(_gap, float(opened), delta / 0.9)
+		else:
+			_player.move_and_collide(global_basis * (aside(at) - at).limit_length(STEP_BACK * delta))
 	_show_room(holds(at) or opened or _gap > 0)
 
 
@@ -110,6 +128,8 @@ func _show_room(on: bool) -> void:
 		glow.visible = not on
 	_front.visible = not on
 	_plug.visible = not on
-	_barrier.disabled = wide_open()
+	# Theo cánh cửa, không theo ý định: chưa quay thì ngưỡng vẫn trống cho người đang đứng ở đó.
+	_barrier.disabled = _gap == 1
+	_handle.disabled = _gap != 1
 	_body.get_node("Canh").disabled = not _barrier.disabled
 	_leaf.rotation.y = PI + smoothstep(0, 1, _gap) * PI / 2

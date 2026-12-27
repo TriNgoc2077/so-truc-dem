@@ -151,6 +151,8 @@ func test_room_clearance() -> void:
 	eq(OpenRoom.clear_to_swing(Vector3(4, 0, 6.12)), false, "giữa cửa")
 	eq(OpenRoom.clear_to_swing(Vector3(4.1, 0, 6.9)), false, "cánh quét qua")
 	eq(OpenRoom.clear_to_swing(Vector3(4, 0, 7.6)), true, "trong phòng")
+	for at: Vector3 in [Vector3(4, 0, 6.12), Vector3(4, 0, 5.8), Vector3(3.95, 0, 6.25), Vector3(4, 0, 6.5), Vector3(4.9, 0, 6.8)]:
+		eq(OpenRoom.clear_to_swing(OpenRoom.aside(at)), true, "tránh xong thì cửa quay được")
 
 
 func test_shake() -> void:

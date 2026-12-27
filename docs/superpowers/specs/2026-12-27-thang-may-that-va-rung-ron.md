@@ -25,6 +25,7 @@ Trình tự: đứng trước cửa thang, `E: mở cửa thang`; cửa mở; ng
 Bản đầu có gõ cửa ở mọi căn. Chơi thử thấy chán nên bỏ hẳn: chỉ cửa vào được mới có gợi ý E, cửa khác không tương tác.
 
 - **307 nhà cậu Út, 407 bỏ hoang, 507 ngăn nắp** dùng chung khung và cách mở với 207, mỗi căn bày đồ khác nhau. Cửa 407 không còn đóng ván.
+- Vào phòng rồi đóng cửa lại ở bên trong được: nhìn cánh cửa hay ô cửa đều bấm E được. Đứng vướng thì nhân vật tự lùi nhẹ một bước rồi cửa mới quay.
 - **Cảnh ở 407**: vào phòng rồi nhìn ra thì thấy một bóng đàn ông đứng ở hành lang bắc phía xa. Thấy khoảng một giây thì nó chạy vụt sang trái, 0,5 giây là tới tường cuối hành lang rồi biến mất vào đó. Mỗi đêm một lần, không tính vào hai lần bóng thoáng qua.
 - **Phòng 207, nhà bà Chín**, mở được từ đầu: `E: mở cửa`, `E: đóng cửa`. Cánh cửa quay thật, có tiếng cọt kẹt, không đẩy hay kẹt người chơi. Trong là một phòng ở bình thường, ấm, có người ở: giường trải chiếu, tủ áo, bàn nhỏ với ấm chén, ghế, lịch treo, đèn trần vàng, dép. Dùng đồ có sẵn trong propgen và dressing trước, chỉ làm món mới khi thật cần. Đi vào được, kích thước chừng 4 m × 3,3 m.
 - Phòng nằm phía nam tường, trên phòng bảo vệ, nên nhìn từ hẻm sẽ lộ: phòng (cả đèn) chỉ hiện khi cửa không đóng hẳn hoặc người chơi ở trong; lúc khác tấm bịt che ô cửa từ phía hẻm và mặt ngoài tòa nhà y như cũ. Người chơi đi khỏi tầng 2 thì cửa tự đóng.
