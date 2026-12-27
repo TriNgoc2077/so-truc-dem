@@ -1,6 +1,8 @@
 # Phát hành Sổ Trực Đêm
 
-## Việc cần làm, theo thứ tự (ở máy nhà, Windows)
+## Việc cần làm, theo thứ tự (Windows; trên Linux xem dòng dưới)
+
+Trên Linux: thay bước 6 bằng `tools/xuat_ban.sh`, zip cũng nằm trong `build/`.
 
 1. [ ] Chạy `tools\kiem_tra.ps1`, mọi bước ĐẠT (xem [hướng dẫn thử game](checklists/thu-o-nha.md)).
 2. [ ] Bake ánh sáng đủ bốn cảnh, lưu cảnh, rồi chạy lại `tools\kiem_tra.ps1` (ảnh đối chiếu phải chụp sau khi bake).
@@ -25,8 +27,7 @@ Script không tải lên hay phát hành gì.
 
 **Tên:** Sổ Trực Đêm
 
-**Mô tả ngắn:** Kinh dị góc nhìn thứ nhất: trực đêm ở một chung cư cũ Sài Gòn, chụp lại những chỗ không còn giống
-bình thường.
+**Mô tả ngắn** (itch.io giới hạn 120 ký tự): Trực đêm ở chung cư cũ Sài Gòn, chụp lại những chỗ không còn bình thường.
 
 **Mô tả dài:**
 
@@ -36,7 +37,7 @@ bình thường.
 > bảo vệ chốt sổ.
 >
 > - Một tòa nhà liền mạch: năm tầng quanh giếng trời, nhà xe, sân thượng và con hẻm trước cổng.
-> - Rợn vì chi tiết sai, không chiến đấu.
+> - Rợn vì chi tiết sai và những cái bóng thoáng qua. Không chiến đấu.
 > - Không đếm ngược: cứ thong thả. Đêm chỉ kết thúc khi bạn chốt sổ.
 > - Chất chung cư Việt Nam: gạch bông, chuồng cọp, bàn thờ, xe hủ tiếu trong mưa.
 >
@@ -48,23 +49,29 @@ bình thường.
 |---|---|
 | W A S D | Đi |
 | Shift | Chạy |
+| Giữ Ctrl trái | Ngồi |
 | Chuột | Nhìn |
 | F | Bật, tắt đèn pin |
 | Giữ chuột phải | Giơ điện thoại |
 | Chuột trái khi đang giơ | Chụp |
 | Tab | Mở, đóng sổ trực |
 | E ở bàn trực | Mở sổ để chốt |
+| E | Đọc giấy, mở thang máy, mở và đóng cửa phòng 207, 307, 407, 507 |
+| 1 đến 5 | Chọn tầng khi đứng trong thang máy |
 | Esc | Đóng sổ; đang chơi thì mở menu tạm dừng (chơi tiếp, ca mới, tùy chọn, thoát) |
 | Alt+F4 | Thoát |
 
 **Cấu hình:**
 
-- Windows hoặc Linux (chưa thử) 64 bit, card đồ họa chạy được Vulkan.
-- Cấu hình nhắm tới: GTX 1650, 1080p, 60 FPS (**chưa đo**).
+- Windows hoặc Linux 64 bit, card đồ họa chạy được Vulkan. (Bản Windows mới thử qua Wine, chưa thử trên Windows thật.)
+- Giải nén cả file zip rồi mới chạy. Windows có thể báo "Windows protected your PC" vì game chưa ký số: bấm
+  **More info > Run anyway**.
+- Đo trên GTX 1650 Max-Q, 1080p, Linux: trung bình khoảng 90 FPS.
 - Nên đeo tai nghe.
 
-**Lưu ý nội dung:** game kinh dị tâm lý, không khí căng thẳng, bóng tối, ánh đèn chập chờn (người nhạy cảm với ánh
-sáng nhấp nháy nên cân nhắc), có nhắc tới cái chết và tang lễ. Không máu me.
+**Lưu ý nội dung:** game kinh dị tâm lý, **có cảnh giật mình với tiếng thét và tiếng động lớn**, có lúc bị bám theo, bóng
+tối, ánh đèn chập chờn (người nhạy cảm với ánh sáng nhấp nháy nên cân nhắc), có nhắc tới cái chết và tang lễ. Không máu
+me. Tắt được các bóng thoáng qua trong Tùy chọn.
 
 **Ghi công và giấy phép:**
 

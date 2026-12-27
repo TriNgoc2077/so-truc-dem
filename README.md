@@ -7,13 +7,13 @@ giống bình thường, rồi về phòng bảo vệ chốt sổ trực.
 
 ![Con hẻm trước chung cư](docs/xem-truoc/hem.png)
 
-> **Đang làm, chưa có bản chơi chính thức.** Các ảnh ở đây là hình phác do script của dự án vẽ gần đúng, không phải ảnh
-> chụp trong game.
+> **Tải bản 1.0.0 miễn phí cho Windows và Linux: [caonguyentringoc.itch.io/so-truc-dem](https://caonguyentringoc.itch.io/so-truc-dem).**
+> Các ảnh ở đây là hình phác do script của dự án vẽ gần đúng, không phải ảnh chụp trong game.
 
 ## Trong game có gì
 
 - **Một tòa nhà liền mạch:** năm tầng quanh giếng trời, nhà xe, sân thượng và con hẻm trước cổng, thiết kế để đi lại không có màn hình tải.
-- **Rợn vì chi tiết sai:** không hù giật, không ma rượt đuổi, không chiến đấu.
+- **Rợn vì chi tiết sai:** và những cái bóng thoáng qua. Có cảnh giật mình với tiếng động lớn, không chiến đấu.
 - **Không đếm ngược:** cứ thong thả đi và ngắm. Đêm chỉ kết thúc khi bạn chốt sổ.
 - **Chất chung cư Việt Nam:** gạch bông, chuồng cọp, bàn thờ hắt đèn đỏ, xe hủ tiếu trong mưa.
 
@@ -28,13 +28,11 @@ giống bình thường, rồi về phòng bảo vệ chốt sổ trực.
 
 | Mốc | Nội dung | Tình trạng |
 |---|---|---|
-| 1 | Góc tầng 2: chụp ảnh, sổ trực, ca làm quen và đêm 1 | Đã viết, chờ chạy thử |
-| 2 | Dựng cả tòa nhà, sân thượng, hẻm và thành phố phía xa | Đã viết, chờ chạy thử |
-| 3 | Đủ năm đêm, 20 điểm sai lệch, các kết thúc, lưu game | Đã viết, chờ chạy thử |
-| 4 | Bày đồ, câu chuyện cư dân, âm thanh từng khu | Đã viết, chờ chạy thử |
-| 5 | Menu, tùy chọn, bản xuất cho Windows và Linux | Đã viết menu và cấu hình xuất, chờ thử ở máy nhà |
-
-Các bài test Python đã đạt, nhưng phần chạy trong Godot chưa được thử, nên lần mở đầu tiên có thể gặp lỗi.
+| 1 | Góc tầng 2: chụp ảnh, sổ trực, ca làm quen và đêm 1 | Xong |
+| 2 | Dựng cả tòa nhà, sân thượng, hẻm và thành phố phía xa | Xong |
+| 3 | Đủ năm đêm, 20 điểm sai lệch, các kết thúc, lưu game | Xong |
+| 4 | Bày đồ, câu chuyện cư dân, âm thanh từng khu | Xong |
+| 5 | Menu, tùy chọn, bản xuất cho Windows và Linux | Đã đăng bản 1.0.0 lên itch.io |
 
 ## Chạy thử
 
@@ -42,15 +40,15 @@ Các bài test Python đã đạt, nhưng phần chạy trong Godot chưa đư�
 2. Lấy mã nguồn về:
 
    ```bash
-   git clone -b hoan-thien https://github.com/TriNgoc2077/so-truc-dem.git
+   git clone https://github.com/TriNgoc2077/so-truc-dem.git
    ```
 
 3. Mở Godot, chọn **Import**, trỏ tới file `project.godot`, chờ nhập tài nguyên xong rồi bấm F5 để chạy.
 
-Trên Windows có sẵn script kiểm tra và đo tốc độ, xem [hướng dẫn thử game](docs/checklists/thu-o-nha.md). Cấu hình nhắm
-tới là GTX 1650, 1080p, 60 FPS; con số này chưa được đo.
+Trên Windows có sẵn script kiểm tra và đo tốc độ, xem [hướng dẫn thử game](docs/checklists/thu-o-nha.md). Bản 1.0.0 đo
+trên GTX 1650 Max-Q, 1080p, Linux: trung bình 92 FPS, 1% khung chậm nhất 78 FPS.
 
-Xuất bản chơi cho Windows và Linux: `tools\xuat_ban.ps1`, xem [các bước phát hành](docs/phat-hanh.md).
+Xuất bản chơi cho Windows và Linux: `tools\xuat_ban.ps1` (trên Linux: `tools/xuat_ban.sh`), xem [các bước phát hành](docs/phat-hanh.md).
 
 ## Điều khiển
 
@@ -58,6 +56,7 @@ Xuất bản chơi cho Windows và Linux: `tools\xuat_ban.ps1`, xem [các bướ
 |---|---|
 | W A S D | Đi |
 | Shift | Chạy |
+| Giữ Ctrl trái | Ngồi |
 | Chuột | Nhìn |
 | F | Bật, tắt đèn pin |
 | Giữ chuột phải | Giơ điện thoại |

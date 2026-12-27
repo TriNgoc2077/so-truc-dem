@@ -6,15 +6,19 @@ File .pck phải nằm cạnh file chạy.
 
 W A S D           đi
 Shift             chạy
+Giữ Ctrl trái     ngồi
 Chuột             nhìn
 F                 bật, tắt đèn pin
 Giữ chuột phải    giơ điện thoại
 Chuột trái        chụp (khi đang giơ)
 Tab               mở, đóng sổ trực
 E ở bàn trực      mở sổ để chốt
-E                 mở thang máy, gõ cửa hoặc mở và đóng cửa 207
+E                 đọc giấy, mở thang máy, mở và đóng cửa 207, 307, 407, 507
 1 đến 5           bước vào buồng rồi chọn tầng đã mở (1 là trệt), tới nơi tự đi ra
 Esc               đóng sổ; đang chơi thì mở menu tạm dừng (chơi tiếp, ca mới, tùy chọn, thoát)
 Alt+F4            thoát
+
+Game có cảnh giật mình với tiếng động lớn và ánh đèn chập chờn.
+Muốn tắt các bóng thoáng qua: Esc > Tùy chọn > Bóng thoáng qua.
 
 Giấy phép: xem LICENSE.md, thư mục LICENSES và GIAY-PHEP-GODOT.txt.

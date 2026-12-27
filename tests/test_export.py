@@ -96,6 +96,16 @@ class ExportTest(unittest.TestCase):
             bake = scene.relative_to(ROOT).with_suffix(".lmbake").as_posix().replace("/", "\\")
             self.assertIn(f"'{bake}'", text)
 
+    def test_linux_script_does_the_same_job(self):
+        text = (ROOT / "tools" / "xuat_ban.sh").read_text(encoding="utf-8")
+        for name, (preset, _) in presets().items():
+            _, folder, binary = preset["export_path"].split("/")
+            self.assertIn(f"xuat {name} {folder} {binary}\n", text)
+        for name in ("LICENSE.md", "CREDITS.md", "LICENSES", "GIAY-PHEP-GODOT.txt", "HUONG-DAN-CHOI.txt"):
+            self.assertIn(name, text)
+        self.assertNotIn("README", text)
+        self.assertNotRegex(text, r"butler|curl|wget|https?://")
+
     def test_player_zip_has_licences_but_not_the_repo_readme(self):
         text = (ROOT / "tools" / "xuat_ban.ps1").read_text(encoding="utf-8-sig")
         self.assertNotIn("README", text.split("$muc = @{}")[1])
