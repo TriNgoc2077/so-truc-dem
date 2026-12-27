@@ -4,7 +4,9 @@ extends Node3D
 
 const BODY := preload("res://assets/models/bong_gay.glb")
 const HISS := preload("res://assets/audio/rit.wav")
+const SMOKE := preload("res://src/fx/bong.gdshader")
 const FADE := 0.15
+const POOL := 7.0
 
 var id: StringName
 var seen := false
@@ -69,6 +71,18 @@ func setup(view: Dictionary) -> void:
 	_model.rotation_degrees.y = view.yaw
 	if id == &"san":
 		_model.get_node("dau").rotation.x = -0.85
+		# Người đen giữa sân đen thì không ai thấy: mặt đất ướt quanh chân sáng lên một vệt nhạt.
+		var pool := SpotLight3D.new()
+		pool.position = Vector3(0, 6, 0)
+		pool.rotation_degrees.x = -90
+		pool.spot_range = 9
+		pool.spot_angle = 26
+		pool.spot_angle_attenuation = 0.6
+		pool.light_color = Color(0.62, 0.78, 0.86)
+		pool.light_energy = POOL
+		pool.light_specular = 0.3
+		pool.light_volumetric_fog_energy = 0.0
+		add_child(pool)
 	if id == &"gieng":
 		_model.get_node("dau").hide()
 		# Xoay quanh vai để cổ vẫn liền thân.
@@ -78,7 +92,7 @@ func setup(view: Dictionary) -> void:
 		for side in ["trai", "phai"]:
 			var arm: Node3D = _model.get_node("tay_" + side)
 			arm.position.y += arm.position.x * 0.06
-			arm.scale.y = 1.65
+			arm.scale.y = 1.25
 	if id == &"chay":
 		_hiss = AudioStreamPlayer3D.new()
 		_hiss.stream = HISS
@@ -90,7 +104,10 @@ func setup(view: Dictionary) -> void:
 
 static func figure() -> Node3D:
 	var model := BODY.instantiate() as Node3D
+	var smoke := ShaderMaterial.new()
+	smoke.shader = SMOKE
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		part.material_override = smoke
 		part.layers = 2 # Lớp đèn pin, các probe bỏ qua.
 		part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -123,7 +140,7 @@ func advance(delta: float, camera: Camera3D, feet: Vector3, raised: bool) -> boo
 	if raised or _fade > 0.0 or eye.distance_to(point) < 8.0:
 		_fade += delta
 		for part: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
-			part.transparency = minf(1.0, _fade / FADE)
+			part.set_instance_shader_parameter(&"fade", minf(1.0, _fade / FADE))
 		return _fade >= FADE
 	if not inside(_view, feet):
 		return true
