@@ -38,3 +38,26 @@ class GlimpseTest(unittest.TestCase):
                 if v["id"] == "chay":
                     for edge in (-1.6, 1.6):
                         self.assertTrue(blockers(boxes, eye, (edge, b + 1.58, c)))
+
+    def test_courtyard_contrast(self):
+        from tools.levelgen import light
+        views = json.loads((flatten.ROOT / "data/glimpses.json").read_text())
+        ground = light.bakes(flatten.building())[light.block_at((0, 0, 0))]
+        for view in views:
+            if view["id"] == "san":
+                self.assertGreater(sum(ground.direct(view["at"], light.UP)), .2)
+
+    def test_exits(self):
+        stops = flatten.scene(flatten.ROOT / "scenes/generated/thang_may.tscn")
+        items = flatten.building()
+        boxes = solids(items)
+        for n in range(1, 6):
+            y = layout.base_of(n)
+            x, h, z = stops[f"Tang{n}"].frame[9:]
+            self.assertEqual((x, h, z), (1.6, y, -5))
+            doors = [flatten.move(item.frame, (0, 0, .28)) for item in items.values()
+                     if item.props.get("kind") == '&"door"' and int(item.number("room")) // 100 == n]
+            self.assertEqual(len(doors), 6)
+            for a, b, c in doors + [(x, y, z - .72), (6.9, y, .8)]:
+                self.assertAlmostEqual(b, y)
+                self.assertEqual(blockers(boxes, (a, b + .18, c), (a, b + 1.65, c)), [])

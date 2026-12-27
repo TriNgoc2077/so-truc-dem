@@ -76,3 +76,10 @@ func test_never_same_clip_twice() -> void:
 		seen.sort()
 		eq(seen[0] != seen[1] and seen[1] != seen[2], true, "all others reachable")
 	eq(Footsteps.next_clip(4, -1, 3), 3, "first step may use any clip")
+
+
+func test_gain() -> void:
+	eq(Footsteps.gain(false, false), 9.0, "đi")
+	eq(Footsteps.gain(true, false), 11.0, "chạy")
+	eq(Footsteps.gain(true, true) < 0, true, "ngồi")
+	eq(Footsteps.gain(true, false) + Footsteps.VOLUME_SPREAD < 12, true, "đỉnh dưới 0 dB")

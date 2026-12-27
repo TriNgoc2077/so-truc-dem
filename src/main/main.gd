@@ -86,6 +86,7 @@ var _tutorial: TutorialSteps
 func _ready() -> void:
 	_glimpses.name = "GlimpseDirector"
 	add_child(_glimpses)
+	_glimpses.setup($VungKhu/ThangMay)
 	_lift.setup($KhuNha, _player, _camera)
 	_room.setup(_player, $KhuNha/Tang2, $Hem)
 	var args := OS.get_cmdline_user_args()

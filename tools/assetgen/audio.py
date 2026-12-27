@@ -532,3 +532,35 @@ def chan_tran():
 
 
 SHOTS["chan_tran"] = chan_tran
+
+
+def buoc_tran():
+    """Một bước rời, gót nện trước mũi chân."""
+    rng = random.Random("duoi")
+    out = [0.0] * int(.16 * RATE)
+    for at, gain in ((44, 1), (1900, .56)):
+        ping(out, at, 108, .023, gain, bend=-.15)
+        ping(out, at, 245, .018, gain * .45)
+        burst(out, at, biquad(white(len(out), rng), "low", 2300), .016, gain)
+    return finish(out, -2)
+
+
+def hoi(rit=False):
+    rng = random.Random("hoi")
+    count = RATE * (3 if rit else 6)
+    air = biquad(white(count, rng), "band", 340 if rit else 740, 1.8)
+    return finish([s * math.sin(math.pi * i / count * (1 if rit else 7)) ** 2
+                   for i, s in enumerate(air)], -12)
+
+
+def cua_sap():
+    rng = random.Random("sap")
+    out = [0.0] * RATE
+    for at, gain in ((100, 1), (2400, .45)):
+        for freq in (76, 136, 290):
+            ping(out, at, freq, .075, gain)
+        burst(out, at, biquad(white(RATE, rng), "low", 3200), .032, 2 * gain)
+    return finish(room(out, .35), -3.1)
+
+
+SHOTS |= {"buoc_tran": buoc_tran, "hoi_tho": hoi, "rit": lambda: hoi(True), "cua_sap": cua_sap}

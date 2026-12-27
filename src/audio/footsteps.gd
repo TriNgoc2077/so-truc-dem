@@ -10,7 +10,7 @@ const RUN_FROM := 2.8
 ## Chậm hơn mức này coi như đứng yên: đẩy vào tường, rung nhẹ khi va chạm.
 const MIN_SPEED := 0.5
 const FLOOR_MASK := 1
-const VOLUME_SPREAD := 1.5
+const VOLUME_SPREAD := 0.5
 const PITCH_SPREAD := 0.06
 const RUN_LOUDER := 2.0
 
@@ -91,6 +91,12 @@ func _on_respawned() -> void:
 	_last_position = _player.global_position
 
 
+static func gain(running: bool, crouching: bool) -> float:
+	if crouching:
+		return -2.0
+	return 9.0 + (RUN_LOUDER if running else 0.0)
+
+
 func _play(running: bool) -> void:
 	var clips: Array = CLIPS[surface_of(_floor_material())]
 	_last_clip = next_clip(clips.size(), _last_clip, randi() >> 1)
@@ -98,8 +104,7 @@ func _play(running: bool) -> void:
 	_turn = (_turn + 1) % _speakers.size()
 	speaker.stream = clips[_last_clip]
 	speaker.pitch_scale = 1.0 + randf_range(-PITCH_SPREAD, PITCH_SPREAD)
-	speaker.volume_db = randf_range(-VOLUME_SPREAD, VOLUME_SPREAD) \
-			+ (RUN_LOUDER if running else 0.0)
+	speaker.volume_db = gain(running, Input.is_action_pressed("crouch")) + randf_range(-VOLUME_SPREAD, VOLUME_SPREAD)
 	speaker.play()
 
 
