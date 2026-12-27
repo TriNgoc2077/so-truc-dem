@@ -18,6 +18,7 @@ var _landing := 0
 var _lit := 0
 
 @onready var _car: Node3D = $Buong
+@onready var _light: float = $Buong/Sang.light_energy
 @onready var _body: StaticBody3D = $Buong/than
 @onready var _speaker: AudioStreamPlayer = $May
 @onready var _bell: AudioStreamPlayer = $Keng
@@ -162,4 +163,11 @@ func _draw_car() -> void:
 	$Buong/Vet.visible = moving
 	var y := 1.4 + signi(rules.target - rules.current) * (0.5 - fmod(rules.elapsed, 1)) * 2.6
 	$Buong/Go.position.y = y
-	$Buong/Vet.position.y = y + 0.12
+	$Buong/Vet.position.y = y + 0.16
+	var slide := -signi(rules.target - rules.current) * rules.elapsed * 3.4
+	for k in 5:
+		var line: Node3D = _car.get_node("Mach%d" % k)
+		line.visible = $Buong/Gieng.visible
+		line.position.y = fposmod(k * 0.65 + slide, 3.25) - 0.5
+	# Đèn hành lang mỗi tầng quét vào buồng lúc trôi qua ô kính.
+	$Buong/Sang.light_energy = _light * (1.0 + (2.2 * maxf(0.0, 1.0 - absf(y - 1.4) / 0.6) if moving else 0.0))

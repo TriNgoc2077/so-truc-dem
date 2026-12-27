@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Material" path="res://assets/materials/sat_son.tres" id="r1"]
-[ext_resource type="Material" path="res://assets/materials/kinh.tres" id="r2"]
+[ext_resource type="Material" path="res://assets/materials/tuong_voi.tres" id="r2"]
+[ext_resource type="Material" path="res://assets/materials/kinh.tres" id="r3"]
 
 [sub_resource type="StandardMaterial3D" id="son_day_dien"]
 albedo_color = Color(0.129412, 0.117647, 0.109804, 1)
@@ -62,17 +63,13 @@ roughness = 0.35
 material = SubResource("son_vi_nhom")
 size = Vector3(1.08, 0.18, 0.02)
 
-[sub_resource type="StandardMaterial3D" id="son_khe_cua"]
-albedo_color = Color(1, 0.85098, 0.627451, 1)
-metallic = 0
-roughness = 0.9
-emission_enabled = true
-emission = Color(1, 0.705882, 0.360784, 1)
-emission_energy_multiplier = 2.2
+[sub_resource type="BoxMesh" id="luoi_bong_den_am_box_1p06_0p16_0p01"]
+material = SubResource("son_bong_den_am")
+size = Vector3(1.06, 0.16, 0.01)
 
-[sub_resource type="BoxMesh" id="luoi_khe_cua_box_1p06_0p045_0p01"]
-material = SubResource("son_khe_cua")
-size = Vector3(1.06, 0.045, 0.01)
+[sub_resource type="BoxMesh" id="luoi_tuong_voi_box_1p08_0p05_0p01"]
+material = ExtResource("r2")
+size = Vector3(1.08, 0.05, 0.01)
 
 [sub_resource type="BoxMesh" id="luoi_sat_son_box_0p04_2p2_1p35"]
 material = ExtResource("r1")
@@ -98,7 +95,7 @@ material = ExtResource("r1")
 size = Vector3(0.21, 0.8, 0.04)
 
 [sub_resource type="BoxMesh" id="luoi_kinh_box_0p13_0p8_0p008"]
-material = ExtResource("r2")
+material = ExtResource("r3")
 size = Vector3(0.13, 0.8, 0.008)
 
 [sub_resource type="BoxShape3D" id="khoi_VachPhai"]
@@ -242,7 +239,37 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.11)
 layers = 2
 gi_mode = 0
 cast_shadow = 0
-mesh = SubResource("luoi_khe_cua_box_1p06_0p045_0p01")
+mesh = SubResource("luoi_bong_den_am_box_1p06_0p16_0p01")
+
+[node name="Mach0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.08)
+layers = 2
+gi_mode = 2
+mesh = SubResource("luoi_tuong_voi_box_1p08_0p05_0p01")
+
+[node name="Mach1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.08)
+layers = 2
+gi_mode = 2
+mesh = SubResource("luoi_tuong_voi_box_1p08_0p05_0p01")
+
+[node name="Mach2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.08)
+layers = 2
+gi_mode = 2
+mesh = SubResource("luoi_tuong_voi_box_1p08_0p05_0p01")
+
+[node name="Mach3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.08)
+layers = 2
+gi_mode = 2
+mesh = SubResource("luoi_tuong_voi_box_1p08_0p05_0p01")
+
+[node name="Mach4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.08)
+layers = 2
+gi_mode = 2
+mesh = SubResource("luoi_tuong_voi_box_1p08_0p05_0p01")
 
 [node name="VachTrai" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.67, 1.1, -0.875)

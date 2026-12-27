@@ -17,7 +17,9 @@ def cabin():
         Block("Man", (0, 2.09, -0.234), (0.24, 0.18, 0.04), "day_dien"),
         Block("Gieng", (0, 1.06, -0.06), (1.12, 2.12, 0.02), "day_dien"),
         Block("Go", (0, 0, -0.09), (1.08, 0.18, 0.02), "vi_nhom"),
-        Block("Vet", (0, 0, -0.11), (1.06, 0.045, 0.01), "khe_cua"),
+        Block("Vet", (0, 0, -0.11), (1.06, 0.16, 0.01), "bong_den_am"),
+        # mạch gạch của giếng thang, trôi đúng tốc độ thật nên thấy là đang đi
+        *(Block(f"Mach{k}", (0, 0, -0.08), (1.08, 0.05, 0.01), "tuong_voi") for k in range(5)),
     ]
     for name, sign in (("Trai", -1), ("Phai", 1)):
         blocks += [
