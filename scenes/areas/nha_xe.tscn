@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="LightmapGIData" path="res://scenes/areas/nha_xe.lmbake" id="anh_sang"]
 [ext_resource type="PackedScene" path="res://scenes/generated/nha_xe.tscn" id="1_khung"]
 [ext_resource type="PackedScene" path="res://scenes/generated/do_nha_xe.tscn" id="2_do"]
 [ext_resource type="Script" path="res://src/fx/flicker.gd" id="3_flicker"]
@@ -90,6 +91,7 @@ specular_intensity = 0.6
 max_texture_size = 4096
 environment_mode = 0
 generate_probes_subdiv = 3
+light_data = ExtResource("anh_sang")
 
 ; Xe phủ bạt của ô số 7 (Do/xe_so_7) đậu ngược trên trần, ngay trên ô của nó. Khối chắn không quay theo xe.
 [node name="xe_tren_tran" type="Node3D" parent="." node_paths=PackedStringArray("normal_node", "odd_node", "target")]

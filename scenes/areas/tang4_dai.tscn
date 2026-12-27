@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="LightmapGIData" path="res://scenes/areas/tang4_dai.lmbake" id="anh_sang"]
 [ext_resource type="PackedScene" path="res://scenes/generated/tang4_dai.tscn" id="1_khung"]
 [ext_resource type="PackedScene" path="res://assets/models/den_ong.glb" id="2_den_ong"]
 [ext_resource type="PackedScene" path="res://assets/models/gach_vo.glb" id="3_gach_vo"]
@@ -54,6 +55,7 @@ environment_mode = 3
 environment_custom_color = Color(0.1, 0.1, 0.135, 1)
 environment_custom_energy = 1.0
 generate_probes_subdiv = 3
+light_data = ExtResource("anh_sang")
 
 [editable path="OngGan"]
 [editable path="OngCuoi"]

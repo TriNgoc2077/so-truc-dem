@@ -44,6 +44,8 @@ var _dawn: float
 
 @onready var _world: Encroachment = $"../DoLan"
 @onready var _cull: AreaCull = $"../AnKhu"
+@onready var _bake: LightmapGI = $"../KhuNha/LightmapGI"
+@onready var _baked := _bake.light_data
 
 
 static func shot_at(seconds: float) -> int:
@@ -120,6 +122,7 @@ func _process(delta: float) -> void:
 	if _held >= 1.0 or _time >= START[Shot.END]:
 		_speaker.stop()
 		_restore()
+		_bake.light_data = _baked
 		_world.set_dawn(_dawn)
 		_body.hide()
 		hide()
@@ -138,6 +141,8 @@ func _restore() -> void:
 
 
 func _off(group: int) -> void:
+	# Đèn đã bake thì ẩn đi tường vẫn sáng. Tháo bản bake ngay lần chớp đầu, từ đó đèn sáng tối thật tới hết phim.
+	_bake.light_data = null
 	for path: String in LIGHTS[group]:
 		var lamp := $"../KhuNha".get_node(path) as Node3D
 		if not _original.has(lamp):

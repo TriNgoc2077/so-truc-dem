@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="LightmapGIData" path="res://src/main/main.lmbake" id="anh_sang"]
 [ext_resource type="PackedScene" path="res://src/world/elevator_motion.tscn" id="thang"]
 [ext_resource type="PackedScene" path="res://src/world/open_room.tscn" id="phong"]
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
@@ -92,6 +93,7 @@ environment_mode = 3
 environment_custom_color = Color(0.1, 0.1, 0.135, 1)
 environment_custom_energy = 1.0
 generate_probes_subdiv = 3
+light_data = ExtResource("anh_sang")
 
 ; Ngoài KhuNha để LightmapGI ở trên không bake nó: nhà xe có LightmapGI riêng trong cảnh của nó.
 [node name="NhaXe" parent="." instance=ExtResource("13_nha_xe")]

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="LightmapGIData" path="res://scenes/areas/hem.lmbake" id="anh_sang"]
 [ext_resource type="PackedScene" path="res://scenes/generated/hem.tscn" id="1_khung"]
 [ext_resource type="PackedScene" path="res://scenes/generated/do_hem.tscn" id="2_do"]
 [ext_resource type="Script" path="res://src/anomaly/anomaly.gd" id="sai_lech"]
@@ -111,6 +112,7 @@ environment_mode = 3
 environment_custom_color = Color(0.1, 0.1, 0.135, 1)
 environment_custom_energy = 1.0
 generate_probes_subdiv = 3
+light_data = ExtResource("anh_sang")
 
 ; Đúng chiếc xe của Do/xe_hu_tieu, chỉ thiếu bóng: không có bóng giả, và cast_shadow = 0 để đèn pin rọi vào cũng không
 ; ra bóng. Xe không bake nên trên nền không có bóng nào khác của nó. Hơi nồi (Hoi) dùng chung cho cả hai trạng thái.
