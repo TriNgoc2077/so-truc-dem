@@ -83,7 +83,9 @@ def sign_nodes(sign, parent, at, turn, plate):
                  f'text = "{sign.text}"', "font_size = 96", "outline_size = 0")]
 
 
-def render(area):
+def render(area, movable=False):
+    # Phòng và buồng rời: lớp 2 ở cả hình (ngoài probe) và thân (ngoài tia ảnh).
+    layers = ["layers = 2"] if movable else []
     ext, sub, nodes, editable, shapes = {}, {}, [], [], []
 
     def outside(kind, path):
@@ -110,7 +112,7 @@ def render(area):
         nodes.append(node("Vung", "Area3D", parent, "collision_layer = 8", "collision_mask = 0",
                           "monitoring = false", f"script = {script}", f'kind = &"{kind}"', *paths, *extra))
         # Nhô ra khỏi khối chặn người để tia gặp vùng trước.
-        solid("tam_" + kind, tuple(v - 0.012 for v in low), tuple(v + 0.012 for v in high),
+        solid("tam_" + ("207" if parent == "cua_207" else kind), tuple(v - 0.012 for v in low), tuple(v + 0.012 for v in high),
               "go_cua", parent + "/Vung", nodes, "Khoi")
 
     def plate():
@@ -132,7 +134,9 @@ def render(area):
                          + place_line(prop.at, prop.turn))
         for child, part in glb_info.parts(prop.model).items():
             mode = gi_mode(part, prop.dynamic, prop.paint.get(child, ()))
-            lines = [f"gi_mode = {mode}"]
+            if movable or prop.model == "cua_thang_may" and child != "than":
+                mode = DYNAMIC
+            lines = [f"gi_mode = {mode}", *layers]
             if mode == NO_GI:
                 lines.append("cast_shadow = 0")
             elif prop.detail != 1 and mode == STATIC:
@@ -182,7 +186,7 @@ def render(area):
 
     for note in area.notes:
         # chữ hoa của phông mặc định cao chừng 0,72 cỡ chữ
-        nodes.append(node(note.name, "Label3D", note.owner or ".", place_line(note.at, note.turn), "gi_mode = 2",
+        nodes.append(node(note.name, "Label3D", note.owner or ".", place_line(note.at, note.turn), "gi_mode = 2", *layers,
                           f"pixel_size = {number(note.high / 0.72 / 64)}", "shaded = true",
                           "double_sided = false", f"modulate = Color({rgb(note.colour)}, 1)",
                           f'text = "{note.text}"', "font_size = 64", "outline_size = 0",
@@ -195,7 +199,7 @@ def render(area):
             material = inside(ident, material_text(ident, PAINTS[block.material]))
         else:
             material = outside("Material", MATERIAL_PATH.format(block.material))
-        unbaked = block.dynamic or glow or block.shape != "box"
+        unbaked = movable or block.dynamic or glow or block.shape != "box"
         kind, lines = mesh_lines(block, material)
         size = [number(v).replace(".", "p") for v in block.size]    # id không được có "."
         ident = "luoi_" + "_".join([block.material, block.shape, *size])
@@ -206,7 +210,7 @@ def render(area):
             extra.append("cast_shadow = 0")
         extra += see_lines(block.see)
         nodes.append(node(block.name, "MeshInstance3D", ".", place_line(block.at, block.turn),
-                          *extra, f"mesh = {mesh}"))
+                          *layers, *extra, f"mesh = {mesh}"))
         if block.solid:
             solid(block.name, *block_bounds(block), "go_cua")
 
@@ -218,7 +222,7 @@ def render(area):
                           f"light_color = Color({', '.join(map(number, lamp.color))}, 1)",
                           f"light_energy = {number(lamp.energy)}", f"light_size = {number(lamp.size)}",
                           *([f"light_cull_mask = {0xfffff & ~lamp.exclude_layers}"] if lamp.exclude_layers else []),
-                          "light_bake_mode = 1", f"{word}_range = {number(lamp.reach)}",
+                          *layers, "light_bake_mode = 0" if movable else "light_bake_mode = 1", f"{word}_range = {number(lamp.reach)}",
                           f"{word}_attenuation = {number(lamp.fade)}",
                           *([f"spot_angle = {number(lamp.angle)}"] if lamp.aim else [])))
         if lamp.hum is not None:
@@ -237,13 +241,19 @@ def render(area):
         if kind == "journal":                    # bỏ hàng pin phía sau
             low = (-0.234, 0, -0.015)
             high = (0.175, 0.04, 0.278)
+        if prop.name == "cua_207":
+            low = (*low[:2], -0.32)  # với được cả từ trong phòng
         extra = [f"room = {prop.name[4:]}"] if kind == "door" else []
+        if kind == "door" and prop.name != "cua_207":
+            part = "Canh/than" if prop.apart else "than"
+            extra.append(f'source = NodePath("../{part}")')
         interaction(prop.name, kind, low, high, *extra)
     if any(b.name == "tu_quat" for b in area.blocks):
         interaction("tu_quat", "fan", (-0.15, 0.375, -0.18), (0.21, 0.81, 0.14))
     if shapes:
-        nodes += [node("than", "StaticBody3D", ".", "collision_mask = 0"), *shapes]
+        nodes += [node("than", "StaticBody3D", ".", "collision_mask = 0",
+                       *(["collision_layer = 2"] if movable else [])), *shapes]
     head = [f'[ext_resource type="{kind}" path="{path}" id="{ident}"]'
             for (kind, path), ident in ext.items()]
     return "\n\n".join(["[gd_scene format=3]", "\n".join(head), *sub.values(),
-                        node(area.root, "Node3D"), *nodes, "\n".join(editable)]) + "\n"
+                        node(area.root, "Node3D", None, *(["visible = false"] if movable else [])), *nodes, "\n".join(editable)]) + "\n"

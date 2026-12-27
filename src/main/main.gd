@@ -54,12 +54,8 @@ var _note_shown := false
 var _news := ""
 var _message_left := 0.0
 var _tutorial: TutorialSteps
-var _riding := false
-var _floor := 0
-var _stops: Dictionary[int, Area3D] = {}
-
-@onready var _dark: ColorRect = $GiaoDien/Toi
-@onready var _motor: AudioStreamPlayer = $TiengThang
+@onready var _lift: ElevatorMotion = $Thang
+@onready var _room: Room207 = $Phong207
 @onready var _guard_room: Area3D = $KhuNha/San/TrongNha
 
 @onready var _player: Player = $Player
@@ -76,7 +72,7 @@ var _stops: Dictionary[int, Area3D] = {}
 @onready var _count: Label = $GiaoDien/DemAnh
 @onready var _fps: Label = $GiaoDien/FPS
 @onready var _paper: ColorRect = $GiaoDien/Giay
-@onready var _camera: Camera3D = $Player/Head/Camera3D
+@onready var _camera: CameraShake = $Player/Head/Camera3D
 @onready var _prompt: Label = $GiaoDien/GoiY
 @onready var _resume_hint: Label = $GiaoDien/ChoiTiep
 @onready var _message: Label = $GiaoDien/ThongBao
@@ -90,6 +86,8 @@ var _stops: Dictionary[int, Area3D] = {}
 func _ready() -> void:
 	_glimpses.name = "GlimpseDirector"
 	add_child(_glimpses)
+	_lift.setup($KhuNha, _player, _camera)
+	_room.setup(_player, $KhuNha/Tang2, $Hem)
 	var args := OS.get_cmdline_user_args()
 	_tool_mode = args.has("--bench") or args.has("--capture-reference") or args.has("--check-photos")
 	if _tool_mode:
@@ -106,11 +104,6 @@ func _ready() -> void:
 		return
 	for item: Interactable in get_tree().get_nodes_in_group("interactable"):
 		item.read_paper.connect(_read_paper)
-	for stop: Area3D in $VungKhu/ThangMay.get_children():
-		var number: int = stop.get_meta("tang")
-		_stops[number] = stop
-		stop.body_entered.connect(_on_stop.bind(number, true))
-		stop.body_exited.connect(_on_stop.bind(number, false))
 	_book.marked.connect(_finish_step.bind(TutorialSteps.Step.MARK))
 	_phone.photo_taken.connect(_on_photo_taken)
 	_book.submitted.connect(_on_submitted)
@@ -150,7 +143,13 @@ func _process(delta: float) -> void:
 		_fps.text = "%d FPS" % Engine.get_frames_per_second()
 	# Chỉ bật tắt từng nhãn: lúc chụp, điện thoại ẩn cả lớp GiaoDien.
 	var playing := _is_playing()
-	_glimpses.tick(delta, playing, _camera, _player.global_position, _phone)
+	_room.tick(delta, playing)
+	if playing:
+		var riding := _lift.rules.riding()
+		_lift.tick(delta)
+		if riding != _lift.rules.riding():
+			_sync_input()
+	_glimpses.tick(delta, playing and not _lift.rules.riding(), _camera, _player.global_position, _phone)
 	_count.visible = playing and _phone.is_raised
 	_time.visible = _count.visible
 	if _count.visible:
@@ -166,6 +165,8 @@ func _process(delta: float) -> void:
 	_prompt.text = _hint() if _can_interact() else ""
 	if playing and _player.seated and not _phone.is_raised:
 		_prompt.text = STAND_PROMPT
+	if playing and _lift.rules.state == Elevator.State.SEALED:
+		_prompt.text = "E: mở cửa thang"
 	_prompt.visible = _prompt.text != ""
 	_resume_hint.visible = _released and not (_book.visible or _end_screen.visible or _menu.visible)
 	# Sổ và menu che mất tin nên tin đợi.
@@ -187,7 +188,7 @@ func _input(event: InputEvent) -> void:
 			_sync_input()
 		get_viewport().set_input_as_handled()
 		return
-	if _riding:
+	if _lift.rules.riding() and event.is_action("log_book") and not _menu.visible:
 		get_viewport().set_input_as_handled()
 		return
 	if _tool_mode or _end_screen.visible:
@@ -228,7 +229,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_released = false
 		_sync_input()
-	elif event is InputEventKey and event.pressed and not event.echo and _can_interact():
+	elif event is InputEventKey and event.pressed and not event.echo and _is_playing():
+		if _lift.rules.riding() and event.is_action_pressed("interact") and _lift.reopen():
+			_sync_input()
+			return
+		if not _can_interact():
+			return
 		if event.is_action_pressed("interact"):
 			# Vật đang nhìn thẳng vào đi trước: quạt nằm trong tầm bàn trực.
 			var item := Interactable.aimed(_camera)
@@ -239,17 +245,20 @@ func _unhandled_input(event: InputEvent) -> void:
 					_ending.progress.sit()
 				else:
 					_open_book(true)
-		elif _floor != 0:
+			else:
+				_lift.summon()
+		else:
 			var number := Elevator.floor_key(event.physical_keycode)
-			if number != 0 and number != _floor:
-				if number in Elevator.destinations(_db, _flow.night, _floor):
-					_ride(_stops[number])
-				else:
-					_show_message(Elevator.locked(number))
+			var notice := _lift.choose(number, _db, _flow.night)
+			if notice != "":
+				_show_message(notice)
+			elif _lift.rules.riding():
+				_glimpses.cancel()
+				_sync_input()
 
 
 func _can_interact() -> bool:
-	return _is_playing() and not (_phone.is_raised or _phone.is_capturing() or _player.seated)
+	return _is_playing() and not _lift.rules.riding() and not (_phone.is_raised or _phone.is_capturing() or _player.seated)
 
 
 func _hint() -> String:
@@ -258,9 +267,7 @@ func _hint() -> String:
 		return item.prompt()
 	if _at_desk:
 		return SEAT_PROMPT if _can_sit() else BOOK_PROMPT
-	if _floor != 0:
-		return Elevator.prompt(Elevator.destinations(_db, _flow.night, _floor))
-	return ""
+	return _lift.hint(_db, _flow.night)
 
 
 func _read_paper(text: String, page: MeshInstance3D) -> void:
@@ -276,6 +283,8 @@ func _read_paper(text: String, page: MeshInstance3D) -> void:
 
 func _reset_interactions() -> void:
 	_glimpses.stop()
+	_lift.reset()
+	_room.reset()
 	_paper.hide()
 	_prompt.hide()
 	get_tree().call_group("interactable", "reset")
@@ -299,12 +308,14 @@ func _sync_input() -> void:
 	var playing := _is_playing()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if playing else Input.MOUSE_MODE_VISIBLE
 	_player.input_enabled = playing
+	_lift.pause(not playing)
+	_phone.enabled = not _ending.running and not _lift.rules.riding()
 	if not playing:
 		_phone.set_raised(false)
 
 
 func _is_playing() -> bool:
-	return not (_paper.visible or _riding or _tool_mode or _released or _book.visible or _end_screen.visible or _menu.visible)
+	return not (_paper.visible or _tool_mode or _released or _book.visible or _end_screen.visible or _menu.visible)
 
 
 ## Lấy lại lượt trong file lưu, kể cả lượt đã xong; chưa có hoặc hỏng thì lượt mới.
@@ -374,7 +385,6 @@ func _start_night() -> void:
 	for anomaly: Anomaly in get_tree().get_nodes_in_group("anomaly"):
 		anomaly.set_odd(anomaly.id in ids)
 	# Về chỗ xuất phát trước rồi mới đóng mở cổng: không ai đứng trong ô cổng đang đóng.
-	_floor = 0
 	_player.respawn()
 	# Cũng sau khi đưa người về: đoạn hành lang dài thêm không đóng lại quanh ai.
 	_encroachment.set_level(level)
@@ -399,8 +409,8 @@ func _start_night() -> void:
 ## trời sáng lại từ đầu.
 func _start_ending() -> void:
 	_reset_interactions()
-	var kind := _run.ending()
 	_phone.enabled = false
+	var kind := _run.ending()
 	_book.finished = true
 	var problem := _save_problem()
 	_resume_hint.text = RESUME_TEXT if problem == "" else RESUME_TEXT + "\n" + problem
@@ -412,7 +422,6 @@ func _start_ending() -> void:
 	_desk_note.text = _note if _aside == "" else _note + "\n\n" + _aside
 	_cull.show_all()
 	get_tree().call_group("anomaly", "set_odd", false)
-	_floor = 0
 	_player.respawn()
 	_ending.start(kind, _run.level())
 	_at_desk = false
@@ -593,23 +602,3 @@ func _show_message(text: String, seconds := MESSAGE_SECONDS) -> void:
 func _finish_step(step: TutorialSteps.Step) -> void:
 	if _tutorial != null:
 		_tutorial.finish(step)
-
-
-func _on_stop(body: Node3D, number: int, inside: bool) -> void:
-	if body == _player and (inside or _floor == number):
-		_floor = number if inside else 0
-
-
-func _ride(stop: Area3D) -> void:
-	_glimpses.cancel()
-	_riding = true
-	_sync_input()
-	var trip := create_tween()
-	trip.tween_property(_dark, "color:a", 1.0, 0.3)
-	trip.tween_callback(_motor.play)
-	trip.tween_interval(2.0)
-	trip.tween_callback(_player.place.bind(Transform3D(Basis(Vector3.UP, PI), stop.global_position)))
-	trip.tween_property(_dark, "color:a", 0.0, 0.3)
-	await trip.finished
-	_riding = false
-	_sync_input()

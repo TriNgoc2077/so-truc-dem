@@ -6,6 +6,7 @@ signal read_paper(text: String, page: MeshInstance3D)
 
 const Spin := preload("res://src/fx/spin.gd")
 const REACH := 1.8
+const BEATS := [0.04, 0.29, 0.56]
 const KNOCKS := [
 	preload("res://assets/audio/go_cua.wav"),
 	preload("res://assets/audio/go_dep.wav"),
@@ -18,6 +19,13 @@ const KNOCKS := [
 @export var source: NodePath
 @export var envelope: NodePath
 
+var home: Room207
+var _leaf: Node3D
+var _rest: Vector3
+var _beat := 0
+var _camera: CameraShake
+var _phone: PhoneCamera
+
 var _fan: Spin
 var _speaker: AudioStreamPlayer3D
 
@@ -26,10 +34,13 @@ func _ready() -> void:
 	add_to_group("interactable")
 	if kind == &"fan":
 		_fan = get_node(source)
-	elif kind == &"door":
+	elif kind == &"door" and room != 207:
+		_leaf = get_node(source)
+		_rest = _leaf.position
 		_speaker = AudioStreamPlayer3D.new()
-		_speaker.position = Vector3(0, 1.3, -0.45)
-		_speaker.volume_db = -10
+		_speaker.position = Vector3(0, 1.3, 0.11)
+		_speaker.volume_db = 0
+		_speaker.bus = &"HieuUng"
 		_speaker.max_distance = 6
 		add_child(_speaker)
 
@@ -37,6 +48,7 @@ func _ready() -> void:
 func reset() -> void:
 	if _speaker:
 		_speaker.stop()
+		_leaf.position = _rest
 	if _fan:
 		_fan.reset()
 
@@ -62,6 +74,8 @@ static func aimed(camera: Camera3D) -> Interactable:
 func prompt() -> String:
 	match kind:
 		&"door":
+			if home:
+				return "E: đóng cửa" if home.opened else "E: mở cửa"
 			return "E: gõ cửa"
 		&"chair":
 			return "E: ngồi nghỉ"
@@ -73,7 +87,12 @@ func prompt() -> String:
 func use(player: Player, night: int) -> void:
 	match kind:
 		&"door":
-			if not _speaker.playing:
+			if home:
+				home.toggle()
+			elif not _speaker.playing:
+				_camera = player.get_node("Head/Camera3D")
+				_phone = player.get_node("PhoneCamera")
+				_beat = 0
 				_speaker.stream = KNOCKS[reply(night, room)]
 				_speaker.play()
 		&"fan":
@@ -97,3 +116,16 @@ func _read(paper: Node3D) -> void:
 		if child is Label3D:
 			lines.append(child.text)
 	read_paper.emit("\n\n".join(lines), null)
+
+
+func _process(_delta: float) -> void:
+	if not _speaker or not _speaker.playing:
+		return
+	var time := _speaker.get_playback_position()
+	while _beat < BEATS.size() and time >= BEATS[_beat]:
+		_beat += 1
+		if not _phone.is_raised and not _phone.is_capturing():
+			_camera.shake(0.009, 0.14)
+	if _beat > 0:
+		var t: float = time - BEATS[_beat - 1]
+		_leaf.position.z = _rest.z + 0.009 * sin(t * 105) * maxf(0, 1 - t / 0.14)

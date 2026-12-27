@@ -222,7 +222,7 @@ def door_props(storey, dynamic=(), apart=()):
         along, number = z if side in (WEST, EAST) else x, int(box.name[4:])
         alone = number in apart
         made.append(Prop(box.name, "cua_go", on_wall(side, along, base_of(storey)), side,
-                         alone or number in dynamic, apart=alone,
+                         alone or number == 207 or number in dynamic, apart=alone,
                          solid=whole("cua_go") if alone else ()))
     return made
 
@@ -251,6 +251,7 @@ def elevator(storey):
     suffix = "" if storey == 1 else f"_{storey}"
     return [
         Prop("cua_thang_may" + suffix, "cua_thang_may", on_wall(NORTH, LIFT_X, floor), NORTH,
-             detail=0.6, solid=whole("cua_thang_may")),
+             detail=0.6, solid=tuple((x, (0, 2.12), (0, 0.11))
+                                     for x in ((-0.68, -0.55), (0.55, 0.68)))),
         Prop("bang_nut" + suffix, "bang_nut", on_wall(NORTH, 2.56, floor + 1.05), NORTH, True, shadow=False),
     ]

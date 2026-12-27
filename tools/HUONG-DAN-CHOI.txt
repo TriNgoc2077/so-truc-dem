@@ -12,6 +12,8 @@ Giữ chuột phải    giơ điện thoại
 Chuột trái        chụp (khi đang giơ)
 Tab               mở, đóng sổ trực
 E ở bàn trực      mở sổ để chốt
+E                 mở thang máy, gõ cửa hoặc mở và đóng cửa 207
+1 đến 5           bước vào buồng rồi chọn tầng đã mở (1 là trệt), tới nơi tự đi ra
 Esc               đóng sổ; đang chơi thì mở menu tạm dừng (chơi tiếp, ca mới, tùy chọn, thoát)
 Alt+F4            thoát
 

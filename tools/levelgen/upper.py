@@ -286,7 +286,7 @@ def floor_5():
         Prop("so_ca_bay", "so_ca_bay", tuple(a + b for a, b in zip(DESK_503, turned(SO_BAY, EAST))), EAST,
              under=("ban_truc_503",)),
         Prop("dau_giuong_bay", "dau_giuong_bay", (2.05, f + 0.82, APARTMENT_Z), NORTH),
-        Prop("goc_ao_bay", "goc_ao_bay", (1.9, f + 1.02, -HALL_Z - WALL), SOUTH, detail=1.5),
+        Prop("goc_ao_bay", "goc_ao_bay", (-1.85, f + 1.02, -HALL_Z - WALL), SOUTH, detail=1.5),
         Prop("ban_503", "ban_tron", TABLE_503, 0, solid=(((-0.38, 0.38), (0, 0.74), (-0.38, 0.38)),)),
         Prop("ghe_503", "ghe_go", (x, y, z + 0.645), 180, True, solid=whole("ghe_go"), under=("ban_503",)),
     ]

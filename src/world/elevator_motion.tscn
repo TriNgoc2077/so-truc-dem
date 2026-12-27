@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/generated/buong.tscn" id="buong"]
+[ext_resource type="Script" path="res://src/world/elevator_motion.gd" id="motion"]
+
+[node name="Thang" type="Node3D"]
+script = ExtResource("motion")
+
+[node name="Buong" parent="." instance=ExtResource("buong")]
+
+[node name="May" type="AudioStreamPlayer" parent="."]
+bus = &"HieuUng"
+
+[node name="Keng" type="AudioStreamPlayer" parent="."]
+bus = &"HieuUng"

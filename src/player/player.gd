@@ -122,7 +122,13 @@ func respawn() -> void:
 	place(_start_transform, _start_head_rotation)
 
 
-## Đi thang thì giữ tư thế và nhìn thẳng ra hành lang.
+## Cùng buồng đổi tầng, giữ cả đoạn nội suy của đầu.
+func travel(height: float) -> void:
+	global_position.y += height
+	_from.y += height
+	reset_physics_interpolation()
+
+
 func place(at: Transform3D, head_rotation := Vector3.ZERO) -> void:
 	seated = false
 	global_transform = at

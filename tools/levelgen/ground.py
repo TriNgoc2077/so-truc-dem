@@ -41,14 +41,14 @@ def ground():
             ("tuong_tret_bac_trai", (-corner, -APARTMENT_X), FLOOR_2),
             ("tuong_tret_bac_giua", (-APARTMENT_X, APARTMENT_X), FLOOR_2 - SLAB),
             ("tuong_tret_bac_phai", (APARTMENT_X, corner), FLOOR_2)):
-        boxes.append(span(name, x, (0, height), z, "tuong_voi", "tret"))
+        boxes.append(span(name, x, (0, height), z, "tuong_voi", "tret", batch=name.rsplit("_", 1)[0]))
     # Tường đông: chừa lối lên vế 1; đoạn dưới vế 2 thấp hơn để bậc trên cùng lấp vào.
     x = (HALL_X, corner)
     for name, height, z in (
             ("tuong_tret_dong_bac", FLOOR_2, (-HALL_Z, -STAIR_Z)),
             ("tuong_tret_dong_gam", FLOOR_2 - STEP_DEPTH - RISE, (-STAIR_Z, -SPINE_Z)),
             ("tuong_tret_dong_nam", FLOOR_2, (STAIR_Z, HALL_Z))):
-        boxes.append(span(name, x, (0, height), z, "tuong_voi", "tret"))
+        boxes.append(span(name, x, (0, height), z, "tuong_voi", "tret", batch=name.rsplit("_", 1)[0]))
     return boxes
 
 

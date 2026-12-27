@@ -265,7 +265,7 @@ autowrap_mode = 3
 [node name="Chu4" type="Label" parent="Trang/Cot/TrangHuongDan"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "Trước thang máy, bấm số tầng đang mở (1 là tầng trệt). Đi bộ tới nhà xe và lên sân thượng."
+text = "Bấm E mở thang máy, bước vào rồi bấm 1–5 chọn tầng đã mở (1 là trệt). Tới nơi tự bước ra. E để gõ cửa hoặc mở, đóng cửa 207. Đi bộ tới nhà xe và lên sân thượng."
 autowrap_mode = 3
 
 [node name="QuayLai" type="Button" parent="Trang/Cot/TrangHuongDan"]

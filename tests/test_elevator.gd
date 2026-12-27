@@ -22,8 +22,8 @@ func test_destinations() -> void:
 
 
 func test_prompt() -> void:
-	eq(Elevator.prompt([1, 2, 3]), "Thang máy: bấm phím 1, 2, 3 để chọn tầng", "tầng 4")
-	eq(Elevator.prompt([2]), "Thang máy: bấm phím 2 để chọn tầng", "ca đầu")
+	eq(Elevator.prompt([1, 2, 3]), "Bấm phím 1, 2, 3 để chọn tầng", "tầng 4")
+	eq(Elevator.prompt([2]), "Bấm phím 2 để chọn tầng", "ca đầu")
 	eq(Elevator.locked(4), "Tầng 4 chưa mở.", "chưa mở")
 
 
@@ -86,3 +86,83 @@ func test_crouch_height_and_pause() -> void:
 	player._advance_crouch(0.15)
 	eq(is_equal_approx(player._eye().y, 1.6), true, "đứng")
 	player.free()
+
+
+func test_trip() -> void:
+	var lift := Elevator.new()
+	var at := Vector3(0.1, 0, -0.9)
+	lift.summon(2)
+	eq(lift.select(5, [5], at), false, "chờ mở hết")
+	lift.tick(Elevator.DOOR_TIME, at)
+	eq(lift.select(4, [1, 5], at), false, "tầng khóa")
+	eq(lift.select(5, [5], Vector3(0, 0, -0.49)), false, "chưa qua ngưỡng")
+	eq(lift.select(5, [5], at), true, "đi lên")
+	lift.tick(Elevator.DOOR_TIME, at)
+	eq(lift.state, Elevator.State.SEALED, "kín cửa")
+	eq(lift.reopen(), true, "E từ bên trong")
+	lift.tick(1, at)
+	eq(lift.riding(), false, "hủy chuyến")
+	eq(lift.select(5, [5], at), true, "chọn lại")
+	lift.tick(Elevator.DOOR_TIME, at)
+	lift.tick(Elevator.BRAKE_TIME, at)
+	eq(lift.reopen(), false, "máy đang kéo")
+	lift.tick(0.99, at)
+	eq(lift.display_floor(), 2, "chưa đủ giây")
+	lift.tick(0.01, at)
+	eq(lift.display_floor(), 3, "qua tầng")
+	lift.tick(1.99, at)
+	eq(lift.display_floor(), 4, "chưa tới")
+	lift.tick(0.02, at)
+	eq(lift.current, 5, "đến nơi")
+	eq(lift.riding(), true, "đang mở")
+	lift.tick(1, at)
+	eq(lift.riding(), false, "tự ra")
+	eq(lift.select(1, [1], at), true, "đi xuống")
+	lift.tick(1, at)
+	lift.tick(Elevator.BRAKE_TIME, at)
+	lift.tick(2.5, at)
+	eq(lift.display_floor(), 3, "số giảm")
+	lift.tick(1.5, at)
+	eq(lift.current, 1, "đến trệt")
+
+
+func test_close_clearance() -> void:
+	var lift := Elevator.new()
+	var far := Vector3(2.1, 0, 0)
+	lift.summon(3)
+	lift.tick(1, far)
+	lift.tick(1.4, far)
+	lift.tick(2, Vector3(0, 0, 2))
+	lift.tick(1.4, far)
+	eq(lift.state, Elevator.State.OPEN, "phải ở xa liên tục")
+	lift.tick(0.11, far)
+	eq(lift.state, Elevator.State.CLOSING, "tự đóng")
+	lift.tick(0.4, far)
+	lift.tick(0.1, Vector3.ZERO)
+	eq(lift.state, Elevator.State.OPENING, "quay lại")
+	lift.tick(1, far)
+	lift.tick(1.5, far)
+	lift.tick(1, far)
+	eq(lift.state, Elevator.State.CLOSED, "đóng hẳn")
+
+
+func test_room_clearance() -> void:
+	eq(Room207.clear_to_swing(Vector3(4, 0, 5.4)), true, "ngoài cửa")
+	eq(Room207.clear_to_swing(Vector3(4, 0, 6.12)), false, "giữa cửa")
+	eq(Room207.clear_to_swing(Vector3(4.1, 0, 6.9)), false, "cánh quét qua")
+	eq(Room207.clear_to_swing(Vector3(4, 0, 7.6)), true, "trong phòng")
+
+
+func test_shake() -> void:
+	var camera := CameraShake.new()
+	camera.rotation.y = 0.73
+	var start := camera.transform
+	camera.shake(0.01, 0.2, true)
+	camera._process(0.06)
+	eq(camera.v_offset < 0, true, "trĩu xuống")
+	camera.shake(0.02, 0.1)
+	camera._process(0.2)
+	eq(camera.h_offset, 0.0, "hết rung ngang")
+	eq(camera.v_offset, 0.0, "hết rung dọc")
+	eq(camera.transform, start, "giữ hướng và vị trí")
+	camera.free()

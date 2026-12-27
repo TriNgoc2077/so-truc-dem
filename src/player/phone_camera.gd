@@ -37,7 +37,7 @@ var _flash_tween: Tween
 var _shutter: AudioStreamPlayer
 
 @onready var _player: Player = get_parent()
-@onready var _camera: Camera3D = $"../Head/Camera3D"
+@onready var _camera: CameraShake = $"../Head/Camera3D"
 
 
 func _ready() -> void:
@@ -151,6 +151,7 @@ func _can_use() -> bool:
 
 func _capture() -> void:
 	_capturing = true
+	_camera.shake(0, 0)
 	_shot += 1
 	var shot := _shot
 	_hide_ui()

@@ -81,16 +81,18 @@ def render(root_name, boxes, area="", gates=(), hides=True):
     bodies = {"than": [], "chan": []}
     for box in boxes:
         place = f"transform = {transform(box)}"
+        plug = box.name.startswith("chan_bit_")
         if box.bake_only or box.visible and not box.batch:
             mesh = f"mesh_{box.name}"
             sub.append("\n".join([
                 f'[sub_resource type="BoxMesh" id="{mesh}"]',
                 f'material = ExtResource("mat_{box.material}")',
-                "add_uv2 = true",
+                "add_uv2 = false" if plug else "add_uv2 = true",
                 f"size = {vector(box.size)}",
             ]))
             nodes.append(node(box.name, "MeshInstance3D", ".", place,
                               f'mesh = SubResource("{mesh}")',
+                              *(["layers = 2", "gi_mode = 0"] if plug else []),
                               *(["layers = 0", "cast_shadow = 0"] if box.bake_only else [])))
         if box.collide:
             shape = f"shape_{box.name}"

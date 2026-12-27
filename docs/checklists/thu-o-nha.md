@@ -71,13 +71,13 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | W A S D | đi |
 | Shift | chạy |
 | Giữ Ctrl trái | ngồi, thả để đứng |
-| 1 đến 5 (hàng trên hoặc bàn phím số) | chọn tầng khi đứng trước cửa thang máy, 1 là trệt |
+| 1 đến 5 (hàng trên hoặc bàn phím số) | chọn tầng khi đã vào hẳn buồng thang máy, 1 là trệt |
 | Chuột | nhìn |
 | F | bật, tắt đèn pin |
 | Giữ chuột phải | giơ điện thoại, bóng thoáng qua mờ đi trong tối đa 0,2 giây. Thả ra để hạ |
 | Chuột trái khi đang giơ | chụp |
 | Tab | mở, đóng sổ trực (ở đâu cũng được; chỉ chốt được khi đứng cạnh bàn trực) |
-| E | mở sổ ở bàn trực, ngồi ghế trực khi được nhắc. Nhìn gần để gõ cửa, đọc giấy, bật tắt quạt hoặc ngồi ghế bố |
+| E | mở sổ ở bàn trực, ngồi ghế trực khi được nhắc. Mở thang máy, mở hoặc đóng cửa 207. Nhìn gần để gõ cửa, đọc giấy, bật tắt quạt hoặc ngồi ghế bố |
 | E hoặc Esc khi đọc | đóng giấy |
 | WASD khi ngồi ghế bố | đứng dậy |
 | F4 | (chỉ để thử) đổi mọi sai lệch giữa bình thường và lạ; ở hai kết thúc thì không làm gì |
@@ -101,7 +101,7 @@ một ống đèn sắp hỏng, chớp vài cái rồi yên. Căn 203 là nhà c
 trên mâm cơm hai người. Cửa đóng không mở được.
 
 **Mặt trệt:** hành lang quanh sân ướt, đèn ống xanh lạnh: sáu cửa đóng (101 đến 106), tiệm tạp hoá kéo cửa cuốn, dãy hộp thư
-dán tên, bảng tin, thang máy có bảng nút 1 đến 5. **Phòng bảo vệ** ở phía nam là chỗ ấm duy nhất: bàn trực, ghế, giường xếp,
+dán tên, bảng tin, thang máy có bảng nút 1 đến 5. **Phòng bảo vệ** ở phía nam là một góc ấm: bàn trực, ghế, giường xếp,
 lịch, bảng chìa khoá, quạt bàn; từ ngoài sân nhìn qua cửa kính thấy cái ghế. **Nhà xe** ở phía tây: thấp, dài, một ống đèn
 chập chờn, xe máy hai dãy, vài chiếc phủ bạt, ô số 7 là xe phủ bạt xanh.
 
@@ -154,8 +154,8 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 108`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 152`. Không thấy dòng này, hoặc số khác 152, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 115`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 156`. Không thấy dòng này, hoặc số khác 156, là **không đạt**.
 - [ ] Chạy `godot --path . -- --check-photos` có cửa sổ thật, thấy `PHOTO_CHECK OK 20` và 22 ảnh trong `user://kiem_tra_anh/`.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 15`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
@@ -193,7 +193,7 @@ Không có phím gọi bóng. Trong bản thử có thể gọi `$GlimpseDirecto
 ### Tương tác và FPS
 
 - [ ] Mục Phím trong Hướng dẫn có E. Nhìn vật trong 1,8 m, thử lùi xa và đứng sau tường. Chỉ có một gợi ý. Thử E khi giơ máy, đi thang, mở sổ và menu.
-- [ ] Thử cửa gỗ cả năm tầng. Ca làm quen chỉ nghe tiếng mình gõ. Cùng đêm cùng cửa cho cùng kiểu đáp, đa số im. Nghe nhỏ sau cửa. Không gõ được khi 304 biến mất hoặc 404, 504 hé.
+- [ ] Thử cửa gỗ cả năm tầng. Ca làm quen chỉ nghe tiếng mình gõ. Cùng đêm cùng cửa cho cùng kiểu đáp, đa số im. Ba tiếng gõ rõ trên mưa, cánh và camera rung đúng nhịp rồi dừng, ảnh không lệch. Tiếng đáp nhỏ hơn nhưng nghe rõ. Không gõ được khi 304 biến mất hoặc 404, 504 hé.
 - [ ] So chữ bảng tin cả hai trạng thái đêm 2, thiệp và bao thư 303, nét bút đang dở ở sổ 503. Chữ to giữa màn hình. WASD không đi khi đọc. E và Esc đóng mà không mở menu.
 - [ ] Đứng giữa bàn và cửa kính, nhìn quạt. Thử tắt, bật giữa chừng, đợi dừng hẳn. Cánh và tiếng cùng chậm, nhỏ dần. Về bên bàn vẫn mở sổ và ngồi ghế trực được.
 - [ ] Ghế bố hạ mắt nhìn ra phố, quay đầu và chụp được. Thử từng phím WASD để về chỗ cũ. Qua đêm, vào kết thúc và chọn ca mới đều đứng bình thường, quạt bật lại.
@@ -531,9 +531,14 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.
       Vẫn chụp được, không lọt lan can hay cổng. Mở sổ hoặc menu giữ tư thế, thả Ctrl rồi đóng lại thì đứng. Sang ca đứng ngay.
 - [ ] Ra hành lang bắc từng tầng, thử cả hai dãy số. Ca đầu chỉ đi trệt và tầng 2. Tầng 3 mở đêm 2, tầng 4 đêm 3, tầng 5 đêm 4.
       Gợi ý bỏ tầng hiện tại. Tầng khóa báo chưa mở, phím 6 luôn im kể cả đêm 3. Hai kết thúc đi được cả năm tầng.
-- [ ] Đang giơ máy hay chụp thì không gọi được thang. Đi thang tối dần, tiếng máy kéo và cửa xếp êm, sáng lại sau khoảng 2,6 giây.
-      Thử đi, nhìn, chụp, Tab, Esc trong chuyến đều không được. Alt+Tab rồi quay lại vẫn chơi tiếp được.
-      Đến nơi đứng yên nhìn ra hành lang, tư thế được giữ, đồng hồ chỉ cộng 25 phút lần đầu vào khu. Kiểm tra chậu cây, bàn thờ và đèn không chắn cửa.
+- [ ] Đang giơ máy hay chụp thì không gọi được thang. Bấm E mở cửa, nhìn lá xếp và hai cánh kính, tự bước vào. Ở ngưỡng chưa chọn được tầng. Thử E khi cửa vừa khép để mở lại trước khi máy kéo.
+- [ ] Đi cả hai chiều, kiểm nút sáng, ô số đổi mỗi giây một tầng, gờ và vệt sáng trôi ngược chiều. Không tối màn hình, không lộ hành lang.
+      Rung nhẹ khi chạy và dừng, trĩu khi lên. Nghe cửa, máy kéo liên tục và tiếng keng. Esc dừng cả tiếng lẫn hình, đóng menu đi tiếp.
+      Thử nhìn, nhích chân, ngồi, Tab, giơ máy. Không mở sổ hay máy. Tới nơi giữ chỗ đứng, tư thế, hướng nhìn. Tự đi ra.
+- [ ] Đứng sát cửa, lùi xa hơn 2 m trong 1,5 giây rồi quay lại khi cửa đang khép. Kiểm các căn x03 khi thang đóng, không kẹt hoặc nhấp nháy.
+      Thử đổi ca và hai kết thúc. Kiểm đồng hồ chỉ cộng 25 phút lần đầu vào khu.
+- [ ] Ca đầu bấm E ở 207, nghe bản lề, vào phòng xem giường chiếu, tủ, bàn ấm chén, ghế, lịch, dép và đèn vàng. Đóng mở từ hai phía.
+      Thử đứng ngay ngưỡng và cạnh cánh. Rời tầng 2, ra hẻm nhìn lên trên phòng bảo vệ, không thấy phòng, ánh đèn hay khe tường.
 - [ ] Bấm Tab ngay khi tin đầu ca còn hiện, đợi mười giây rồi đóng sổ: tin vẫn còn đó thêm vài giây cho đọc nốt.
 - [ ] Bấm Tab: sổ mở ra như trang giấy cũ, chữ tiếng Việt đủ dấu, đọc rõ. Chọn ảnh thì hiện lớn bên phải.
       Ảnh mới ghi "Chưa phân loại". Đứng xa bàn trực thì không có nút "Chốt sổ", có dòng "Về bàn trực để chốt sổ".

@@ -97,6 +97,15 @@ class OccluderTest(unittest.TestCase):
             self.assertRegex(path, r"^\w+/Khung/CheKhuat/")         # ẩn cùng tường của khu nó
             self.assertEqual(self.loose(path, box), [], path)
 
+    def test_movable_plugs_do_not_occlude(self):
+        items = flatten.building()
+        plugs = [i for p, i in items.items() if "/Khung/chan_bit_" in p]
+        self.assertEqual(len(plugs), 6)
+        for item in plugs:
+            self.assertEqual(item.props["layers"], "2")
+            self.assertEqual(item.props["gi_mode"], "0")
+            self.assertFalse(any(meets(box, flatten.bounds(item)) for box in self.found.values()), item.path)
+
     def test_no_occluder_covers_an_opening(self):
         for path, box in self.found.items():
             for name, hole in openings().items():

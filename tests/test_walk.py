@@ -212,6 +212,38 @@ class WalkTest(unittest.TestCase):
         return any(abs(y - feet) < 0.1 for a in range(-n, n + 1) for b in range(-n, n + 1)
                    for y in self.seen.get((i + a, j + b), ()))
 
+    def test_open_interiors(self):
+        # Chỉ bỏ đúng những khối tạm nhường đường khi cửa mở.
+        def check(scene, at, remove, path, sealed):
+            frame = (*flatten.IDENTITY[:9], *at)
+            branch = flatten.scene(ROOT / f"scenes/generated/{scene}.tscn", frame=frame)
+            bodies = [Solid(name, item.frame, flatten.size_of(item.props["@shape"]))
+                      for name, item in branch.items() if item.kind == "CollisionShape3D"]
+            self.assertEqual(branch["than"].props["collision_layer"], "2")
+            self.assertFalse(branch[""].shown)
+            for name, item in branch.items():
+                if item.kind in ("glb", "MeshInstance3D", "Label3D", "OmniLight3D"):
+                    self.assertEqual(item.props["layers"], "2", name)
+                    self.assertNotEqual(item.props.get("gi_mode"), "1")
+                    self.assertNotEqual(item.props.get("shadow_enabled"), "true")
+                    if item.kind == "OmniLight3D":
+                        self.assertEqual(item.props["light_bake_mode"], "0")
+            player = Player([s for s in self.solids if s.name.split("/")[-1] not in remove] + bodies)
+            feet = at[1]
+            for x, z in path:
+                feet, obstacle = player.stand(x, z, feet)
+                self.assertIsNone(obstacle, (scene, x, z))
+                self.assertAlmostEqual(feet, at[1], delta=0.01)
+            for x, z in sealed:
+                self.assertIsNotNone(player.stand(x, z, feet)[1], (scene, x, z))
+
+        for k in range(1, 6):
+            area = "tret" if k == 1 else f"tang{k}"
+            check("buong", (1.6, layout.base_of(k), -6), {f"chan_bit_thang_{area}"},
+                  [(16, z) for z in range(-50, -73, -1)], [(16, -74), (11, -69), (21, -69)])
+        check("phong_207", (0, layout.FLOOR_2, 0), {"chan_bit_207", "mat_truoc_tren"},
+              [(40, z) for z in range(51, 88)], [(40, 92), (29, 82), (56, 83)])
+
     def test_elevator_landings(self):
         stops = flatten.scene(ROOT / "scenes/generated/thang_may.tscn")
         floors = {int(item.props["metadata/tang"]): item for item in stops.values() if item.kind == "Area3D"}

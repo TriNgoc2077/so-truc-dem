@@ -476,48 +476,44 @@ SHOTS |= {"xe_may_qua": xe_may_qua, "giot_nuoc": giot_nuoc, "thach_sung": thach_
 
 
 def thang_may():
-    """Máy kéo lên vòng rồi chậm lại, cửa sắt xếp lúc tới nơi."""
-    rng = random.Random("thang_may")
-    out = [0.0] * (2 * RATE)
-    phase = 0.0
-    for i in range(int(1.6 * RATE)):
-        t = i / RATE
-        speed = min(1, t / 0.32, (1.6 - t) / 0.4)
-        phase += TAU * (48 + 25 * speed) / RATE
-        out[i] = speed * (0.17 * math.sin(phase) + 0.07 * math.sin(2 * phase))
-    rail = biquad(white(RATE, rng), "band", 950)
-    burst(out, int(1.28 * RATE), rail, 0.22, 0.09, attack=0.10)
-    for k in range(8):
-        at = int((1.32 + k * 0.09 - k * k * 0.003) * RATE)
-        for freq in (450, 1270, 2560):
-            ping(out, at, freq * rng.uniform(0.94, 1.06), 0.025, 0.072)
-    echo = room(out, 0.25)
-    fade = RATE // 5
-    for i in range(fade):
-        echo[-1 - i] *= (i / fade) ** 2
-    return finish(echo, -10)
+    """Mô tơ và tiếng bánh dẫn, khép vòng sau một giây."""
+    out = [sum(g * math.cos(TAU * f * i / RATE + 0.18 * math.sin(TAU * 3 * i / RATE))
+               for f, g in ((68, 1), (136, 0.52), (204, 0.25), (413, 0.10), (891, 0.04)))
+           for i in range(RATE)]
+    return finish(out, -9, loop=True)
 
 
-SHOTS["thang_may"] = thang_may
+def keng():
+    out = [0.0] * RATE
+    for freq, gain in ((815, 1), (820, 0.42), (2120, 0.34), (3560, 0.18)):
+        ping(out, 0, freq, 0.19, gain)
+    return finish(out, -6)
+
+
+LOOPS["thang_may"] = thang_may
+SHOTS["keng"] = keng
 
 
 def knock(reply=""):
-    """Hai nhịp gõ nhẹ, chừa một khoảng yên trước tiếng trong nhà."""
+    """Ba nhịp gỗ, rồi mới tới tiếng đáp nhỏ hơn."""
     out = [0.0] * (3 * RATE)
-    for t, gain in ((0.04, 1), (0.23, 0.8), (1.37, 0.42), (1.66, 0.35)):
+    rng = random.Random("go")
+    for t, gain in ((0.04, 1), (0.29, 0.87), (0.56, 0.96), (1.37, 0.42), (1.66, 0.35)):
         if t > 1 and reply != "go":
             break
-        for freq, weight in ((156, 1), (321, 0.48), (670, 0.2)):
-            ping(out, int(t * RATE), freq, 0.045, gain * weight)
+        at = int(t * RATE)
+        for freq, weight in ((122, 1), (235, 0.78), (413, 0.46), (910, 0.24)):
+            ping(out, at, freq * rng.uniform(0.98, 1.02), 0.065, gain * weight, bend=-0.04)
+        burst(out, at, biquad(white(RATE // 5, rng), "band", 1850), 0.015, gain)
     if reply == "dep":
         rng = random.Random("dep")
-        for t, gain in ((1.05, 0.16), (1.55, 0.12), (2.13, 0.08)):
+        for t, gain in ((1.05, 1.5), (1.55, 1.1), (2.13, 0.8)):
             noise = biquad(white(RATE // 3, rng), "low", 1200)
             burst(out, int(t * RATE), noise, 0.07, gain, attack=0.025)
     if reply == "tivi":
         for i, sample in enumerate(tivi_lap(2.0)):
-            out[i + RATE] += sample * min(1, i / (0.15 * RATE), 2 - i / RATE)
-    return finish(room(out, 0.15), -14)
+            out[i + RATE] += 6 * sample * min(1, i / (0.15 * RATE), 2 - i / RATE)
+    return finish(room(out, 0.15), -3.02)
 
 
 SHOTS |= {"go_cua": knock, "go_dep": lambda: knock("dep"), "go_tivi": lambda: knock("tivi"),

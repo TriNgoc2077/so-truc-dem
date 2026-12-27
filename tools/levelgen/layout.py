@@ -75,8 +75,8 @@ def floor(storey):
     area, base, top = f"tang{storey}", base_of(storey), base_of(storey + 1)
     y, name = (base, top), f"tuong_tang{storey}"
 
-    def merged(side):                   # tầng 2 giữ từng khối tường một node như từ đầu
-        return dict(batch="" if storey == 2 else f"{name}_{side}")
+    def merged(side):
+        return dict(batch=f"{name}_{side}")
 
     ceiling = (top - SLAB, top - FINISH)            # chừa chỗ cho lớp mặt sàn của tầng trên
     boxes = ring(f"san_tang{storey}", (base - FINISH, base), "gach_bong", area)
@@ -106,12 +106,12 @@ def apartment(storey):
     wall, room = "tuong_voi", f"{storey}03"
     y = (base, top)
     x, back, front = APARTMENT_X, APARTMENT_Z, -HALL_Z - WALL
-    shell = dict(batch="" if storey == 2 else f"can_{room}")
+    shell = dict(batch=f"can_{room}")
     floor_y, floor_end = ((base - SLAB, base), -HALL_Z) if storey == 2 else ((base - FINISH, base), front)
     return [
         span(f"san_{room}", (-x, x), floor_y, (back, floor_end), "gach_bong", area),
         span(f"tran_{room}", (-x, x), (top - SLAB, top - FINISH),
-             (back, front), wall, area),
+             (back, front), wall, area, **shell),
         span(f"tuong_{room}_tay", (-x - WALL, -x), y, (back, front), wall, area, **shell),
         span(f"tuong_{room}_dong", (x, x + WALL), y, (back, front), wall, area, **shell),
         span(f"tuong_{room}_sau", (-x - WALL, x + WALL), y, (back - WALL, back), wall, area, **shell),
@@ -123,4 +123,24 @@ def build():
     for storey in FLOORS:
         boxes += floor(storey) + apartment(storey) + stairs(storey, f"tang{storey}")
     boxes += stairs(6, "tang5") + stair_house("tang5")
-    return cut(boxes) + roof() + well_railing(6, "san_thuong") + well_barriers(6, "san_thuong")
+    return list(openings(cut(boxes))) + roof() + well_railing(6, "san_thuong") + well_barriers(6, "san_thuong")
+
+
+def openings(boxes):
+    """Cắt sau các hốc 404, 504. Tấm bịt rời, không gộp và không che khuất."""
+    for box in boxes:
+        south = box.name == "tuong_tang2_nam"
+        if not (south or box.name == "tuong_tret_bac_giua" or box.name.endswith("_bac_phai")
+                and box.name.startswith("tuong_tang")):
+            yield box
+            continue
+        x, y, z = [(round(c - s / 2, 6), round(c + s / 2, 6)) for c, s in zip(box.center, box.size)]
+        left, right, high = (3.55, 4.45, DOOR_HEIGHT) if south else (1.05, 2.15, 2.12)
+        top = y[0] + high
+        for suffix, width, height in (("", (x[0], left), y), ("_cuoi", (right, x[1]), y),
+                                      ("_da", (left, right), (top, y[1]))):
+            yield span(box.name + suffix, width, height, z, box.material, box.area, batch=box.batch or box.name)
+        # Mặt ngoài liền tường, lùi mặt trong tránh trùng lưng cửa.
+        depth = (6.01, 6.2) if south else (-6.2, -6.01)
+        yield span("chan_bit_207" if south else f"chan_bit_thang_{box.area}", (left, right), (y[0], top),
+                   depth, box.material, box.area)

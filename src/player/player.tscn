@@ -1,5 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
+[ext_resource type="Script" path="res://src/fx/camera_shake.gd" id="shake"]
 [ext_resource type="Script" path="res://src/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://src/player/phone_camera.gd" id="2_phone"]
 [ext_resource type="Script" path="res://src/audio/footsteps.gd" id="3_steps"]
@@ -23,6 +24,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Head"]
 current = true
+script = ExtResource("shake")
 
 ; Lớp 2 riêng cho đèn pin: các ReflectionProbe bỏ lớp này (cull_mask = 1048573) nên không chụp phải vệt đèn.
 [node name="Flashlight" type="SpotLight3D" parent="Head"]

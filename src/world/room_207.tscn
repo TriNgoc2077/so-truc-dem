@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/generated/phong_207.tscn" id="phong"]
+[ext_resource type="Script" path="res://src/world/room_207.gd" id="home"]
+[ext_resource type="AudioStream" path="res://assets/audio/cua_ken_xa.wav" id="ken"]
+
+[node name="Phong207" instance=ExtResource("phong")]
+script = ExtResource("home")
+
+[node name="BanLe" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(4.4, 1, 6.24)
+stream = ExtResource("ken")
+pitch_scale = 1.6
+bus = &"HieuUng"
+max_distance = 7.0

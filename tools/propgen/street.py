@@ -419,14 +419,14 @@ def cua_thang_may():
             box((-0.55, 0.55), (0, 0.018), (0, 0.10), 0.003).paint(tint))
     # Vách và giếng tối chung một lượt vẽ ở mỗi tầng.
     wall = Material("vach_buong", "2d2a26", 0.8)
-    out.add("than", wall, box((-0.55, 0.55), (0.018, 2.12), (0, 0.006)).paint(lambda p: (0.23, 0.21, 0.20)))
+    out.add("gieng", wall, box((-0.55, 0.55), (0.018, 2.12), (0, 0.006)).paint(lambda p: (0.23, 0.21, 0.20)))
     for x in (-0.30, 0.02, 0.34):                            # vách buồng thang và dây cáp mờ trong tối
-        out.add("than", wall, box((x - 0.14, x + 0.14), (0.05, 2.05), (0.0062, 0.012)))
+        out.add("gieng", wall, box((x - 0.14, x + 0.14), (0.05, 2.05), (0.0062, 0.012)))
     brass = Material("cua_mat_cao", "6f6a55", 0.4, 0.5)
     count = 11
     xs = [-0.535 + 1.07 * k / count for k in range(count + 1)]
     for x in xs:
-        out.add("than", brass, box((x - 0.006, x + 0.006), (0.020, 2.118), (0.045, 0.060)).paint(tint))
+        out.add("la", brass, box((x - 0.006, x + 0.006), (0.020, 2.118), (0.045, 0.060)).paint(tint))
     for level in range(7):
         y, tall = 0.26 + 0.27 * level, 0.25
         for k in range(count):
@@ -434,10 +434,10 @@ def cua_thang_may():
             for side in (1, -1):
                 far = math.hypot(wide, tall) / 2
                 z = 0.0625 if side > 0 else 0.0425
-                out.add("than", brass, box((-far, far), (-0.005, 0.005), (-0.0015, 0.0015))
+                out.add("la", brass, box((-far, far), (-0.005, 0.005), (-0.0015, 0.0015))
                         .turn("z", side * math.degrees(math.atan2(tall, wide)))
                         .move((xs[k] + xs[k + 1]) / 2, y, z + 0.0008 * (level % 2)).paint(tint))
-    out.add("than", DONG, box((-0.022, 0.022), (0.98, 1.16), (0.0665, 0.082), 0.004))
+    out.add("la", DONG, box((-0.022, 0.022), (0.98, 1.16), (0.0665, 0.082), 0.004))
     # mặt nửa tròn trên đầu cửa, kim kẹt ở giữa hai vạch
     face = [(0.17 * math.cos(math.pi * k / 16), 0.17 * math.sin(math.pi * k / 16)) for k in range(17)]
     out.add("than", DONG, extrude([(x * 1.10, y * 1.10 - 0.012) for x, y in face], 0, 0.018).move(0, 2.325, 0))

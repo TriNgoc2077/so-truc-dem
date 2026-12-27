@@ -888,6 +888,9 @@ class DressingTest(unittest.TestCase):
                 (x0, y0, _), (x1, y1, z1) = self.things[path.rpartition("/")[2].removeprefix("chan_")]
                 fine = max(abs(a - b) for a, b in zip((x0, y0, x1, y1), (*low[:2], *high[:2]))) < 0.02 \
                     and abs(z1 - high[2]) < 0.1
+            elif "/chan/chan_bit_" in path:
+                mesh = self.items[path.replace("/chan/", "/")]
+                fine = mesh.shown and flatten.bounds(mesh) == (low, high)
             elif "/chan/" in path:                      # tấm chắn cao hơn lan can nó bọc
                 along = 0 if high[0] - low[0] > high[2] - low[2] else 2
                 other = 2 - along

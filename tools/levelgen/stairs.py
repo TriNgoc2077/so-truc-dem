@@ -50,7 +50,7 @@ def stairs(storey, area):
     top = HOUSE_TOP if high == ROOF else high + STOREY
     walls_y = (0 if storey == 2 else high, top)
     inner_x = (HALL_X + WALL, STAIR_X2)
-    shell = dict(batch="" if storey == 2 else f"gieng_thang{end}")
+    shell = dict(batch=f"gieng_thang{end}")
     boxes = treads(storey, area) + [
         ramp(f"doc{end}_1", STAIR_X0, low, STAIR_X1, mid, UP, area),
         ramp(f"doc{end}_2", STAIR_X0, high, STAIR_X1, mid, BACK, area),
