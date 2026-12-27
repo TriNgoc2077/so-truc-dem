@@ -1643,4 +1643,32 @@ def bong_gay():
     return out
 
 
-ALL.update(bong_gay=bong_gay)
+def bong_nam():
+    """Đàn ông cao, vai ngang, tóc ngắn, áo sơ mi thả ngoài quần dài. Khớp trùng tên với bong_gay."""
+    out = Mesh()
+    out.add("than", TOI,
+            lathe([(0, .74), (.186, .742), (.184, .86), (.168, 1.00), (.182, 1.16), (.205, 1.32), (.196, 1.41),
+                   (.120, 1.462), (.064, 1.49), (.060, 1.57), (0, 1.58)], 16).scale(1, 1, .60),
+            tube([(-.215, 1.405, 0), (-.11, 1.445, -.005), (0, 1.462, -.01), (.11, 1.445, -.005), (.215, 1.405, 0)],
+                 [.066, .070, .072, .070, .066]))
+    out.part("dau", (0, 1.52, 0))
+    out.add("dau", TOI, m.ball(.124, 16, 10, 1.22).scale(.86, 1, .96).move(y=1.655),
+            m.ball(.108, 14, 8).scale(1, .72, 1.08).move(0, 1.725, -.012),      # tóc cắt ngắn
+            *(m.ball(.026, 8, 5).scale(.5, 1.2, .8).move(side * .106, 1.645, -.005) for side in (-1, 1)))
+    for side in (-1, 1):
+        x, name = side * .095, "trai" if side < 0 else "phai"
+        out.part("chan_" + name, (x, .88, 0))
+        out.add("chan_" + name, TOI, m.ball(.094, 10, 6).move(x, .88, 0),
+                tube([(x, .90, 0), (x, .66, .008), (x, .46, .012), (x, .26, -.008), (x, .07, -.018)],
+                     [.094, .082, .070, .067, .066]),
+                m.ball(.050, 8, 4).scale(1, .85, 2.0).move(x, .042, .030))
+        out.part("tay_" + name, (side * .215, 1.40, 0))
+        hand = side * .275
+        out.add("tay_" + name, TOI, m.ball(.066, 10, 6).move(side * .215, 1.40, 0),
+                tube([(side * .215, 1.41, 0), (side * .248, 1.24, -.018), (side * .266, 1.09, -.022),
+                      (side * .274, .93, .008), (hand, .79, .034)], [.064, .056, .047, .043, .031]),
+                m.ball(.042, 8, 5).scale(.7, 1.6, 1.1).move(hand, .725, .042))
+    return out
+
+
+ALL.update(bong_gay=bong_gay, bong_nam=bong_nam)

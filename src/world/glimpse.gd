@@ -101,8 +101,8 @@ func setup(view: Dictionary) -> void:
 	_model.visible = id != &"chay" and id != &"nup"
 
 
-static func figure() -> Node3D:
-	var model := BODY.instantiate() as Node3D
+static func figure(body: PackedScene = BODY) -> Node3D:
+	var model := body.instantiate() as Node3D
 	var smoke := ShaderMaterial.new()
 	smoke.shader = SMOKE
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):

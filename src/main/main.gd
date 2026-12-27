@@ -32,7 +32,7 @@ var _db: AnomalyDB
 var _placed: Array[StringName] = []
 var _flow: NightFlow
 @onready var _glimpses := GlimpseDirector.new()
-@onready var _watchers := Watchers.new()
+@onready var _watcher := Watcher.new()
 ## Lượt đang chơi, cũng là thứ được ghi vào file lưu: số đêm chỉ tăng lúc chốt sổ, nên giữa đêm
 ## đây vẫn là trạng thái đầu đêm.
 var _run: RunState
@@ -95,8 +95,8 @@ func _ready() -> void:
 	_lift.setup($KhuNha, _player, _camera)
 	for room in _rooms:
 		room.setup(_player, get_node("KhuNha/Tang%d" % (room.number / 100)), $Hem)
-	_watchers.setup($Phong407)
-	add_child(_watchers)
+	_watcher.setup($Phong407)
+	add_child(_watcher)
 	var args := OS.get_cmdline_user_args()
 	_tool_mode = args.has("--bench") or args.has("--capture-reference") or args.has("--check-photos")
 	if _tool_mode:
@@ -139,7 +139,7 @@ func _ready() -> void:
 	_menu.settings_closed.connect(_end_screen.return_from_settings)
 	var settings := SettingsApply.new(_player, _phone, ($MoiTruong as WorldEnvironment).environment, _fps)
 	settings.glimpses_changed.connect(_glimpses.set_enabled)
-	settings.glimpses_changed.connect(_watchers.set_enabled)
+	settings.glimpses_changed.connect(_watcher.set_enabled)
 	_menu.setup(settings)
 	if args.has("--phim-thua"):
 		preview_loss_film()
@@ -168,7 +168,7 @@ func _process(delta: float) -> void:
 		if riding != _lift.rules.riding():
 			_sync_input()
 	_glimpses.tick(delta, playing and not _lift.rules.riding(), _camera, _player.global_position, _phone)
-	_watchers.tick(delta, playing, _camera, _player.global_position, _phone)
+	_watcher.tick(delta, playing, _camera, _player.global_position, _phone)
 	_count.visible = playing and _phone.is_raised
 	_time.visible = _count.visible
 	if _count.visible:
@@ -359,7 +359,7 @@ func _reset_interactions() -> void:
 	_lift.reset()
 	for room in _rooms:
 		room.reset()
-	_watchers.stop()
+	_watcher.stop()
 	_paper.hide()
 	_prompt.hide()
 	get_tree().call_group("interactable", "reset")
@@ -450,7 +450,7 @@ func _start_night() -> void:
 	var ids := _flow.active_ids()
 	_log = _flow.start_night()
 	_glimpses.start(_flow.night, _db.open_areas(_flow.night))
-	_watchers.start(_flow.night)
+	_watcher.start(_flow.night)
 	_clock = ShiftClock.new(START_AREA)
 	var level := _run.level()
 	_note = ShiftNotes.with_line(ShiftNotes.text(_flow.night), ShiftNotes.level_line(level))

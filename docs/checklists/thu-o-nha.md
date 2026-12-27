@@ -415,7 +415,7 @@ lại từ ca làm quen, mở lại, chưa bấm F5, sau đó mới làm phần 
 
 ### Đồ vật
 
-118 món nằm trong `assets\models\`; xem trước ở `docs\xem-truoc\do-vat.png` (chưa có các món thêm ở mốc 4). Dòng `LOAD OK` không đếm chúng.
+119 món nằm trong `assets\models\`; xem trước ở `docs\xem-truoc\do-vat.png` (chưa có các món thêm ở mốc 4). Dòng `LOAD OK` không đếm chúng.
 Muốn xem riêng: mở dự án bằng Godot, bấm đúp một file `.glb` trong khung FileSystem.
 
 - [ ] Bước nhập tài nguyên không có dòng lỗi nào nhắc tới `assets/models` hay `assets/khung`.
@@ -563,7 +563,7 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.
       Thử đổi ca và hai kết thúc. Kiểm đồng hồ chỉ cộng 25 phút lần đầu vào khu.
 - [ ] Ca đầu bấm E ở 207, nghe bản lề, vào phòng xem giường chiếu, tủ, bàn ấm chén, ghế, lịch, dép và đèn vàng. Đóng mở từ hai phía.
       Thử đứng ngay ngưỡng và cạnh cánh. Làm lại với 307, 407, 507. Rời tầng đó, ra hẻm nhìn lên trên phòng bảo vệ, không thấy phòng, ánh đèn hay khe tường.
-- [ ] Vào căn 407 rồi quay ra nhìn: bốn bóng tóc dài đứng bên hành lang bắc, nhìn về phía mình. Khoảng một giây sau chúng chạy dồn vào mảng tường cạnh cửa 404 rồi mất. Mỗi đêm một lần, không tính vào hai lần bóng thoáng qua. Tắt bóng trong Tùy chọn thì không có.
+- [ ] Vào căn 407 rồi quay ra nhìn: một bóng đàn ông tóc ngắn đứng bên hành lang bắc, nhìn về phía mình. Khoảng một giây sau nó chạy vụt sang trái, 0,5 giây là tới tường cuối hành lang rồi mất. Mỗi đêm một lần, không tính vào hai lần bóng thoáng qua. Tắt bóng trong Tùy chọn thì không có.
 - [ ] Bấm Tab ngay khi tin đầu ca còn hiện, đợi mười giây rồi đóng sổ: tin vẫn còn đó thêm vài giây cho đọc nốt.
 - [ ] Bấm Tab: sổ mở ra như trang giấy cũ, chữ tiếng Việt đủ dấu, đọc rõ. Chọn ảnh thì hiện lớn bên phải.
       Ảnh mới ghi "Chưa phân loại". Đứng xa bàn trực thì không có nút "Chốt sổ", có dòng "Về bàn trực để chốt sổ".
