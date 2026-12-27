@@ -81,7 +81,6 @@ func setup(view: Dictionary) -> void:
 		pool.light_color = Color(0.62, 0.78, 0.86)
 		pool.light_energy = POOL
 		pool.light_specular = 0.3
-		pool.light_volumetric_fog_energy = 0.0
 		add_child(pool)
 	if id == &"gieng":
 		_model.get_node("dau").hide()

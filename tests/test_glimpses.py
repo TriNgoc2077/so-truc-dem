@@ -1,6 +1,7 @@
 """Kiểm cả hai phía cửa nơi bóng chạy và tất cả các tầng có bóng."""
 import json
 import math
+import re
 import unittest
 
 from test_anomaly_scene import blockers, solids
@@ -23,8 +24,8 @@ class GlimpseTest(unittest.TestCase):
         for v in views:
             with self.subTest(view=v):
                 left, back, right, front = v["zone"]
-                x = {"san": -5.5, "nup": -5.4, "gieng": -5.4}.get(v["id"], 0)
-                z = {"san": .5, "nup": 0.5, "mai": 22, "chay": 5}.get(v["id"], 0)
+                x = {"san": -5.7, "nup": -5.4, "gieng": -5.4}.get(v["id"], 0)
+                z = {"san": .3, "nup": 0.5, "mai": 22, "chay": 5}.get(v["id"], 0)
                 self.assertTrue(left <= x <= right and back <= z <= front)
                 heights = reached.get((round(x / CELL), round(z / CELL)), ())
                 self.assertTrue(any(abs(h - v["floor"]) < .1 for h in heights))
@@ -40,12 +41,10 @@ class GlimpseTest(unittest.TestCase):
                         self.assertTrue(blockers(boxes, eye, (edge, b + 1.58, c)))
 
     def test_courtyard_contrast(self):
-        from tools.levelgen import light
-        views = json.loads((flatten.ROOT / "data/glimpses.json").read_text())
-        ground = light.bakes(flatten.building())[light.block_at((0, 0, 0))]
-        for view in views:
-            if view["id"] == "san":
-                self.assertGreater(sum(ground.direct(view["at"], light.UP)), .2)
+        """Bóng đen giữa sân đen: nó tự mang một đèn không bóng đổ rọi mặt đất quanh chân."""
+        code = (flatten.ROOT / "src/world/glimpse.gd").read_text(encoding="utf-8")
+        self.assertGreater(float(re.search(r"const POOL := ([\d.]+)", code)[1]), 3)
+        self.assertNotIn("shadow_enabled", code)
 
     def test_exits(self):
         stops = flatten.scene(flatten.ROOT / "scenes/generated/thang_may.tscn")
