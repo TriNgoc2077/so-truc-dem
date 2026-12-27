@@ -32,6 +32,7 @@ var _db: AnomalyDB
 var _placed: Array[StringName] = []
 var _flow: NightFlow
 @onready var _glimpses := GlimpseDirector.new()
+@onready var _watchers := Watchers.new()
 ## Lượt đang chơi, cũng là thứ được ghi vào file lưu: số đêm chỉ tăng lúc chốt sổ, nên giữa đêm
 ## đây vẫn là trạng thái đầu đêm.
 var _run: RunState
@@ -59,7 +60,7 @@ var _tutorial: TutorialSteps
 var _film: LossFilm
 var _preview := false
 @onready var _lift: ElevatorMotion = $Thang
-@onready var _room: Room207 = $Phong207
+@onready var _rooms: Array[OpenRoom] = [$Phong207, $Phong307, $Phong407, $Phong507]
 @onready var _guard_room: Area3D = $KhuNha/San/TrongNha
 
 @onready var _player: Player = $Player
@@ -92,7 +93,10 @@ func _ready() -> void:
 	add_child(_glimpses)
 	_glimpses.setup($VungKhu/ThangMay)
 	_lift.setup($KhuNha, _player, _camera)
-	_room.setup(_player, $KhuNha/Tang2, $Hem)
+	for room in _rooms:
+		room.setup(_player, get_node("KhuNha/Tang%d" % (room.number / 100)), $Hem)
+	_watchers.setup($Phong407)
+	add_child(_watchers)
 	var args := OS.get_cmdline_user_args()
 	_tool_mode = args.has("--bench") or args.has("--capture-reference") or args.has("--check-photos")
 	if _tool_mode:
@@ -135,6 +139,7 @@ func _ready() -> void:
 	_menu.settings_closed.connect(_end_screen.return_from_settings)
 	var settings := SettingsApply.new(_player, _phone, ($MoiTruong as WorldEnvironment).environment, _fps)
 	settings.glimpses_changed.connect(_glimpses.set_enabled)
+	settings.glimpses_changed.connect(_watchers.set_enabled)
 	_menu.setup(settings)
 	if args.has("--phim-thua"):
 		preview_loss_film()
@@ -155,13 +160,15 @@ func _process(delta: float) -> void:
 		_fps.text = "%d FPS" % Engine.get_frames_per_second()
 	# Chỉ bật tắt từng nhãn: lúc chụp, điện thoại ẩn cả lớp GiaoDien.
 	var playing := _is_playing()
-	_room.tick(delta, playing)
+	for room in _rooms:
+		room.tick(delta, playing)
 	if playing:
 		var riding := _lift.rules.riding()
 		_lift.tick(delta)
 		if riding != _lift.rules.riding():
 			_sync_input()
 	_glimpses.tick(delta, playing and not _lift.rules.riding(), _camera, _player.global_position, _phone)
+	_watchers.tick(delta, playing, _camera, _player.global_position, _phone)
 	_count.visible = playing and _phone.is_raised
 	_time.visible = _count.visible
 	if _count.visible:
@@ -253,7 +260,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			# Vật đang nhìn thẳng vào đi trước: quạt nằm trong tầm bàn trực.
 			var item := Interactable.aimed(_camera)
 			if item:
-				item.use(_player, _flow.night)
+				item.use(_player)
 			elif _at_desk:
 				if _can_sit():
 					_ending.progress.sit()
@@ -350,7 +357,9 @@ func _read_paper(text: String) -> void:
 func _reset_interactions() -> void:
 	_glimpses.stop()
 	_lift.reset()
-	_room.reset()
+	for room in _rooms:
+		room.reset()
+	_watchers.stop()
 	_paper.hide()
 	_prompt.hide()
 	get_tree().call_group("interactable", "reset")
@@ -441,6 +450,7 @@ func _start_night() -> void:
 	var ids := _flow.active_ids()
 	_log = _flow.start_night()
 	_glimpses.start(_flow.night, _db.open_areas(_flow.night))
+	_watchers.start(_flow.night)
 	_clock = ShiftClock.new(START_AREA)
 	var level := _run.level()
 	_note = ShiftNotes.with_line(ShiftNotes.text(_flow.night), ShiftNotes.level_line(level))

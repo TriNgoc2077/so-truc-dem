@@ -494,32 +494,6 @@ LOOPS["thang_may"] = thang_may
 SHOTS["keng"] = keng
 
 
-def knock(reply=""):
-    """Ba nhịp gỗ, rồi mới tới tiếng đáp nhỏ hơn."""
-    out = [0.0] * (3 * RATE)
-    rng = random.Random("go")
-    for t, gain in ((0.04, 1), (0.29, 0.87), (0.56, 0.96), (1.37, 0.42), (1.66, 0.35)):
-        if t > 1 and reply != "go":
-            break
-        at = int(t * RATE)
-        for freq, weight in ((122, 1), (235, 0.78), (413, 0.46), (910, 0.24)):
-            ping(out, at, freq * rng.uniform(0.98, 1.02), 0.065, gain * weight, bend=-0.04)
-        burst(out, at, biquad(white(RATE // 5, rng), "band", 1850), 0.015, gain)
-    if reply == "dep":
-        rng = random.Random("dep")
-        for t, gain in ((1.05, 1.5), (1.55, 1.1), (2.13, 0.8)):
-            noise = biquad(white(RATE // 3, rng), "low", 1200)
-            burst(out, int(t * RATE), noise, 0.07, gain, attack=0.025)
-    if reply == "tivi":
-        for i, sample in enumerate(tivi_lap(2.0)):
-            out[i + RATE] += 6 * sample * min(1, i / (0.15 * RATE), 2 - i / RATE)
-    return finish(room(out, 0.15), -3.02)
-
-
-SHOTS |= {"go_cua": knock, "go_dep": lambda: knock("dep"), "go_tivi": lambda: knock("tivi"),
-          "go_dap": lambda: knock("go")}
-
-
 def chan_tran():
     """Gan bàn chân đập nhẹ rồi miết trên gạch."""
     rng = random.Random("chan_tran")

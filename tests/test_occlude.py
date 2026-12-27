@@ -100,7 +100,7 @@ class OccluderTest(unittest.TestCase):
     def test_movable_plugs_do_not_occlude(self):
         items = flatten.building()
         plugs = [i for p, i in items.items() if "/Khung/chan_bit_" in p]
-        self.assertEqual(len(plugs), 6)
+        self.assertEqual(len(plugs), 9)
         for item in plugs:
             self.assertEqual(item.props["layers"], "2")
             self.assertEqual(item.props["gi_mode"], "0")

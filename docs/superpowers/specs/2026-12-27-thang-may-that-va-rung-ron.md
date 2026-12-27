@@ -20,10 +20,12 @@ Trình tự: đứng trước cửa thang, `E: mở cửa thang`; cửa mở; ng
 - Tiếng: cửa sắt xếp mở, cửa đóng, máy kéo lặp được suốt lúc chạy, tiếng "keng" khi tới. To rõ, nghe được trên tiếng mưa.
 - Trang Hướng dẫn và mọi chỗ nhắc thang máy sửa theo.
 
-## 2. Gõ cửa và phòng 207
+## 2. Bốn căn vào được
 
-- **Tiếng gõ** hiện quá nhỏ. Làm lại tiếng gõ gỗ dày, dứt khoát (ba tiếng), nghe rõ trên tiếng mưa ở mọi tầng; đáp lại từ bên trong nhỏ hơn tiếng gõ nhưng vẫn nghe rõ. Tiếng gõ phát ở mặt cửa phía người chơi.
-- **Rung**: mỗi tiếng gõ thì cánh cửa giật nhẹ và camera rung nhẹ đúng nhịp, tắt nhanh. Không làm đổi hướng nhìn. Gọi được chung cho mọi chỗ cần rung camera (thang máy, đuổi, kết thúc).
+Bản đầu có gõ cửa ở mọi căn. Chơi thử thấy chán nên bỏ hẳn: chỉ cửa vào được mới có gợi ý E, cửa khác không tương tác.
+
+- **307 nhà cậu Út, 407 bỏ hoang, 507 ngăn nắp** dùng chung khung và cách mở với 207, mỗi căn bày đồ khác nhau. Cửa 407 không còn đóng ván.
+- **Cảnh ở 407**: vào phòng rồi nhìn ra thì thấy bốn bóng tóc dài đứng ở hành lang bắc phía xa. Thấy khoảng một giây thì chúng chạy rất nhanh vào mảng tường trống cạnh cửa 404 rồi biến mất. Mỗi đêm một lần, không tính vào hai lần bóng thoáng qua.
 - **Phòng 207, nhà bà Chín**, mở được từ đầu: `E: mở cửa`, `E: đóng cửa`. Cánh cửa quay thật, có tiếng cọt kẹt, không đẩy hay kẹt người chơi. Trong là một phòng ở bình thường, ấm, có người ở: giường trải chiếu, tủ áo, bàn nhỏ với ấm chén, ghế, lịch treo, đèn trần vàng, dép. Dùng đồ có sẵn trong propgen và dressing trước, chỉ làm món mới khi thật cần. Đi vào được, kích thước chừng 4 m × 3,3 m.
 - Phòng nằm phía nam tường, trên phòng bảo vệ, nên nhìn từ hẻm sẽ lộ: phòng (cả đèn) chỉ hiện khi cửa không đóng hẳn hoặc người chơi ở trong; lúc khác tấm bịt che ô cửa từ phía hẻm và mặt ngoài tòa nhà y như cũ. Người chơi đi khỏi tầng 2 thì cửa tự đóng.
 - Cửa sổ của phòng, nếu có, đóng kín.

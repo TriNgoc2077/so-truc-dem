@@ -54,8 +54,8 @@ class GlimpseTest(unittest.TestCase):
             y = layout.base_of(n)
             x, h, z = stops[f"Tang{n}"].frame[9:]
             self.assertEqual((x, h, z), (1.6, y, -5))
-            doors = [flatten.move(item.frame, (0, 0, .28)) for item in items.values()
-                     if item.props.get("kind") == '&"door"' and int(item.number("room")) // 100 == n]
+            doors = [flatten.move(item.frame, (0, 0, .28)) for path, item in items.items()
+                     if re.search(rf"/Do/cua_{n}\d\d$", path)]
             self.assertEqual(len(doors), 6)
             for a, b, c in doors + [(x, y, z - .72), (6.9, y, .8)]:
                 self.assertAlmostEqual(b, y)

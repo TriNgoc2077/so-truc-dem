@@ -1,10 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/generated/phong_207.tscn" id="phong"]
-[ext_resource type="Script" path="res://src/world/room_207.gd" id="home"]
+[ext_resource type="Script" path="res://src/world/open_room.gd" id="home"]
 [ext_resource type="AudioStream" path="res://assets/audio/cua_ken_xa.wav" id="ken"]
 
-[node name="Phong207" instance=ExtResource("phong")]
+[node name="Phong" type="Node3D"]
 script = ExtResource("home")
 
 [node name="BanLe" type="AudioStreamPlayer3D" parent="."]

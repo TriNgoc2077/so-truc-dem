@@ -3,6 +3,8 @@
 build() trả từng khối rời: test, ước lượng ánh sáng và vật che khuất đều đọc từ đó. Việc gộp
 các khối nhìn thấy thành ít lưới chỉ làm lúc ghi file, theo Box.batch.
 """
+import re
+
 # Các file khác lấy mọi kích thước qua layout.
 from .geometry import (ALLEY_BACK, ALLEY_END, ALLEY_X, APARTMENT_X, APARTMENT_Z, AREAS, BARRIER_HEIGHT, BLOCKS, DOOR_HEIGHT,  # noqa: F401
                        DOOR_PROUD, DOOR_WIDTH, FINISH, FLOOR_2, FLOOR_3, FLOOR_4, FLOOR_5, FLOORS,
@@ -129,7 +131,7 @@ def build():
 def openings(boxes):
     """Cắt sau các hốc 404, 504. Tấm bịt rời, không gộp và không che khuất."""
     for box in boxes:
-        south = box.name == "tuong_tang2_nam"
+        south = re.fullmatch(r"tuong_tang\d_nam", box.name)
         if not (south or box.name == "tuong_tret_bac_giua" or box.name.endswith("_bac_phai")
                 and box.name.startswith("tuong_tang")):
             yield box
@@ -142,5 +144,5 @@ def openings(boxes):
             yield span(box.name + suffix, width, height, z, box.material, box.area, batch=box.batch or box.name)
         # Mặt ngoài liền tường, lùi mặt trong tránh trùng lưng cửa.
         depth = (6.01, 6.2) if south else (-6.2, -6.01)
-        yield span("chan_bit_207" if south else f"chan_bit_thang_{box.area}", (left, right), (y[0], top),
+        yield span(f"chan_bit_{box.area[4:]}07" if south else f"chan_bit_thang_{box.area}", (left, right), (y[0], top),
                    depth, box.material, box.area)

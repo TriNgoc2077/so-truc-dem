@@ -3,7 +3,7 @@ import math
 from dataclasses import replace
 
 from . import glb_info
-from .pieces import (DYNAMIC, NO_GI, PAINTS, SEE_MARGIN, SIGN_ASIDE, SIGN_HIGH, SIGN_SEE, STATIC, block_bounds, gi_mode,
+from .pieces import (DYNAMIC, NO_GI, OPEN_ROOMS, PAINTS, SEE_MARGIN, SIGN_ASIDE, SIGN_HIGH, SIGN_SEE, STATIC, block_bounds, gi_mode,
                      prop_bounds, solids)
 from .tscn import MATERIAL_PATH, node, number, vector
 
@@ -112,7 +112,7 @@ def render(area, movable=False):
         nodes.append(node("Vung", "Area3D", parent, "collision_layer = 8", "collision_mask = 0",
                           "monitoring = false", f"script = {script}", f'kind = &"{kind}"', *paths, *extra))
         # Nhô ra khỏi khối chặn người để tia gặp vùng trước.
-        solid("tam_" + ("207" if parent == "cua_207" else kind), tuple(v - 0.012 for v in low), tuple(v + 0.012 for v in high),
+        solid("tam_" + kind, tuple(v - 0.012 for v in low), tuple(v + 0.012 for v in high),
               "go_cua", parent + "/Vung", nodes, "Khoi")
 
     def plate():
@@ -127,10 +127,12 @@ def render(area, movable=False):
         mesh_at = prop.name
         if prop.apart:                  # mọi thứ của món nằm dưới một node, toạ độ theo node đó
             mesh_at = f"{prop.name}/Canh"
-            nodes += [node(prop.name, "Node3D", ".", place_line(prop.at, prop.turn)),
+            group = '"."' if prop.model != "cua_go" else '"." groups=["cua"]'
+            nodes += [f'[node name="{prop.name}" type="Node3D" parent={group}]\n' + place_line(prop.at, prop.turn),
                       f'[node name="Canh" parent="{prop.name}" instance={model}]']
         else:
-            nodes.append(f'[node name="{prop.name}" parent="." instance={model}]\n'
+            group = ' groups=["cua"]' if prop.model == "cua_go" else ""
+            nodes.append(f'[node name="{prop.name}" parent="."{group} instance={model}]\n'
                          + place_line(prop.at, prop.turn))
         for child, part in glb_info.parts(prop.model).items():
             mode = gi_mode(part, prop.dynamic, prop.paint.get(child, ()))
@@ -230,23 +232,20 @@ def render(area, movable=False):
                               "stream = " + outside("AudioStream", "res://assets/audio/den_u_lap.wav"),
                               f"volume_db = {number(lamp.hum)}", "unit_size = 2.0",
                               "autoplay = true", "max_distance = 9.0"))
-    # Vùng theo món, nên mất cửa thì cũng mất chỗ gõ.
+    # Trong các cửa gỗ chỉ cửa căn vào được mới có vùng.
     kinds = {"cua_go": "door", "bang_tin": "board", "thiep_cuoi": "invite",
              "so_ca_bay": "journal", "ghe_xep": "chair"}
     for prop in area.props:
-        if prop.model not in kinds:
+        if prop.model not in kinds or prop.model == "cua_go" and int(prop.name[4:]) not in OPEN_ROOMS:
             continue
         kind = kinds[prop.model]
         low, high = glb_info.bounds(prop.model)
         if kind == "journal":                    # bỏ hàng pin phía sau
             low = (-0.234, 0, -0.015)
             high = (0.175, 0.04, 0.278)
-        if prop.name == "cua_207":
+        if kind == "door":
             low = (*low[:2], -0.32)  # với được cả từ trong phòng
         extra = [f"room = {prop.name[4:]}"] if kind == "door" else []
-        if kind == "door" and prop.name != "cua_207":
-            part = "Canh/than" if prop.apart else "than"
-            extra.append(f'source = NodePath("../{part}")')
         interaction(prop.name, kind, low, high, *extra)
     if any(b.name == "tu_quat" for b in area.blocks):
         interaction("tu_quat", "fan", (-0.15, 0.375, -0.18), (0.21, 0.81, 0.14))

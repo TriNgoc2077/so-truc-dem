@@ -77,7 +77,7 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | Giữ chuột phải | giơ điện thoại, hủy lần bị đuổi, bóng thoáng qua mờ đi trong tối đa 0,2 giây. Thả ra để hạ |
 | Chuột trái khi đang giơ | chụp |
 | Tab | mở, đóng sổ trực (ở đâu cũng được; chỉ chốt được khi đứng cạnh bàn trực) |
-| E | mở sổ ở bàn trực, ngồi ghế trực khi được nhắc. Mở thang máy, mở hoặc đóng cửa 207. Nhìn gần để gõ cửa, đọc giấy, xem hộp thư, bật tắt quạt hoặc ngồi ghế bố |
+| E | mở sổ ở bàn trực, ngồi ghế trực khi được nhắc. Mở thang máy, mở hoặc đóng cửa 207, 307, 407, 507. Nhìn gần để đọc giấy, xem hộp thư, bật tắt quạt hoặc ngồi ghế bố |
 | E, Esc hoặc chuột trái khi đọc | đóng giấy |
 | Mũi tên và Enter trong sổ | chọn Giấy tờ, mở tờ đã cất. Dùng chuột cũng được |
 | WASD khi ngồi ghế bố | đứng dậy |
@@ -156,8 +156,8 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 117`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 165`. Không thấy dòng này, hoặc số khác 165, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 121`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 166`. Không thấy dòng này, hoặc số khác 166, là **không đạt**.
 - [ ] Chạy `godot --path . -- --check-photos` có cửa sổ thật, thấy `PHOTO_CHECK OK 20` và 22 ảnh trong `user://kiem_tra_anh/`.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 15`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
@@ -217,7 +217,7 @@ Không thêm phím. Để thử lại ngay, gọi `$GlimpseDirector.force(&"duoi
 **Các tương tác khác**
 
 - [ ] Mục Phím trong Hướng dẫn có E. Nhìn vật trong 1,8 m, thử lùi xa và đứng sau tường. Chỉ có một gợi ý. Thử E khi giơ máy, đi thang, mở sổ và menu.
-- [ ] Thử cửa gỗ cả năm tầng. Ca làm quen chỉ nghe tiếng mình gõ. Cùng đêm cùng cửa cho cùng kiểu đáp, đa số im. Ba tiếng gõ rõ trên mưa, cánh và camera rung đúng nhịp rồi dừng, ảnh không lệch. Tiếng đáp nhỏ hơn nhưng nghe rõ. Không gõ được khi 304 biến mất hoặc 404, 504 hé.
+- [ ] Nhìn gần cửa gỗ cả năm tầng. Chỉ 207, 307, 407 và 507 có gợi ý E, các cửa khác không có gì.
 - [ ] So chữ bảng tin cả hai trạng thái đêm 2, thiệp và bao thư 303, nét bút đang dở ở sổ 503. Chữ to giữa màn hình. WASD không đi khi đọc. E và Esc đóng mà không mở menu.
 - [ ] Đứng giữa bàn và cửa kính, nhìn quạt. Thử tắt, bật giữa chừng, đợi dừng hẳn. Cánh và tiếng cùng chậm, nhỏ dần. Về bên bàn vẫn mở sổ và ngồi ghế trực được.
 - [ ] Ghế bố hạ mắt nhìn ra phố, quay đầu và chụp được. Thử từng phím WASD để về chỗ cũ. Qua đêm, vào kết thúc và chọn ca mới đều đứng bình thường, quạt bật lại.
@@ -562,7 +562,8 @@ Bắt đầu từ lượt mới: đóng game, đổi tên `luu.json`, `luu.json.
 - [ ] Đứng sát cửa, lùi xa hơn 2 m trong 1,5 giây rồi quay lại khi cửa đang khép. Kiểm các căn x03 khi thang đóng, không kẹt hoặc nhấp nháy.
       Thử đổi ca và hai kết thúc. Kiểm đồng hồ chỉ cộng 25 phút lần đầu vào khu.
 - [ ] Ca đầu bấm E ở 207, nghe bản lề, vào phòng xem giường chiếu, tủ, bàn ấm chén, ghế, lịch, dép và đèn vàng. Đóng mở từ hai phía.
-      Thử đứng ngay ngưỡng và cạnh cánh. Rời tầng 2, ra hẻm nhìn lên trên phòng bảo vệ, không thấy phòng, ánh đèn hay khe tường.
+      Thử đứng ngay ngưỡng và cạnh cánh. Làm lại với 307, 407, 507. Rời tầng đó, ra hẻm nhìn lên trên phòng bảo vệ, không thấy phòng, ánh đèn hay khe tường.
+- [ ] Vào căn 407 rồi quay ra nhìn: bốn bóng tóc dài đứng bên hành lang bắc, nhìn về phía mình. Khoảng một giây sau chúng chạy dồn vào mảng tường cạnh cửa 404 rồi mất. Mỗi đêm một lần, không tính vào hai lần bóng thoáng qua. Tắt bóng trong Tùy chọn thì không có.
 - [ ] Bấm Tab ngay khi tin đầu ca còn hiện, đợi mười giây rồi đóng sổ: tin vẫn còn đó thêm vài giây cho đọc nốt.
 - [ ] Bấm Tab: sổ mở ra như trang giấy cũ, chữ tiếng Việt đủ dấu, đọc rõ. Chọn ảnh thì hiện lớn bên phải.
       Ảnh mới ghi "Chưa phân loại". Đứng xa bàn trực thì không có nút "Chốt sổ", có dòng "Về bàn trực để chốt sổ".

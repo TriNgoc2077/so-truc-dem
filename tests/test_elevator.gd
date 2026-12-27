@@ -147,10 +147,10 @@ func test_close_clearance() -> void:
 
 
 func test_room_clearance() -> void:
-	eq(Room207.clear_to_swing(Vector3(4, 0, 5.4)), true, "ngoài cửa")
-	eq(Room207.clear_to_swing(Vector3(4, 0, 6.12)), false, "giữa cửa")
-	eq(Room207.clear_to_swing(Vector3(4.1, 0, 6.9)), false, "cánh quét qua")
-	eq(Room207.clear_to_swing(Vector3(4, 0, 7.6)), true, "trong phòng")
+	eq(OpenRoom.clear_to_swing(Vector3(4, 0, 5.4)), true, "ngoài cửa")
+	eq(OpenRoom.clear_to_swing(Vector3(4, 0, 6.12)), false, "giữa cửa")
+	eq(OpenRoom.clear_to_swing(Vector3(4.1, 0, 6.9)), false, "cánh quét qua")
+	eq(OpenRoom.clear_to_swing(Vector3(4, 0, 7.6)), true, "trong phòng")
 
 
 func test_shake() -> void:

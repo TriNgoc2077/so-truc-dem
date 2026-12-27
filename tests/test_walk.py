@@ -258,8 +258,9 @@ class WalkTest(unittest.TestCase):
             area = "tret" if k == 1 else f"tang{k}"
             check("buong", (1.6, layout.base_of(k), -6), {f"chan_bit_thang_{area}"},
                   [(16, z) for z in range(-50, -73, -1)], [(16, -74), (11, -69), (21, -69)])
-        check("phong_207", (0, layout.FLOOR_2, 0), {"chan_bit_207", "mat_truoc_tren"},
-              [(40, z) for z in range(51, 88)], [(40, 92), (29, 82), (56, 83)])
+        for k in range(2, 6):
+            check(f"phong_{k}07", (0, layout.base_of(k), 0), {f"chan_bit_{k}07", "mat_truoc_tren"},
+                  [(40, z) for z in range(51, 86)], [(40, 92), (56, 83)])
 
     def test_elevator_landings(self):
         stops = flatten.scene(ROOT / "scenes/generated/thang_may.tscn")

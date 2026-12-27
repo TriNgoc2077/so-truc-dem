@@ -121,9 +121,6 @@ size = Vector3(0.44, 0.27, 0.32)
 material = SubResource("son_bia_thung")
 size = Vector3(0.36, 0.2, 0.28)
 
-[sub_resource type="BoxShape3D" id="khoi_tam_door"]
-size = Vector3(0.924, 2.124, 0.099)
-
 [sub_resource type="StandardMaterial3D" id="Moi"]
 albedo_color = Color(1, 0.996078, 0.980392, 1)
 metallic = 0
@@ -138,37 +135,37 @@ size = Vector3(1.544, 0.814, 0.104)
 
 [node name="DoTret" type="Node3D"]
 
-[node name="cua_101" parent="." instance=ExtResource("r1")]
+[node name="cua_101" parent="." groups=["cua"] instance=ExtResource("r1")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0, 3.6)
 
 [node name="than" parent="cua_101"]
 gi_mode = 1
 
-[node name="cua_102" parent="." instance=ExtResource("r1")]
+[node name="cua_102" parent="." groups=["cua"] instance=ExtResource("r1")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0, -3.6)
 
 [node name="than" parent="cua_102"]
 gi_mode = 1
 
-[node name="cua_103" parent="." instance=ExtResource("r1")]
+[node name="cua_103" parent="." groups=["cua"] instance=ExtResource("r1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0, -6)
 
 [node name="than" parent="cua_103"]
 gi_mode = 1
 
-[node name="cua_104" parent="." instance=ExtResource("r1")]
+[node name="cua_104" parent="." groups=["cua"] instance=ExtResource("r1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -6)
 
 [node name="than" parent="cua_104"]
 gi_mode = 1
 
-[node name="cua_105" parent="." instance=ExtResource("r1")]
+[node name="cua_105" parent="." groups=["cua"] instance=ExtResource("r1")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 0, -3.8)
 
 [node name="than" parent="cua_105"]
 gi_mode = 1
 
-[node name="cua_106" parent="." instance=ExtResource("r1")]
+[node name="cua_106" parent="." groups=["cua"] instance=ExtResource("r1")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 0, 3.8)
 
 [node name="than" parent="cua_106"]
@@ -839,90 +836,6 @@ light_size = 0.3
 light_bake_mode = 1
 omni_range = 5
 omni_attenuation = 1
-
-[node name="Vung" type="Area3D" parent="cua_101"]
-collision_layer = 8
-collision_mask = 0
-monitoring = false
-script = ExtResource("r18")
-kind = &"door"
-room = 101
-source = NodePath("../than")
-
-[node name="Khoi" type="CollisionShape3D" parent="cua_101/Vung"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.0375)
-shape = SubResource("khoi_tam_door")
-metadata/vat_lieu = "go_cua"
-
-[node name="Vung" type="Area3D" parent="cua_102"]
-collision_layer = 8
-collision_mask = 0
-monitoring = false
-script = ExtResource("r18")
-kind = &"door"
-room = 102
-source = NodePath("../than")
-
-[node name="Khoi" type="CollisionShape3D" parent="cua_102/Vung"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.0375)
-shape = SubResource("khoi_tam_door")
-metadata/vat_lieu = "go_cua"
-
-[node name="Vung" type="Area3D" parent="cua_103"]
-collision_layer = 8
-collision_mask = 0
-monitoring = false
-script = ExtResource("r18")
-kind = &"door"
-room = 103
-source = NodePath("../than")
-
-[node name="Khoi" type="CollisionShape3D" parent="cua_103/Vung"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.0375)
-shape = SubResource("khoi_tam_door")
-metadata/vat_lieu = "go_cua"
-
-[node name="Vung" type="Area3D" parent="cua_104"]
-collision_layer = 8
-collision_mask = 0
-monitoring = false
-script = ExtResource("r18")
-kind = &"door"
-room = 104
-source = NodePath("../than")
-
-[node name="Khoi" type="CollisionShape3D" parent="cua_104/Vung"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.0375)
-shape = SubResource("khoi_tam_door")
-metadata/vat_lieu = "go_cua"
-
-[node name="Vung" type="Area3D" parent="cua_105"]
-collision_layer = 8
-collision_mask = 0
-monitoring = false
-script = ExtResource("r18")
-kind = &"door"
-room = 105
-source = NodePath("../than")
-
-[node name="Khoi" type="CollisionShape3D" parent="cua_105/Vung"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.0375)
-shape = SubResource("khoi_tam_door")
-metadata/vat_lieu = "go_cua"
-
-[node name="Vung" type="Area3D" parent="cua_106"]
-collision_layer = 8
-collision_mask = 0
-monitoring = false
-script = ExtResource("r18")
-kind = &"door"
-room = 106
-source = NodePath("../than")
-
-[node name="Khoi" type="CollisionShape3D" parent="cua_106/Vung"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.0375)
-shape = SubResource("khoi_tam_door")
-metadata/vat_lieu = "go_cua"
 
 [node name="GiayCu" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 1.427, -5.798)

@@ -127,8 +127,8 @@ func _clear(a: Vector3, b: Vector3) -> bool:
 
 func _escape(at: Vector3, feet: Vector3) -> Vector3:
 	var exits := _landings + _stairs
-	for door: Interactable in get_tree().get_nodes_in_group("interactable"):
-		if door.kind == &"door" and door.is_visible_in_tree():
+	for door: Node3D in get_tree().get_nodes_in_group("cua"):
+		if door.is_visible_in_tree():
 			exits.append(door.to_global(Vector3(0, 0, 0.28)))
 	while true:
 		var end := nearest(at, exits, feet)

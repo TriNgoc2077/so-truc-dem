@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://src/world/elevator_motion.tscn" id="thang"]
-[ext_resource type="PackedScene" path="res://src/world/room_207.tscn" id="phong"]
+[ext_resource type="PackedScene" path="res://src/world/open_room.tscn" id="phong"]
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/areas/tang2.tscn" id="2_tang2"]
 [ext_resource type="PackedScene" path="res://scenes/areas/san.tscn" id="3_san"]
@@ -114,6 +114,19 @@ transform = Transform3D(0.6, 0, -0.8, 0, 1, 0, 0.8, 0, 0.6, 3.3, 0.1, 8.3)
 
 [node name="Phong207" parent="." instance=ExtResource("phong")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+number = 207
+
+[node name="Phong307" parent="." instance=ExtResource("phong")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.8, 0)
+number = 307
+
+[node name="Phong407" parent="." instance=ExtResource("phong")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.2, 0)
+number = 407
+
+[node name="Phong507" parent="." instance=ExtResource("phong")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.6, 0)
+number = 507
 
 ; Vùng báo người chơi vào khu nào, cho đồng hồ trong ca (tools/levelgen/zones.py).
 [node name="VungKhu" parent="." instance=ExtResource("21_vung_khu")]

@@ -416,7 +416,7 @@ class TscnTest(unittest.TestCase):
                    for name, head in nodes(s) if "collision_layer" in head["props"]}
         self.assertEqual(layered, {"chan": "2"})
         barriers = {b.name for b in boxes if b.name.startswith("chan_")}
-        self.assertEqual(len(barriers), 4 * (len(layout.FLOORS) + 1) + 1 + len(changes.AJAR) + 6)
+        self.assertEqual(len(barriers), 4 * (len(layout.FLOORS) + 1) + 1 + len(changes.AJAR) + 9)
         self.assertEqual({name for name, head in nodes(s) if head["parent"] == "chan"},
                          barriers)
 

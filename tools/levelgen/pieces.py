@@ -214,6 +214,9 @@ def bulb(name, at, color, energy, reach, fade=1.0, away=(0, -0.14, 0)):
             Lamp(f"den_{name}", tuple(a + b for a, b in zip(at, away)), color, energy, reach, fade))
 
 
+OPEN_ROOMS = (207, 307, 407, 507)     # bốn căn mở cửa vào được, cùng một chỗ trên mặt bằng
+
+
 def door_props(storey, dynamic=(), apart=()):
     """Sáu cửa đóng của một tầng, vị trí lấy từ layout.doors() để biển số và cửa không lệch nhau."""
     made = []
@@ -223,7 +226,7 @@ def door_props(storey, dynamic=(), apart=()):
         along, number = z if side in (WEST, EAST) else x, int(box.name[4:])
         alone = number in apart
         made.append(Prop(box.name, "cua_go", on_wall(side, along, base_of(storey)), side,
-                         alone or number == 207 or number in dynamic, apart=alone,
+                         alone or number in OPEN_ROOMS or number in dynamic, apart=alone,
                          solid=whole("cua_go") if alone else ()))
     return made
 

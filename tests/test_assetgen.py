@@ -187,8 +187,7 @@ class AudioTest(unittest.TestCase):
         files = self.files()
         steps = {f"buoc_{k}_{i}" for k in ("gach", "xi_mang") for i in range(1, 5)}
         khu = {"tivi_lap", "mai_lap", "de_lap", "tu_lanh_lap", "noi_lap", "xe_may_qua", "giot_nuoc", "thach_sung", "ton_long"}
-        knocks = {"go_cua", "go_dep", "go_tivi", "go_dap"}
-        self.assertEqual(set(files), {"thet_dap", "go_kinh", "buoc_tran", "hoi_tho", "rit", "cua_sap", "keng", "chan_tran", "mua_lap", "den_u_lap", "quat_lap", "chup_anh", "cong_keo", "thang_may", "cua_ken_xa", "dong_xa"} | khu | steps | knocks)
+        self.assertEqual(set(files), {"thet_dap", "go_kinh", "buoc_tran", "hoi_tho", "rit", "cua_sap", "keng", "chan_tran", "mua_lap", "den_u_lap", "quat_lap", "chup_anh", "cong_keo", "thang_may", "cua_ken_xa", "dong_xa"} | khu | steps)
         for name, data in files.items():
             self.assertEqual(struct.unpack("<I", data[4:8])[0], len(data) - 8, name)
             self.assertEqual(struct.unpack("<HHIIHH", wav_parts(data)[b"fmt "]),
@@ -210,17 +209,6 @@ class AudioTest(unittest.TestCase):
         for name in files:
             if name.startswith(("buoc_gach_", "buoc_xi_mang_")):
                 self.assertLess(db(max(map(abs, samples_of(files[name])))), click - 6, name)
-
-    def test_three_knocks_and_reply(self):
-        for name in ("go_cua", "go_dep", "go_tivi", "go_dap"):
-            samples = samples_of(self.files()[name])
-            peak = lambda a, b: db(max(map(abs, samples[int(a * audio.RATE):int(b * audio.RATE)])))
-            self.assertAlmostEqual(peak(0, 1), -3, delta=0.1)
-            for t in (0.04, 0.29, 0.56):
-                self.assertGreater(peak(t, t + 0.08), -6)
-                self.assertLess(peak(t + 0.2, t + 0.24), -20)
-            if name != "go_cua":
-                self.assertTrue(-15 < peak(1, 3) < -5)
 
     def test_loops_close(self):
         for name in audio.LOOPS:
@@ -256,7 +244,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(build.problems(), [])
 
     def test_committed_sound_matches_generator(self):
-        for name in ("buoc_tran", "rit", "hoi_tho", "cua_sap", "buoc_gach_1", "chup_anh", "thang_may", "go_cua", "go_dep", "go_tivi", "go_dap"):
+        for name in ("buoc_tran", "rit", "hoi_tho", "cua_sap", "buoc_gach_1", "chup_anh", "thang_may"):
             self.assertEqual((build.AUDIO / f"{name}.wav").read_bytes(), audio.render(name))
 
     def test_size_in_git(self):

@@ -1,4 +1,5 @@
 """Vùng E theo đồ trong cảnh, không chặn ảnh hay bước chân."""
+import re
 import unittest
 from pathlib import PurePosixPath
 
@@ -12,20 +13,16 @@ class InteractionTest(unittest.TestCase):
         cls.areas = {p: i for p, i in cls.items.items()
                      if i.kind == "Area3D" and i.props.get("collision_layer") == "8"}
 
-    def test_every_closed_door(self):
+    def test_only_open_rooms_have_a_door_to_use(self):
         doors = {p.removesuffix("/Canh") for p, i in self.items.items()
                  if i.kind == "Node3D" and i.source == "cua_go"}
         self.assertEqual(len(doors), 30)
-        self.assertEqual({p.removesuffix("/Vung") for p, i in self.areas.items()
-                          if i.props["kind"] == '&"door"'}, doors)
-        for door in doors:
-            self.assertEqual(self.areas[door + "/Vung"].props["room"], door[-3:])
-        path = "tang3/Do/cua_304/Vung/Khoi"
-        self.assertTrue(self.items[path].shown)
-        self.assertEqual(flatten.with_odd(self.items, "mat_cua_304")[path].props["disabled"], "true")
-        level = flatten.at_level(self.items, 2)
-        for n in (4, 5):
-            self.assertFalse(level[f"tang{n}/Do/cua_{n}04/Vung"].shown)
+        used = {p.removesuffix("/Vung"): i.props["room"] for p, i in self.areas.items()
+                if i.props["kind"] == '&"door"'}
+        self.assertEqual(used, {f"tang{n}/Do/cua_{n}07": f"{n}07" for n in range(2, 6)})
+        # Bóng bám theo trốn vào cửa nào cũng được, nên cả 30 cửa phải nằm trong nhóm.
+        scenes = "".join(p.read_text() for p in (flatten.ROOT / "scenes/generated").glob("do_*.tscn"))
+        self.assertEqual(len(re.findall(r'name="cua_\d+"[^\n]* groups=\["cua"\]', scenes)), 30)
 
     def test_sources(self):
         expected = {"fan": ["QuatBan"], "board": ["bang_tin_ngay_mai"],

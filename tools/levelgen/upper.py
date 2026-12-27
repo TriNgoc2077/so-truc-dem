@@ -191,9 +191,9 @@ def floor_4():
     f = FLOOR_4
     wall = lambda side, along: on_wall(side, along, f)
     props = door_props(4, dynamic={402, 404}) + elevator(4) + [
-        # nam: ván đóng ba cửa, gạch vỡ, không đèn nào còn cháy; gạch vỡ thấp nên không va chạm
+        # nam: ván đóng hai cửa, căn 407 thì mở được, gạch vỡ, không đèn nào còn cháy; gạch vỡ thấp nên không va chạm
         *(Prop(f"van_{number}", "van_cua", wall(SOUTH, x), SOUTH, under=(f"cua_{number}",))
-          for number, x in ((405, -4.0), (406, 0.0), (407, 4.0))),
+          for number, x in ((405, -4.0), (406, 0.0))),
         Prop("gach_vo_1", "gach_vo", (-2.35, f, 4.95), 12, detail=0.5),
         Prop("gach_vo_2", "gach_vo", (1.55, f, 5.25), 97, detail=0.5),
         Prop("gach_vo_3", "gach_vo", (5.45, f, 4.75), 200, detail=0.5),
