@@ -213,5 +213,33 @@ class EndingSceneTest(unittest.TestCase):
             self.assertLess(sum(surfaces for _, surfaces, _ in made.values()) + light.draws_beside(), 1500, level)
 
 
+class FilmTest(unittest.TestCase):
+    def test_sightlines(self):
+        from tools.levelgen import geometry as g
+        items = flatten.building()
+        walls = solids(items)
+        code = read("src/ending/loss_film.gd")
+
+        def points(name):
+            line = re.search(rf"^const {name} := (.+)$", code, re.M)[1]
+            return [tuple(map(float, p.split(","))) for p in re.findall(r"Vector3\(([^)]+)\)", line)]
+
+        seat, window = points("SEAT")[0], points("WINDOW")[0]
+        chair = items["san/Do/ghe_truc"].frame[9:]
+        self.assertEqual(seat[::2], chair[::2])
+        self.assertLess(items["san/BanTruc"].frame[11], seat[2])
+        self.assertTrue(g.GUARD_WINDOW[0] < window[0] == seat[0] < g.GUARD_WINDOW[1])
+        self.assertTrue(g.GUARD_WINDOW_Y[0] < seat[1] < g.GUARD_WINDOW_Y[1])
+        self.assertLess(window[2], g.GUARD_Z[0] - g.WALL)
+        self.assertLess(seat[2] + .5, g.GUARD_Z[1])
+        eyes, feet = points("EYES"), points("FEET")
+        self.assertEqual([p[1] for p in feet], [g.FLOOR_5, g.FLOOR_3, 0])
+        distances = [math.dist(a, b) for a, b in zip(eyes, feet, strict=True)]
+        self.assertTrue(distances[0] > distances[1] > distances[2])
+        for eye, (x, y, z) in zip(eyes + [seat], feet + [window]):
+            self.assertTrue(g.WELL_Z < z < g.HALL_Z)
+            self.assertFalse(blockers(walls, eye, (x, y + 1.35, z)))
+
+
 if __name__ == "__main__":
     unittest.main()

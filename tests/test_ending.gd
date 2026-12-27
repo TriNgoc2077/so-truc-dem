@@ -109,3 +109,18 @@ func test_kinds_match_the_run() -> void:
 	eq(run.ending(), EndingProgress.LEAVE, "leave")
 	run.encroachment = RunState.LEAVE_MAX + 1
 	eq(run.ending(), EndingProgress.STAY, "stay")
+
+
+func test_film_cuts() -> void:
+	var at := [0.0, 3.0, 6.0, 9.0, 12.0, 15.5, 17.0, 21.0, 21.8, 29.0]
+	for i in at.size():
+		eq(LossFilm.shot_at(at[i]), i, "đầu đoạn")
+		eq(LossFilm.shot_at(at[i] - 0.001), maxi(0, i - 1), "trước khi cắt")
+
+
+func test_film_text_and_skip() -> void:
+	eq(LossFilm.obituary(0), "", "chưa gõ")
+	eq(LossFilm.obituary(1.9), "Cáo phó đã điền tên.", "dòng đầu")
+	eq(LossFilm.obituary(7), "Cáo phó đã điền tên.\nNgười trực ca đêm: bạn.\n3 giờ 40 sáng.", "hết")
+	eq(LossFilm.hold(0.9, false, 0.2), 0.0, "nhả phím")
+	eq(LossFilm.hold(0.9, true, 0.1), 1.0, "giữ đủ")

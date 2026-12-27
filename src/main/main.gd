@@ -54,6 +54,8 @@ var _note_shown := false
 var _news := ""
 var _message_left := 0.0
 var _tutorial: TutorialSteps
+var _film: LossFilm
+var _preview := false
 @onready var _lift: ElevatorMotion = $Thang
 @onready var _room: Room207 = $Phong207
 @onready var _guard_room: Area3D = $KhuNha/San/TrongNha
@@ -128,6 +130,9 @@ func _ready() -> void:
 	var settings := SettingsApply.new(_player, _phone, ($MoiTruong as WorldEnvironment).environment, _fps)
 	settings.glimpses_changed.connect(_glimpses.set_enabled)
 	_menu.setup(settings)
+	if args.has("--phim-thua"):
+		preview_loss_film()
+		return
 	var has_save := _load_run()
 	# Lượt đã xong thì màn hình cuối đã là menu của nó.
 	if args.has("--choi") or _run.phase() == &"het":
@@ -310,13 +315,13 @@ func _sync_input() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if playing else Input.MOUSE_MODE_VISIBLE
 	_player.input_enabled = playing
 	_lift.pause(not playing)
-	_phone.enabled = not _ending.running and not _lift.rules.riding()
+	_phone.enabled = not _film and not _ending.running and not _lift.rules.riding()
 	if not playing:
 		_phone.set_raised(false)
 
 
 func _is_playing() -> bool:
-	return not (_paper.visible or _tool_mode or _released or _book.visible or _end_screen.visible or _menu.visible)
+	return not (_film or _paper.visible or _tool_mode or _released or _book.visible or _end_screen.visible or _menu.visible)
 
 
 ## Lấy lại lượt trong file lưu, kể cả lượt đã xong; chưa có hoặc hỏng thì lượt mới.
@@ -359,7 +364,7 @@ func _enter_phase() -> void:
 # Công cụ (--bench, --capture-reference, --check-photos) không có lượt nào nên không ghi gì. Còn ở menu đầu
 # (chưa có sổ) cũng vậy: chưa chơi gì thì không tạo file lưu.
 func _save_on_quit() -> void:
-	if _tool_mode or _run == null or _log == null or _save_block != "":
+	if _preview or _tool_mode or _run == null or _log == null or _save_block != "":
 		return
 	var error := SaveFile.write(_run)
 	if error != OK:
@@ -447,10 +452,43 @@ func _can_sit() -> bool:
 	return _ending.running and _ending.progress.can_sit()
 
 
-# Ghi ngay lúc màn hình cuối hiện ra: từ đây thoát kiểu nào thì lần sau cũng không phải xem lại.
+## Chạy từ lúc khởi động, không ghi đè lượt thật.
+func preview_loss_film() -> void:
+	_preview = true
+	_run = RunState.new()
+	_run.night = RunState.LAST_NIGHT + 1
+	_run.encroachment = RunState.LEAVE_MAX + 1
+	_start_ending()
+	_play_loss_film("")
+
+
+# Ghi trước cả khung đầu, mở lại đi thẳng tới màn hình cuối.
 func _on_ending_finished() -> void:
 	_run.ended = true
-	_show_end_screen(_save_run())
+	if _run.ending() == EndingProgress.STAY:
+		_play_loss_film(_save_run())
+	else:
+		_show_end_screen(_save_run())
+
+
+func _play_loss_film(notice: String) -> void:
+	_film = LossFilm.new()
+	_film.finished.connect(_finish_film.bind(notice))
+	_sync_input()
+	_player.hide()
+	_ui.hide()
+	add_child(_film)
+
+
+func _finish_film(notice: String) -> void:
+	_film.queue_free()
+	_film = null
+	_camera.make_current()
+	_cull.refresh()
+	_player.show()
+	_ui.show()
+	_resume_hint.hide()
+	_show_end_screen(notice)
 
 
 ## `notice` là lời báo về file lưu, "" nếu không có gì.
@@ -458,6 +496,7 @@ func _show_end_screen(notice: String) -> void:
 	_reset_interactions()
 	_message.visible = false
 	_message_left = 0.0
+	_end_screen.set_result(_run.ending())
 	_end_screen.open(_run.found.size(), notice)
 	_load_notice = ""
 	_sync_input()
@@ -479,6 +518,7 @@ func _on_end_settings() -> void:
 
 
 func _on_new_run() -> void:
+	_preview = false
 	_end_screen.close()
 	_start_new_run()
 	_start_night()

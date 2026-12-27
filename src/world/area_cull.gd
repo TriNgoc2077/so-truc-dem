@@ -48,6 +48,11 @@ func shows(area: StringName, eye: Vector3) -> bool:
 
 
 func _process(_delta: float) -> void:
+	refresh()
+
+
+## Cắt máy khi cây đang tạm dừng.
+func refresh() -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return

@@ -83,6 +83,7 @@ powershell -ExecutionPolicy Bypass -File tools\kiem_tra.ps1 -Choi
 | F4 | (chỉ để thử) đổi mọi sai lệch giữa bình thường và lạ; ở hai kết thúc thì không làm gì |
 | F5 | (chỉ để thử) mở mọi cổng khu cho tới khi sang đêm mới |
 | F6 | (chỉ để thử) chuyển mức lấn 0, 1, 2, 3 rồi về 0, cho tới khi sang đêm mới; ở hai kết thúc thì không làm gì |
+| Giữ phím cách 1 giây | bỏ qua phim thua |
 | F3 | hiện FPS và VRAM; muốn đọc số để ghi lại thì chọn "Toàn màn hình" trong tùy chọn trước, vì cửa sổ mặc định chỉ 1600x900 |
 | Esc | đang mở sổ: đóng sổ; đang chơi: mở menu; đang ở menu: lùi một trang hoặc chơi tiếp; ở trang kết quả: không làm gì |
 | Chuột trái sau khi Alt+Tab | giữ chuột lại |
@@ -134,7 +135,7 @@ Có tiếng mưa quanh giếng trời, đèn ù khi lại gần, quạt trần t
 Game mở đầu bằng **ca làm quen** (không có gì sai). Chốt sổ xong thì sang **đêm 1** (bốn sai lệch: ba ở
 tầng 2, một ở nhà xe), **đêm 2** (hai ở sân, hai ở tầng 3), **đêm 3** (một ở tầng trệt, ba ở tầng 4), **đêm 4**
 (hai ở tầng 5, hai ở sân thượng) và **đêm 5** (hai ở hẻm, hai ở sân). Đủ hai mươi sai lệch. Chốt đêm 5 xong thì trời sáng, và là một trong **hai kết thúc**:
-bỏ sót và báo nhầm ít thì "Rời ca" (tòa nhà bình thường trở lại, đi ra cổng hẻm là hết), nhiều thì "Ở lại". Hết thì hiện tên game,
+bỏ sót và báo nhầm ít thì "Rời ca" (tòa nhà bình thường trở lại, đi ra cổng hẻm là hết), nhiều thì "Ở lại". Hết thì hiện thắng hoặc thua, lời kết, tên game,
 số sai lệch đã tìm được trên 20, nút "Ca mới", "Tùy chọn" và "Thoát".
 Game **tự lưu** khi chốt sổ và khi đóng cửa sổ; mở lại thì vào đầu đêm đang dở. Thoát giữa ca thì lần sau chơi lại từ đầu ca
 đó và ảnh đang chụp mất; game nói trước điều này lúc vào đêm và khi nhả chuột. Ảnh đánh dấu "Album" được cất khi chốt sổ,
@@ -154,8 +155,8 @@ Bạn bắt đầu trong phòng bảo vệ, nhìn vào bàn trực. Cửa ra hà
 
 - [ ] **Tóm tắt:** cả sáu bước ghi **ĐẠT**. Bước ghi `ĐẠT, nhưng có N dòng lỗi` vẫn tính là qua, nhưng nhớ
       gửi `ket-qua.txt` về và nói là có dòng lỗi.
-- [ ] **Nạp file:** có dòng `LOAD OK 116`, và không có dòng nào bắt đầu bằng `FAIL`.
-- [ ] **Test:** có dòng `PASS 160`. Không thấy dòng này, hoặc số khác 160, là **không đạt**.
+- [ ] **Nạp file:** có dòng `LOAD OK 117`, và không có dòng nào bắt đầu bằng `FAIL`.
+- [ ] **Test:** có dòng `PASS 162`. Không thấy dòng này, hoặc số khác 162, là **không đạt**.
 - [ ] Chạy `godot --path . -- --check-photos` có cửa sổ thật, thấy `PHOTO_CHECK OK 20` và 22 ảnh trong `user://kiem_tra_anh/`.
 - [ ] **Ảnh đối chiếu:** có dòng `REFERENCE OK 15`. Mở các ảnh trong `assets\reference\`: thấy rõ hành lang
       bắc tầng 2 (hai biển cửa), đôi dép trước 206, hai mắt trong di ảnh căn 203, giếng trời, hai cây nến của miếu, bảng nút thang máy
@@ -644,7 +645,7 @@ dòng dưới đây rồi lưu (không để Notepad thêm `.txt`), mở lại g
 - [ ] Bước qua cổng một hai bước rồi quay vào: chưa hết. Đi hẳn vào hẻm (khoảng 4 m sau cổng) khi trời đã sáng: hiện màn hình cuối. Đi ra ngay từ đầu,
       lúc trời còn tối: đứng ngoài đó vài giây trời sáng nhanh rồi mới hết.
 - [ ] Đứng yên trong phòng một phút: hiện "Cổng ra hẻm đang mở, về được rồi.", không có gì khác xảy ra.
-- [ ] Màn hình cuối: "Sổ Trực Đêm", "Đã tìm được 3 trên 20 sai lệch", hiện dần trong khoảng một giây rưỡi. Hiện rõ hẳn thì nút "Ca mới" mới được chọn;
+- [ ] Màn hình cuối: "Sổ Trực Đêm", "BẠN ĐÃ THẮNG" vàng ấm, câu bắt đầu bằng "Bạn mang cuốn sổ ra khỏi cổng.", "Đã tìm được 3 trên 20 sai lệch", hiện dần trong khoảng một giây rưỡi. Hiện rõ hẳn thì nút "Ca mới" mới được chọn;
       trước đó bấm Enter, Space hay chuột vào ba nút đều không có gì xảy ra, và màu nút không đổi đột ngột. Mũi tên và Enter dùng được, chuột hiện ra; Esc không làm gì.
 
 **Ở lại**
@@ -658,12 +659,24 @@ dòng dưới đây rồi lưu (không để Notepad thêm `.txt`), mở lại g
 - [ ] Dãy hộp thư ở hành lang bắc tầng trệt có thêm một ô ở trên cùng, bên phải, thẻ ghi "Bảo vệ ca đêm": đọc rõ, liền với dãy, cùng màu, không chớp,
       không hở. Ở mọi đêm khác và ở Rời ca, chỗ đó chỉ có tường và hai lỗ vít.
 - [ ] Đọc ghi chú (mở sổ **ở bàn trực**; mở bằng Tab ở chỗ khác thì đọc được nhưng chưa tính) **và** nhìn thẳng ô thư từ gần khoảng một giây, thứ tự nào cũng được, rồi về bàn trực: dòng "E: mở sổ trực" đổi thành
-      "E: ngồi vào ghế trực". Bấm E: hiện màn hình cuối. Thiếu một trong hai thì E chỉ mở sổ.
+      "E: ngồi vào ghế trực". Bấm E: chạy phim thua 29 giây. Thiếu một trong hai thì E chỉ mở sổ.
 - [ ] Đi ra hẻm: không hết game, hiện ngay một câu gợi ý về việc còn lại.
+
+**Phim thua**
+
+Thử riêng bằng `C:\Godot\Godot_v4.8-stable_win64_console.exe --path . -- --phim-thua` từ thư mục dự án.
+Chế độ này không ghi lượt thật khi xem hoặc thoát. Thử lưu bằng lượt Ở lại ở trên.
+
+- [ ] Từ ghế nhìn qua kính, trời tối lại trong 3 giây, mưa im, đèn chớp. Không thấy người chơi, điện thoại hay giao diện.
+- [ ] CAM 05, CAM 03, CAM 01 mỗi góc 3 giây, ít màu, nhiễu và tối viền. Bóng không đầu gần dần, chân trần rõ dần, đèn tắt lần lượt. Không mất sàn hay tường.
+- [ ] Bóng sát kính, ba tiếng gõ. Đen 1,5 giây chỉ còn tiếng thở. Đèn chớp, kính trống. Máy quay chậm về sau, bóng chồm tới, rung và thét kèm đập 0,8 giây rồi đen im. Thử giảm tiếng động trong tùy chọn.
+- [ ] Gõ lần lượt “Cáo phó đã điền tên.”, “Người trực ca đêm: bạn.”, “3 giờ 40 sáng.” rồi hiện “BẠN ĐÃ THUA” đỏ sẫm và câu bắt đầu bằng “Tờ cáo phó đã có tên.”
+- [ ] Esc không mở menu. Alt+Tab dừng phim, quay lại chạy tiếp. Nhả cách sớm không bỏ qua. Giữ đủ một giây ở từng góc thì ra màn hình thua, không tự bấm Ca mới.
+- [ ] Alt+F4 giữa phim trong lượt thật rồi mở lại thấy ngay thua, đúng lời kết và số sai lệch tìm được. Thử cả mở lại lượt thắng. Sau phim và sau bỏ qua, chọn Ca mới, kiểm tra máy quay, đèn, mưa, điều khiển và giao diện trở lại.
 
 **Lưu**
 
-- [ ] Alt+F4 giữa kết thúc rồi mở lại: vẫn vào kết thúc đó, trời sáng lại từ đầu.
+- [ ] Alt+F4 giữa kết thúc trước khi ngồi ghế hoặc ra khỏi cổng rồi mở lại: vẫn vào kết thúc đó, trời sáng lại từ đầu.
 - [ ] Ở màn hình cuối bấm "Thoát", mở lại: hiện ngay màn hình cuối, đúng số cũ. Bấm "Ca mới": ca làm quen, trời đêm, màu và sương như cũ, điện thoại giơ
       được, cổng đóng, ô thư biến mất, album còn nguyên ảnh.
 - [ ] Rời ca: đợi trời sáng hẳn, đi các tầng và lên mái một vòng, rồi ra hẻm cho hết. Bấm "Ca mới", bấm F5: nhìn vũng nước ngoài sân, trên mái, trong

@@ -564,3 +564,32 @@ def cua_sap():
 
 
 SHOTS |= {"buoc_tran": buoc_tran, "hoi_tho": hoi, "rit": lambda: hoi(True), "cua_sap": cua_sap}
+
+
+def thet_dap():
+    # Trộn trước để cả cú đập và giọng vỡ cùng chịu một trần.
+    rng = random.Random(340)
+    count = int(.8 * RATE)
+    noise = biquad(white(count, rng), "band", 2350, 1.4)
+    out, phase = [], 0
+    for i, s in enumerate(noise):
+        t = i / RATE
+        phase += TAU * (410 + 310 * math.sin(4*t) + 39 * math.sin(97*t)) / RATE
+        voice = math.sin(phase) + .5 * math.sin(phase * 3.02) + .35 * math.sin(phase * .5)
+        out.append(math.tanh(2 * voice + s) * min(1, t * 40) * (1 - t))
+    ping(out, 0, 68, .17, 2.4)
+    burst(out, 0, biquad(white(count, rng), "low", 3100), .064, 5)
+    for i in range(1100):
+        out[-1-i] *= max(0, i - 220) / 880
+    return finish(out, -3.02)
+
+
+def go_kinh():
+    out = [0.] * (RATE * 3)
+    for t in (.35, 1.18, 2.14):
+        for freq, gain in ((280, 1), (891, .55), (2130, .21)):
+            ping(out, int(t * RATE), freq, .064, gain)
+    return finish(out, -6)
+
+
+SHOTS.update(thet_dap=thet_dap, go_kinh=go_kinh)

@@ -62,7 +62,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.035, 0.045, 0.88)
+color = Color(0.03, 0.035, 0.045, 1)
 
 [node name="Cot" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -73,14 +73,24 @@ anchor_right = 0.85
 anchor_bottom = 0.8
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 40
+theme_override_constants/separation = 22
 alignment = 1
 
 [node name="TenGame" type="Label" parent="Cot"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 96
+theme_override_font_sizes/font_size = 50
 text = "Sổ Trực Đêm"
 horizontal_alignment = 1
+
+[node name="KetQua" type="Label" parent="Cot"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 74
+horizontal_alignment = 1
+
+[node name="LoiKet" type="Label" parent="Cot"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="DemSaiLech" type="Label" parent="Cot"]
 layout_mode = 2
